@@ -2154,3 +2154,54 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
   const rr=resetAll;resetAll=function(){if(OPT[k])stop(true);return rr.apply(this,arguments)};
   {const c=document.createElement('style');c.textContent='#bTimer.on{min-width:112px}#bTimer b{font-family:var(--tech);font-weight:400;font-variant-numeric:tabular-nums;display:inline-block;min-width:3.6em;text-align:left}';document.head.appendChild(c)}
   label();window.TIMER={get on(){return !!OPT[k]},left:()=>OPT[k]?(end-performance.now())/1000:0}}
+
+/* ================= THE ? BUTTON (owner, 2026-11-28) =================
+   One press lays a plain note over each part of the screen, written for someone who knows nothing about music or sound.
+   Any tap, click or Escape puts the notes away. Only the parts on screen get a note, so on a phone each tab explains itself. */
+{const NOTES=[
+   ['header.top .sp','The top','<b>pause</b> stops the sound for a moment. <b>silence</b> clears everything away. <b>reset</b> takes you back to the start.','below'],
+   ['#bgRituals','Menus','<b>Rituals</b>: guided sessions. <b>Session</b>: save, share and record. <b>codex</b>: what everything is. <b>timer</b>: how long to play.','below'],
+   ['#states','States','Each one sets a slow pulse your mind can follow, from deep sleep to wide awake. Pick one.'],
+   ['#core','The beat','How fast the sound pulses. Slow pulls you down, fast wakes you up. Drag the ring to change it.'],
+   ['#proof','Proof','Live measurement of the exact tones in each ear, so you can see they are real.'],
+   ['#stones','Stones','Worlds of sound. Pick one and its sounds fill the room.','above'],
+   ['#pads','Stone sounds','The sounds of the stone you picked. Tap one to turn it on or off.'],
+   ['#live','Sounding now','Everything playing right now. Tap the × to stop one.'],
+   ['#monad','The Monad','Tap for the next magic square. Hold it to hear the square traced.'],
+   ['#keys','The keys','Tap them, or type on your computer keyboard, to play notes. The bar above picks the instrument, and single notes or chords.'],
+   ['#knobs','Dials','Shape the sound: volume, tone, space and echo. Vision dials change the picture.']];
+  const top=document.querySelector('header.top'),ps=document.getElementById('bSilence');
+  const q=document.createElement('button');q.className='pill';q.id='bHelp';q.textContent='?';q.title='What is all this? Plain notes over every part';q.setAttribute('aria-label','Help: what everything does');
+  if(top&&ps)top.insertBefore(q,ps);
+  const ov=document.createElement('div');ov.id='helpOv';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-label','What everything does');document.body.appendChild(ov);
+  const vis=e=>{if(!e)return null;const r=e.getBoundingClientRect();if(r.width<8||r.height<8||!e.offsetParent&&getComputedStyle(e).position!=='fixed')return null;if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)return null;return r};
+  const show=()=>{ov.innerHTML=MOBILE?`<div class="hHead"><b>Black Dragon</b>: an instrument for trance and deep relaxation. Each tab below shows one part. <span>Tap anywhere to close.</span></div>`:`<div class="hHead"><b>Black Dragon</b> is an instrument for trance and deep relaxation. Put on headphones, pick a state, pick a stone, and let it play. <span>Tap anywhere to close.</span></div>`;
+    ov.hidden=false;const hr=ov.querySelector('.hHead').getBoundingClientRect();const placed=[{x:hr.left,y:hr.top,w:hr.width,h:hr.height}];
+    NOTES.forEach(([sel,title,txt,side])=>{const el=document.querySelector(sel),r=vis(sel==='header.top .sp'?top:el);if(!r)return;
+      const n=document.createElement('div');n.className='hNote';n.innerHTML=`<h4>${title}</h4><p>${txt}</p>`;ov.appendChild(n);
+      const w=n.offsetWidth,h=n.offsetHeight,pad=8;let x,y;
+      if(sel==='header.top .sp'&&ps){const pr=ps.getBoundingClientRect();x=pr.left+pr.width*1.5-w/2}else if(sel==='#bgRituals')x=r.left;else x=r.left+r.width/2-w/2;
+      if(side==='below')y=r.bottom+6;else if(side==='above')y=r.top-h-6;else y=r.top+Math.min(r.height/2-h/2,40);
+      x=Math.max(pad,Math.min(innerWidth-w-pad,x));y=Math.max(pad,Math.min(innerHeight-h-pad,y));
+      /* the nearest clear spot to where it wants to be, so no note covers another */
+      {const fits=(a,c)=>a>=pad&&c>=pad&&a+w<=innerWidth-pad&&c+h<=innerHeight-pad&&!placed.some(p=>a<p.x+p.w+6&&a+w+6>p.x&&c<p.y+p.h+6&&c+h+6>p.y);
+        if(!fits(x,y)){let best=null,bd=1e9;for(let dy=-900;dy<=900;dy+=10)for(let dx=-480;dx<=480;dx+=20){const d=Math.abs(dx)*1.15+Math.abs(dy);if(d<bd&&fits(x+dx,y+dy)){bd=d;best=[x+dx,y+dy]}}if(best){x=best[0];y=best[1]}}}
+      n.style.left=x+'px';n.style.top=y+'px';placed.push({x,y,w,h})});
+    q.classList.add('on')};
+  const hide=()=>{ov.hidden=true;ov.innerHTML='';q.classList.remove('on')};
+  q.onclick=e=>{e.stopPropagation();ov.hidden?show():hide()};
+  ov.addEventListener('click',e=>{e.stopPropagation();hide()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)hide()});addEventListener('resize',()=>{if(!ov.hidden)show()});
+  const css=document.createElement('style');css.textContent=`
+  #bHelp{min-width:34px;padding:4px 10px;font-size:14px;font-weight:600}
+  #helpOv{position:fixed;inset:0;z-index:60;background:rgba(4,2,8,.62);backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px);cursor:pointer}
+  #helpOv .hHead{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(440px,90vw);text-align:center;font:14px/1.5 var(--body);color:#efe7da;
+    background:rgba(12,8,16,.92);border:1px solid color-mix(in srgb,var(--env,#f2455c) 55%,transparent);border-radius:12px;padding:10px 16px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+  #helpOv .hHead b{font-weight:600}#helpOv .hHead span{display:block;font-size:12px;opacity:.75;margin-top:2px}
+  #helpOv .hNote{position:absolute;width:min(230px,80vw);background:rgba(14,9,18,.94);border:1px solid color-mix(in srgb,var(--env,#f2455c) 60%,transparent);border-radius:10px;
+    padding:8px 11px 9px;box-shadow:0 6px 24px rgba(0,0,0,.65),0 0 18px color-mix(in srgb,var(--env,#f2455c) 25%,transparent);color:#efe7da;pointer-events:none}
+  #helpOv .hNote h4{margin:0 0 3px;font:17px/1.1 "Grenze Gotisch",serif;letter-spacing:.02em;color:#fff}
+  #helpOv .hNote p{margin:0;font:13px/1.4 var(--body)}#helpOv .hNote p b{font-weight:600}
+  @media (max-width:1000px),(pointer:coarse){.top #bHelp{display:grid;place-items:center;position:absolute;left:101px;top:18px;width:24px;height:24px;min-width:0;min-height:0!important;padding:0;border-radius:50%;font-size:13px;flex:none;z-index:3}}
+  @media (max-width:560px){#helpOv .hNote{width:min(200px,70vw)}#helpOv .hNote p{font-size:12.5px}#helpOv .hHead{font-size:13px;top:auto;bottom:84px;transform:translateX(-50%)}#bHelp{min-width:30px;padding:3px 8px}}`;
+  document.head.appendChild(css)}
