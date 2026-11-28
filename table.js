@@ -2092,3 +2092,33 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
     if(A.ctx&&A.setRoom&&(S.room||'hall')!==m[1]){S.room=m[1];A.setRoom(m[1]);const rb=$('#bRoom');if(rb&&rb._label)rb._label();said.push('room: '+((A.ROOMS&&A.ROOMS[m[1]]||{}).n||m[1]))}
     if(said.length)setTimeout(()=>say(ENVS.find(x=>x.id===id).n.toLowerCase()+' · '+said.join(' · ')),900)},30)})}
 
+
+/* ================= KEY MAP (owner, 2026-11-28) =================
+   The whole typing keyboard shown in one place: the home row plays, the top row an octave up, the bottom row an octave down,
+   - and = move the octave, 9 and 0 the touch. Keys light as they sound. A small 'key map' pill under the 'dream' pill, beside the sound dials, opens it (the keys bar has no room left on one line). */
+{const bar=$('#knobs');if(bar&&!$('#bKmap')){
+  const b=document.createElement('button');b.className='pill kmapBtn';b.id='bKmap';b.textContent='key map';b.title='Which computer keys play';bar.appendChild(b);
+  const row=(keys,lab)=>`<div class="kmRow"><span class="kmLab">${lab}</span><div class="kmCaps">${[...keys].map(k=>`<kbd data-k="${k}">${k.toUpperCase()}</kbd>`).join('')}</div></div>`;
+  const d=document.createElement('div');d.className='jelly drawer';d.id='kmap';d.hidden=true;
+  d.innerHTML=`<button class="pill dclose">close</button><h3>Key map</h3><p class="vh">Play from your computer keyboard. Each key lights as it sounds.</p>`
+    +row(UPMAP,'an octave up')+row(KEYMAP,'plays')+row(LOMAP,'an octave down')
+    +`<div class="kmRow kmCtl"><span class="kmLab">octave</span><div class="kmCaps"><kbd data-k="-">−</kbd><kbd data-k="=">=</kbd></div><span class="kmLab">touch</span><div class="kmCaps"><kbd data-k="9">9</kbd><kbd data-k="0">0</kbd></div></div><p class="kmNow"></p>`;
+  document.body.appendChild(d);DR.push('kmap');d.querySelector('.dclose').onclick=()=>{d.hidden=true};
+  const now=()=>{const t=TUN[tun][0];d.querySelector('.kmNow').textContent=`scale: ${t==='by state'?'the state’s own':t} · octave ${kOct>0?'+':''}${kOct} · touch ${Math.round(kVel*100)}%`};
+  b.onclick=e=>{e.stopPropagation();openDr('kmap');now()};
+  const lit=(e,on)=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const c=d.querySelector(`kbd[data-k="${CSS.escape(e.key.toLowerCase())}"]`);if(c)c.classList.toggle('on',on);if(!d.hidden)setTimeout(now,0)};
+  addEventListener('keydown',e=>lit(e,true));addEventListener('keyup',e=>lit(e,false));addEventListener('blur',()=>d.querySelectorAll('kbd.on').forEach(k=>k.classList.remove('on')));
+  const css=document.createElement('style');css.textContent=`
+  #knobs .kmapBtn{grid-column:5/7;grid-row:2;align-self:end;justify-self:center;min-height:26px;padding:3px 14px;font-size:11px;letter-spacing:.14em;margin-bottom:6px}
+  #knobs .dreamBtn{align-self:start!important;margin-top:6px}#knobs[data-b=v] .kmapBtn{display:none}
+  #kmap{width:min(560px,94vw)}
+  #kmap .kmRow{display:flex;align-items:center;gap:12px;margin:10px 0}
+  #kmap .kmLab{flex:0 0 108px;font:13px/1.2 var(--body);opacity:.75;text-align:right}
+  #kmap .kmCaps{display:flex;gap:5px;flex-wrap:wrap}
+  #kmap kbd{display:grid;place-items:center;min-width:30px;height:32px;padding:0 6px;border-radius:7px;font:14px var(--body);color:#f4ecff;
+    background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 0 rgba(0,0,0,.6);transition:background .12s,box-shadow .12s,transform .12s}
+  #kmap kbd.on{background:color-mix(in srgb,var(--env,#f2455c) 55%,rgba(255,255,255,.08));box-shadow:0 0 16px color-mix(in srgb,var(--env,#f2455c) 70%,transparent);transform:translateY(2px)}
+  #kmap .kmCtl .kmLab{flex-basis:auto}#kmap .kmCtl .kmLab:first-child{flex:0 0 108px}
+  #kmap .kmNow{margin:12px 0 0;font:12px var(--body);opacity:.6;text-align:center}
+  @media (max-width:640px){#kmap .kmLab{flex-basis:auto;text-align:left;width:100%}#kmap .kmRow{flex-wrap:wrap;gap:6px}#kmap kbd{min-width:26px;height:30px}#kmap .kmCtl .kmLab:first-child{flex:0 0 100%}}`;
+  document.head.appendChild(css)}}
