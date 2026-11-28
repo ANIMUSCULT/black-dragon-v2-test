@@ -1659,6 +1659,8 @@ setTimeout(()=>{const g=document.getElementById('bgSound'),kb=document.getElemen
   .vzGrid button b{display:block;font-family:var(--tech);font-size:10px;opacity:.7}
   .pnX{position:absolute;top:6px;right:8px;z-index:4;width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);color:#eee;font:14px/18px var(--body);cursor:pointer;opacity:.6;padding:0}
   .pnX:hover{opacity:1;border-color:rgba(245,96,114,.8)}
+  /* phones show one part per tab, so there is no panel to put away, and the × sat on top of reset (2026-11-28) */
+  @media (max-width:1000px),(pointer:coarse){.pnX{display:none!important}}
   .sbSec{margin-top:12px}.sbSec h4{margin:0 0 6px}
   .sbDials{display:flex;flex-wrap:wrap;gap:12px 10px;justify-content:flex-start;padding:4px 2px}
   .sbDials .knob{width:62px}`;document.head.appendChild(css);
