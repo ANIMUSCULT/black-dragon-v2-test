@@ -231,7 +231,7 @@ const PRESETS=[
  ['Womb','sleep','abyss','hum',{womb:.6,brown:.2}],
  ['Delta drift','sleep','abyss','glass pad',{pink:.3,breath:.3}],
  ['Night field','sleep','slumber','kalimba',{crickets:.4,wind:.3}],
- ['Purr','sleep','slumber','hum',{purr:.6,fire:.2}],
+ ['Beast at rest','sleep','slumber','hum',{purr:.6,fire:.2}],
  ['Slow wave','sleep','slumber','crystal bowl',{pink:.6}],
  ['Hypnagogia','trance','hypnagogia','glass armonica',{}],
  ['Gateway tape','trance','gateway','analog pad',{pink:.35}],
@@ -267,11 +267,11 @@ const PRESETS=[
  ['Summer night','nature','hypnagogia','kalimba',{crickets:.5,cicadas:.2,fire:.3}],
  ['Cave','nature','chamber','gong',{stream:.25,earth:.4}],
  ['Orcus','sleep','abyss','abyss choir',{underwater:.5,whale:.4}],
- ['Clockwork','sleep','slumber','music box',{clock:.35,vinyl:.3,brown:.2}],
+ ['Pendulum','sleep','slumber','music box',{clock:.35,vinyl:.3,brown:.2}],
  ['Pond at night','sleep','slumber','ocarina',{frogs:.4,crickets:.3,owl:.4}],
  ['Deep tide','sleep','abyss','bowed metal',{ocean:.6,earth:.3}],
  ['Kamea','trance','hypnagogia','vibraphone',{tetractys:.25}],
- ['Hive mind','trance','journey','bees',{bees:.4,wind:.2}],
+ ['Hive trance','trance','journey','bees',{bees:.4,wind:.2}],
  ['Number station','trance','gateway','fm glass',{static:.4,schumann:.3}],
  ['Whale road','trance','hypnagogia','conch',{whale:.5,ocean:.4}],
  ['Schumann field','healing','earth','bansuri',{schumann:.4,wind:.25,birds:.25}],
@@ -292,11 +292,11 @@ const PRESETS=[
  ['Marsh','nature','earth','ney',{frogs:.4,wind:.25,owl:.3}],
  ['Wolf moon','nature','hypnagogia','oud',{wolf:.5,wind:.3,fire:.25}],
  ['Grotto','nature','chamber','santur',{drip:.5,underwater:.2}],
- ['Meadow','nature','earth','pan pipes',{bees:.25,birds:.4,wind:.2}],
- ['Fallout','dark','dread','supersaw',{geiger:.4,static:.3,earth:.3}],
- ['Banshee','dark','dread','banshee',{wind:.4,wolf:.3}],
+ ['High grass','nature','earth','pan pipes',{bees:.25,birds:.4,wind:.2}],
+ ['Ashfall','dark','dread','supersaw',{geiger:.4,static:.3,earth:.3}],
+ ['Keening','dark','dread','banshee',{wind:.4,wolf:.3}],
  ['Catacomb','dark','chamber','bowed metal',{drip:.4,toll:.3,t111:.25}],
- ['Ghost tone','dark','dread','dark drone',{t19:.5,wind:.3}],
+ ['The haunt','dark','dread','dark drone',{t19:.5,wind:.3}],
  ['Desire','dark','desire','cello',{heartbeat:.4,fire:.3,breath:.3}],
  ['Abyssal','dark','abyss','deep sub',{ocean:.5,earth:.4}],
  ['Diabolus','dark','dread','sitar',{tritone:.4}],
@@ -342,6 +342,7 @@ function buildPresets(){
 function buildCodex(){
   const tg=t=>t?`<span class="tag ${t}">${t}</span>`:'';
   $('#codex').innerHTML=`<h3>Codex</h3>
+  <h4>About Black Dragon</h4>${[...document.querySelectorAll('#about p')].map(p=>'<p>'+p.innerHTML+'</p>').join('')}
   <p>Every number on this instrument is exact and can be checked with any tuner or analyser. What has been measured, studied or recorded carries a mark.</p>
   <p>${tg(ME)} A physical fact about the sound.<br>${tg(ST)} Explored in published research.<br>${tg(RC)} A recording of a real place or thing.</p>
   <h4>How the beat works</h4>
@@ -356,6 +357,7 @@ function buildCodex(){
   <p>Tap the lens to change planet. Hold it and the instrument walks the square in counting order, 1, 2, 3 and on, turning each position into a note. The line it draws is the kind of path from which planetary seals were made. The squares here are true magic squares built by standard methods; the row totals are exact.</p>
   <h4>The states</h4>`+STATES.map(s=>`<p>${tg(s.tag)} <b>${s.name}</b>, ${s.beat} Hz on ${s.fc} Hz. ${s.note}</p>`).join('')
   +group(BANK.filter(b=>{const sn=new Set(BANK.filter(x=>/ stone$/.test(x.cat)).map(x=>x.n.toLowerCase()));return (/ stone$/.test(b.cat)||!sn.has(b.n.toLowerCase()))}),b=>b.cat,b=>`<p>${tg(b.tag)} <b>${b.n}</b>${b.info?'. '+b.info:''}</p>`).replace(/class="vg"/g,'')
+  +`<h4>The realm grooves</h4><p><b>The coven.</b> Witch house, 70 beats a minute: a pitched-down choir chopped on the off-beats over a semitone walk.<br><b>The bloodline.</b> Phonk, 140: a long gliding 808 and a soft cowbell tune, filtered dark.<br><b>The dragon walks.</b> Early dubstep, 140 in half-time: one deep note a bar under a wobbling filter.</p>`
   +`<h4>Volume</h4><p>Quiet works. Keep it at the level of a soft voice, and take the headphones off if your ears ring.</p>`;
 }
 

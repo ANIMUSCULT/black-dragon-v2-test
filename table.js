@@ -342,6 +342,7 @@ function applySession(d){
   if(!d||d.black_dragon!==2)throw new Error('not a session');stopRun(true);
   for(const k of Object.keys(S))if(k in d&&typeof d[k]===typeof S[k])S[k]=d[k];if(!S.layers||typeof S.layers!=='object')S.layers={};
   if(d.voiceName&&VOICES.includes(d.voiceName))S.voice=VOICES.indexOf(d.voiceName);S.voice=clamp(S.voice|0,0,VOX.length-1);S.beat=clamp(S.beat,.5,40);
+  /* a file or a link can't open past the dials' own range (2026-11-28) */['vol','echo','att','rel','speed','twist','mirrors','warp','hue','split','grain','lens','tone','body','air','close','space','vision','veil','trails'].forEach(k=>{if(typeof S[k]==='number')S[k]=clamp(isFinite(S[k])?S[k]:0,0,1)});if(typeof S.fc==='number')S.fc=clamp(isFinite(S.fc)?S.fc:136.1,20,1000);for(const k in S.layers){const v=+S.layers[k];if(!isFinite(v))delete S.layers[k];else S.layers[k]=clamp(v,0,1)}
   if(d.mix)Object.keys(MIX).forEach(k=>{if(typeof d.mix[k]==='number')MIX[k]=d.mix[k]});if(Number.isInteger(d.tun)&&TUN[d.tun])tun=d.tun;if(Number.isInteger(d.recipe)&&RECIPES[d.recipe])recipe=d.recipe;
   const i=STATES.findIndex(s=>s.id===d.state);setState(i<0?0:i,true);paintKnobs();if(A.ctx)bankSync();else paintBank();setEnv(S.env||null,false);setVoice(S.voice);
   $('#bBreath').classList.toggle('on',S.breath);$('#bTide').classList.toggle('on',S.tide);$$('.tn').forEach((x,j)=>x.classList.toggle('on',j===tun));
@@ -1437,9 +1438,9 @@ registerProcessor('bd-monad',M);`;
    /* the realm grooves (2026-11-27). witch house: slow, a pitched-down choir chopped on the off-beats, a semitone walk.
       phonk: a long gliding bass and the soft cowbell melody, filtered dark. early dubstep: half-time, one deep note a bar
       under a wobbling filter, a hushed knock where the snare would be. */
-   ['witch','Witch house',70,{kick:[0,10],sub:[[0,0],[8,0]],chant:[6,14],shk:[3,7,11,15],pad:1,prog:[0,1,0,6]}],
-   ['phonk','Phonk',140,{kick:[0,10],e808:[[0,0],[3,0],[7,4],[10,2]],bell:[[0,0],[3,2],[6,4],[8,2],[11,0],[14,1]],shk:[2,6,10,14],hatroll:1,prog:[0,0,5,4]}],
-   ['step','Dubstep',140,{kick:[0],tom:[[8,.9]],wob:1,shk:[4,12],prog:[0,0,5,6]}]];
+   ['witch','The coven',70,{kick:[0,10],sub:[[0,0],[8,0]],chant:[6,14],shk:[3,7,11,15],pad:1,prog:[0,1,0,6]}],
+   ['phonk','The bloodline',140,{kick:[0,10],e808:[[0,0],[3,0],[7,4],[10,2]],bell:[[0,0],[3,2],[6,4],[8,2],[11,0],[14,1]],shk:[2,6,10,14],hatroll:1,prog:[0,0,5,4]}],
+   ['step','The dragon walks',140,{kick:[0],tom:[[8,.9]],wob:1,shk:[4,12],prog:[0,0,5,6]}]];
   const G={cur:null,bus:null,echo:null,lp:null,level:.5,follow:true,step:0,next:0,bar:0,iv:null};
   const ctxOK=()=>!!A.ctx;
   const build=()=>{if(G.bus)return;const ctx=A.ctx;G.bus=gn(ctx,0);G.lp=bq(ctx,'lowpass',9000,.5);const out=gn(ctx,1);G.bus.connect(G.lp).connect(out);out.connect(A.master);
@@ -1511,7 +1512,7 @@ registerProcessor('bd-monad',M);`;
   const setLevel=()=>{if(G.bus&&A.ctx)G.bus.gain.setTargetAtTime(G.cur?G.level*GTRIM*(GLV[G.cur[0]]||1):0,A.ctx.currentTime,.4)};
   const GTRIM=.5;/* set by measurement (2026-11-27, after the voices moved up where speakers can play them): a groove at the middle of its slider sits near 0.05 */
   const play=id=>{if(!ctxOK())return say('enter first, then choose a groove');build();const g=GR.find(x=>x[0]===id);if(!g)return;G.cur=g;G.step=0;G.next=A.ctx.currentTime+.1;
-    if(!G.iv)G.iv=setInterval(tick,30);setLevel();paint();say('groove · '+g[1]+' · '+Math.round(bpm())+' beats a minute'+(G.follow?' · following the beat':''))};
+    if(!G.iv)G.iv=setInterval(tick,30);setLevel();paint();say('groove · '+g[1].toLowerCase()+({witch:' (witch house)',phonk:' (phonk)',step:' (early dubstep)'}[g[0]]||'')+' · '+Math.round(bpm())+' beats a minute'+(G.follow?' · following the beat':''))};
   const stop=()=>{G.cur=null;setLevel();clearInterval(G.iv);G.iv=null;paint()};
   /* in the Loops drawer, under its own heading */
   const d=$('#loops');let box=null;
@@ -1755,7 +1756,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
     magic:'black altar',dragon:'dragon throat',heat:'dragon throat',sand:'duduk'};
   window.REALMKEYS={voice:id=>RKV[id]};
   $('#stones').addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;setTimeout(()=>{const id=b.dataset.id,v=RKV[id];
-    if(ENV!==id||!v)return;const i=VOICES.indexOf(v);if(i>=0&&i!==S.voice){setVoice(i);say(`${ENVS.find(x=>x.id===id).n.toLowerCase()} · keys: ${v}`)}},0)})}
+    if(ENV!==id||!v)return;const i=VOICES.indexOf(v);if(i>=0&&i!==S.voice){setVoice(i);say(`${ENVS.find(x=>x.id===id).n.toLowerCase()} · keys: ${typeof vDisp==='function'?vDisp(v):v}`)}},0)})}
 
 /* ================= PRESS AGAIN TO SILENCE (owner, 2026-11-27) =================
    A state pressed while it is the one playing goes quiet: its beat tone and body chord fade out and no state is lit, so with
@@ -1995,9 +1996,9 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
    the screen's two accent colours to its colours, and its groove waits on a button at the top of the stone panel. A switch
    in the soundbar ('realms') turns this off, so a stone then only plays its sounds. Choosing a state brings its own colours back.
    Tones: Black Magic 66 Hz (an octave over its 33 Hz floor), Blood 144.72 Hz (Cousto's Mars), Dragon 126.22 Hz (Cousto's Sun). */
-{const RLM={magic:{fc:66,tun:'locrian',a:'#1a1418',b:'#b0303f',groove:'witch',gn:'Witch house'},
-    blood:{fc:144.72,tun:'phrygian',a:'#3a0008',b:'#e01b3c',groove:'phonk',gn:'Phonk'},
-    dragon:{fc:126.22,tun:'minor pentatonic',a:'#3a1606',b:'#ff8a2a',groove:'step',gn:'Dubstep'}};
+{const RLM={magic:{fc:66,tun:'locrian',a:'#1a1418',b:'#b0303f',groove:'witch',gn:'the coven'},
+    blood:{fc:144.72,tun:'phrygian',a:'#3a0008',b:'#e01b3c',groove:'phonk',gn:'the bloodline'},
+    dragon:{fc:126.22,tun:'minor pentatonic',a:'#3a1606',b:'#ff8a2a',groove:'step',gn:'the dragon walks'}};
   let on=false,touch=true;try{on=localStorage.getItem('bd-realms')==='1';touch=localStorage.getItem('bd-touch')!=='0'}catch(_){}/* realms start off (owner, 2026-11-27): each state keeps its own tone until someone turns realms on */
   window.REALMS={get on(){return on},data:RLM};
   const root=document.documentElement,stateCols=()=>{const c=STATES[S.state].cols;root.style.setProperty('--a',c[0]);root.style.setProperty('--b',c[2])};
@@ -2010,7 +2011,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
     if(!b){b=document.createElement('button');b.className='vb rlmG';b.style.cssText='width:100%;margin:2px 0 8px';p.prepend(b);
       b.onclick=e=>{e.stopPropagation();const R2=RLM[ENV];if(!R2)return;if(gOn===R2.groove){const st=[...document.querySelectorAll('#loops button')].find(x=>x.textContent.trim()==='stop the groove');if(st)st.click();gOn=null}
         else{const gb=document.querySelector(`#loops [data-g=${R2.groove}]`);if(gb){gb.click();gOn=R2.groove}}gBtn()}}
-    b.textContent=(gOn===R.groove?'stop ':'play ')+'the '+R.gn.toLowerCase()+' groove';b.classList.toggle('on',gOn===R.groove)};
+    b.textContent=(gOn===R.groove?'stop':'play')+' · '+R.gn;b.classList.toggle('on',gOn===R.groove)};
   new MutationObserver(()=>gBtn()).observe(document.getElementById('pads'),{childList:true});gBtn();
   /* switches in the soundbar */
   const sw=(label,get,set)=>{const b=document.createElement('button');b.className='pill';const p=()=>{b.textContent=label+': '+(get()?'on':'off');b.classList.toggle('on',get())};b.onclick=e=>{e.stopPropagation();set(!get());p()};p();return b};

@@ -11,6 +11,7 @@
 <meta property="og:image" content="https://animuscult.github.io/black-dragon-v2-test/media/posters/gate-serpent.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#040208">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Black Dragon II", "description": "An occult hypno-synth for trance, self-hypnosis and sound work. Thirteen states of exact binaural, monaural and isochronic beats, measured live in the Proof panel. Eighteen sound stones, Ascension's synth voice on the keys, chords and magic chords, live cymatics, rites and a Dreamachine.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any modern web browser", "creator": {"@type": "Organization", "name": "ANIMUSCULT"}, "publisher": {"@type": "Organization", "name": "Obliterata LLC"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Grenze+Gotisch:wght@500;600;700&family=Texturina:ital,wght@0,400;0,500;0,600;1,400&family=Michroma&display=swap" rel="stylesheet">
 <style>
@@ -794,7 +795,15 @@ body.peek .knobwrap .ktabs{opacity:.35;transition:opacity .25s ease}
 <h1 class="sr-only">Black Dragon II</h1><p class="sr-only">An occult hypno-synth for trance, self-hypnosis and sound work. Thirteen states of exact binaural, monaural and isochronic beats, measured live in the Proof panel. Eighteen sound stones, Ascension's synth voice on the keys, chords and magic chords, live cymatics, rites and a Dreamachine.</p>
 <video id="veil" muted loop playsinline></video>
 <canvas id="field"></canvas>
-<canvas id="cym" hidden></canvas><div id="dream" hidden><canvas id="dreamC" hidden></canvas><div id="dreamGate" class="jelly drawerish">
+<canvas id="cym" hidden></canvas><section class="sr-only" id="about" aria-label="About Black Dragon"><h2>About Black Dragon</h2>
+<p><b>What it is.</b> Black Dragon II is an occult hypno-synth: an instrument for trance, self-hypnosis and sound work. It plays in the browser. Use headphones.</p>
+<p><b>New to this?</b> Pick a state, pick a stone, and listen. Nothing else is needed.</p>
+<p><b>For musicians.</b> About 100 voices on the keys, 15 tunings plus each state's own scale, a MIDI keyboard or the computer keyboard, chords and magic chords, recording to WAV, and session files you can save, load and share as a link.</p>
+<p><b>How to start.</b> 1. Put on headphones and press enter. 2. Pick a state. Each one sets a beat your mind can follow, from deep sleep to wide awake. 3. Pick a stone. Its sounds fill the room. Play the keys if you like.</p>
+<p><b>What is measured.</b> Thirteen states of binaural, monaural and isochronic beats, from 0.5 to 40 Hz. The Proof panel reads the live tone channel and shows the exact frequency in each ear and the difference between them. Drums and textures stay off that channel, so the numbers are the tones you hear.</p>
+<p><b>The craft.</b> Most sounds are made live in the browser by their own synth engines, through a tape-warmth stage and a look-ahead limiter; some are real recordings. Over 400 sounds across 18 stones, a real recorded room (the nave of York Minster), live cymatics, rites and a Dreamachine.</p>
+<p>An ANIMUSCULT instrument. Obliterata LLC.</p></section>
+<div id="dream" hidden><canvas id="dreamC" hidden></canvas><div id="dreamGate" class="jelly drawerish">
 <h3>Dreamachine</h3>
 <p class="dmNote"><b>Before you enter.</b> This room flickers light across the whole screen. If you or anyone in your family has epilepsy or has ever had a seizure, do not enter. Stop at once if you feel unwell. Any tap or key ends it.</p>
 <p class="vh" id="dmHist"></p>
@@ -904,7 +913,7 @@ body.peek .knobwrap .ktabs{opacity:.35;transition:opacity .25s ease}
     <div class="rside"><button class="pill" id="bHeal">healing</button><button class="pill" id="bBody">body</button><button class="pill" id="bTrance">extasis</button><button class="pill" id="bRites">rites</button><button class="pill" id="bForge">fornax</button><button class="pill" id="bPresets">presets</button><button class="pill" id="bVoice">keys</button><button class="pill" id="bBank">sounds</button><button class="pill" id="bCodex">codex</button><button class="pill" id="bHide">hide panels</button></div>
   </footer>
   <div class="jelly drawer" id="vox" hidden></div><div class="jelly drawer" id="bank" hidden></div><div class="jelly drawer" id="presets" hidden></div><div class="jelly drawer" id="codex" hidden></div><div class="jelly drawer" id="heal" hidden></div><div class="jelly drawer" id="body" hidden></div><div class="jelly drawer" id="trance" hidden></div><div class="jelly drawer" id="rites" hidden></div><div class="jelly drawer" id="forge" hidden></div>
-  <p class="hint">Play the bottom two rows of your keyboard, a MIDI keyboard, or touch the keys. Every note is in tune with the state. Space bar is pause.</p>
+  <p class="hint">Play from your computer keyboard: the home row plays, the top row an octave up, the bottom row an octave down. Or use a MIDI keyboard, or touch the keys. Space bar is pause.</p>
 </main>
 
 <script>
@@ -1289,7 +1298,8 @@ function noteOn(id,i,vel=1){
   (V.noise||[]).forEach(([c,q,l,dec])=>{const n=ctx.createBufferSource(),b=ctx.createBiquadFilter(),ng=ctx.createGain();n.buffer=A.nbuf;n.loop=true;b.type='bandpass';b.frequency.value=c>0?Math.min(15000,f*c):-c;b.Q.value=q;
     ng.gain.setValueAtTime(l,t);if(dec>0)ng.gain.exponentialRampToValueAtTime(.0005,t+dec);else if(dec<0)ng.gain.setTargetAtTime(l*.3,t+.2,-dec);n.connect(b).connect(ng).connect(pre);n.start(t,Math.random()*5);os.push(n)});
   if(V.vib){const [rt,dp,dl]=V.vib,vb=ctx.createOscillator(),vg=ctx.createGain();vb.frequency.value=rt;vg.gain.setValueAtTime(0,t);vg.gain.setTargetAtTime(f*dp,t+(dl||0),.4);vb.connect(vg);tonal.forEach(o=>vg.connect(o.frequency));vb.start(t);os.push(vb)}
-  if(V.trem){const tr=ctx.createOscillator(),tg=ctx.createGain();tr.frequency.value=V.trem[0]+Math.random()*.6;tg.gain.value=V.trem[1]*vel;tr.connect(tg).connect(g.gain);tr.start(t);os.push(tr)}
+  /* the tremolo rides its own gain after the envelope, so it fades with the note and never outlives it (2026-11-28); the same depth at the peak as before */
+  if(V.trem){const tr=ctx.createOscillator(),tg=ctx.createGain(),tm=ctx.createGain();tm.gain.value=1;try{g.disconnect(out)}catch(_){}g.connect(tm).connect(out);tr.frequency.value=V.trem[0]+Math.random()*.6;tg.gain.value=Math.min(.9,V.trem[1]/(V.peak||.3));tr.connect(tg).connect(tm.gain);tr.start(t);os.push(tr)}
   const a=Math.max(.005,(V.a||.01)*Math.pow(2,(S.att-.5)*4)),peak=(V.peak||.3)*(V.trim||1)*vel*Math.min(1,Math.pow(520/f,.55));g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);
   if(V.d)g.gain.setTargetAtTime(peak*(V.s||0),t+a,V.d);
   held[id]={g,os,rel:(V.r||1.5)*Math.pow(2,(S.rel-.5)*4),i};flash(i,true);pluck=1;
@@ -1376,14 +1386,16 @@ KN.forEach(([k,l,bk])=>{const d=document.createElement('div');d.className='knob'
 function paintKnobs(){KN.forEach(([k])=>knobEls[k]._set(S[k]))}
 
 /* ---------- buttons ---------- */
-function setVoice(i){S.voice=(i+VOX.length)%VOX.length;$('#bVoice').textContent='keys: '+VOICES[S.voice];const v=$('#vox');if(v&&v._sync)v._sync()}
+/* the names shown for the voices (2026-11-28): darker names and a plain label for the evocative ones. Display only: every lookup keeps v.n */
+const VDISP={"ascension lead": "black flame · lead", "ascension vowel": "the sibyl · vowel", "ascension glass": "obsidian · glass", "ascension organ": "the crypt · organ", "ascension pad": "long night · pad", "ascension choir": "requiem · choir", "ascension bass": "undertow · bass", "cloud flute": "smoke flute", "star pad": "dead star · pad", "arc lead": "witchfire · lead", "heart strings": "sinew · strings", "frost bells": "hoarfrost · bells", "fairy glass": "scrying glass", "honey bells": "censer · bells", "lotus pad": "blue lotus · pad", "slow bloom": "nightshade · pad", "moon harp": "vigil harp", "dream organ": "sleepwalker · organ", "afterglow": "dying light · pad", "music box": "reliquary · music box", "choir": "chapel choir", "bees": "the swarm · drone", "analog pad": "vapour · pad", "glass pad": "pale glass · pad", "velvet sigh": "velvet sigh · voice", "dragon throat": "dragon throat · voice", "black altar": "black altar · lead", "hollow": "hollow · lead", "sirens": "sirens · voice", "banshee": "banshee · voice"};function vDisp(n){return VDISP[n]||n}
+function setVoice(i){S.voice=(i+VOX.length)%VOX.length;$('#bVoice').textContent='keys: '+vDisp(VOICES[S.voice]);const v=$('#vox');if(v&&v._sync)v._sync()}
 /* the instruments page, guided as in Ascension: 1 pick the type, 2 pick the instrument, 3 pick what one key plays */
 function buildVox(){const el=$('#vox'),FL=[];VOX.forEach(v=>{if(!FL.includes(v.fam))FL.push(v.fam)});let fam=(VOX[S.voice]||VOX[0]).fam;
   const HINT=['Each key plays one note.','Each key plays a chord built on its own note, from the scale.','Every key plays the same sweet chord, so whatever you press fits. With the Dream stone on, it follows the Dream.'];
   const paint=()=>{const cm=window.CHORDS?CHORDS.mode:0,v=VOX[S.voice]||VOX[0];
     el.innerHTML=`<h3>Instrument</h3><p class="vh">What the keys sound like. Pick a type, then the instrument, then what one key plays.</p>`
       +`<div class="kstep type"><h5><i>1</i>Instrument type</h5><div class="vg">${FL.map(f=>`<button class="vb vf${f===fam?' on':''}" data-f="${f}">${f}</button>`).join('')}</div></div>`
-      +`<div class="kstep pick"><h5><i>2</i>Choose your instrument <em>${fam}</em></h5><div class="vg">${VOX.map((x,i)=>x.fam===fam?`<button class="vb${i===S.voice?' on':''}" data-i="${i}">${x.n}</button>`:'').join('')}</div></div>`
+      +`<div class="kstep pick"><h5><i>2</i>Choose your instrument <em>${fam}</em></h5><div class="vg">${VOX.map((x,i)=>x.fam===fam?`<button class="vb${i===S.voice?' on':''}" data-i="${i}">${vDisp(x.n)}</button>`:'').join('')}</div></div>`
       
       +`<div class="kstep play"><h5><i>3</i>What one key plays <em>${['one note','chords','magic'][cm]}</em></h5><div class="vg">${['one note','chords','magic'].map((t,k)=>`<button class="vb vc${k===cm?' on':''}" data-c="${k}">${t}</button>`).join('')}</div><p class="vh">${HINT[cm]}</p></div>`
       +(typeof TUN!=='undefined'?`<div class="kstep tune"><h5><i>4</i>Scale <em>${TUN[tun][0]}</em></h5><div class="vg">${TUN.map((t,i)=>`<button class="vb vt${i===tun?' on':''}" data-t="${i}">${t[0]}</button>`).join('')}</div><p class="vh">Which notes the keys play. By state follows the state you are in; the others stay put whatever state you pick.</p></div>`:'')
@@ -1394,7 +1406,7 @@ function buildVox(){const el=$('#vox'),FL=[];VOX.forEach(v=>{if(!FL.includes(v.f
         +`<div class="orow${cm?'':' dim'}"><span class="lab">spread</span>${['close','open','wide'].map((n,k)=>`<button class="vb vx${o.spread===k?' on':''}" data-x="spread" data-y="${k}">${n}</button>`).join('')}</div>`
         +`<div class="orow${cm?'':' dim'}"><span class="lab">strum</span>${['none','soft','slow'].map((n,k)=>`<button class="vb vx${o.strum===k?' on':''}" data-x="strum" data-y="${k}">${n}</button>`).join('')}</div>`)(CHORDS.opts):'')
       +`<p class="vh">Octave and touch are for every key; the - and = keys move the octave, 9 and 0 the touch. Bass, spread and strum shape chords and magic.</p></div>`
-      +`<p class="vh">Playing now: <b>${v.n}</b>. ${VOX.length} instruments in all; the [ and ] keys step through them.</p>`};
+      +`<p class="vh">Playing now: <b>${vDisp(v.n)}</b>. ${VOX.length} instruments in all; the [ and ] keys step through them.</p>`};
   el._sync=()=>{const v=VOX[S.voice];if(v)fam=v.fam;paint()};
   el.onclick=e=>{const b=e.target.closest('.vb');if(!b)return;e.stopPropagation();
     if(b.dataset.f!=null){fam=b.dataset.f;paint()}else if(b.dataset.i!=null)setVoice(+b.dataset.i);else if(b.dataset.c!=null&&window.CHORDS){CHORDS.mode=+b.dataset.c;say('keys · '+['one note','chords','magic'][+b.dataset.c])}
@@ -1434,7 +1446,7 @@ function loadFile(f){f.text().then(t=>{const d=JSON.parse(t);if(d.black_dragon!=
   for(const k of Object.keys(S))if(k in d&&typeof d[k]===typeof S[k])S[k]=d[k];if(!S.layers||typeof S.layers!=='object')S.layers={};if(d.voiceName&&VOICES.includes(d.voiceName))S.voice=VOICES.indexOf(d.voiceName);S.voice=clamp(S.voice|0,0,VOX.length-1);S.beat=clamp(S.beat,.5,40);
   setState(i<0?0:i,true);paintKnobs();if(A.ctx)bankSync();else paintBank();if(typeof setEnv==='function')setEnv(S.env||null,false);setVoice(S.voice);$('#bBreath').classList.toggle('on',S.breath);$('#bTide').classList.toggle('on',S.tide)}).catch(()=>{$('#note').textContent='That file is not a Black Dragon session. Choose a .dragon file saved from this instrument.'})}
 $('#fLoad').onchange=e=>e.target.files[0]&&loadFile(e.target.files[0]);
-addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();e.dataTransfer.files[0]&&loadFile(e.dataTransfer.files[0])});
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)(typeof readSession==='function'?readSession:loadFile)(f)});
 
 /* ---------- proof: measure the peaks in each ear ---------- */
 const spec=$('#spec'),sx=spec.getContext('2d');
@@ -1643,9 +1655,9 @@ $('#gate').onclick=()=>{if(A.ctx)return;try{if(navigator.audioSession)navigator.
 window.__bd={S,A,STATES,setState};
 </script>
 <nav id="tabs" aria-label="Sections"><button data-t="play" class="on">play</button><button data-t="states">states</button><button data-t="stones">stones</button><button data-t="mix">mix</button><button data-t="proof">proof</button><button data-t="more">more</button></nav>
-<script src="bank.js?v=1129l"></script>
-<script src="env.js?v=1129l"></script>
-<script src="table.js?v=1129l"></script>
-<script src="luxuria.js?v=1129l"></script>
+<script src="bank.js?v=1129m"></script>
+<script src="env.js?v=1129m"></script>
+<script src="table.js?v=1129m"></script>
+<script src="luxuria.js?v=1129m"></script>
 </body>
 </html>
