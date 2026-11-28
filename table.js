@@ -1635,7 +1635,7 @@ setTimeout(()=>{const g=document.getElementById('bgSound'),kb=document.getElemen
    written on the door itself, read on every visit before 'enter', so there is one screen to pass, not two. */
 {const foot=document.querySelector('#gate');
   if(foot&&!document.getElementById('lightNote')){const n=document.createElement('p');n.id='lightNote';
-    n.textContent='Black Dragon flickers and pulses light, and some rooms fill the whole screen with it. If you or anyone in your family has epilepsy or has ever had a seizure, keep the light features off. Stop at once if you feel unwell.';
+    n.textContent='Black Dragon flashes light. If you or your family have a history of seizures, keep the light features off. Stop\u00a0if\u00a0you\u00a0feel\u00a0unwell.';
     foot.appendChild(n);
     const c=document.createElement('style');c.textContent='#lightNote{position:absolute;z-index:2;top:22px;left:50%;transform:translateX(-50%);width:min(720px,92vw);margin:0;padding:10px 16px;border-radius:10px;background:rgba(10,6,8,.62);border:1px solid rgba(242,69,92,.4);font-size:13px;line-height:1.5;text-align:center;color:#efe6da}'
       +'@media (max-width:1000px){#lightNote{font-size:11.5px;padding:8px 12px;top:14px}#stones .stone{font-size:11px!important}}';document.head.appendChild(c)}}
