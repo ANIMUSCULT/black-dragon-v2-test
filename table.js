@@ -699,7 +699,7 @@ if(/[?&]diag\b/.test(location.search)){
     background:radial-gradient(120% 160% at 50% 120%,rgba(255,60,110,.55),rgba(90,10,60,.55) 45%,rgba(8,4,14,.9) 80%);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -10px 24px rgba(0,0,0,.6),0 0 18px rgba(200,30,90,.25)}
   .umbraBtn::before{content:"";position:absolute;inset:-40%;background:radial-gradient(closest-side,rgba(255,90,140,.5),transparent 70%);animation:umbraPulse 10s ease-in-out infinite;pointer-events:none}
-  .umbraBtn small{display:block;font:9px var(--tech,sans-serif);font-style:normal;letter-spacing:.24em;opacity:.7;margin-top:3px;text-transform:uppercase}
+  .umbraBtn small{display:block;font:10px var(--tech,sans-serif);font-style:normal;letter-spacing:.24em;opacity:.7;margin-top:3px;text-transform:uppercase}
   .umbraBtn.on{border-color:#ff7fa6;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 34px rgba(255,60,120,.6)}
   .umbraBtn.on::before{animation-duration:1.11s}
   @keyframes umbraPulse{0%,100%{transform:scale(.6);opacity:.35}50%{transform:scale(1.15);opacity:.9}}
@@ -758,7 +758,7 @@ if(/[?&]diag\b/.test(location.search)){
  const st=document.createElement('style');st.textContent=`
   #keysBar{display:flex;gap:4px;align-items:stretch}
   @media (min-width:1001px) and (pointer:fine){.deck>#keysBar{grid-column:3;grid-row:1;align-self:start;justify-self:center;z-index:2}.deck>#keys{grid-column:3;grid-row:1;align-self:end;height:104px}}
-  #keysBar #bVoice{min-width:190px;max-width:240px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 12px;min-height:26px;font-size:9px;border-color:rgba(245,96,114,.6)}
+  #keysBar #bVoice{min-width:190px;max-width:240px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 12px;min-height:26px;font-size:10px;border-color:rgba(245,96,114,.6)}
   #keysBar .kstep{padding:5px 11px;min-height:26px;font-size:13px;line-height:1}#keysBar .kstep::before{display:none!important}
   @media (max-width:1000px),(pointer:coarse){
    #keysBar{display:none;margin:0 0 6px;gap:6px}.hud[data-tab=play] #keysBar{display:flex}
@@ -1648,7 +1648,7 @@ setTimeout(()=>{const g=document.getElementById('bgSound'),kb=document.getElemen
 {const desk=()=>matchMedia('(min-width:1001px) and (pointer:fine)').matches;
   const css=document.createElement('style');css.textContent=`
   .deck>#live{grid-column:3;grid-row:1;align-self:start;justify-self:center;margin-top:40px;z-index:2;flex-wrap:wrap;justify-content:center;gap:5px;max-width:100%;min-height:0}
-  .deck>#live>b{font-family:var(--tech);font-size:8.5px;letter-spacing:.14em;opacity:.6;margin-right:4px}
+  .deck>#live>b{font-family:var(--tech);font-size:10px;letter-spacing:.14em;opacity:.6;margin-right:4px}
   @media (min-width:1001px) and (pointer:fine){#monad{width:180px;height:180px;align-self:center;margin-top:0}#monad b{font-size:40px}}
   .sbTabs{display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap}.sbTabs .vb{flex:1 1 90px}
   .sbPane[hidden]{display:none!important}

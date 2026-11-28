@@ -35,7 +35,7 @@ button:focus-visible,.knob:focus-visible,#dial:focus-visible{outline:2px solid v
 #dreamC{position:fixed;inset:0;width:100%;height:100%;cursor:pointer}
 #dreamGate{position:relative;width:min(580px,94vw);max-height:92vh;overflow:auto;padding:22px 24px;border-radius:12px;background:rgba(14,10,8,.92);border:1px solid rgba(245,96,114,.3);color:var(--bone)}
 #dreamGate h3{font-family:var(--serif);font-size:30px;font-weight:600;margin-bottom:10px}
-#dreamGate .vh{font-size:13px;opacity:.75;line-height:1.5;margin:10px 0 14px}
+#dreamGate .vh{font-size:13px;opacity:1;line-height:1.5;margin:10px 0 14px}
 .dmNote{font-size:14px;line-height:1.5;padding:12px 14px;border-radius:8px;background:rgba(235,52,78,.1);border:1px solid rgba(235,52,78,.45)}
 .dmRow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:9px 0}.dmRow>span{width:76px;font-size:12px;opacity:.7}
 .dmRow button{font-family:var(--body);font-size:13px;padding:8px 13px;border-radius:99px;border:1px solid rgba(245,96,114,.35);background:rgba(245,96,114,.05);min-height:36px}
@@ -97,7 +97,7 @@ body.idle .hud{opacity:.07}
 .top{grid-column:1/-1;display:flex;align-items:center;gap:18px}
 .top .mark{font-size:44px;filter:drop-shadow(0 0 12px rgba(224,21,63,.5))}
 .top .mark i{font-style:normal;font-size:.5em;vertical-align:top;margin-left:4px;background:linear-gradient(180deg,#fff,var(--ruby));-webkit-background-clip:text;background-clip:text}
-.top small{font-family:var(--tech);font-size:9px;letter-spacing:.3em;opacity:.75}
+.top small{font-family:var(--tech);font-size:10px;letter-spacing:.3em;opacity:.75}
 .top .sp{flex:1}
 .pill{font-family:var(--tech);font-size:10px;letter-spacing:.16em;padding:10px 16px;border-radius:99px;position:relative;
   background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.03) 46%,rgba(0,0,0,.4) 54%,rgba(255,255,255,.1));
@@ -115,7 +115,7 @@ body.idle .hud{opacity:.07}
 .st:hover{background:rgba(255,255,255,.07)}
 .st b{font-family:var(--disp);font-weight:400;font-size:25px;line-height:1;letter-spacing:.02em}
 .st em{font-style:normal;font-size:11.5px;opacity:.7;display:block;margin-top:1px}
-.st u{text-decoration:none;font-family:var(--tech);font-size:9px;opacity:.75}
+.st u{text-decoration:none;font-family:var(--tech);font-size:10px;opacity:.75}
 .orb{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,var(--c1) 34%,var(--c2) 76%,#000);box-shadow:0 0 0 1px rgba(255,255,255,.3)}
 .st.on{background:linear-gradient(90deg,rgba(255,255,255,.16),transparent)} .st.on .orb{box-shadow:0 0 0 2px #fff,0 0 22px var(--c1)}
 
@@ -131,14 +131,14 @@ body.idle .hud{opacity:.07}
 #proof h2{font-family:var(--disp);font-weight:400;font-size:30px;line-height:1}
 #proof h2+p{font-size:12.5px;opacity:.72;margin:3px 0 14px}
 .read{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:baseline;font-variant-numeric:tabular-nums}
-.read dt{font-family:var(--tech);font-size:9px;letter-spacing:.14em;opacity:.7}
+.read dt{font-family:var(--tech);font-size:10px;letter-spacing:.14em;opacity:.7}
 .read dd{font-size:23px;font-weight:600;text-align:right;color:var(--gold);text-shadow:0 0 14px rgba(226,48,74,.5)}
 .read span{font-size:11px;opacity:.6}
 #spec{width:100%;height:92px;margin:12px 0 10px;border-radius:14px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.14);display:block}
 .seg{display:flex;gap:5px;margin-bottom:12px}
-.seg button{flex:1;font-family:var(--tech);font-size:8.5px;letter-spacing:.08em;padding:8px 2px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35)}
+.seg button{flex:1;font-family:var(--tech);font-size:10px;letter-spacing:.08em;padding:8px 2px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35)}
 .seg button.on{background:var(--bone);color:#000;border-color:#fff}
-.tag{display:inline-block;font-family:var(--tech);font-size:9px;letter-spacing:.16em;padding:4px 10px;border-radius:4px 12px 4px 12px;color:#000;background:var(--gold);margin-bottom:7px}
+.tag{display:inline-block;font-family:var(--tech);font-size:10px;letter-spacing:.16em;padding:4px 10px;border-radius:4px 12px 4px 12px;color:#000;background:var(--gold);margin-bottom:7px}
 .tag.tradition{background:var(--uv);color:#fff}
 #note{font-size:13px;line-height:1.5;opacity:.92;min-height:78px}
 #proof .pill{width:100%;margin-top:12px}
@@ -152,12 +152,12 @@ body.idle .hud{opacity:.07}
   background-blend-mode:normal;-webkit-mask:radial-gradient(circle,#000 0 100%);
   box-shadow:0 0 0 4px rgba(0,0,0,.5),0 0 0 5px rgba(255,255,255,.25);position:relative;transform:rotate(calc(-135deg + var(--v)*270deg))}
 .knob i::after{content:"";position:absolute;left:50%;top:4px;width:4px;height:11px;margin-left:-2px;border-radius:2px;background:var(--b);box-shadow:0 0 8px var(--b)}
-.knob span{font-family:var(--tech);font-size:8.5px;letter-spacing:.1em}
+.knob span{font-family:var(--tech);font-size:10px;letter-spacing:.1em}
 #keys{display:flex;justify-content:center;gap:5px;height:118px;align-items:flex-end;touch-action:none;user-select:none}
 .key{flex:1;max-width:58px;height:100%;border-radius:10px 10px 30px 30px/10px 10px 44px 44px;position:relative;
   background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.05) 30%,rgba(0,0,0,.5));border:1px solid rgba(255,255,255,.3);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -26px 30px -18px var(--a);backdrop-filter:blur(8px);transition:transform .08s,box-shadow .2s}
-.key kbd{position:absolute;bottom:13px;left:0;right:0;text-align:center;font-family:var(--tech);font-size:9px;opacity:.6}
+.key kbd{position:absolute;bottom:13px;left:0;right:0;text-align:center;font-family:var(--tech);font-size:10px;opacity:.6}
 .key.on{transform:translateY(7px);box-shadow:inset 0 0 0 1px #fff,inset 0 -70px 50px -20px var(--b),0 0 34px var(--b)}
 .rside{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .hint{grid-column:1/-1;text-align:center;font-size:12px;opacity:.55;margin-top:-4px}
@@ -225,7 +225,7 @@ body.idle .hud{opacity:.07}
 #ring{position:absolute;left:50%;top:50%;width:236px;height:236px;margin:-118px 0 0 -118px;pointer-events:none;animation:spin 80s linear infinite}
 #ring text{font-family:var(--tech);font-size:8.6px;letter-spacing:.42em;fill:#fff;opacity:.85}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (max-width:1280px){.top small{display:none}.top .pill{padding:9px 11px;font-size:9px}.top{gap:10px}}
+@media (max-width:1280px){.top small{display:none}.top .pill{padding:9px 11px;font-size:10px}.top{gap:10px}}
 @media (prefers-reduced-motion:reduce){#ring{animation:none}.top .mark::after{animation:none;opacity:0}}
 
 /* ---------- round 5: real. Film is the image; the interface is matte hardware ---------- */
@@ -289,7 +289,7 @@ body.idle .hud{opacity:.07}
 /* voice browser and the longer state list */
 #vox{position:fixed;right:22px;bottom:158px;width:min(600px,94vw);max-height:62vh;overflow:auto;z-index:9;padding:18px 20px 20px}
 #vox h4{font-family:var(--serif);font-style:italic;font-weight:600;font-size:19px;margin:14px 0 7px}
-#vox .vh{font-size:12.5px;opacity:.7}
+#vox .vh{font-size:12.5px;opacity:1}
 :is(#vox,#dreamSp) .kstep{display:flex;flex-direction:column;gap:8px;border-radius:12px;padding:10px 12px 12px;margin:10px 0}
 :is(#vox,#dreamSp) .kstep h5{margin:0;display:flex;align-items:center;gap:9px;font-family:var(--serif);font-weight:700;font-size:18px;line-height:1}
 :is(#vox,#dreamSp) .kstep h5 i{flex:none;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--tech);font-size:11px;color:#0a0607;background:linear-gradient(180deg,#f1e9ef,#a9a2ab)}
@@ -305,7 +305,7 @@ body.idle .hud{opacity:.07}
 #vox .orow .lab{width:58px;font-size:11px;opacity:.65}
 #vox .orow.dim{opacity:.4}
 .vg{display:flex;flex-wrap:wrap;gap:6px}
-.vb{font-family:var(--tech);font-size:9px;letter-spacing:.08em;padding:8px 11px;border-radius:4px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.03)}
+.vb{font-family:var(--tech);font-size:10px;letter-spacing:.08em;padding:8px 11px;border-radius:4px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.03)}
 .vb:hover{border-color:rgba(255,255,255,.6)}.vb.on{background:#ececec;color:#000;border-color:#fff}
 #states{max-height:calc(100vh - 250px);overflow:auto;gap:1px}
 .st{padding:5px 8px}.st b{font-size:20px}.st em{font-size:10.5px}
@@ -315,7 +315,7 @@ body.idle .hud{opacity:.07}
 .drawer{position:fixed;right:22px;bottom:158px;width:min(640px,94vw);max-height:64vh;overflow:auto;z-index:9;padding:18px 20px 20px}
 .drawer h4{font-family:var(--serif);font-style:italic;font-weight:600;font-size:19px;margin:16px 0 7px}
 .drawer h3{font-family:var(--serif);font-style:italic;font-weight:600;font-size:28px;margin-bottom:8px}
-.drawer .vh{font-size:12.5px;opacity:.7}
+.drawer .vh{font-size:12.5px;opacity:1}
 #codex p{font-size:13.5px;line-height:1.55;margin:0 0 9px;max-width:62ch}
 #codex .tag,.binfo .tag{margin:0 4px 0 0;vertical-align:1px}
 .binfo{font-size:13px;line-height:1.5;min-height:62px;margin:10px 0 2px;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:5px}
@@ -331,19 +331,19 @@ body.idle .hud{opacity:.07}
 #bSilence::before{display:none}
 body.muted #field{filter:brightness(.45) saturate(.6)}
 #tonesOut{font-size:11.5px;margin-top:8px;font-variant-numeric:tabular-nums}
-#tonesOut dt{font-family:var(--tech);font-size:9px;letter-spacing:.14em;opacity:.7;margin-bottom:3px}
+#tonesOut dt{font-family:var(--tech);font-size:10px;letter-spacing:.14em;opacity:.7;margin-bottom:3px}
 #tonesOut div{display:flex;justify-content:space-between;padding:1px 0}#tonesOut b{color:var(--amber);font-weight:500}
 #spec{height:70px}
 #note{min-height:0}
 
 .q{width:100%;margin:0 0 10px;padding:9px 12px;border-radius:5px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.4);color:inherit;font:inherit;font-size:13px}
 .q:focus{outline:2px solid var(--amber);outline-offset:1px}
-.top small{max-width:300px;line-height:1.6;letter-spacing:.18em;font-size:8px;text-transform:uppercase}
+.top small{max-width:300px;line-height:1.6;letter-spacing:.18em;font-size:10px;text-transform:uppercase}
 #monadT{cursor:pointer}
 .top .mark,.top .pill{white-space:nowrap}
 .top .pill{padding:9px 11px}
 .top{gap:10px}
-.top small{max-width:240px;font-size:7.5px}
+.top small{max-width:240px;font-size:10px}
 @media (max-width:1500px){.top small{display:none}}
 
 /* ---------- round 9: chunky hardware, stones, pads, the big Monad ---------- */
@@ -358,13 +358,13 @@ body.idle .hud{transition:opacity 2.5s}
 #lcd.flash{animation:lcd .6s}
 @keyframes lcd{from{color:#fff;text-shadow:0 0 16px #fff}}
 #live{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-height:26px;font-size:11px}
-#live b{font-family:var(--tech);font-size:8.5px;letter-spacing:.14em;opacity:.65;font-weight:400;margin-right:4px}
+#live b{font-family:var(--tech);font-size:10px;letter-spacing:.14em;opacity:.65;font-weight:400;margin-right:4px}
 .lv{padding:4px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.5);font-size:11px;backdrop-filter:blur(8px)}
 .lv::after{content:"  ×";opacity:.6}.lv:hover{border-color:#fff}
 .pill,.vb,.chip,.seg button{font-size:10px;border-radius:7px;border:1px solid #000;background:linear-gradient(180deg,#36383e,#191a1e);color:#ebe8e1;backdrop-filter:none;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 #000,0 7px 14px rgba(0,0,0,.45);transition:transform .05s,box-shadow .05s,filter .15s}
 .pill{padding:11px 14px;min-height:38px}.top .pill{padding:10px 12px}
-.vb{padding:11px 13px;font-size:9.5px}
+.vb{padding:11px 13px;font-size:10px}
 .pill:hover,.vb:hover,.chip:hover,.pad:hover,.stone:hover,.seg button:hover{filter:brightness(1.3);border-color:#000}
 .pill:active,.vb:active,.chip:active,.pad:active,.stone:active,.st:active,.seg button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 #000}
 .pill.on,.vb.on,.seg button.on{background:linear-gradient(180deg,#ff8494,#b8183a);color:#fff6f6;text-shadow:0 1px 2px rgba(60,0,10,.7);border-color:#000;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 0 #5a3206,0 0 22px rgba(235,52,78,.45)}
@@ -372,7 +372,7 @@ body.idle .hud{transition:opacity 2.5s}
 #bSilence{background:linear-gradient(180deg,#541519,#260a0c);color:#ffb4b4;border-color:#000}
 #bSilence.on{background:linear-gradient(180deg,#ff6e6e,#c81e1e);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #5a0a0a,0 0 24px rgba(255,60,60,.6)}
 #stones{grid-column:1/-1;display:grid;grid-template-columns:repeat(10,1fr);gap:8px}
-.stone{position:relative;height:46px;border-radius:8px;border:1px solid #000;background:linear-gradient(180deg,#2e3035,#141518);color:#ebe8e1;font-family:var(--tech);font-size:9px;letter-spacing:.08em;
+.stone{position:relative;height:46px;border-radius:8px;border:1px solid #000;background:linear-gradient(180deg,#2e3035,#141518);color:#ebe8e1;font-family:var(--tech);font-size:10px;letter-spacing:.08em;
   display:flex;align-items:center;gap:9px;padding:0 10px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 0 #000,0 8px 16px rgba(0,0,0,.5);transition:transform .05s,box-shadow .05s,filter .15s}
 .stone i{flex:none;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 40%,#000 125%);opacity:.5;box-shadow:0 0 0 1px #000}
 .stone span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -384,9 +384,9 @@ body.idle .hud{transition:opacity 2.5s}
 #bTone{margin-top:8px;min-height:30px;padding:6px}
 #pads{padding:12px 14px;flex:1;min-height:0;overflow:auto}
 #pads h3{font-family:var(--serif);font-style:italic;font-weight:600;font-size:22px;color:var(--env)}
-#pads .vh{font-size:11px;opacity:.65;margin:2px 0 8px;line-height:1.4}
+#pads .vh{font-size:11px;opacity:1;margin:2px 0 8px;line-height:1.4}
 .padg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.pad{position:relative;height:42px;border-radius:6px;border:1px solid #000;background:linear-gradient(180deg,#303238,#17181b);color:#dcd9d2;font-size:9.5px;line-height:1.12;padding:2px 4px;overflow:hidden;
+.pad{position:relative;height:42px;border-radius:6px;border:1px solid #000;background:linear-gradient(180deg,#303238,#17181b);color:#dcd9d2;font-size:10px;line-height:1.12;padding:2px 4px;overflow:hidden;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 3px 0 #000;transition:transform .05s,box-shadow .05s,filter .15s}
 .pad::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--lv,0)*100%);background:var(--env)}
 .pad.on{background:linear-gradient(180deg,color-mix(in srgb,var(--env) 72%,#fff),color-mix(in srgb,var(--env) 58%,#000));color:#0a0a0a;font-weight:600;
@@ -394,16 +394,16 @@ body.idle .hud{transition:opacity 2.5s}
 .pad.on::after{background:rgba(0,0,0,.75)}
 .deck{grid-template-columns:auto auto 1fr auto;gap:16px;align-items:center}
 .knobwrap{display:flex;flex-direction:column;gap:6px}
-.ktabs{display:flex;gap:6px;padding-left:14px}.ktabs .pill{padding:5px 12px;min-height:26px;font-size:9px}
+.ktabs{display:flex;gap:6px;padding-left:14px}.ktabs .pill{padding:5px 12px;min-height:26px;font-size:10px}
 .knobs{display:grid;grid-template-columns:repeat(6,58px);gap:8px 6px;padding:6px 14px;min-height:150px;align-content:center}
 #knobs[data-b=s] .knob[data-b=v],#knobs[data-b=v] .knob[data-b=s]{display:none}
 #monad{width:124px;height:124px;border-radius:50%;flex:none;position:relative;border:1px solid #000;color:#fff;
   background:radial-gradient(circle,#0b0b0d 0 57%,transparent 58%),conic-gradient(from 30deg,#2e3035,#9a9ea6,#2a2c30,#7b7f87,#303236,#a5a9b1,#2e3035);
   box-shadow:0 5px 0 #000,0 14px 26px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,255,255,.4);display:grid;place-content:center;text-align:center;gap:1px;transition:transform .06s,box-shadow .06s}
 #monad.down{transform:translateY(4px);box-shadow:0 1px 0 #000,0 4px 10px rgba(0,0,0,.7)}
-#monad span{font-family:var(--tech);font-size:8.5px;letter-spacing:.14em;color:var(--amber)}
+#monad span{font-family:var(--tech);font-size:10px;letter-spacing:.14em;color:var(--amber)}
 #monad b{font-family:var(--body);font-weight:600;font-size:30px;line-height:1;text-shadow:0 0 14px var(--amber)}
-#monad i{font-style:normal;font-family:var(--tech);font-size:8px;letter-spacing:.3em;opacity:.7}
+#monad i{font-style:normal;font-family:var(--tech);font-size:10px;letter-spacing:.3em;opacity:.7}
 #monad::after{content:"";position:absolute;inset:15px;border-radius:50%;border:1px solid rgba(242,69,92,.55);pointer-events:none}
 #monad:hover{filter:brightness(1.2)}
 #keys{height:120px}
@@ -412,15 +412,15 @@ body.idle .hud{transition:opacity 2.5s}
 .st{border:1px solid #000;background:linear-gradient(180deg,#27282c,#141518);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 0 #000;margin-bottom:3px;border-radius:6px;transition:transform .05s,filter .15s}
 .st:hover{filter:brightness(1.25);background:linear-gradient(180deg,#27282c,#141518)}
 .st.on{background:linear-gradient(180deg,#3d2e14,#1c1408);box-shadow:inset 0 0 0 1px var(--amber),0 2px 0 #000}
-.chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}.chip{padding:6px 9px;font-size:8.5px;font-family:var(--tech);letter-spacing:.06em}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}.chip{padding:6px 9px;font-size:10px;font-family:var(--tech);letter-spacing:.06em}
 .drawer{bottom:272px;max-height:calc(100vh - 350px);min-height:240px}
 .hint{display:none}
 #shellL{align-self:stretch;min-height:0;display:flex}
 #states{max-height:100%;overflow:auto;width:100%;gap:0;align-self:flex-start}
 .st{padding:4px 8px;margin-bottom:2px;min-height:0}.st em{display:none}.st b{font-size:19px}
 #proof{padding:10px 14px 10px;flex:none}
-#proof h2{font-size:18px;display:inline-block;margin-right:8px}#proof .tag{margin:0;vertical-align:3px;font-size:8px;padding:2px 7px}
-.read{margin-top:4px}.read dd{font-size:18px}.read dt{font-size:8px}
+#proof h2{font-size:18px;display:inline-block;margin-right:8px}#proof .tag{margin:0;vertical-align:3px;font-size:10px;padding:2px 7px}
+.read{margin-top:4px}.read dd{font-size:18px}.read dt{font-size:10px}
 #spec{height:36px;margin:6px 0}.seg{margin-bottom:0}.seg button{padding:7px 2px}
 /* the test-tone download stays visible on every screen: a clean WAV of only the tones, to check in any analyser */
 #proof>p{display:none}
@@ -444,7 +444,7 @@ body.idle .hud{transition:opacity 2.5s}
   .grain{display:none}
   .top{flex-wrap:wrap;gap:6px;align-items:center;flex:none}
   .top .mark{font-size:22px}
-  #lcd{order:9;flex:1 1 100%;height:30px;font-size:9px}
+  #lcd{order:9;flex:1 1 100%;height:30px;font-size:10px}
   .top .pill{display:none;flex:1 1 30%;min-height:46px;white-space:normal}
   #bSilence{display:block!important;flex:0 0 auto;margin-left:auto;min-height:36px}
   .hud[data-tab=more] .top .pill{display:block}
@@ -470,10 +470,10 @@ body.idle .hud{transition:opacity 2.5s}
   .vb{min-height:44px;padding:12px}.chip{min-height:36px}
   #mix label{grid-template-columns:110px 1fr 34px}#mix button{height:34px}
   #tabs{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:35;background:#0b0b0d;border-top:1px solid #000;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
-  #tabs button{min-height:48px;font-family:var(--tech);font-size:8.5px;letter-spacing:.05em;border-radius:7px;border:1px solid #000;background:linear-gradient(180deg,#36383e,#191a1e);color:#ebe8e1;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+  #tabs button{min-height:48px;font-family:var(--tech);font-size:10px;letter-spacing:.05em;border-radius:7px;border:1px solid #000;background:linear-gradient(180deg,#36383e,#191a1e);color:#ebe8e1;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
   #tabs button.on{background:linear-gradient(180deg,#ff8494,#b8183a);color:#fff6f6;text-shadow:0 1px 2px rgba(60,0,10,.7)}
   #gate:not(.gone)~#tabs{display:none}
-  .gate-in .mark{font-size:26px}.gate-in p{font-size:8.5px;max-width:30ch}
+  .gate-in .mark{font-size:26px}.gate-in p{font-size:10px;max-width:30ch}
   .gate-foot{font-size:10px;padding:0 14px;bottom:44px}#enter{bottom:14px;right:14px}
 }
 
@@ -506,17 +506,17 @@ body.idle .hud{transition:opacity 2.5s}
   .stone:nth-child(3n),.pad:nth-child(4n+1),.rside .pill:nth-child(3n){animation-duration:15s;animation-delay:-9s}
 }
 #volBox{display:flex;align-items:center;gap:8px;padding:0 12px;height:38px;border-radius:7px;border:1px solid rgba(255,255,255,.34);background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.03));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 14px rgba(0,0,0,.5);backdrop-filter:blur(7px)}
-#volBox span{font-family:var(--tech);font-size:9.5px;letter-spacing:.14em}
+#volBox span{font-family:var(--tech);font-size:10px;letter-spacing:.14em}
 #vol{width:120px;height:22px;accent-color:var(--amber)}
-#stones{grid-template-columns:repeat(17,1fr);gap:5px}.stone{padding:0 7px;gap:6px;font-size:8.5px}
-.rside{grid-template-columns:repeat(3,1fr);width:330px}.rside .pill{padding:8px 4px;font-size:9px;min-height:34px}
+#stones{grid-template-columns:repeat(17,1fr);gap:5px}.stone{padding:0 7px;gap:6px;font-size:10px}
+.rside{grid-template-columns:repeat(3,1fr);width:330px}.rside .pill{padding:8px 4px;font-size:10px;min-height:34px}
 #bHide{grid-column:auto}
 #row2{grid-column:1/-1;display:flex;gap:12px;align-items:center;min-height:36px}
 #row2 #live{flex:1;min-width:0}
 .acts{display:flex;gap:6px;flex:none}
 /* the strip of what is sounding gets a line of its own, so it never collapses into a tall column and steals height from the panels */
 #row2{flex-direction:column;align-items:stretch;gap:6px}#row2 #live{flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#row2 #live::-webkit-scrollbar{display:none}#row2 .lv,#row2 #live b{flex:none;white-space:nowrap}.acts{flex-wrap:wrap}
-@media (min-width:1001px){#pads{overflow-y:auto!important;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}}.acts .pill{padding:7px 10px;min-height:32px;font-size:9px;white-space:nowrap}
+@media (min-width:1001px){#pads{overflow-y:auto!important;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}}.acts .pill{padding:7px 10px;min-height:32px;font-size:10px;white-space:nowrap}
 .acts .pill::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-2px;background-position:center;background-size:contain;background-repeat:no-repeat}
 #bHide::before{display:none}
 .rside{grid-template-columns:repeat(3,1fr)}
@@ -524,10 +524,10 @@ body.idle .hud{transition:opacity 2.5s}
   background:radial-gradient(circle,rgba(0,0,0,.86),rgba(0,0,0,.7) 70%,transparent)}
 #rBig{font-family:var(--serif);font-style:italic;font-weight:600;font-size:clamp(17px,2.3vh,26px);line-height:1.15;white-space:pre-line;color:#fff}
 #rHint{font-size:11px;line-height:1.35;opacity:.85}#rCnt{font-family:var(--tech);font-size:10px;color:var(--amber);letter-spacing:.1em}
-#rStop{justify-self:center;min-height:28px;padding:5px 14px;font-size:9px}
+#rStop{justify-self:center;min-height:28px;padding:5px 14px;font-size:10px}
 #dial.dimmed text{opacity:.0}
 .hb{border-radius:7px;padding:8px 6px;min-height:52px;display:grid;gap:1px;place-content:center;text-align:center}
-.hb b{font-family:var(--body);font-weight:600;font-size:17px;line-height:1;font-variant-numeric:tabular-nums}.hb span{font-family:var(--tech);font-size:8px;letter-spacing:.08em;opacity:.85}
+.hb b{font-family:var(--body);font-weight:600;font-size:17px;line-height:1;font-variant-numeric:tabular-nums}.hb span{font-family:var(--tech);font-size:10px;letter-spacing:.08em;opacity:.85}
 .hgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}
 .drawer .note{font-size:13px;line-height:1.5;padding:10px 12px;border:1px solid rgba(255,255,255,.14);border-radius:6px;margin:8px 0;max-width:66ch}
 .prow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.1)}
@@ -552,8 +552,8 @@ body.idle .hud{transition:opacity 2.5s}
 }
 
 /* round 12: the rest of v1, in the same glass */
-.stone{padding:0 6px;gap:5px;font-size:8px}.stone i{width:15px;height:15px}
-.rside{grid-template-columns:repeat(4,1fr);width:350px}.rside .pill{font-size:8.5px;padding:8px 2px}
+.stone{padding:0 6px;gap:5px;font-size:10px}.stone i{width:15px;height:15px}
+.rside{grid-template-columns:repeat(4,1fr);width:350px}.rside .pill{font-size:10px;padding:8px 2px}
 .slot{min-width:34px;font-family:var(--serif)!important;font-style:italic;font-size:15px!important;padding:4px 8px!important}.slot::before{display:none!important}
 .ktabs .mini{flex:none}
 .mrow{display:grid;grid-template-columns:70px 1fr 90px;gap:12px;align-items:center;padding:9px 0}
@@ -582,7 +582,7 @@ body.idle .hud{transition:opacity 2.5s}
 #bFilm.nudge,#tabs button.nudge{animation:hintglow 1.6s ease-in-out infinite!important;color:#fff}
 #bFilmPrev{padding:7px 10px!important;font-size:15px!important}#bFilmPrev::before{display:none!important}
 #bBlank{--glow:#9fd8ff;font-weight:700;letter-spacing:.16em}
-@media (max-width:1000px){#bBlank{display:block!important;flex:0 0 auto;min-height:36px}.top .mark{font-size:19px}.top .pill{padding:8px 9px;font-size:9px}}
+@media (max-width:1000px){#bBlank{display:block!important;flex:0 0 auto;min-height:36px}.top .mark{font-size:19px}.top .pill{padding:8px 9px;font-size:10px}}
 /* ---------- THE GOTHIC FONT SET (approved by the owner 2026-11-25; delete this block to go back to the old faces) ----------
    Names and titles in blackletter, buttons and text in a gothic book hand, numbers left technical so the readouts stay an instrument. */
 @font-face{font-family:"BDNum";src:url(https://fonts.gstatic.com/s/michroma/v21/PN_zRfy9qWD8fEagAPg9pTn5_PDb.woff2) format("woff2");unicode-range:U+30-39,U+2E,U+2C,U+25,U+2B,U+3A,U+D7;font-display:swap}
@@ -606,7 +606,7 @@ body{font-size-adjust:.53}
 /* short screens: the right column scrolls as one, so the Proof panel and the stone pads are always reachable */
 @media (min-width:1001px) and (max-height:820px){#shellR{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}#shellR>#proof{flex:none}#shellR>#pads{flex:none;min-height:150px;overflow:visible!important}#states{overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}#states .st{flex:none;min-height:27px}}
 /* narrow computer windows: the menu block slims down so it stays on screen */
-@media (min-width:1001px) and (max-width:1300px){.rside{width:240px!important;grid-template-columns:repeat(3,1fr)!important}.rside .pill{font-size:8px!important;padding:8px 2px!important}.deck{gap:10px!important}.knobs{transform-origin:left top}}
+@media (min-width:1001px) and (max-width:1300px){.rside{width:240px!important;grid-template-columns:repeat(3,1fr)!important}.rside .pill{font-size:10px!important;padding:8px 2px!important}.deck{gap:10px!important}.knobs{transform-origin:left top}}
 
 /* the dial's engine-turning: two rosettes turning against each other, an oil-film rim, a ripple on the beat */
 #dRoseA,#dRoseB,#dRoseC,#dRoseD,#dFilmIn,#dFilmOut,#dPulse{transform-box:view-box;transform-origin:50% 50%}
@@ -661,7 +661,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bor
 @media (max-width:1000px),(pointer:coarse){.drawer{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:104px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}
 
 /* the keys-mode button: plain lettering at the size of the voice button beside it */
-#keysBar .kmode{font-size:9px;letter-spacing:.14em;padding:5px 12px;min-height:26px;min-width:88px}
+#keysBar .kmode{font-size:10px;letter-spacing:.14em;padding:5px 12px;min-height:26px;min-width:88px}
 @media (max-width:1000px),(pointer:coarse){#keysBar .kmode{font-size:11px;min-height:44px;min-width:96px}}
 
 /* the Monad as an instrument part: an engraved ring that turns slowly, a glass dome over the face, and a glow
@@ -708,7 +708,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bor
 .grpSlots{grid-column:1/-1;display:flex;gap:8px}.grpSlots .pill{flex:1;min-height:44px;font-size:13px}
 .rside.emptied{display:none!important}
 /* the stones on two rows, so every name can be read */
-@media (min-width:1001px){#stones{grid-template-columns:repeat(9,1fr)!important;gap:6px}.stone{height:36px;font-size:9px}}
+@media (min-width:1001px){#stones{grid-template-columns:repeat(9,1fr)!important;gap:6px}.stone{height:36px;font-size:10px}}
 
 /* the Monad, larger and set higher, as an ornate instrument part: a fine silver bezel, a beaded ring, the seven planets
    engraved and turning slowly against the ticks, and the cymatics shown inside its glass (the numbers step aside) */
@@ -726,7 +726,7 @@ body.cymIn #monad>span,body.cymIn #monad>b,body.cymIn #monad>i{opacity:0}
 #cym2{position:fixed;pointer-events:none;border-radius:50%}#cym2.big{z-index:5}
 @media (min-width:1001px) and (pointer:fine){
   #monad{width:200px;height:200px;align-self:start;margin-top:-6px;box-shadow:0 0 0 1px #000,0 0 0 4px #1b1a1f,0 0 0 5px rgba(230,226,236,.35),0 10px 30px rgba(0,0,0,.75),0 0 36px color-mix(in srgb,var(--b,#f2455c) 22%,transparent)}
-  #monad span{font-size:10px}#monad b{font-size:46px}#monad i{font-size:9px}
+  #monad span{font-size:10px}#monad b{font-size:46px}#monad i{font-size:10px}
   #monad::after{inset:24px}}
 /* the plate's controls docked in the panel where a stone's sounds open */
 #cymBar.dock{position:static;transform:none;flex-wrap:wrap;white-space:normal;justify-content:flex-start;max-width:none;margin:0 0 10px;padding:6px;gap:4px;z-index:auto}
@@ -734,7 +734,7 @@ body.cymIn #monad>span,body.cymIn #monad>b,body.cymIn #monad>i{opacity:0}
 body.cymIn .cymGo,body.cymIn #pads .cymH{display:none}
 #pstrip{display:grid;grid-template-columns:auto auto auto minmax(0,1fr) auto 20px;gap:3px;margin:4px 0 5px;font-variant-numeric:tabular-nums}
 #pstrip span{display:flex;flex-direction:column;gap:1px;min-width:0;padding:2px 4px;border-radius:5px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
-#pstrip i{font-style:normal;font-size:6.5px;letter-spacing:.14em;line-height:1.1;text-transform:uppercase;opacity:.6}
+#pstrip i{font-style:normal;font-size:10px;letter-spacing:.06em;line-height:1.1;text-transform:uppercase;opacity:.6}
 #pstrip b{font-weight:500;font-size:10px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 #pstrip .lock{align-items:center}#pstrip .lock b{width:9px;height:9px;border-radius:50%;margin-top:2px;background:#3a2a2e;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
 #pstrip .lock.ok b{background:#5fe08a;box-shadow:0 0 8px #5fe08a,inset 0 1px 1px rgba(255,255,255,.6)}
@@ -1638,9 +1638,9 @@ $('#gate').onclick=()=>{if(A.ctx)return;try{if(navigator.audioSession)navigator.
 window.__bd={S,A,STATES,setState};
 </script>
 <nav id="tabs" aria-label="Sections"><button data-t="play" class="on">play</button><button data-t="states">states</button><button data-t="stones">stones</button><button data-t="mix">mix</button><button data-t="proof">proof</button><button data-t="more">more</button></nav>
-<script src="bank.js?v=1129f"></script>
-<script src="env.js?v=1129f"></script>
-<script src="table.js?v=1129f"></script>
-<script src="luxuria.js?v=1129f"></script>
+<script src="bank.js?v=1129g"></script>
+<script src="env.js?v=1129g"></script>
+<script src="table.js?v=1129g"></script>
+<script src="luxuria.js?v=1129g"></script>
 </body>
 </html>
