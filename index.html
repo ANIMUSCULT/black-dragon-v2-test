@@ -784,6 +784,10 @@ body.peek .knobwrap .ktabs{opacity:.35;transition:opacity .25s ease}
 @media (max-width:1000px){#proofWait{position:static;display:block;margin:4px 0 0;opacity:.6}}
 /* visually hidden, still read aloud and read as text */
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+/* the maker's plate on the entrance (owner, 2026-11-28) */
+.gate-foot{flex-wrap:wrap;gap:6px 24px}
+.gCred{letter-spacing:.06em}.gCred b{font-weight:400;opacity:.7;margin-left:.4em}
+@media (max-width:1000px){.gate-foot{flex-direction:column;align-items:center}}
 </style>
 </head>
 <body>
@@ -811,7 +815,7 @@ body.peek .knobwrap .ktabs{opacity:.35;transition:opacity .25s ease}
   </div>
   <div class="gate-foot">
     <span>Headphones. A dark room. Alone. Use at your own discretion.</span>
-    
+    <span class="gCred">An ANIMUSCULT instrument. <b>Obliterata LLC</b></span>
   </div>
 </div>
 
@@ -1413,7 +1417,8 @@ function wav24(L,R,sr){const n=L.length,b=new DataView(new ArrayBuffer(44+n*6)),
   w(0,'RIFF');b.setUint32(4,36+n*6,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,2,true);b.setUint32(24,sr,true);b.setUint32(28,sr*6,true);b.setUint16(32,6,true);b.setUint16(34,24,true);w(36,'data');b.setUint32(40,n*6,true);
   let o=44;for(let i=0;i<n;i++)for(const ch of [L,R]){const v=Math.round(clamp(ch[i],-1,1)*8388607);b.setUint8(o++,v&255);b.setUint8(o++,(v>>8)&255);b.setUint8(o++,(v>>16)&255)}return new Blob([b],{type:'audio/wav'})}
 function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-const stamp=()=>STATES[S.state].id+'-'+S.beat.toFixed(2)+'hz';
+/* files are named for what made them (owner, 2026-11-28): the state, the beat, the carrier and when, e.g. black-dragon-theta-6Hz-136.1Hz-2026-11-28-2140 */
+const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0'),num=v=>(+(+v).toFixed(2)).toString();return STATES[S.state].name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+num(S.beat)+'Hz-'+num(S.fc)+'Hz-'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())};
 let recL=[],recR=[],recording=false;
 $('#bRec').onclick=()=>{if(!A.rec)return;recording=!recording;A.rec.port.postMessage(recording);$('#bRec').classList.toggle('on',recording);$('#bRec').textContent=recording?'stop and save':'record wav';
   if(recording){recL=[];recR=[]}else setTimeout(()=>{const n=recL.reduce((a,c)=>a+c.length,0),L=new Float32Array(n),R=new Float32Array(n);let o=0;recL.forEach((c,i)=>{L.set(c,o);R.set(recR[i],o);o+=c.length});
@@ -1638,9 +1643,9 @@ $('#gate').onclick=()=>{if(A.ctx)return;try{if(navigator.audioSession)navigator.
 window.__bd={S,A,STATES,setState};
 </script>
 <nav id="tabs" aria-label="Sections"><button data-t="play" class="on">play</button><button data-t="states">states</button><button data-t="stones">stones</button><button data-t="mix">mix</button><button data-t="proof">proof</button><button data-t="more">more</button></nav>
-<script src="bank.js?v=1129h"></script>
-<script src="env.js?v=1129h"></script>
-<script src="table.js?v=1129h"></script>
-<script src="luxuria.js?v=1129h"></script>
+<script src="bank.js?v=1129i"></script>
+<script src="env.js?v=1129i"></script>
+<script src="table.js?v=1129i"></script>
+<script src="luxuria.js?v=1129i"></script>
 </body>
 </html>

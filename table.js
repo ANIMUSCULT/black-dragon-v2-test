@@ -2131,3 +2131,26 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
   #keysBar #bVoice{flex:1 1 calc(100% - 116px)!important;min-width:0!important;max-width:none!important}
   #keysBar .kmode,#keysBar .kbSound{flex:1 1 calc(50% - 3px)!important;min-width:0!important;margin-left:0!important}
   #keys{height:122px!important}}`;document.head.appendChild(css)}
+
+/* ================= THE TIMER (owner, 2026-11-28) =================
+   A session length on the main row: off, 10, 20, 30 or 60 minutes. Choosing one brings the sound up slowly from silence
+   over 40 s; in the last 90 s it sinks away, and at the end the board is paused (press pause or space to carry on).
+   Pressing again steps to the next length; past 60 it turns off and the sound comes back to full at once.
+   Its own gain sits after the volume, so the volume knob, pause and recordings work as before. */
+{const OPT=[0,10,20,30,60],FIN=40,FOUT=90;let k=0,end=0,iv=null;
+  const b=document.createElement('button');b.className='pill';b.id='bTimer';b.title='A session length: the sound rises slowly, then sinks away and pauses at the end';
+  const acts=document.querySelector('.acts'),hide=document.getElementById('bHide');if(acts){hide?acts.insertBefore(b,hide):acts.appendChild(b)}
+  const node=()=>{if(!A.ctx)return null;if(A.tmr)return A.tmr;const g=A.ctx.createGain();try{A.vol.disconnect(A.ctx.destination)}catch(_){}A.vol.connect(g).connect(A.ctx.destination);A.tmr=g;return g};
+  const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+  const label=()=>{if(!OPT[k]){b.textContent='timer';b.classList.remove('on');return}b.classList.add('on');b.innerHTML='timer · <b>'+mmss((end-performance.now())/1000)+'</b>'};
+  const stop=(full)=>{clearInterval(iv);iv=null;k=0;const g=A.tmr;if(g&&full){const t=A.ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(1,t,.4)}label()};
+  const start=(mins,fromOff)=>{const g=node();if(!g)return;const t=A.ctx.currentTime,len=mins*60;g.gain.cancelScheduledValues(t);
+    if(fromOff){g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+1.2);g.gain.linearRampToValueAtTime(1,t+1.2+FIN)}else{g.gain.setTargetAtTime(1,t,.4)}
+    g.gain.setValueAtTime(1,t+len-FOUT);g.gain.linearRampToValueAtTime(0,t+len);
+    end=performance.now()+len*1000;clearInterval(iv);iv=setInterval(()=>{const left=(end-performance.now())/1000;if(left<=0){clearInterval(iv);iv=null;k=0;label();if(typeof silenced!=='undefined'&&!silenced)silence(true);const g2=A.tmr;if(g2){const t2=A.ctx.currentTime;g2.gain.cancelScheduledValues(t2);g2.gain.setValueAtTime(0,t2);g2.gain.linearRampToValueAtTime(1,t2+3)}say('timer · the session is done. press pause or space to carry on');return}label()},500);
+    label();say('timer · '+mins+' minutes. the sound rises slowly and sinks away at the end')};
+  b.onclick=e=>{e.stopPropagation();if(!A.ctx)return;const was=OPT[k];k=(k+1)%OPT.length;if(!OPT[k]){stop(true);say('timer off');return}start(OPT[k],!was)};
+  /* reset and silence put the timer away too */
+  const rr=resetAll;resetAll=function(){if(OPT[k])stop(true);return rr.apply(this,arguments)};
+  {const c=document.createElement('style');c.textContent='#bTimer.on{min-width:112px}#bTimer b{font-family:var(--tech);font-weight:400;font-variant-numeric:tabular-nums;display:inline-block;min-width:3.6em;text-align:left}';document.head.appendChild(c)}
+  label();window.TIMER={get on(){return !!OPT[k]},left:()=>OPT[k]?(end-performance.now())/1000:0}}
