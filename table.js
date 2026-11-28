@@ -2122,3 +2122,12 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
   #kmap .kmNow{margin:12px 0 0;font:12px var(--body);opacity:.6;text-align:center}
   @media (max-width:640px){#kmap .kmLab{flex-basis:auto;text-align:left;width:100%}#kmap .kmRow{flex-wrap:wrap;gap:6px}#kmap kbd{min-width:26px;height:30px}#kmap .kmCtl .kmLab:first-child{flex:0 0 100%}}`;
   document.head.appendChild(css)}}
+
+/* the keys bar on narrow phones (owner, 2026-11-28): it ran off the right edge, so 'one note' and 'soundbar' sat out of reach.
+   Under 560 px it takes two rows: the voice and its arrows, then the chord mode and the soundbar side by side; the keys give up
+   the 50 px it takes (still 60 px a row to touch), so they stay clear of the tab bar. */
+{const css=document.createElement('style');css.textContent=`@media (max-width:560px){
+  #keysBar{flex-wrap:wrap;row-gap:6px}
+  #keysBar #bVoice{flex:1 1 calc(100% - 116px)!important;min-width:0!important;max-width:none!important}
+  #keysBar .kmode,#keysBar .kbSound{flex:1 1 calc(50% - 3px)!important;min-width:0!important;margin-left:0!important}
+  #keys{height:122px!important}}`;document.head.appendChild(css)}
