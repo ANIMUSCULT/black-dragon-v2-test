@@ -921,6 +921,9 @@ body.peek .knobwrap .ktabs{opacity:.35;transition:opacity .25s ease}
 const MOBILE=matchMedia('(max-width:1000px),(pointer:coarse)').matches;
 /* iPhone and iPad (iPadOS reports a Mac with touch): Safari gets a slightly larger audio buffer so short spikes do not crackle (2026-11-28) */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* hidden test switches for finding what loads a phone (2026-11-29): ?test=novideo (the film is not fed to the visualizer),
+   ?test=novis (the visualizer is not drawn), ?test=nocard (no Fornax card at the door). Normal visits never set one. */
+const TEST=(location.search.match(/[?&]test=(\w+)/)||[])[1]||'';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 
@@ -1566,7 +1569,7 @@ for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.
    the serpent's first frame, so the glass never opens on black */
 let vW=16,vH=9,vLive=false;
 {const po=new Image();po.onload=()=>{if(vLive)return;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,vTex);try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,po);vW=po.width;vH=po.height}catch(_){}gl.activeTexture(gl.TEXTURE0)};po.src='media/posters/gate-serpent.jpg'}
-function vidTex(){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,vTex);if(vEl.readyState>=2&&vEl.videoWidth){try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,vEl);vW=vEl.videoWidth;vH=vEl.videoHeight;vLive=true}catch(_){}}
+function vidTex(){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,vTex);if(TEST==='novideo'&&!vEl.paused)vEl.pause();if(TEST!=='novideo'&&vEl.readyState>=2&&vEl.videoWidth){try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,vEl);vW=vEl.videoWidth;vH=vEl.videoHeight;vLive=true}catch(_){}}
   gl.uniform1i(U.vd,1);gl.uniform2f(U.vr,vW,vH);gl.activeTexture(gl.TEXTURE0)}
 const ptr={x:0,y:0,a:0};addEventListener('pointermove',e=>{const k=Math.min(innerWidth,innerHeight);ptr.x=(e.clientX*2-innerWidth)/k;ptr.y=-(e.clientY*2-innerHeight)/k;ptr.a=1});
 const td=new Uint8Array(256);let lvl=0,vt=0,lastT=0;
@@ -1579,7 +1582,7 @@ function frame(ms){
     if(S.breath){const ph=((A.ctx.currentTime-A.breathT0)*.1)%1;breath=.5-.5*Math.cos(ph*2*Math.PI);$('#breathRing').setAttribute('r',70+breath*62);$('#breathRing').setAttribute('opacity',.35+breath*.5)}
     else $('#breathRing').setAttribute('opacity',0);
     envTick();proof()}
-  pluck*=.94;vt+=window.FREEZE?0:dt*(.08+S.speed*2.3);descentTick(ms);
+  pluck*=.94;vt+=window.FREEZE?0:dt*(.08+S.speed*2.3);descentTick(ms);if(TEST==='novis'){requestAnimationFrame(frame);return}
   gl.useProgram(pr);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo[cur].f);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,fbo[1-cur].t);gl.uniform1i(U.pv,0);gl.uniform1f(U.fb,S.trails);
   gl.uniform2f(U.r,cv.width,cv.height);gl.uniform1f(U.t,vt);gl.uniform1f(U.lvl,lvl);gl.uniform1f(U.br,breath);gl.uniform1f(U.md,window.VMODE!=null?window.VMODE:s.vis);
   gl.uniform1f(U.inten,.45+S.veil*1.1);gl.uniform1f(U.vis,S.rot!=null?S.rot:S.vision);/* the rotate dial drives the picture; effect drives the transmute machine */gl.uniform1f(U.mir,S.mirrors+(window.REVV||0)*.35);gl.uniform1f(U.tws,S.twist+(window.REVV||0)*.9);gl.uniform1f(U.wrp,S.warp);gl.uniform1f(U.hue,S.hue);vidTex();gl.uniform1f(U.spd,1);gl.uniform1f(U.pk,pluck);ptr.a*=.975;gl.uniform2f(U.m,ptr.x,ptr.y);gl.uniform1f(U.ma,ptr.a);
@@ -1662,9 +1665,9 @@ $('#gate').onclick=()=>{if(A.ctx)return;try{if(navigator.audioSession)navigator.
 window.__bd={S,A,STATES,setState};
 </script>
 <nav id="tabs" aria-label="Sections"><button data-a="rituals" title="Rituals: guided sessions">rituals</button><button data-t="states">states</button><button data-t="stones">stones</button><button data-t="mix">mix</button><button data-a="dice" title="Throw the vision dials and the picture behind them">dice</button><button data-t="more">more</button></nav>
-<script src="bank.js?v=1129v"></script>
-<script src="env.js?v=1129v"></script>
-<script src="table.js?v=1129v"></script>
-<script src="luxuria.js?v=1129v"></script>
+<script src="bank.js?v=1129w"></script>
+<script src="env.js?v=1129w"></script>
+<script src="table.js?v=1129w"></script>
+<script src="luxuria.js?v=1129w"></script>
 </body>
 </html>

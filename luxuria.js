@@ -223,7 +223,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   card.addEventListener('click',e=>{if(e.target===card&&!card.classList.contains('charging'))close()});
   card.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target===inp)doForge();else if(e.key==='Escape')close()});
   card.addEventListener('keyup',e=>e.stopPropagation());
-  const show=()=>{if(location.hash.startsWith('#b='))return;paintGrid();inp.value='';unforge();card.hidden=false;exI=Math.random()*EX.length|0;cycle();if(!MOBILE)setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(_){}},400)};
+  const show=()=>{if(location.hash.startsWith('#b=')||TEST==='nocard')return;paintGrid();inp.value='';unforge();card.hidden=false;exI=Math.random()*EX.length|0;cycle();if(!MOBILE)setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(_){}},400)};
   const w=setInterval(()=>{if(!A.ctx||A.ctx.state!=='running')return;clearInterval(w);setTimeout(show,1400)},300);
   window.FORNAXCARD={show,close};
   const css=document.createElement('style');css.textContent=`
