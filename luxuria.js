@@ -33,7 +33,7 @@ const BC={P0:10,P:10,cyc:[],subs:new Set(),iv:null,raf:0,body:null,bodyG:null,
     /* the ring on the dial reads its phase from breathT0, so the clock keeps that in step with the true breath */
     const loop=()=>{if(!this.iv)return;if(S.breath)A.breathT0=A.ctx.currentTime-Math.acos(1-2*this.now())/(2*Math.PI)*10;this.raf=requestAnimationFrame(loop)};loop();applyAll()},
   stop(){if(!this.iv)return;clearInterval(this.iv);this.iv=null;cancelAnimationFrame(this.raf);const t=A.ctx.currentTime,o=this.body.offset;
-    o.cancelScheduledValues(t);o.setTargetAtTime(-1,t,.4);this.cyc=[];applyAll()},
+    holdP(o,t);o.setTargetAtTime(-1,t,.4);this.cyc=[];applyAll()},
   join(f){this.subs.add(f);this.start()},
   leave(f){this.subs.delete(f);if(!this.subs.size)this.stop()}};
 {const a0=applyAll;applyAll=function(){a0.apply(this,arguments);if(!A.ctx||!BC.bodyG)return;const run=BC.on();
@@ -113,7 +113,7 @@ function aeStart(){
 const AE_LVL=.36;   /* measured: the whole tide at its height sits near the level of a few held keys, under the compressor's threshold */
 const PULSE=curve(x=>Math.pow(Math.sin(Math.PI*x),1.6));
 function aeStop(done){
-  const R=AE.run;if(!R)return;AE.run=null;clearInterval(R.tick);const ctx=A.ctx,t=ctx.currentTime;R.out.gain.cancelScheduledValues(t);R.out.gain.setTargetAtTime(0,t,done?.3:.8);
+  const R=AE.run;if(!R)return;AE.run=null;clearInterval(R.tick);const ctx=A.ctx,t=ctx.currentTime;holdP(R.out.gain,t);R.out.gain.setTargetAtTime(0,t,done?.3:.8);
   setTimeout(()=>{R.src.forEach(o=>{try{o.stop()}catch(_){}});try{R.out.disconnect();R.sh.disconnect()}catch(_){}},done?1600:4200);
   BC.P=BC.P0;BC.leave(R.hold);if(R.lock&&Math.abs(S.beat-R.beat0)>=.01){S.beat=R.beat0;paintDial();applyBeat()}
   if(R.gaveRing&&S.breath){S.breath=false;$('#bBreath').classList.remove('on');applyAll()}

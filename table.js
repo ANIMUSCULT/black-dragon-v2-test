@@ -300,7 +300,7 @@ function setTun(i){tun=clamp(i|0,0,TUN.length-1);const v=$('#vox');if(v&&v._sync
 const DEF={...S,layers:{}};
 function resetAll(){
   stopRun(true);revStop();if(possess)$('#bPossess').click();if(desc)stopDescent();if(silenced)silence(false);
-  if(A.ctx){const t=A.ctx.currentTime;Object.keys(held).forEach(k=>{const h=held[k];h.g.gain.cancelScheduledValues(t);h.g.gain.setTargetAtTime(0,t,.05);h.os.forEach(o=>{try{o.stop(t+.4)}catch(_){}});delete held[k]});$$('.key.on').forEach(k=>k.classList.remove('on'))}
+  if(A.ctx){const t=A.ctx.currentTime;Object.keys(held).forEach(k=>{const h=held[k];holdP(h.g.gain,t);h.g.gain.setTargetAtTime(0,t,.05);h.os.forEach(o=>{try{o.stop(t+.4)}catch(_){}});delete held[k]});$$('.key.on').forEach(k=>k.classList.remove('on'))}
   if(ENV)setEnv(null);clearLayers();const vol=S.vol;Object.assign(S,DEF,{layers:{},vol});window.VMODE=null;FORGED=null;$('#seal').setAttribute('points','');$('#sealDot').setAttribute('opacity',0);
   setState(STATES.findIndex(x=>x.id==='hypnagogia'));tun=DEFTUN;kOct=0;kVel=1;if(window.CHORDS){CHORDS.mode=0;CHORDS.set('bass',false);CHORDS.set('spread',0);CHORDS.set('strum',0)}setVoice(window.DEFVOICE||0);$$('.tn').forEach((x,i)=>x.classList.toggle('on',!i));paintKnobs();applyAll();
   $('#bBreath').classList.toggle('on',S.breath);$('#bTide').classList.toggle('on',S.tide);$('#bPresets').textContent='presets';paintHeal();DR.forEach(d=>$('#'+d).hidden=true);say('reset · the board is back to its starting places')}
@@ -791,7 +791,7 @@ const PH={};
     src.connect(bq(ctx,'highpass',3550,.7)).connect(bq(ctx,'highpass',3550,.7)).connect(bq(ctx,'highpass',3550,.7)).connect(bq(ctx,'lowpass',5800,.6)).connect(gn(ctx,.55)).connect(out);
     out.connect(A.out);const LV=.4,H=20;out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(LV,t+2.5);out.gain.setValueAtTime(LV,t+H);out.gain.linearRampToValueAtTime(0,t+H+1.2);
     const trim=A.limTrim.gain,keep=trim.value;trim.setTargetAtTime(0,t,.6);
-    const p={src:[src],out,timers:[],end:()=>{trim.cancelScheduledValues(A.ctx.currentTime);trim.setTargetAtTime(keep,A.ctx.currentTime,1.2)}};PH.zwicker=p;
+    const p={src:[src],out,timers:[],end:()=>{holdP(trim,A.ctx.currentTime);trim.setTargetAtTime(keep,A.ctx.currentTime,1.2)}};PH.zwicker=p;
     let n=H;p.iv=setInterval(()=>{n--;if(n>0)st('zwicker','noise · '+n);else if(n>-12)st('zwicker','silence · listen');else fadeStop('zwicker',.2)},1000);st('zwicker','noise · '+H)};
   /* the endless descent: nine voices an octave apart, each weighted by a bell curve around 220 Hz, gliding down one octave every 40 s */
   const shepard=()=>{const ctx=A.ctx,out=gn(ctx,0),N=9,F0=27.5,src=[],V=[];out.connect(MB('riteBus'));
@@ -2053,7 +2053,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
   document.addEventListener('pointermove',e=>{if(!drag)return;const c=A.ctx,t=c.currentTime,dx=e.clientX-drag.x,dy=e.clientY-drag.y,sp=Math.hypot(dx,dy);drag.x=e.clientX;drag.y=e.clientY;
     const up=1-e.clientY/innerHeight,base=drag.r==='dragon'?150+up*700:drag.r==='blood'?180+up*900:300+up*500;drag.f.frequency.setTargetAtTime(base,t,.05);if(drag.f2)drag.f2.frequency.setTargetAtTime(base*2,t,.05);
     drag.g.gain.setTargetAtTime(Math.min(drag.r==='dragon'?.2:.14,sp*.004),t,.05);drag.g.gain.setTargetAtTime(0,t+.12,.25)},true);
-  const end=()=>{if(!drag)return;const t=A.ctx.currentTime;drag.g.gain.cancelScheduledValues(t);drag.g.gain.setTargetAtTime(0,t,.2);const n=drag.n;setTimeout(()=>{try{n.stop()}catch(_){}},1200);drag=null};
+  const end=()=>{if(!drag)return;const t=A.ctx.currentTime;holdP(drag.g.gain,t);drag.g.gain.setTargetAtTime(0,t,.2);const n=drag.n;setTimeout(()=>{try{n.stop()}catch(_){}},1200);drag=null};
   document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
   /* buttons: a very soft touch of the realm on every press */
   document.addEventListener('click',e=>{const r=realm();if(r&&e.target.closest('button'))TICK[r](A.ctx.currentTime)},true)}
@@ -2154,7 +2154,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
   const node=()=>{if(!A.ctx)return null;if(A.tmr)return A.tmr;const g=A.ctx.createGain();try{A.vol.disconnect(A.ctx.destination)}catch(_){}A.vol.connect(g).connect(A.ctx.destination);A.tmr=g;return g};
   const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
   const label=()=>{if(!OPT[k]){b.textContent='timer';b.classList.remove('on');return}b.classList.add('on');b.innerHTML='timer · <b>'+mmss((end-performance.now())/1000)+'</b>'};
-  const stop=(full)=>{clearInterval(iv);iv=null;k=0;const g=A.tmr;if(g&&full){const t=A.ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(1,t,.4)}label()};
+  const stop=(full)=>{clearInterval(iv);iv=null;k=0;const g=A.tmr;if(g&&full){const t=A.ctx.currentTime;holdP(g.gain,t);g.gain.setTargetAtTime(1,t,.4)}label()};
   const start=(mins,fromOff)=>{const g=node();if(!g)return;const t=A.ctx.currentTime,len=mins*60;g.gain.cancelScheduledValues(t);
     if(fromOff){g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+1.2);g.gain.linearRampToValueAtTime(1,t+1.2+FIN)}else{g.gain.setTargetAtTime(1,t,.4)}
     g.gain.setValueAtTime(1,t+len-FOUT);g.gain.linearRampToValueAtTime(0,t+len);
@@ -2260,7 +2260,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
       const root=S.fc/2;[[1,'triangle',.5,-4],[1,'sine',.5,4],[1.5,'sine',.22,0],[.5,'sine',.35,0]].forEach(([r,w,a,dt])=>{const o=ctx.createOscillator(),g=gn(ctx,a);o.type=w;o.frequency.value=root*r;o.detune.value=dt;o.connect(g).connect(lp);o.start();trip.src.push(o)});
       const lfo=ctx.createOscillator(),lg=gn(ctx,120);lfo.frequency.value=.05;lfo.connect(lg).connect(lp.frequency);lfo.start();trip.src.push(lfo);
       trip.out.gain.setValueAtTime(0,t);trip.out.gain.linearRampToValueAtTime(.065,t+8)/* measured: with the beat and brown noise the room sits near the board's own level */};
-    const tripOff=()=>{const T=trip;if(!T)return;trip=null;const ctx=A.ctx,t=ctx.currentTime;T.out.gain.cancelScheduledValues(t);T.out.gain.setTargetAtTime(0,t,.8);
+    const tripOff=()=>{const T=trip;if(!T)return;trip=null;const ctx=A.ctx,t=ctx.currentTime;const gp=T.out.gain;/* hold the swell where it is, so leaving early never jumps */if(gp.cancelAndHoldAtTime)gp.cancelAndHoldAtTime(t);else{gp.cancelScheduledValues(t);gp.setValueAtTime(gp.value,t)}gp.setTargetAtTime(0,t,.8);
       setTimeout(()=>{T.src.forEach(o=>{try{o.stop()}catch(_){}});try{T.out.disconnect()}catch(_){}},4000);
       Object.assign(S,T.snap);paintDial();if(typeof paintModes==='function')paintModes();applyBeat();applyAll()};
     let running=false;

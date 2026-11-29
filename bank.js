@@ -195,7 +195,7 @@ function startLayer(id,level){
 }
 function setLayer(id,level){
   /* stone sounds leave the way they do in Ascension, over about two and a half seconds, instead of being cut */
-  if(level==null){delete S.layers[id];const L=act[id];if(L){delete act[id];const slow=!!(BK[id]&&BK[id].env),tc=slow?.75:.08;L.g.gain.cancelScheduledValues(A.ctx.currentTime);L.g.gain.setTargetAtTime(0,A.ctx.currentTime,tc);setTimeout(()=>{L.stop();L.g.disconnect();if(L.tail)L.tail.disconnect()},slow?3600:500)}}
+  if(level==null){delete S.layers[id];const L=act[id];if(L){delete act[id];const slow=!!(BK[id]&&BK[id].env),tc=slow?.75:.08;holdP(L.g.gain,A.ctx.currentTime);L.g.gain.setTargetAtTime(0,A.ctx.currentTime,tc);setTimeout(()=>{L.stop();L.g.disconnect();if(L.tail)L.tail.disconnect()},slow?3600:500)}}
   else{S.layers[id]=level;if(act[id])act[id].g.gain.setTargetAtTime(level*lyrLvl(id),A.ctx.currentTime,.08);else startLayer(id,level)}
   paintBank();
 }
@@ -219,7 +219,7 @@ function silence(on){
   silenced=on==null?!silenced:on;const b=$('#bSilence');b.classList.toggle('on',silenced);b.textContent=silenced?'sound on':'pause';document.body.classList.toggle('muted',silenced);
   if(!A.ctx)return;const t=A.ctx.currentTime;A.vol.gain.cancelScheduledValues(t);
   if(silenced){A.vol.gain.setValueAtTime(A.vol.gain.value,t);A.vol.gain.linearRampToValueAtTime(0,t+.03);if(possess)$('#bPossess').click();
-    Object.keys(held).forEach(k=>{const h=held[k];h.g.gain.cancelScheduledValues(t);h.g.gain.setTargetAtTime(0,t,.008);h.os.forEach(o=>{try{o.stop(t+.07)}catch(_){}});delete held[k]});
+    Object.keys(held).forEach(k=>{const h=held[k];holdP(h.g.gain,t);h.g.gain.setTargetAtTime(0,t,.008);h.os.forEach(o=>{try{o.stop(t+.07)}catch(_){}});delete held[k]});
     $$('.key.on').forEach(k=>k.classList.remove('on'));setTimeout(()=>silenced&&A.ctx.suspend(),80)}
   else{A.ctx.resume();A.vol.gain.setValueAtTime(0,t);A.vol.gain.linearRampToValueAtTime(S.vol,t+.5)}
 }
