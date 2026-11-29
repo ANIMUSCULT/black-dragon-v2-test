@@ -311,3 +311,25 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   .read dt,.read span,#pstrip i,#live>b,.key kbd,#vox h5 em,.orow .lab,#monad i,.pnX{opacity:.82!important}`;
   document.head.appendChild(css)}
 
+
+/* ================= THE FURNACE ON PHONES (owner's iPhone 13, Safari, 2026-11-29) =================
+   On the iPhone the Fornax card made the sound crackle, then the whole app stutter. Three causes, fixed for phones only:
+   its text box was 15 px, so Safari zoomed the page when it was tapped (a resize that rebuilds the visualizer, and the
+   page stayed zoomed); a frosted blur behind the card re-blurred the moving picture every frame; and the flames and glows
+   animated blur, blending and shadows, which repaint every frame. Safari on the iPhone draws and plays sound through the
+   same process, so a heavy picture starves the sound. The flames, pulse and charge keep their motion, done with transform
+   and opacity, which the phone moves without repainting. Every text box is 16 px on phones, so Safari never zooms. */
+{const css=document.createElement('style');css.textContent=`@media (max-width:1000px),(pointer:coarse){
+  input,textarea,select{font-size:16px!important}
+  #fxCard .fxIn{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(12,7,16,.96)}
+  #fxCard .fl{filter:none;mix-blend-mode:normal;opacity:.92;will-change:transform}
+  #fxCard .fxSeal,#fxCard.charging .fxSeal{filter:none}
+  #fxCard.flare .fxFire .fl{animation:fxFlareM 1.1s ease-out}
+  #fxCard .fxOrb.ring .orb{animation:fxPulseM .42s ease-in-out infinite alternate}
+  #fxCard .lt{will-change:transform,opacity}
+  #fxCard.charging .lt{box-shadow:0 0 40px #fff6dc,0 0 80px rgba(255,220,160,.8);animation:fxChargeM 5.4s ease-in forwards}
+  #fxCard.gone{animation:fxGoneM 1.8s ease forwards}
+  @keyframes fxFlareM{0%{transform:scale(1)}30%{transform:scale(1.7,2.1)}100%{transform:scale(1)}}
+  @keyframes fxPulseM{from{transform:scale(1)}to{transform:scale(1.07)}}
+  @keyframes fxChargeM{0%{transform:scale(1)}70%{transform:scale(2.2)}100%{transform:scale(3.2)}}
+  @keyframes fxGoneM{to{opacity:0}}}`;document.head.appendChild(css)}
