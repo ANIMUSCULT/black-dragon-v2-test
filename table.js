@@ -1074,6 +1074,7 @@ void main(){vec2 fc0=gl_FragCoord.xy,uv0=fc0/uRes;float mn=min(uRes.x,uRes.y);ve
     else if(x.id==='lpStop'){stop();say('loop off')}else if(x.id==='lpLock'){L.lock=!L.lock;paint();if(L.lock)lockBeat();else if(L.cur)st(`${L.cur.name} · ${Math.round(L.cur.bpm)} beats a minute`);say(L.lock?'beat locked to the loop':'beat unlocked')}});
   d.addEventListener('input',e=>{const c=e.target.dataset.c;if(!c)return;L[c]=+e.target.value;if(c==='haze')applyHaze();else applyLevel();say(`${c} · ${Math.round(L[c]*100)}`)});
   const baseLive2=liveList;liveList=function(){const R=baseLive2();if(L.cur)R.push(['loop · '+L.cur.name,stop]);return R};
+  window.LOOPS={play,stop,get cur(){return L.cur?L.cur.id:null}};
   const baseReset2=resetAll;resetAll=function(){if(L.cur)stop();return baseReset2.apply(this,arguments)};
   /* the reset button held the first resetAll; point it at the current one so loops and phantoms stop with it too */
   $('#bReset').onclick=()=>resetAll()}
@@ -2215,3 +2216,53 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
   @media (max-width:1000px),(pointer:coarse){.top #bHelp{display:grid;place-items:center;position:absolute;left:101px;top:18px;width:24px;height:24px;min-width:0;min-height:0!important;padding:0;border-radius:50%;font-size:13px;flex:none;z-index:3}}
   @media (max-width:560px){#helpOv .hNote{width:min(200px,70vw)}#helpOv .hNote p{font-size:12.5px}#helpOv .hHead{font-size:13px;top:auto;bottom:84px;transform:translateX(-50%)}#bHelp{min-width:30px;padding:3px 8px}}`;
   document.head.appendChild(css)}
+
+/* ================= RITUALS DROP YOU IN (owner, 2026-11-29) =================
+   Starting a body program, an extasis induction or a rite fades out everything else that plays: the stone and its
+   sounds, every chosen sound, the Dream spell, the groove and the loop. The ritual then plays alone, with only its own
+   tones and sounds. When it ends, or is stopped, the board comes back as it was (each sound restarts from its top).
+   The Dreamachine asks first: its own audio (a beat at the flicker's exact rate, a low drone and the brown noise) or
+   the sound already playing. Additive rituals (healing, vowels, fornax, phantoms, breath, tide, aestus) leave the board
+   alone. Silence or reset during a ritual forgets the saved board. */
+{const H={snap:null,switching:false};
+  const take=()=>{if(H.snap)return;
+    H.snap={env:ENV,layers:Object.assign({},S.layers),groove:window.GROOVE&&GROOVE.G.cur?GROOVE.G.cur[0]:null,loop:window.LOOPS?LOOPS.cur:null};
+    if(H.snap.groove)GROOVE.stop();if(H.snap.loop)LOOPS.stop();
+    if(ENV){const q=window.say;window.say=()=>{};try{setEnv(null)}finally{window.say=q}}
+    clearLayers()};
+  const give=()=>{const s=H.snap;if(!s)return;H.snap=null;
+    const q=window.say;window.say=()=>{};
+    try{if(s.env)setEnv(s.env,false);Object.entries(s.layers).forEach(([id,v])=>{if(!(id in S.layers))setLayer(id,v)});
+      if(s.groove)GROOVE.play(s.groove);if(s.loop)LOOPS.play(s.loop)}finally{window.say=q}
+    if(typeof paintLive==='function')paintLive();say('the board returns')};
+  window.HUSH={take,give,get on(){return !!H.snap}};
+  /* body programs and extasis inductions; rites */
+  const wrap=fn=>function(x,btn){const same=RUN&&RUN.name===(x.n||x.name);if(!A.ctx||same)return fn.apply(this,arguments);
+    if(RUN)H.switching=true;try{take();return fn.apply(this,arguments)}finally{H.switching=false}};
+  runProg=wrap(runProg);runRite=wrap(runRite);
+  const bs=stopRun;stopRun=function(){const had=!!RUN;const r=bs.apply(this,arguments);if(had&&!H.switching&&!window.BLANKING&&!H.resetting)give();return r};
+  const br=resetAll;resetAll=function(){H.snap=null;H.resetting=true;try{return br.apply(this,arguments)}finally{H.resetting=false}};
+
+  /* the Dreamachine: its own audio or the sound you have */
+  const gate=$('#dreamGate'),room=$('#dream');
+  if(gate&&room){let own=true,trip=null;
+    const row=document.createElement('div');row.className='dmRow';row.innerHTML='<span>sound</span><button id="dmOwn">play Dreamachine audio</button><button id="dmKeep">keep current audio</button>';
+    gate.querySelector('.dmGo').before(row);
+    const paint=()=>{row.querySelector('#dmOwn').classList.toggle('on',own);row.querySelector('#dmKeep').classList.toggle('on',!own)};paint();
+    row.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();own=b.id==='dmOwn';paint()});
+    const hz=()=>clamp(parseFloat(gate.querySelector('#dmHz').textContent)||10,.5,14);
+    /* the trip: the beat tone set to the flicker's rate in both ears (binaural, so Proof reads it exactly), and a low
+       drone a fifth and an octave under the carrier, swelling in slowly. The brown noise is the Dreamachine's own switch. */
+    const tripOn=()=>{if(!A.ctx||trip)return;const ctx=A.ctx,t=ctx.currentTime;
+      trip={snap:{beat:S.beat,mode:S.mode,tone:S.tone},src:[],out:gn(ctx,0)};
+      if(!gate.querySelector('#dmLock').classList.contains('on'))S.beat=+hz().toFixed(2);/* when the light follows the beat, the beat already leads */S.mode='binaural';if(S.tone<.45)S.tone=.45;paintDial();if(typeof paintModes==='function')paintModes();applyBeat();applyAll();
+      const lp=bq(ctx,'lowpass',380,.6);lp.connect(trip.out);trip.out.connect(MB('riteBus'));
+      const root=S.fc/2;[[1,'triangle',.5,-4],[1,'sine',.5,4],[1.5,'sine',.22,0],[.5,'sine',.35,0]].forEach(([r,w,a,dt])=>{const o=ctx.createOscillator(),g=gn(ctx,a);o.type=w;o.frequency.value=root*r;o.detune.value=dt;o.connect(g).connect(lp);o.start();trip.src.push(o)});
+      const lfo=ctx.createOscillator(),lg=gn(ctx,120);lfo.frequency.value=.05;lfo.connect(lg).connect(lp.frequency);lfo.start();trip.src.push(lfo);
+      trip.out.gain.setValueAtTime(0,t);trip.out.gain.linearRampToValueAtTime(.065,t+8)/* measured: with the beat and brown noise the room sits near the board's own level */};
+    const tripOff=()=>{const T=trip;if(!T)return;trip=null;const ctx=A.ctx,t=ctx.currentTime;T.out.gain.cancelScheduledValues(t);T.out.gain.setTargetAtTime(0,t,.8);
+      setTimeout(()=>{T.src.forEach(o=>{try{o.stop()}catch(_){}});try{T.out.disconnect()}catch(_){}},4000);
+      Object.assign(S,T.snap);paintDial();if(typeof paintModes==='function')paintModes();applyBeat();applyAll()};
+    let running=false;
+    gate.querySelector('#dmEnter').addEventListener('click',()=>{if(!A.ctx||!own)return;running=true;take();tripOn()},true);
+    new MutationObserver(()=>{if(room.hidden&&running){running=false;tripOff();give()}}).observe(room,{attributes:true,attributeFilter:['hidden']})}}
