@@ -295,8 +295,8 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
 
 /* ================= A SECOND PRESS PUTS IT AWAY (owner, 2026-11-29) =================
    Every menu button already closes its menu on a second press; on phones the tabs at the bottom did not. Pressing the
-   tab you are already on (states, stones, mix, more) now takes you back to play. Dice is an action, play is home. */
+   tab you are already on (states, stones, mix, more) now takes you back to play. Dice and rituals are actions; play is home (there is no play tab now). */
 {const tabs=document.getElementById('tabs'),hud=document.getElementById('hud');
   if(tabs&&hud)tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const name=(b.dataset.tab||b.textContent).trim();
     if(name==='play'||name==='dice'||hud.dataset.tab!==name)return;e.preventDefault();e.stopImmediatePropagation();
-    const home=[...tabs.querySelectorAll('button')].find(x=>(x.dataset.tab||x.textContent).trim()==='play');if(home)home.click()},true)}
+    if(window.goTab)goTab('play')},true)}

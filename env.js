@@ -381,9 +381,13 @@ $$('.ktabs .pill').forEach(b=>b.onclick=()=>{$('#knobs').dataset.b=b.dataset.b;$
 
 /* ---------- phone tabs and close buttons on the menus ---------- */
 $('.hud').dataset.tab='play';
-$('#tabs').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.a==='dice'){$('#bDice').click();b.classList.add('on');setTimeout(()=>b.classList.remove('on'),260);return}$('.hud').dataset.tab=b.dataset.t;$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));DR.forEach(d=>$('#'+d).hidden=true);$('.hud').scrollTop=0};
+/* the phone has no play tab (owner, 2026-11-29): play is home, reached by tapping the bare picture, the tab you are on,
+   or a menu's empty space. goTab sets the section; dice and rituals are actions that leave the section as it is. */
+window.goTab=t=>{$('.hud').dataset.tab=t;$$('#tabs button').forEach(x=>x.classList.toggle('on',!!t&&x.dataset.t===t));DR.forEach(d=>$('#'+d).hidden=true);$('.hud').scrollTop=0};
+$('#tabs').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.a==='dice'){$('#bDice').click();b.classList.add('on');setTimeout(()=>b.classList.remove('on'),260);return}
+  if(b.dataset.a==='rituals'){ev.stopPropagation();$('#bgRituals').click();return}goTab(b.dataset.t)};
 DR.forEach(d=>{const b=document.createElement('button');b.className='pill dclose';b.textContent='close';b.onclick=()=>{$('#'+d).hidden=true};$('#'+d).prepend(b)});
 /* phones (the tab bar shows): a tap on the empty part of a menu closes it; a tap on bare picture outside a section's panel goes back to play */
 document.addEventListener('click',ev=>{const tb=$('#tabs');if(!tb||getComputedStyle(tb).display==='none')return;const t=ev.target;
   if(t.classList&&t.classList.contains('drawer')&&DR.includes(t.id)){t.hidden=true;return}
-  const h=$('.hud');if(t===h&&h.dataset.tab!=='play')$('#tabs [data-t=play]').click()});
+  const h=$('.hud');if(t===h&&h.dataset.tab!=='play')goTab('play')});

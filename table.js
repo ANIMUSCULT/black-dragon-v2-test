@@ -587,7 +587,7 @@ void main(){vec2 q=gl_PointCoord-.5;float d=length(q),a=smoothstep(.5,.3,d);floa
   const stepVis=d=>{const was=shape===0&&vis===0;vis=(vis+d+VISN.length)%VISN.length;if(shape===0&&vis===0&&!was)for(let i=0;i<N;i++){const x=pos[i*2],y=pos[i*2+1];if(x>SQ||x<-SQ||y>SQ||y<-SQ)scatter(i)}kick=1;label();say('vision · '+VISN[vis])};
   bVis.onclick=$('#cymVn').onclick=()=>stepVis(1);$('#cymVp').onclick=()=>stepVis(-1);
   bTone.onclick=()=>{tone=(tone+1)%5;rebuild();say('tone · '+TONES[tone])};
-  bBig.onclick=()=>{big=!big;seat();if(MOBILE&&!big){const p=$('#tabs [data-t=play]');if(p)p.click()}say(big?'the plate is lifted out':MOBILE?'the plate is set in the dial · its controls wait under proof':'the plate is set in the dial')};
+  bBig.onclick=()=>{big=!big;seat();if(MOBILE&&!big&&window.goTab)goTab('play');say(big?'the plate is lifted out':MOBILE?'the plate is set in the dial · its controls wait in more':'the plate is set in the dial')};
   $('#cymKeep').onclick=()=>{if(!reading)return say('play a tone first, then keep its figure');keep=true};
   window.CYM={get on(){return on},set,tick,state:()=>({shape,tone,vis,mode,hz,kick,big,N})}}
 
@@ -2186,7 +2186,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
   if(top&&ps)top.insertBefore(q,ps);
   const ov=document.createElement('div');ov.id='helpOv';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-label','What everything does');document.body.appendChild(ov);
   const vis=e=>{if(!e)return null;const r=e.getBoundingClientRect();if(r.width<8||r.height<8||!e.offsetParent&&getComputedStyle(e).position!=='fixed')return null;if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)return null;return r};
-  const show=()=>{ov.innerHTML=MOBILE?`<div class="hHead"><b>Black Dragon</b>: an instrument for trance and deep relaxation. Each tab below shows one part; <b>dice</b> throws a new picture. <span>Tap anywhere to close.</span></div>`:`<div class="hHead"><b>Black Dragon</b> is an instrument for trance and deep relaxation. Put on headphones, pick a state, pick a stone, and let it play. <span>Tap anywhere to close.</span></div>`;
+  const show=()=>{ov.innerHTML=MOBILE?`<div class="hHead"><b>Black Dragon</b>: an instrument for trance and deep relaxation. Each tab below opens one part; <b>dice</b> throws a new picture. Tap the bare picture to come back to the keys. <span>Tap anywhere to close.</span></div>`:`<div class="hHead"><b>Black Dragon</b> is an instrument for trance and deep relaxation. Put on headphones, pick a state, pick a stone, and let it play. <span>Tap anywhere to close.</span></div>`;
     ov.hidden=false;const hr=ov.querySelector('.hHead').getBoundingClientRect();const placed=[{x:hr.left,y:hr.top,w:hr.width,h:hr.height}];
     NOTES.forEach(([sel,title,txt,side])=>{const el=document.querySelector(sel),r=vis(sel==='header.top .sp'?top:el);if(!r)return;
       const n=document.createElement('div');n.className='hNote';n.innerHTML=`<h4>${title}</h4><p>${txt}</p>`;ov.appendChild(n);
