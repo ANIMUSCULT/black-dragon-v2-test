@@ -546,7 +546,7 @@ void main(){vec2 q=gl_PointCoord-.5;float d=length(q),a=smoothstep(.5,.3,d);floa
     else{const d=$('#dial').getBoundingClientRect();v=d.width>40;cx=d.left+d.width/2;cy=d.top+d.height/2;s=d.width*.7;
       if(!MOBILE&&v){const side=d.top-$('.acts').getBoundingClientRect().bottom<50;bar.classList.toggle('side',side);const bw=bar.offsetWidth,bh=bar.offsetHeight;
         if(side){bar.style.left=(d.right+8)+'px';bar.style.top=Math.max(4,cy-bh/2)+'px'}else{bar.style.left=clamp(cx,bw/2+6,innerWidth-bw/2-6)+'px';bar.style.top=Math.max(4,d.top-bh-6)+'px'}}}
-    if(MOBILE){const sb=big||$('.hud').dataset.tab==='proof';if(bar.hidden===sb)bar.hidden=!sb}
+    if(MOBILE){const sb=big||$('.hud').dataset.tab==='more';if(bar.hidden===sb)bar.hidden=!sb}
     if(v!==box.v){box.v=v;c.style.visibility=c2.style.visibility=v?'visible':'hidden'}
     if(!v)return false;
     if(Math.abs(box.s-s)>1||Math.abs(box.x-cx)>1||Math.abs(box.y-cy)>1){box.x=cx;box.y=cy;box.s=s;const dp=Math.min(devicePixelRatio||1,2);
@@ -1210,14 +1210,21 @@ ASC.make=fx=>ASC.load().then(()=>{const n=new AudioWorkletNode(A.ctx,'ascension'
     /* the keyboard starts on opal keys (owner, 2026-11-27) */window.DEFVOICE=Math.max(0,VOICES.indexOf('opal keys'));
     S.voice=S.voice===0?DEFVOICE:Math.max(0,VOICES.indexOf(cur));buildVox();setVoice(S.voice)}
   let keys=null,ready=null;const live={};
-  const engine=()=>keys||(keys=ASC.make({space:S.space,echo:.18,shimmer:.45,root:S.fc,carrier:S.fc}).then(n=>{const g=gn(A.ctx,KTRIM*(typeof MIX==='object'&&MIX.keys!=null?MIX.keys*2:1));n.connect(g).connect(A.master);A.asc=n;A.ascOut=g;ready=n;return n}).catch(e=>{keys=null;throw e}));
+  /* phones (the owner's iPhone glitched, 2026-11-28): one Ascension engine costs about a third of the real-time audio
+     budget even when silent (its chorus, echo, reverb and shimmer never stop), and a browser only runs a processor that
+     is plugged into the output. So on phones the keys engine stays unplugged until a key plays, and unplugs again once
+     the last note and its reverb tail (RT60 from the space dial, plus 2 s) have died away. The sound is unchanged. */
+  let nap=0,awake=!MOBILE;
+  const wake=n=>{clearTimeout(nap);if(!awake){n.connect(A.ascOut);awake=true}};
+  const doze=()=>{if(!MOBILE||!ready)return;clearTimeout(nap);nap=setTimeout(()=>{if(Object.keys(live).length||!awake)return;try{ready.disconnect()}catch(_){}awake=false},(1.6+S.space*S.space*16+2)*1000)};
+  const engine=()=>keys||(keys=ASC.make({space:S.space,echo:.18,shimmer:.45,root:S.fc,carrier:S.fc}).then(n=>{const g=gn(A.ctx,KTRIM*(typeof MIX==='object'&&MIX.keys!=null?MIX.keys*2:1));g.connect(A.master);if(awake)n.connect(g);A.asc=n;A.ascOut=g;ready=n;return n}).catch(e=>{keys=null;throw e}));
   const on0=noteOn,off0=noteOff;
   noteOn=(id,i,vel=1)=>{const V=VOX[S.voice];if(!V||!V.asc)return on0(id,i,vel);if(!A.ctx||live[id])return;
     const f=(KEYHZ[id]||degFreq(i))*Math.pow(2,V.oct||0);live[id]=1;flash(i,true);pluck=1;
-    const send=n=>{if(!live[id])return;n.port.postMessage({t:'setMany',v:{shape:V.sh,space:S.space,root:S.fc}});n.port.postMessage({t:'on',id:'k'+id,f,v:.85*vel*(V.tr||1),p:V.asc})};
+    const send=n=>{if(!live[id])return;wake(n);n.port.postMessage({t:'setMany',v:{shape:V.sh,space:S.space,root:S.fc}});n.port.postMessage({t:'on',id:'k'+id,f,v:.85*vel*(V.tr||1),p:V.asc})};
     if(ready){send(ready);return}engine().then(send)
       .catch(()=>{delete live[id];flash(i,false);say('this device cannot run the Ascension engine')})};
-  noteOff=(id,i)=>{if(!live[id])return off0(id,i);delete live[id];flash(i,false);if(A.asc)A.asc.port.postMessage({t:'off',id:'k'+id})};
+  noteOff=(id,i)=>{if(!live[id])return off0(id,i);delete live[id];flash(i,false);if(A.asc)A.asc.port.postMessage({t:'off',id:'k'+id});if(!Object.keys(live).length)doze()};
   const mix0=applyMix;applyMix=function(){mix0.apply(this,arguments);if(A.ascOut&&typeof MIX==='object')A.ascOut.gain.setTargetAtTime(KTRIM*MIX.keys*2,A.ctx.currentTime,.04)};
   {const w=setInterval(()=>{if(!A.ctx)return;clearInterval(w);if(VOX[S.voice]&&VOX[S.voice].asc)engine().catch(()=>{})},400);
     const sv0=setVoice;setVoice=function(i){const r=sv0.apply(this,arguments);if(A.ctx&&VOX[S.voice]&&VOX[S.voice].asc)engine().catch(()=>{});return r}}
@@ -2178,7 +2185,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
   if(top&&ps)top.insertBefore(q,ps);
   const ov=document.createElement('div');ov.id='helpOv';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-label','What everything does');document.body.appendChild(ov);
   const vis=e=>{if(!e)return null;const r=e.getBoundingClientRect();if(r.width<8||r.height<8||!e.offsetParent&&getComputedStyle(e).position!=='fixed')return null;if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)return null;return r};
-  const show=()=>{ov.innerHTML=MOBILE?`<div class="hHead"><b>Black Dragon</b>: an instrument for trance and deep relaxation. Each tab below shows one part. <span>Tap anywhere to close.</span></div>`:`<div class="hHead"><b>Black Dragon</b> is an instrument for trance and deep relaxation. Put on headphones, pick a state, pick a stone, and let it play. <span>Tap anywhere to close.</span></div>`;
+  const show=()=>{ov.innerHTML=MOBILE?`<div class="hHead"><b>Black Dragon</b>: an instrument for trance and deep relaxation. Each tab below shows one part; <b>dice</b> throws a new picture. <span>Tap anywhere to close.</span></div>`:`<div class="hHead"><b>Black Dragon</b> is an instrument for trance and deep relaxation. Put on headphones, pick a state, pick a stone, and let it play. <span>Tap anywhere to close.</span></div>`;
     ov.hidden=false;const hr=ov.querySelector('.hHead').getBoundingClientRect();const placed=[{x:hr.left,y:hr.top,w:hr.width,h:hr.height}];
     NOTES.forEach(([sel,title,txt,side])=>{const el=document.querySelector(sel),r=vis(sel==='header.top .sp'?top:el);if(!r)return;
       const n=document.createElement('div');n.className='hNote';n.innerHTML=`<h4>${title}</h4><p>${txt}</p>`;ov.appendChild(n);
