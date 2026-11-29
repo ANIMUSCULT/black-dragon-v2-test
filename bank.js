@@ -398,5 +398,5 @@ $('#bPresets').onclick=e=>{e.stopPropagation();openDr('presets')};
 $('#bCodex').onclick=e=>{e.stopPropagation();openDr('codex')};
 $('#bVoice').onclick=e=>{e.stopPropagation();openDr('vox')};
 addEventListener('pointerdown',e=>{if(e.target.classList.contains('hud')||e.target.closest('#core'))DR.forEach(d=>$('#'+d).hidden=true)});
-addEventListener('keydown',e=>{if(e.key==='Escape')DR.forEach(d=>$('#'+d).hidden=true);if(e.code==='Space'&&!e.repeat&&A.ctx&&!typingInto(e.target)){e.preventDefault();silence()}});
+addEventListener('keydown',e=>{if(e.key==='Escape')DR.forEach(d=>$('#'+d).hidden=true);if(e.code==='Space'&&!e.repeat&&A.ctx&&!typingInto(e.target)){e.preventDefault();/* a focused button lets go of focus first, so space only pauses and never also presses it */const fb=e.target&&e.target.closest&&e.target.closest('button,[role=slider]');if(fb)fb.blur();silence()}});
 }
