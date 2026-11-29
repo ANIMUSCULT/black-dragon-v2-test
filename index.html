@@ -1066,10 +1066,12 @@ let filmWatch=null;
 const filmPre=document.createElement('video');filmPre.muted=true;filmPre.playsInline=true;filmPre.preload='auto';
 function setFilm(i){film=(i+FILMS.length)%FILMS.length;const v=$('#veil'),url='media/'+FILMS[film]+'.mp4',want=film,go=u=>{v.src=u;v.load();const q=v.play();if(q&&q.catch)q.catch(()=>{})};
   clearTimeout(filmWatch);v.preload='auto';let done=false;const swap=()=>{if(done||film!==want)return;done=true;filmPre.oncanplaythrough=filmPre.onerror=null;go(url)};
-  filmPre.oncanplaythrough=swap;filmPre.onerror=swap;filmPre.src=url;filmPre.load();setTimeout(swap,(v.currentSrc||'').startsWith('blob:')||!v.currentSrc?0:2500);
+  /* the film playing now stays until the next can play through (2026-11-29): no black frames on a slow line; past 8 s it swaps anyway, and a quiet note says it is coming */
+  filmPre.oncanplaythrough=swap;filmPre.onerror=swap;filmPre.src=url;filmPre.load();const fresh=(v.currentSrc||'').startsWith('blob:')||!v.currentSrc;setTimeout(swap,fresh?0:8000);
+  if(!fresh)setTimeout(()=>{if(!done&&film===want&&typeof say==='function')say('visualizer '+(film+1)+' is on its way')},900);
   const b=$('#bFilm');if(b)b.textContent='Visualizer '+(film+1);
   /* if it has not started in six seconds, ask again past any stuck request */
-  filmWatch=setTimeout(()=>{if(film===want&&v.readyState<2)go(url+'?r='+Date.now())},6000)}
+  filmWatch=setTimeout(()=>{if(film===want&&v.readyState<2)go(url+'?r='+Date.now())},fresh?6000:14000)}
 function nextFilm(){setFilm(film+1)}
 setFilm(0);
 $('#bFilm').onclick=()=>{nextFilm();$('#veil').play().catch(()=>{})};
@@ -1660,9 +1662,9 @@ $('#gate').onclick=()=>{if(A.ctx)return;try{if(navigator.audioSession)navigator.
 window.__bd={S,A,STATES,setState};
 </script>
 <nav id="tabs" aria-label="Sections"><button data-a="rituals" title="Rituals: guided sessions">rituals</button><button data-t="states">states</button><button data-t="stones">stones</button><button data-t="mix">mix</button><button data-a="dice" title="Throw the vision dials and the picture behind them">dice</button><button data-t="more">more</button></nav>
-<script src="bank.js?v=1129t"></script>
-<script src="env.js?v=1129t"></script>
-<script src="table.js?v=1129t"></script>
-<script src="luxuria.js?v=1129t"></script>
+<script src="bank.js?v=1129u"></script>
+<script src="env.js?v=1129u"></script>
+<script src="table.js?v=1129u"></script>
+<script src="luxuria.js?v=1129u"></script>
 </body>
 </html>

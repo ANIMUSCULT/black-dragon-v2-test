@@ -300,3 +300,14 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   if(tabs&&hud)tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const name=(b.dataset.tab||b.textContent).trim();
     if(name==='play'||name==='dice'||hud.dataset.tab!==name)return;e.preventDefault();e.stopImmediatePropagation();
     if(window.goTab)goTab('play')},true)}
+
+/* ================= EASIER TO READ (2026-11-29) =================
+   Small text (under 13 px) sat at .1 to .3 em of letter spacing, which makes it harder to read and wider than it needs to
+   be; it now sits at .07 em (the dial column and the keys bar keep their own, so nothing on screen shifts). Text meant to be read is never dimmer than 80 % (the Proof labels and units, the strip's
+   names, 'sounding now', the letters on the keys, the small labels on the instrument page). Decorative marks stay dim. */
+{const css=document.createElement('style');css.textContent=`
+  .pill:not(.knobwrap .pill):not(#keysBar .pill),.tag,.dclose,.vb,#lcd,.read dt,#volBox span,#live>b,#monad span,.mrow span,.chip,#fxCard .fxA span{letter-spacing:.07em!important}
+  #monad i{letter-spacing:.16em!important}
+  .read dt,.read span,#pstrip i,#live>b,.key kbd,#vox h5 em,.orow .lab,#monad i,.pnX{opacity:.82!important}`;
+  document.head.appendChild(css)}
+
