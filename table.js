@@ -1183,7 +1183,7 @@ void main(){vec2 fc0=gl_FragCoord.xy,uv0=fc0/uRes;float mn=min(uRes.x,uRes.y);ve
    Monad drone are kept silent here: this instrument has its own beat engine, and nothing sounds until it is played.
    Seven key voices play through it; the Dragon stone's chord spells use one instance each. */
 const ASC={url:'ascension.dsp.js?v=1127a',mod:null,quiet:{bin:0,air:0,rev:0,mute:0,master:.8,width:1}};
-ASC.load=()=>ASC.mod||(ASC.mod=(A.ctx&&A.ctx.audioWorklet&&window.AudioWorkletNode)?A.ctx.audioWorklet.addModule(ASC.url):Promise.reject(new Error('no worklet')));
+ASC.load=()=>ASC.mod||(ASC.mod=(TEST!=='noasc'&&A.ctx&&A.ctx.audioWorklet&&window.AudioWorkletNode)?A.ctx.audioWorklet.addModule(ASC.url):Promise.reject(new Error('no worklet')));
 ASC.make=fx=>ASC.load().then(()=>{const n=new AudioWorkletNode(A.ctx,'ascension',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});n.port.postMessage({t:'setMany',v:Object.assign({},ASC.quiet,fx||{})});return n});
 {const KTRIM=1.7;/* set by measurement: one note of each voice at about 0.055, as the other key voices */
   const ASCV=[['ascension lead','lead',0,1],['ascension vowel','lead',2.2,1.17],['ascension glass','lead',5,1],['ascension organ','lead',6,.95],['ascension pad','pad',1.3,1.28],['ascension choir','choir',2.2,2.2],['ascension bass','bass',.4,.43]];

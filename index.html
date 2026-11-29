@@ -922,7 +922,8 @@ const MOBILE=matchMedia('(max-width:1000px),(pointer:coarse)').matches;
 /* iPhone and iPad (iPadOS reports a Mac with touch): Safari gets a slightly larger audio buffer so short spikes do not crackle (2026-11-28) */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 /* hidden test switches for finding what loads a phone (2026-11-29): ?test=novideo (the film is not fed to the visualizer),
-   ?test=novis (the visualizer is not drawn), ?test=nocard (no Fornax card at the door), ?test=playback and ?test=balanced (the audio buffer asked for by
+   ?test=novis (the visualizer is not drawn), ?test=nocard (no Fornax card at the door), ?test=noasc (no Ascension engines: the Dream spells use their oscillator voices),
+   ?test=playback and ?test=balanced (the audio buffer asked for by
    name; Safari on the iPhone ignored the number .08 and ran 2.7 ms). Normal visits never set one. */
 const TEST=(location.search.match(/[?&]test=(\w+)/)||[])[1]||'';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1666,9 +1667,9 @@ $('#gate').onclick=()=>{if(A.ctx)return;try{if(navigator.audioSession)navigator.
 window.__bd={S,A,STATES,setState};
 </script>
 <nav id="tabs" aria-label="Sections"><button data-a="rituals" title="Rituals: guided sessions">rituals</button><button data-t="states">states</button><button data-t="stones">stones</button><button data-t="mix">mix</button><button data-a="dice" title="Throw the vision dials and the picture behind them">dice</button><button data-t="more">more</button></nav>
-<script src="bank.js?v=1129x"></script>
-<script src="env.js?v=1129x"></script>
-<script src="table.js?v=1129x"></script>
-<script src="luxuria.js?v=1129x"></script>
+<script src="bank.js?v=1129y"></script>
+<script src="env.js?v=1129y"></script>
+<script src="table.js?v=1129y"></script>
+<script src="luxuria.js?v=1129y"></script>
 </body>
 </html>
