@@ -1183,8 +1183,24 @@ void main(){vec2 fc0=gl_FragCoord.xy,uv0=fc0/uRes;float mn=min(uRes.x,uRes.y);ve
    Monad drone are kept silent here: this instrument has its own beat engine, and nothing sounds until it is played.
    Seven key voices play through it; the Dragon stone's chord spells use one instance each. */
 const ASC={url:'ascension.dsp.js?v=1127a',mod:null,quiet:{bin:0,air:0,rev:0,mute:0,master:.8,width:1}};
-ASC.load=()=>ASC.mod||(ASC.mod=(TEST!=='noasc'&&A.ctx&&A.ctx.audioWorklet&&window.AudioWorkletNode)?A.ctx.audioWorklet.addModule(ASC.url):Promise.reject(new Error('no worklet')));
-ASC.make=fx=>ASC.load().then(()=>{const n=new AudioWorkletNode(A.ctx,'ascension',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});n.port.postMessage({t:'setMany',v:Object.assign({},ASC.quiet,fx||{})});return n});
+/* V2's wrapper around Ascension's processor (2026-11-29). Ascension's file stays untouched: a shim loaded first keeps the
+   class it registers, and 'ascension-v2' extends it with two things. It rests: once no voice or bell is on and the output
+   has stayed below -100 dB for half a second, it hands back silence without running the engine, until the next note.
+   And it ends: {t:'end'} makes it return false, so a stopped spell's engine really stops (a worklet that returns true
+   keeps running even when unplugged; each reset used to leave two more engines running, which made phones crackle). */
+ASC.SHIM="const R=globalThis.registerProcessor;globalThis.__ASCP={};globalThis.registerProcessor=function(n,C){globalThis.__ASCP[n]=C;return R.call(globalThis,n,C)};";
+ASC.GATE=`const B=globalThis.__ASCP&&globalThis.__ASCP.ascension;
+if(B){class G extends B{constructor(o){super(o);this.zz=0;this.sl=false;this.dead=false}
+  msg(m){if(m&&m.t==='end'){this.dead=true;return}super.msg(m);if(m&&(m.t==='on'||m.t==='bell'||this.p.rev>.002||this.p.hold>.002||this.p.air>.001)){this.sl=false;this.zz=0}}
+  process(i,o){if(this.dead)return false;const out=o[0];if(this.sl){for(const ch of out)ch.fill(0);return true}
+    const r=super.process(i,o);let busy=false;for(const v of this.V)if(v.on){busy=true;break}if(!busy)for(const b of this.B)if(b.on){busy=true;break}
+    if(busy)this.zz=0;else{let pk=0;for(const ch of out)for(let k=0;k<ch.length;k++){const a=ch[k]<0?-ch[k]:ch[k];if(a>pk)pk=a}if(pk<1e-5){if(++this.zz>188)this.sl=true}else this.zz=0}
+    return r}}
+  registerProcessor('ascension-v2',G);globalThis.__ASCV2=1}`;
+ASC.v2=false;
+ASC.load=()=>ASC.mod||(ASC.mod=(TEST!=='noasc'&&A.ctx&&A.ctx.audioWorklet&&window.AudioWorkletNode)?(()=>{const W=A.ctx.audioWorklet,blob=t=>URL.createObjectURL(new Blob([t],{type:'application/javascript'}));
+  return W.addModule(blob(ASC.SHIM)).catch(()=>{}).then(()=>W.addModule(ASC.url)).then(()=>W.addModule(blob(ASC.GATE)).then(()=>{ASC.v2=true}).catch(()=>{}))})():Promise.reject(new Error('no worklet')));
+ASC.make=fx=>ASC.load().then(()=>{const op={numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]};let n;if(ASC.v2){try{n=new AudioWorkletNode(A.ctx,'ascension-v2',op)}catch(_){n=null}}if(!n)n=new AudioWorkletNode(A.ctx,'ascension',op);n.port.postMessage({t:'setMany',v:Object.assign({},ASC.quiet,fx||{})});return n});
 {const KTRIM=1.7;/* set by measurement: one note of each voice at about 0.055, as the other key voices */
   const ASCV=[['ascension lead','lead',0,1],['ascension vowel','lead',2.2,1.17],['ascension glass','lead',5,1],['ascension organ','lead',6,.95],['ascension pad','pad',1.3,1.28],['ascension choir','choir',2.2,2.2],['ascension bass','bass',.4,.43]];
   ASCV.forEach(([n,p,sh,tr])=>VOX.push({n,fam:'ascension',asc:p,sh,tr,oct:p==='bass'?-1:0}));
@@ -1211,21 +1227,14 @@ ASC.make=fx=>ASC.load().then(()=>{const n=new AudioWorkletNode(A.ctx,'ascension'
     /* the keyboard starts on opal keys (owner, 2026-11-27) */window.DEFVOICE=Math.max(0,VOICES.indexOf('opal keys'));
     S.voice=S.voice===0?DEFVOICE:Math.max(0,VOICES.indexOf(cur));buildVox();setVoice(S.voice)}
   let keys=null,ready=null;const live={};
-  /* phones (the owner's iPhone glitched, 2026-11-28): one Ascension engine costs about a third of the real-time audio
-     budget even when silent (its chorus, echo, reverb and shimmer never stop), and a browser only runs a processor that
-     is plugged into the output. So on phones the keys engine stays unplugged until a key plays, and unplugs again once
-     the last note and its reverb tail (RT60 from the space dial, plus 2 s) have died away. The sound is unchanged. */
-  let nap=0,awake=!MOBILE;
-  const wake=n=>{clearTimeout(nap);if(!awake){n.connect(A.ascOut);awake=true}};
-  const doze=()=>{if(!MOBILE||!ready)return;clearTimeout(nap);nap=setTimeout(()=>{if(Object.keys(live).length||!awake)return;try{ready.disconnect()}catch(_){}awake=false},(1.6+S.space*S.space*16+2)*1000)};
-  const engine=()=>keys||(keys=ASC.make({space:S.space,echo:.18,shimmer:.45,root:S.fc,carrier:S.fc}).then(n=>{const g=gn(A.ctx,KTRIM*(typeof MIX==='object'&&MIX.keys!=null?MIX.keys*2:1));g.connect(A.master);if(awake)n.connect(g);A.asc=n;A.ascOut=g;ready=n;return n}).catch(e=>{keys=null;throw e}));
+  const engine=()=>keys||(keys=ASC.make({space:S.space,echo:.18,shimmer:.45,root:S.fc,carrier:S.fc}).then(n=>{const g=gn(A.ctx,KTRIM*(typeof MIX==='object'&&MIX.keys!=null?MIX.keys*2:1));n.connect(g).connect(A.master);A.asc=n;A.ascOut=g;ready=n;return n}).catch(e=>{keys=null;throw e}));
   const on0=noteOn,off0=noteOff;
   noteOn=(id,i,vel=1)=>{const V=VOX[S.voice];if(!V||!V.asc)return on0(id,i,vel);if(!A.ctx||live[id])return;
     const f=(KEYHZ[id]||degFreq(i))*Math.pow(2,V.oct||0);live[id]=1;flash(i,true);pluck=1;
-    const send=n=>{if(!live[id])return;wake(n);n.port.postMessage({t:'setMany',v:{shape:V.sh,space:S.space,root:S.fc}});n.port.postMessage({t:'on',id:'k'+id,f,v:.85*vel*(V.tr||1),p:V.asc})};
+    const send=n=>{if(!live[id])return;n.port.postMessage({t:'setMany',v:{shape:V.sh,space:S.space,root:S.fc}});n.port.postMessage({t:'on',id:'k'+id,f,v:.85*vel*(V.tr||1),p:V.asc})};
     if(ready){send(ready);return}engine().then(send)
       .catch(()=>{delete live[id];flash(i,false);say('this device cannot run the Ascension engine')})};
-  noteOff=(id,i)=>{if(!live[id])return off0(id,i);delete live[id];flash(i,false);if(A.asc)A.asc.port.postMessage({t:'off',id:'k'+id});if(!Object.keys(live).length)doze()};
+  noteOff=(id,i)=>{if(!live[id])return off0(id,i);delete live[id];flash(i,false);if(A.asc)A.asc.port.postMessage({t:'off',id:'k'+id})};
   const mix0=applyMix;applyMix=function(){mix0.apply(this,arguments);if(A.ascOut&&typeof MIX==='object')A.ascOut.gain.setTargetAtTime(KTRIM*MIX.keys*2,A.ctx.currentTime,.04)};
   {const w=setInterval(()=>{if(!A.ctx)return;clearInterval(w);if(VOX[S.voice]&&VOX[S.voice].asc)engine().catch(()=>{})},400);
     const sv0=setVoice;setVoice=function(i){const r=sv0.apply(this,arguments);if(A.ctx&&VOX[S.voice]&&VOX[S.voice].asc)engine().catch(()=>{});return r}}
