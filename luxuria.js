@@ -170,12 +170,13 @@ setInterval(()=>{if(!A.ctx||!BC.on())return;const v=BC.now();document.querySelec
 window.__lux={BC,AE,tideAt,aeStart,aeStop};
 }
 
-/* ================= FORNAX AT THE DOOR (owner, 2026-11-28) =================
-   Just after you enter, a card offers the furnace of seals: write what you want and watch its seal draw itself on the
-   magic square, live, letter by letter (the same arithmetic as Fornax: repeated letters struck out, the rest folded onto
-   the square). 'forge it' opens Fornax and forges it at once; 'take me to the synth' puts the card away.
-   Not when you arrive by a shared link (you came for that sound). Any version: computer, phone, the app. */
+/* ================= FORNAX AT THE DOOR (owner, 2026-11-28; whole furnace in the card 2026-11-29) =================
+   Just after you enter, the card holds all of Fornax: write what you want and its seal draws itself live on the chosen
+   planet's magic square (repeated letters struck out, the rest folded onto the square, as in the forge drawer). Seven
+   planets as glowing glass spheres with their old glyphs; forge is a fire bowl, sound it a glass orb, charge it a ball
+   of light that swells and carries you into the synth. 'take me to the synth' puts it away. Not on shared links. */
 {const EX=['see clearly','prosper','sleep deep','be unseen','return to me','open the way'];
+  const PL=[['Saturn','♄','#5d5a7a','#1c1a2c'],['Jupiter','♃','#4f7fd6','#132447'],['Mars','♂','#e0452e','#3d0d08'],['Sun','☉','#ffcf5a','#5a3600'],['Venus','♀','#5fd1a0','#0b3a2a'],['Mercury','☿','#d8dde6','#3a3f4a'],['Moon','☽','#e9e6ff','#2a2a44']];
   const seal=txt=>{const all=String(txt).toUpperCase().normalize('NFD').replace(/[^A-Z]/g,'');if(!all)return null;const L=[];for(const ch of all)if(!L.includes(ch))L.push(ch);
     const [,n]=KAMEA[MON.i],max=n*n;const nums=L.map(c=>{let v=c.charCodeAt(0)-64;while(v>max)v=dsum(v);return v});
     return {n,pts:nums.map(v=>{const [r,c]=MON.path[v-1];return [((c+.5)/n-.5)*160,((r+.5)/n-.5)*160]})}};
@@ -183,45 +184,119 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   card.innerHTML=`<div class="fxIn">
     <svg class="fxSeal" viewBox="-100 -100 200 200" aria-hidden="true"><g class="fxGrid"></g><polyline class="fxLine" points=""/><circle class="fxStart" r="6"/><line class="fxEnd" x1="0" y1="0" x2="0" y2="0"/></svg>
     <h3>Fornax</h3><p class="fxSub">the furnace of seals</p>
-    <p class="fxTxt">Write what you want. Fornax burns it down to a seal on a planet's magic square, then sounds it and charges it.</p>
+    <p class="fxTxt">Write what you want. Choose a planet. Forge the seal, sound it, then charge it.</p>
     <input id="fxIn" type="text" maxlength="80" placeholder="write your intention" aria-label="Your intention" autocomplete="off">
-    <div class="fxBtns"><button class="pill fxGo">forge it</button><button class="pill fxSkip">take me to the synth</button></div></div>`;
+    <div class="fxPl" role="group" aria-label="Planet">${PL.map(([nm,g,c,d],i)=>`<button class="fxP" data-i="${i}" style="--pc:${c};--pd:${d}" title="${nm}, ${KAMEA[i][1]} by ${KAMEA[i][1]}" aria-label="${nm}"><i>${g}︎</i><span>${nm.toLowerCase()}</span></button>`).join('')}</div>
+    <div class="fxAct">
+      <button class="fxA fxFire" aria-label="Forge the seal"><b class="fl f1"></b><b class="fl f2"></b><b class="fl f3"></b><b class="em"></b><span>forge</span></button>
+      <button class="fxA fxOrb" aria-label="Sound the seal" disabled><b class="orb"></b><span>sound it</span></button>
+      <button class="fxA fxLight" aria-label="Charge the seal" disabled><b class="lt"></b><span>charge it</span></button>
+    </div>
+    <p class="fxRead" aria-live="polite"></p>
+    <button class="pill fxSkip">take me to the synth</button></div>`;
   document.body.appendChild(card);
-  const svg=card.querySelector('.fxSeal'),line=svg.querySelector('.fxLine'),dot=svg.querySelector('.fxStart'),bar=svg.querySelector('.fxEnd'),grid=svg.querySelector('.fxGrid'),inp=card.querySelector('#fxIn');
-  const paintGrid=()=>{const [,n]=KAMEA[MON.i],s=160/n;let h='';for(let i=0;i<=n;i++){const p=-80+i*s;h+=`<line x1="${p}" y1="-80" x2="${p}" y2="80"/><line x1="-80" y1="${p}" x2="80" y2="${p}"/>`}grid.innerHTML=h};
-  let exI=0,exT=null;
+  const $c=q=>card.querySelector(q),line=$c('.fxLine'),dot=$c('.fxStart'),bar=$c('.fxEnd'),grid=$c('.fxGrid'),inp=$c('#fxIn'),rd=$c('.fxRead'),orbB=$c('.fxOrb'),ltB=$c('.fxLight'),fireB=$c('.fxFire');
+  const paintGrid=()=>{const [,n]=KAMEA[MON.i],s=160/n;let h='';for(let i=0;i<=n;i++){const p=-80+i*s;h+=`<line x1="${p}" y1="-80" x2="${p}" y2="80"/><line x1="-80" y1="${p}" x2="80" y2="${p}"/>`}grid.innerHTML=h;
+    card.querySelectorAll('.fxP').forEach((b,i)=>b.classList.toggle('on',i===MON.i));card.style.setProperty('--pc',PL[MON.i][2])};
+  let exI=0,exT=null,forged=null;
   const draw=(txt,animate)=>{const S2=seal(txt);if(!S2){line.setAttribute('points','');dot.style.opacity=0;bar.style.opacity=0;return}const P=S2.pts;
     line.setAttribute('points',P.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' '));dot.setAttribute('cx',P[0][0]);dot.setAttribute('cy',P[0][1]);dot.style.opacity=1;
     const a=P[P.length-1],b=P.length>1?P[P.length-2]:[a[0]-1,a[1]],dx=a[0]-b[0],dy=a[1]-b[1],l=Math.hypot(dx,dy)||1,nx=-dy/l*9,ny=dx/l*9;
     bar.setAttribute('x1',a[0]+nx);bar.setAttribute('y1',a[1]+ny);bar.setAttribute('x2',a[0]-nx);bar.setAttribute('y2',a[1]-ny);bar.style.opacity=P.length>1?1:0;
     const len=line.getTotalLength?line.getTotalLength():400;line.style.transition='none';line.style.strokeDasharray=len;line.style.strokeDashoffset=animate?len:0;
     if(animate){void line.getBoundingClientRect();line.style.transition='stroke-dashoffset 2.6s ease-in-out';line.style.strokeDashoffset=0}};
+  const unforge=()=>{forged=null;orbB.disabled=ltB.disabled=true;rd.innerHTML='';card.classList.remove('forged')};
   const cycle=()=>{clearTimeout(exT);if(card.hidden||inp.value.trim())return;draw(EX[exI++%EX.length],true);exT=setTimeout(cycle,4200)};
-  inp.addEventListener('input',()=>{if(inp.value.trim()){clearTimeout(exT);draw(inp.value,false)}else cycle()});
-  const close=()=>{card.hidden=true;clearTimeout(exT)};
-  const go=()=>{const t=inp.value.trim();close();openDr('forge');const fi=$('#fIn');if(fi&&t){fi.value=t;forge()}else if(fi)setTimeout(()=>fi.focus(),60)};
-  card.querySelector('.fxGo').onclick=e=>{e.stopPropagation();go()};card.querySelector('.fxSkip').onclick=e=>{e.stopPropagation();close();say('the synth is yours')};
-  card.addEventListener('click',e=>{if(e.target===card)close()});card.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go();else if(e.key==='Escape')close()});
+  inp.addEventListener('input',()=>{unforge();if(inp.value.trim()){clearTimeout(exT);draw(inp.value,false)}else cycle()});
+  card.querySelector('.fxPl').addEventListener('click',e=>{const b=e.target.closest('.fxP');if(!b)return;e.stopPropagation();setKamea(+b.dataset.i);paintGrid();unforge();
+    if(inp.value.trim())draw(inp.value,true);else cycle();say(PL[MON.i][0].toLowerCase()+' · a square of '+KAMEA[MON.i][1]+' by '+KAMEA[MON.i][1])});
+  const doForge=()=>{const t=inp.value.trim();if(!t){inp.focus();say('write an intention first, in letters');return}
+    const fi=$('#fIn');if(!fi)return;fi.value=t;forge();if(!FORGED)return;forged=FORGED;draw(t,true);
+    card.classList.remove('flare');void card.offsetWidth;card.classList.add('flare','forged');orbB.disabled=ltB.disabled=false;
+    rd.innerHTML=`<b>${FORGED.letters.join(' ')}</b><br>${FORGED.nums.join(' · ')} → ${FORGED.hz.toFixed(2)} Hz`};
+  fireB.onclick=e=>{e.stopPropagation();doForge()};
+  orbB.onclick=e=>{e.stopPropagation();if(!forged)return;forgeSound();orbB.classList.add('ring');setTimeout(()=>orbB.classList.remove('ring'),forged.nums.length*420+1600)};
+  const close=()=>{card.hidden=true;card.classList.remove('charging','gone');clearTimeout(exT)};
+  ltB.onclick=e=>{e.stopPropagation();if(!forged||card.classList.contains('charging'))return;card.classList.add('charging');revStart();
+    setTimeout(()=>card.classList.add('gone'),5200);setTimeout(()=>{close();say('the seal is charged · the synth is yours')},7000);setTimeout(revStop,9500)};
+  $c('.fxSkip').onclick=e=>{e.stopPropagation();close();say('the synth is yours')};
+  card.addEventListener('click',e=>{if(e.target===card&&!card.classList.contains('charging'))close()});
+  card.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target===inp)doForge();else if(e.key==='Escape')close()});
   card.addEventListener('keyup',e=>e.stopPropagation());
-  const show=()=>{if(location.hash.startsWith('#b='))return;paintGrid();inp.value='';card.hidden=false;exI=Math.random()*EX.length|0;cycle();if(!MOBILE)setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(_){}},400)};
+  const show=()=>{if(location.hash.startsWith('#b='))return;paintGrid();inp.value='';unforge();card.hidden=false;exI=Math.random()*EX.length|0;cycle();if(!MOBILE)setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(_){}},400)};
   const w=setInterval(()=>{if(!A.ctx||A.ctx.state!=='running')return;clearInterval(w);setTimeout(show,1400)},300);
   window.FORNAXCARD={show,close};
   const css=document.createElement('style');css.textContent=`
-  #fxCard{position:fixed;inset:0;z-index:55;display:grid;place-items:center;background:radial-gradient(closest-side,rgba(10,4,12,.55),rgba(4,2,8,.25));animation:fxFade .6s ease}
+  #fxCard{position:fixed;inset:0;z-index:55;display:grid;place-items:center;background:radial-gradient(closest-side,rgba(10,4,12,.6),rgba(4,2,8,.3));animation:fxFade .6s ease}
   #fxCard[hidden]{display:none}
-  #fxCard .fxIn{width:min(420px,92vw);text-align:center;padding:20px 22px 22px;border-radius:16px;background:rgba(12,7,16,.88);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);
-    border:1px solid color-mix(in srgb,var(--env,#f2455c) 55%,transparent);box-shadow:0 18px 60px rgba(0,0,0,.7),0 0 40px color-mix(in srgb,var(--env,#f2455c) 22%,transparent),inset 0 1px 0 rgba(255,255,255,.12);color:#efe7da}
-  #fxCard .fxSeal{width:150px;height:150px;display:block;margin:0 auto 6px;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--env,#f2455c) 70%,transparent))}
+  #fxCard .fxIn{position:relative;width:min(460px,94vw);max-height:94vh;overflow:auto;box-sizing:border-box;text-align:center;padding:18px 20px 18px;border-radius:16px;background:rgba(12,7,16,.9);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);
+    border:1px solid color-mix(in srgb,var(--pc,#f2455c) 50%,transparent);box-shadow:0 18px 60px rgba(0,0,0,.7),0 0 40px color-mix(in srgb,var(--pc,#f2455c) 22%,transparent),inset 0 1px 0 rgba(255,255,255,.12);color:#efe7da;transition:border-color .6s,box-shadow .6s}
+  #fxCard .fxSeal{width:140px;height:140px;display:block;margin:0 auto 4px;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--pc,#f2455c) 75%,transparent));transition:filter .6s}
   #fxCard .fxGrid line{stroke:rgba(255,255,255,.14);stroke-width:1}
   #fxCard .fxLine{fill:none;stroke:#ffd9b0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
   #fxCard .fxStart{fill:none;stroke:#ffd9b0;stroke-width:3;transition:opacity .3s}#fxCard .fxEnd{stroke:#ffd9b0;stroke-width:3;stroke-linecap:round;transition:opacity .3s}
-  #fxCard h3{margin:2px 0 0;font:34px/1 "Grenze Gotisch",serif;color:#fff;letter-spacing:.02em}
-  #fxCard .fxSub{margin:2px 0 10px;font:italic 13px var(--body);opacity:.75}
-  #fxCard .fxTxt{margin:0 0 14px;font:14px/1.5 var(--body)}
-  #fxCard input{width:100%;box-sizing:border-box;padding:11px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.45);color:#fff;font:15px var(--body);text-align:center;outline:none}
-  #fxCard input:focus{border-color:color-mix(in srgb,var(--env,#f2455c) 80%,#fff)}
-  #fxCard .fxBtns{display:flex;gap:10px;margin-top:14px}#fxCard .fxBtns .pill{flex:1 1 0;min-height:40px;font-size:12px}
-  #fxCard .fxGo{border-color:color-mix(in srgb,var(--env,#f2455c) 80%,#fff)}
+  #fxCard.forged .fxLine,#fxCard.forged .fxStart,#fxCard.forged .fxEnd{stroke:#fff3d6}
+  #fxCard h3{margin:0;font:32px/1 "Grenze Gotisch",serif;color:#fff;letter-spacing:.02em}
+  #fxCard .fxSub{margin:2px 0 8px;font:italic 13px var(--body);opacity:.75}
+  #fxCard .fxTxt{margin:0 0 12px;font:14px/1.45 var(--body)}
+  #fxCard input{width:100%;box-sizing:border-box;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.45);color:#fff;font:15px var(--body);text-align:center;outline:none}
+  #fxCard input:focus{border-color:color-mix(in srgb,var(--pc,#f2455c) 80%,#fff)}
+  /* the seven planets: glass spheres lit in their own colour, the old glyph engraved on each */
+  #fxCard .fxPl{display:flex;justify-content:center;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
+  #fxCard .fxP{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;width:52px}
+  #fxCard .fxP i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font:normal 19px/1 "Segoe UI Symbol","Apple Symbols","Noto Sans Symbols",serif;color:rgba(255,255,255,.92);
+    background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.75),var(--pc) 22%,var(--pd) 72%,#000 100%);box-shadow:inset -4px -6px 10px rgba(0,0,0,.55),inset 2px 3px 6px rgba(255,255,255,.18),0 0 0 1px rgba(255,255,255,.12);
+    text-shadow:0 1px 2px rgba(0,0,0,.8);transition:transform .25s,box-shadow .25s}
+  #fxCard .fxP span{font:10.5px var(--body);opacity:.7;letter-spacing:.04em}
+  #fxCard .fxP:hover i{transform:scale(1.08)}
+  #fxCard .fxP.on i{transform:scale(1.12);box-shadow:inset -4px -6px 10px rgba(0,0,0,.5),inset 2px 3px 6px rgba(255,255,255,.22),0 0 0 1px rgba(255,255,255,.5),0 0 18px var(--pc)}
+  #fxCard .fxP.on span{opacity:1;color:#fff}
+  /* the three acts: a fire bowl, a glass orb, a ball of light */
+  #fxCard .fxAct{display:flex;justify-content:center;gap:22px;margin:14px 0 6px}
+  #fxCard .fxA{all:unset;cursor:pointer;position:relative;width:72px;height:92px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+  #fxCard .fxA span{font:12px var(--body);letter-spacing:.08em;margin-top:6px}
+  #fxCard .fxA:disabled{cursor:default;opacity:.35}
+  #fxCard .fxA:focus-visible{outline:1px solid rgba(255,255,255,.5);outline-offset:3px;border-radius:12px}
+  #fxCard .fxFire{justify-content:flex-end}
+  #fxCard .fxFire::before{content:"";position:absolute;bottom:22px;left:50%;width:58px;height:16px;transform:translateX(-50%);border-radius:0 0 30px 30px/0 0 16px 16px;background:linear-gradient(180deg,#3a2a24,#120a08);box-shadow:inset 0 2px 0 rgba(255,180,120,.35),0 0 18px rgba(255,90,20,.35)}
+  #fxCard .fl{position:absolute;bottom:34px;left:50%;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;filter:blur(2px);mix-blend-mode:screen;transform-origin:50% 100%}
+  #fxCard .f1{width:34px;height:50px;margin-left:-17px;background:radial-gradient(ellipse at 50% 85%,#fff6c8,#ffb43a 30%,#ff5a14 58%,rgba(160,20,0,0) 75%);animation:fxFl1 .9s ease-in-out infinite alternate}
+  #fxCard .f2{width:24px;height:38px;margin-left:-20px;background:radial-gradient(ellipse at 50% 85%,#ffe08a,#ff7a1a 45%,rgba(160,20,0,0) 75%);animation:fxFl2 .7s ease-in-out infinite alternate}
+  #fxCard .f3{width:22px;height:34px;margin-left:-2px;background:radial-gradient(ellipse at 50% 85%,#ffe08a,#ff6a14 45%,rgba(160,20,0,0) 75%);animation:fxFl3 .8s ease-in-out infinite alternate}
+  #fxCard .em{position:absolute;bottom:60px;left:50%;width:3px;height:3px;border-radius:50%;background:#ffb060;box-shadow:8px 6px 0 -1px #ff8a3a,-9px 12px 0 -1px #ffc070,4px 18px 0 0 #ff7a2a;animation:fxEm 1.6s linear infinite}
+  #fxCard .fxFire:hover .f1{animation-duration:.5s}
+  #fxCard.flare .fxFire .fl{animation:fxFlare 1.1s ease-out}
+  #fxCard .orb{width:52px;height:52px;margin-bottom:0;border-radius:50%;background:radial-gradient(circle at 33% 28%,rgba(255,255,255,.9),rgba(255,255,255,.15) 18%,color-mix(in srgb,var(--pc,#8a6cff) 55%,#120a1a) 55%,#05030a 100%);
+    box-shadow:inset -6px -8px 14px rgba(0,0,0,.6),inset 3px 4px 10px rgba(255,255,255,.2),0 0 14px color-mix(in srgb,var(--pc,#8a6cff) 45%,transparent);transition:box-shadow .4s,transform .4s}
+  #fxCard .fxOrb:not(:disabled):hover .orb{transform:scale(1.06)}
+  #fxCard .fxOrb.ring .orb{animation:fxPulse .42s ease-in-out infinite alternate}
+  #fxCard .lt{width:46px;height:46px;margin-bottom:3px;border-radius:50%;background:radial-gradient(circle,#ffffff 0,#fff6dc 22%,rgba(255,230,170,.75) 42%,rgba(255,210,140,.18) 66%,rgba(255,200,120,0) 72%);
+    box-shadow:0 0 22px rgba(255,236,190,.65),0 0 46px rgba(255,214,150,.35);animation:fxBreath 3.2s ease-in-out infinite}
+  #fxCard .fxLight:disabled .lt{animation:none;box-shadow:0 0 10px rgba(255,236,190,.3)}
+  #fxCard.charging .lt{animation:fxCharge 5.4s ease-in forwards}
+  #fxCard.charging .fxSeal{filter:drop-shadow(0 0 22px #fff6dc) brightness(1.6)}
+  #fxCard.gone{animation:fxGone 1.8s ease forwards}
+  #fxCard .fxRead{min-height:18px;margin:4px 0 10px;font:12.5px/1.4 var(--body);opacity:.85}
+  #fxCard .fxRead b{font-weight:600;letter-spacing:.08em}
+  #fxCard .fxSkip{width:100%;min-height:40px;font-size:12px}
   @keyframes fxFade{from{opacity:0}to{opacity:1}}
-  @media (max-width:560px){#fxCard .fxSeal{width:120px;height:120px}#fxCard h3{font-size:30px}#fxCard .fxBtns{flex-direction:column}#fxCard .fxBtns .pill{min-height:46px}}`;
+  @keyframes fxFl1{0%{transform:scale(1,1) skewX(-3deg)}50%{transform:scale(.92,1.12) skewX(4deg)}100%{transform:scale(1.04,.94) skewX(-2deg)}}
+  @keyframes fxFl2{0%{transform:scale(1,1) rotate(-8deg)}100%{transform:scale(.85,1.18) rotate(-2deg)}}
+  @keyframes fxFl3{0%{transform:scale(1,1) rotate(7deg)}100%{transform:scale(.9,1.14) rotate(2deg)}}
+  @keyframes fxEm{0%{transform:translate(-50%,0);opacity:0}15%{opacity:1}100%{transform:translate(-50%,-34px);opacity:0}}
+  @keyframes fxFlare{0%{transform:scale(1)}30%{transform:scale(1.7,2.1);filter:blur(1px) brightness(1.6)}100%{transform:scale(1)}}
+  @keyframes fxPulse{from{box-shadow:inset -6px -8px 14px rgba(0,0,0,.6),0 0 10px color-mix(in srgb,var(--pc,#8a6cff) 40%,transparent)}to{box-shadow:inset -6px -8px 14px rgba(0,0,0,.4),0 0 30px color-mix(in srgb,var(--pc,#8a6cff) 90%,#fff);transform:scale(1.07)}}
+  @keyframes fxBreath{0%,100%{transform:scale(.94);opacity:.85}50%{transform:scale(1.04);opacity:1}}
+  @keyframes fxCharge{0%{transform:scale(1)}70%{transform:scale(2.2);box-shadow:0 0 60px #fff6dc,0 0 120px rgba(255,220,160,.8)}100%{transform:scale(3.2);box-shadow:0 0 120px #fff,0 0 240px rgba(255,230,180,.9)}}
+  @keyframes fxGone{0%{opacity:1;filter:brightness(1)}40%{filter:brightness(2.2)}100%{opacity:0;filter:brightness(3)}}
+  @media (max-width:560px){#fxCard .fxSeal{width:104px;height:104px}#fxCard h3{font-size:28px}#fxCard .fxTxt{font-size:13px;margin-bottom:10px}#fxCard .fxPl{gap:3px;flex-wrap:nowrap}#fxCard .fxP{width:40px}#fxCard .fxP i{width:32px;height:32px;font-size:16px}#fxCard .fxP span{font-size:10px;letter-spacing:0}
+    #fxCard .fxAct{gap:14px}#fxCard .fxSkip{min-height:46px}}`;
   document.head.appendChild(css)}
+
+/* ================= A SECOND PRESS PUTS IT AWAY (owner, 2026-11-29) =================
+   Every menu button already closes its menu on a second press; on phones the tabs at the bottom did not. Pressing the
+   tab you are already on (states, stones, mix, more) now takes you back to play. Dice is an action, play is home. */
+{const tabs=document.getElementById('tabs'),hud=document.getElementById('hud');
+  if(tabs&&hud)tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const name=(b.dataset.tab||b.textContent).trim();
+    if(name==='play'||name==='dice'||hud.dataset.tab!==name)return;e.preventDefault();e.stopImmediatePropagation();
+    const home=[...tabs.querySelectorAll('button')].find(x=>(x.dataset.tab||x.textContent).trim()==='play');if(home)home.click()},true)}
