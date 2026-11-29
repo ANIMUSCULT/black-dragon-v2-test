@@ -1182,7 +1182,7 @@ void main(){vec2 fc0=gl_FragCoord.xy,uv0=fc0/uRes;float mn=min(uRes.x,uRes.y);ve
    a tempo echo, an eight-line reverb with octave shimmer, drive and a safety limiter. Its own binaural bed, air hiss and
    Monad drone are kept silent here: this instrument has its own beat engine, and nothing sounds until it is played.
    Seven key voices play through it; the Dragon stone's chord spells use one instance each. */
-const ASC={url:'ascension.dsp.js?v=1127a',mod:null,quiet:{bin:0,air:0,rev:0,mute:0,master:.8,width:1}};
+const ASC={url:'ascension.dsp.js?v=1129za',mod:null,quiet:{bin:0,air:0,rev:0,mute:0,master:.8,width:1}};
 /* V2's wrapper around Ascension's processor (2026-11-29). Ascension's file stays untouched: a shim loaded first keeps the
    class it registers, and 'ascension-v2' extends it with two things. It rests: once no voice or bell is on and the output
    has stayed below -100 dB for half a second, it hands back silence without running the engine, until the next note.
