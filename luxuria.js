@@ -169,3 +169,59 @@ setInterval(()=>{if(!A.ctx||!BC.on())return;const v=BC.now();document.querySelec
  buildPads();paintPads()}
 window.__lux={BC,AE,tideAt,aeStart,aeStop};
 }
+
+/* ================= FORNAX AT THE DOOR (owner, 2026-11-28) =================
+   Just after you enter, a card offers the furnace of seals: write what you want and watch its seal draw itself on the
+   magic square, live, letter by letter (the same arithmetic as Fornax: repeated letters struck out, the rest folded onto
+   the square). 'forge it' opens Fornax and forges it at once; 'take me to the synth' puts the card away.
+   Not when you arrive by a shared link (you came for that sound). Any version: computer, phone, the app. */
+{const EX=['see clearly','prosper','sleep deep','be unseen','return to me','open the way'];
+  const seal=txt=>{const all=String(txt).toUpperCase().normalize('NFD').replace(/[^A-Z]/g,'');if(!all)return null;const L=[];for(const ch of all)if(!L.includes(ch))L.push(ch);
+    const [,n]=KAMEA[MON.i],max=n*n;const nums=L.map(c=>{let v=c.charCodeAt(0)-64;while(v>max)v=dsum(v);return v});
+    return {n,pts:nums.map(v=>{const [r,c]=MON.path[v-1];return [((c+.5)/n-.5)*160,((r+.5)/n-.5)*160]})}};
+  const card=document.createElement('div');card.id='fxCard';card.hidden=true;card.setAttribute('role','dialog');card.setAttribute('aria-label','Fornax, the furnace of seals');
+  card.innerHTML=`<div class="fxIn">
+    <svg class="fxSeal" viewBox="-100 -100 200 200" aria-hidden="true"><g class="fxGrid"></g><polyline class="fxLine" points=""/><circle class="fxStart" r="6"/><line class="fxEnd" x1="0" y1="0" x2="0" y2="0"/></svg>
+    <h3>Fornax</h3><p class="fxSub">the furnace of seals</p>
+    <p class="fxTxt">Write what you want. Fornax burns it down to a seal on a planet's magic square, then sounds it and charges it.</p>
+    <input id="fxIn" type="text" maxlength="80" placeholder="write your intention" aria-label="Your intention" autocomplete="off">
+    <div class="fxBtns"><button class="pill fxGo">forge it</button><button class="pill fxSkip">take me to the synth</button></div></div>`;
+  document.body.appendChild(card);
+  const svg=card.querySelector('.fxSeal'),line=svg.querySelector('.fxLine'),dot=svg.querySelector('.fxStart'),bar=svg.querySelector('.fxEnd'),grid=svg.querySelector('.fxGrid'),inp=card.querySelector('#fxIn');
+  const paintGrid=()=>{const [,n]=KAMEA[MON.i],s=160/n;let h='';for(let i=0;i<=n;i++){const p=-80+i*s;h+=`<line x1="${p}" y1="-80" x2="${p}" y2="80"/><line x1="-80" y1="${p}" x2="80" y2="${p}"/>`}grid.innerHTML=h};
+  let exI=0,exT=null;
+  const draw=(txt,animate)=>{const S2=seal(txt);if(!S2){line.setAttribute('points','');dot.style.opacity=0;bar.style.opacity=0;return}const P=S2.pts;
+    line.setAttribute('points',P.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' '));dot.setAttribute('cx',P[0][0]);dot.setAttribute('cy',P[0][1]);dot.style.opacity=1;
+    const a=P[P.length-1],b=P.length>1?P[P.length-2]:[a[0]-1,a[1]],dx=a[0]-b[0],dy=a[1]-b[1],l=Math.hypot(dx,dy)||1,nx=-dy/l*9,ny=dx/l*9;
+    bar.setAttribute('x1',a[0]+nx);bar.setAttribute('y1',a[1]+ny);bar.setAttribute('x2',a[0]-nx);bar.setAttribute('y2',a[1]-ny);bar.style.opacity=P.length>1?1:0;
+    const len=line.getTotalLength?line.getTotalLength():400;line.style.transition='none';line.style.strokeDasharray=len;line.style.strokeDashoffset=animate?len:0;
+    if(animate){void line.getBoundingClientRect();line.style.transition='stroke-dashoffset 2.6s ease-in-out';line.style.strokeDashoffset=0}};
+  const cycle=()=>{clearTimeout(exT);if(card.hidden||inp.value.trim())return;draw(EX[exI++%EX.length],true);exT=setTimeout(cycle,4200)};
+  inp.addEventListener('input',()=>{if(inp.value.trim()){clearTimeout(exT);draw(inp.value,false)}else cycle()});
+  const close=()=>{card.hidden=true;clearTimeout(exT)};
+  const go=()=>{const t=inp.value.trim();close();openDr('forge');const fi=$('#fIn');if(fi&&t){fi.value=t;forge()}else if(fi)setTimeout(()=>fi.focus(),60)};
+  card.querySelector('.fxGo').onclick=e=>{e.stopPropagation();go()};card.querySelector('.fxSkip').onclick=e=>{e.stopPropagation();close();say('the synth is yours')};
+  card.addEventListener('click',e=>{if(e.target===card)close()});card.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go();else if(e.key==='Escape')close()});
+  card.addEventListener('keyup',e=>e.stopPropagation());
+  const show=()=>{if(location.hash.startsWith('#b='))return;paintGrid();inp.value='';card.hidden=false;exI=Math.random()*EX.length|0;cycle();if(!MOBILE)setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(_){}},400)};
+  const w=setInterval(()=>{if(!A.ctx||A.ctx.state!=='running')return;clearInterval(w);setTimeout(show,1400)},300);
+  window.FORNAXCARD={show,close};
+  const css=document.createElement('style');css.textContent=`
+  #fxCard{position:fixed;inset:0;z-index:55;display:grid;place-items:center;background:radial-gradient(closest-side,rgba(10,4,12,.55),rgba(4,2,8,.25));animation:fxFade .6s ease}
+  #fxCard[hidden]{display:none}
+  #fxCard .fxIn{width:min(420px,92vw);text-align:center;padding:20px 22px 22px;border-radius:16px;background:rgba(12,7,16,.88);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);
+    border:1px solid color-mix(in srgb,var(--env,#f2455c) 55%,transparent);box-shadow:0 18px 60px rgba(0,0,0,.7),0 0 40px color-mix(in srgb,var(--env,#f2455c) 22%,transparent),inset 0 1px 0 rgba(255,255,255,.12);color:#efe7da}
+  #fxCard .fxSeal{width:150px;height:150px;display:block;margin:0 auto 6px;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--env,#f2455c) 70%,transparent))}
+  #fxCard .fxGrid line{stroke:rgba(255,255,255,.14);stroke-width:1}
+  #fxCard .fxLine{fill:none;stroke:#ffd9b0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  #fxCard .fxStart{fill:none;stroke:#ffd9b0;stroke-width:3;transition:opacity .3s}#fxCard .fxEnd{stroke:#ffd9b0;stroke-width:3;stroke-linecap:round;transition:opacity .3s}
+  #fxCard h3{margin:2px 0 0;font:34px/1 "Grenze Gotisch",serif;color:#fff;letter-spacing:.02em}
+  #fxCard .fxSub{margin:2px 0 10px;font:italic 13px var(--body);opacity:.75}
+  #fxCard .fxTxt{margin:0 0 14px;font:14px/1.5 var(--body)}
+  #fxCard input{width:100%;box-sizing:border-box;padding:11px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.45);color:#fff;font:15px var(--body);text-align:center;outline:none}
+  #fxCard input:focus{border-color:color-mix(in srgb,var(--env,#f2455c) 80%,#fff)}
+  #fxCard .fxBtns{display:flex;gap:10px;margin-top:14px}#fxCard .fxBtns .pill{flex:1 1 0;min-height:40px;font-size:12px}
+  #fxCard .fxGo{border-color:color-mix(in srgb,var(--env,#f2455c) 80%,#fff)}
+  @keyframes fxFade{from{opacity:0}to{opacity:1}}
+  @media (max-width:560px){#fxCard .fxSeal{width:120px;height:120px}#fxCard h3{font-size:30px}#fxCard .fxBtns{flex-direction:column}#fxCard .fxBtns .pill{min-height:46px}}`;
+  document.head.appendChild(css)}
