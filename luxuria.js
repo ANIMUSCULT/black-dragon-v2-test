@@ -333,3 +333,112 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   @keyframes fxPulseM{from{transform:scale(1)}to{transform:scale(1.07)}}
   @keyframes fxChargeM{0%{transform:scale(1)}70%{transform:scale(2.2)}100%{transform:scale(3.2)}}
   @keyframes fxGoneM{to{opacity:0}}}`;document.head.appendChild(css)}
+
+/* ================= MIDI (owner, 2026-11-30) =================
+   Everything Black Dragon 01 did with MIDI, and more. Notes with velocity, the sustain pedal, pitch bend (two semitones,
+   on every engine: V2's own voices bend their oscillators, the two Ascension engines take a glide), the mod wheel swirls
+   the picture, all notes off, program change picks a stone. Keys land on the scale (each key snaps to the nearest note
+   of the tuning, as in 01) or play chromatic, twelve notes from the root; middle C is the root at the keys' own octave.
+   Nine dials answer the usual CC numbers without setup, and learn ties any dial or slider on screen to any knob on a
+   controller (kept in this browser). It connects from its own panel, or by itself where the browser already allowed
+   MIDI, so nobody is asked on entry. Note ids are 'm'+note, so the chords and the key hooks treat them as keys. */
+(()=>{const ok=!!navigator.requestMIDIAccess;
+  const load=()=>{try{return JSON.parse(localStorage.getItem('bd2-midi'))||{}}catch(_){return {}}};
+  const P=Object.assign({mode:'scale',map:{}},load()),save=()=>{try{localStorage.setItem('bd2-midi',JSON.stringify({mode:P.mode,map:P.map}))}catch(_){}};
+  const DEF={7:'vol',74:'tone',71:'warp',73:'att',72:'rel',91:'space',93:'echo',76:'vision',77:'speed'};
+  const NN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'],nm=n=>NN[n%12]+(Math.floor(n/12)-1);
+  let acc=null,ins=[],sus=false,bend=1,learn=false,target=null,raf=0;const down=new Set(),hold=new Set(),deg={},pend={};
+  /* notes */
+  const base=()=>{let b=S.fc*2;while(b<150)b*=2;while(b>330)b/=2;return b};
+  const nearDeg=hz=>{let best=0,bd=9;for(let d=-28;d<=42;d++){const x=Math.abs(Math.log2(degFreq(d)/hz));if(x<bd-1e-9){bd=x;best=d}}return best};
+  const off=id=>{if(deg[id]==null)return;noteOff(id,deg[id]);delete deg[id];delete KEYHZ[id]};
+  const on=(n,v)=>{const id='m'+n;off(id);hold.delete(id);const hz=base()*Math.pow(2,(n-60)/12),d=nearDeg(hz);deg[id]=d;
+    KEYHZ[id]=P.mode==='chromatic'?hz:degFreq(d);noteOn(id,d,.3+.7*v/127);down.add(id);if(bend!==1)bendAll()};
+  const up=n=>{const id='m'+n;down.delete(id);if(sus)hold.add(id);else off(id)};
+  const pedal=v=>{sus=v;if(!v){hold.forEach(id=>{if(!down.has(id))off(id)});hold.clear()}};
+  const panic=()=>{Object.keys(deg).forEach(off);down.clear();hold.clear();sus=false};
+  const bendAll=()=>{if(!A.ctx)return;const t=A.ctx.currentTime,c=1200*Math.log2(bend),V=VOX[S.voice]||{},oc=Math.pow(2,V.oct||0);
+    Object.keys(deg).forEach(id=>[id,id+'~0',id+'~1',id+'~2',id+'~3',id+'~4'].forEach(nid=>{
+      const h=held[nid];if(h&&h.os)h.os.forEach(o=>{if(!o.detune||(o.frequency&&o.frequency.value<20))return;if(o._d0==null)o._d0=o.detune.value;o.detune.setTargetAtTime(o._d0+c,t,.012)});
+      const hz=KEYHZ[nid];if(hz){const f=hz*oc*bend;if(A.asc)A.asc.port.postMessage({t:'glide',id:'k'+nid,f});if(window.ASCVN)ASCVN.port.postMessage({t:'glide',id:nid,f})}}))};
+  /* knobs: a learned knob wins, then the usual numbers; values land every 16 ms (a timer, so it still works with the window in the background) */
+  const kLab=k=>{const e=knobEls[k];return e?e.textContent.trim():k};
+  const lab=c=>P.map[c]?P.map[c].lab:DEF[c]?kLab(DEF[c]):'';
+  const find=d=>d.t==='kn'?knobEls[d.k]:document.querySelector(d.sel);
+  const apply=(d,v)=>{const el=find(d);if(!el)return;if(el._set){el._set(v);return}
+    if(el.matches('input[type=range]')){const lo=el.min===''?0:+el.min,hi=el.max===''?100:+el.max,st=+el.step||0;let x=lo+(hi-lo)*v;if(st>0)x=lo+Math.round((x-lo)/st)*st;
+      el.value=x;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}};
+  const flush=()=>{raf=0;for(const c in pend){const [d,v]=pend[c];delete pend[c];apply(d,v)}};
+  const descOf=el=>{const kn=Object.keys(knobEls).find(k=>knobEls[k]===el);if(kn)return {t:'kn',k:kn,lab:kLab(kn)};
+    const sp=el.querySelector&&el.querySelector('span'),lb=el.getAttribute('aria-label')||(sp?sp.textContent.trim():'')||'slider';let sel;
+    if(el.id)sel='#'+CSS.escape(el.id);
+    else{const a=['data-id','data-k','data-c','aria-label'].find(x=>el.hasAttribute(x)),anc=el.parentElement&&el.parentElement.closest('[id]');if(!a||!anc)return null;
+      sel='#'+CSS.escape(anc.id)+' '+(el.classList.contains('knob')?'.knob':'input[type=range]')+'['+a+'="'+CSS.escape(el.getAttribute(a))+'"]'}
+    return document.querySelector(sel)===el?{t:'sel',sel,lab:lb}:null};
+  const bind=c=>{const d=descOf(target);target.classList.remove('mlT');target=null;
+    if(!d){say('that one can’t be learned');return}
+    Object.keys(P.map).forEach(k=>{const m=P.map[k];if(m.t===d.t&&m.k===d.k&&m.sel===d.sel)delete P.map[k]});P.map[c]=d;save();
+    say('MIDI · knob '+c+' → '+d.lab);bar.querySelector('span').textContent='Done. Touch another, or press done.';paint()};
+  const cc=(c,v)=>{if(learn&&target)bind(c);const d=P.map[c]||(DEF[c]&&{t:'kn',k:DEF[c]});if(!d)return false;pend[c]=[d,v/127];if(!raf)raf=setTimeout(flush,16);return true};
+  /* the wire */
+  const msg=e=>{const m=e.data;if(!m||!m.length||m[0]>=0xF0)return;const c=m[0]&0xF0,a=m[1],b=m[2];
+    if(c===0x90&&b>0){if(!A.ctx){now('enter first, then play');return}on(a,b);now('note '+nm(a)+' · '+b);return}
+    if(c===0x80||c===0x90){up(a);return}
+    if(c===0xB0){if(a===64){pedal(b>=64);now('sustain '+(b>=64?'down':'up'))}else if(a===120||a===123)panic();
+      else if(a===1&&!P.map[1]&&!(learn&&target)){window.REVV=b/127;now('mod wheel · '+b)}
+      else{const hit=cc(a,b);now('knob '+a+' · '+b+(hit?' → '+lab(a):''))}return}
+    if(c===0xE0){bend=Math.pow(2,((((b<<7)|a)-8192)/8192)*2/12);bendAll();return}
+    if(c===0xC0){const all=[...document.querySelectorAll('#stones .stone')],s=all[a%all.length];if(s&&A.ctx&&s.dataset.id!==S.env)s.click();now('program '+(a+1)+(s?' → '+s.textContent.trim():''))}};
+  const hook=()=>{ins=[...acc.inputs.values()];ins.forEach(i=>i.onmidimessage=msg);paint()};
+  const connect=quiet=>acc?Promise.resolve(hook()):navigator.requestMIDIAccess({sysex:false}).then(x=>{acc=x;acc.onstatechange=hook;hook();
+    if(!quiet)say(ins.length?'MIDI · '+ins.map(i=>i.name||'input').join(', '):'MIDI on · plug in a keyboard')}).catch(()=>{if(!quiet)say('the browser blocked MIDI');paint()});
+  window.MIDI={msg,panic,get mode(){return P.mode}};
+  if(!ok)return;
+  /* the panel */
+  const b=document.createElement('button');b.className='pill';b.id='bMidi';b.textContent='midi';b.title='Play from a MIDI keyboard; its knobs move the dials';document.body.appendChild(b);
+  const dr=document.createElement('div');dr.className='jelly drawer';dr.id='midiDr';dr.hidden=true;
+  dr.innerHTML=`<button class="pill dclose">close</button><h3>MIDI</h3><p class="vh">Plug in a keyboard or controller and play. Its knobs move the dials.</p>
+    <div class="mdRow"><b class="mdDev"></b><button class="vb mdGo">connect</button></div>
+    <h4>Keys</h4><div class="vg"><button class="vb" data-m="scale">scale</button><button class="vb" data-m="chromatic">chromatic</button></div><p class="vh mdMh"></p>
+    <h4>Knobs</h4><p class="vh">Ready without setup: sustain pedal, pitch bend, and the mod wheel swirls the picture. CC 7 volume, 74 tone, 91 space, 93 echo, 73 attack, 72 release, 71 warp, 76 effect, 77 speed. Program change picks a stone.</p>
+    <div class="vg"><button class="vb mdLearn">learn</button><button class="vb mdClear">forget learned</button></div><ul class="mdMap"></ul><p class="mdNow"></p>`;
+  document.body.appendChild(dr);DR.push('midiDr');dr.querySelector('.dclose').onclick=()=>{dr.hidden=true};
+  const bar=document.createElement('div');bar.id='mlBar';bar.hidden=true;bar.innerHTML='<span></span><button class="pill">done</button>';document.body.appendChild(bar);
+  const now=t=>{const p=dr.querySelector('.mdNow');if(p)p.textContent=t};
+  const paint=()=>{const dev=dr.querySelector('.mdDev');dev.textContent=!acc?'not connected':ins.length?ins.map(i=>i.name||'input').join(', '):'no device found · plug one in';
+    dr.querySelector('.mdGo').hidden=!!acc;b.classList.toggle('on',!!(acc&&ins.length));
+    dr.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x.dataset.m===P.mode));
+    dr.querySelector('.mdMh').textContent=P.mode==='scale'?'Every key lands on a note of the tuning, so nothing is wrong.':'Twelve notes from the root, like a piano.';
+    const L=dr.querySelector('.mdLearn');L.textContent=learn?'done':'learn';L.classList.toggle('on',learn);
+    const ks=Object.keys(P.map);dr.querySelector('.mdClear').hidden=!ks.length;
+    dr.querySelector('.mdMap').innerHTML=ks.map(k=>`<li><span>knob ${k} → ${P.map[k].lab}</span><button class="vb" data-x="${k}" aria-label="forget knob ${k}">×</button></li>`).join('')};
+  const setLearn=v=>{learn=v;document.body.classList.toggle('mLearn',v);bar.hidden=!v;bar.querySelector('span').textContent='MIDI learn: touch a dial or slider, then turn a knob.';
+    if(!v&&target){target.classList.remove('mlT');target=null}if(v&&!acc)connect();paint()};
+  b.onclick=e=>{e.stopPropagation();openDr('midiDr');if(!acc)connect();paint()};
+  dr.querySelector('.mdGo').onclick=()=>connect();
+  dr.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{P.mode=x.dataset.m;save();panic();paint();say('MIDI · '+(P.mode==='scale'?'keys land on the scale':'chromatic'))});
+  dr.querySelector('.mdLearn').onclick=e=>{e.stopPropagation();setLearn(!learn)};
+  dr.querySelector('.mdClear').onclick=()=>{P.map={};save();paint();say('MIDI · learned knobs forgotten')};
+  dr.querySelector('.mdMap').onclick=e=>{const x=e.target.closest('[data-x]');if(x){delete P.map[x.dataset.x];save();paint()}};
+  bar.querySelector('button').onclick=e=>{e.stopPropagation();setLearn(false)};
+  document.addEventListener('pointerdown',e=>{if(!learn)return;const el=e.target.closest&&e.target.closest('.knob,input[type=range]');if(!el)return;
+    if(target)target.classList.remove('mlT');target=el;el.classList.add('mlT');const d=descOf(el);
+    bar.querySelector('span').textContent=d?'Now turn a knob for '+d.lab+'.':'That one can’t be learned. Pick another.'},true);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&learn)setLearn(false)});
+  ['#bBlank','#bReset'].forEach(s=>{const x=$(s);if(x)x.addEventListener('click',panic)});/* silence and reset let go of held notes; pause keeps them */
+  if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'midi'}).then(r=>{if(r.state==='granted')connect(true)}).catch(()=>{});
+  paint();
+  const css=document.createElement('style');css.textContent=`
+  #midiDr{width:min(460px,94vw)}
+  #midiDr .mdRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 2px}
+  #midiDr .mdDev{font:600 13px/1.3 var(--body);letter-spacing:.04em}
+  #midiDr .mdMap{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px}
+  #midiDr .mdMap li{display:flex;align-items:center;justify-content:space-between;gap:8px;font:13px/1.3 var(--body)}
+  #midiDr .mdMap .vb{padding:4px 10px;min-height:0}
+  #midiDr .mdNow{margin:12px 0 0;min-height:1.3em;font:12px/1.3 var(--body);letter-spacing:.07em;opacity:.82;text-align:center}
+  body.mLearn .knob,body.mLearn input[type=range]{outline:1px dashed color-mix(in srgb,var(--env,#f2455c) 75%,transparent);outline-offset:3px}
+  body.mLearn .mlT{outline:2px solid var(--env,#f2455c);outline-offset:3px}
+  #mlBar{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;max-width:92vw;padding:8px 10px 8px 16px;border-radius:10px;
+    background:rgba(12,8,16,.95);border:1px solid color-mix(in srgb,var(--env,#f2455c) 60%,transparent);font:13px/1.3 var(--body);color:#efe7da}
+  #mlBar[hidden]{display:none}`;
+  document.head.appendChild(css)})();
