@@ -1663,13 +1663,19 @@ setTimeout(()=>{tide();setInterval(tide,52000)},20000);
 /* ---------- start ---------- */
 setState(STATES.findIndex(x=>x.id==='hypnagogia'));paintKnobs();buildVox();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&A.ctx&&A.ctx.state!=='running'&&!(typeof silenced!=='undefined'&&silenced))A.ctx.resume()});
-$('#gate').onclick=()=>{if(A.ctx)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}initAudio();$('#gate').classList.add('gone');$('#veil').play().catch(()=>{});setTimeout(()=>{const g=$('#gateVid');g.pause();g.removeAttribute('src');g.load()},1800);wakeUI()};
+$('#gate').onclick=()=>{if(A.ctx)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}initAudio();
+  /* the door (2026-12-01): loading Ascension's engine file and V2's copy of its voice each stops the audio thread for about
+     40 ms while their wavetables are built; with sound already playing the iPhone heard that as crackle on entry. The sound
+     is held at zero while both load, then opens over a third of a second (never later than 1.5 s). */
+  {const o=A.out.gain;o.setValueAtTime(0,A.ctx.currentTime);let op=false;const go=()=>{if(op)return;op=true;const n=A.ctx.currentTime;o.cancelScheduledValues(n);o.setValueAtTime(0,n);o.linearRampToValueAtTime(1,n+.35)};
+   (typeof ASC!=='undefined'&&ASC.load?ASC.load().catch(()=>{}):Promise.resolve()).then(()=>window.ASCV&&A.vBus?ASCV.mount().catch(()=>{}):0).then(go,go);setTimeout(go,1500)}
+  $('#gate').classList.add('gone');$('#veil').play().catch(()=>{});setTimeout(()=>{const g=$('#gateVid');g.pause();g.removeAttribute('src');g.load()},1800);wakeUI()};
 window.__bd={S,A,STATES,setState};
 </script>
 <nav id="tabs" aria-label="Sections"><button data-a="rituals" title="Rituals: guided sessions">rituals</button><button data-t="states">states</button><button data-t="stones">stones</button><button data-t="mix">mix</button><button data-a="dice" title="Throw the vision dials and the picture behind them">dice</button><button data-t="more">more</button></nav>
-<script src="bank.js?v=1129zb"></script>
-<script src="env.js?v=1129zb"></script>
-<script src="table.js?v=1129zb"></script>
-<script src="luxuria.js?v=1129zb"></script>
+<script src="bank.js?v=1129zc"></script>
+<script src="env.js?v=1129zc"></script>
+<script src="table.js?v=1129zc"></script>
+<script src="luxuria.js?v=1129zc"></script>
 </body>
 </html>

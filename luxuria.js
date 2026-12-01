@@ -411,7 +411,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
     dr.querySelector('.mdMh').textContent=P.mode==='scale'?'Every key lands on a note of the tuning, so nothing is wrong.':'Twelve notes from the root, like a piano.';
     const L=dr.querySelector('.mdLearn');L.textContent=learn?'done':'learn';L.classList.toggle('on',learn);
     const ks=Object.keys(P.map);dr.querySelector('.mdClear').hidden=!ks.length;
-    dr.querySelector('.mdMap').innerHTML=ks.map(k=>`<li><span>knob ${k} → ${P.map[k].lab}</span><button class="vb" data-x="${k}" aria-label="forget knob ${k}">×</button></li>`).join('')};
+    dr.querySelector('.mdMap').innerHTML=ks.map(k=>`<li><span>knob ${+k} → ${String(P.map[k].lab).replace(/[<>&"]/g,'')}</span><button class="vb" data-x="${+k}" aria-label="forget knob ${+k}">×</button></li>`).join('')};
   const setLearn=v=>{learn=v;document.body.classList.toggle('mLearn',v);bar.hidden=!v;bar.querySelector('span').textContent='MIDI learn: touch a dial or slider, then turn a knob.';
     if(!v&&target){target.classList.remove('mlT');target=null}if(v&&!acc)connect();paint()};
   b.onclick=e=>{e.stopPropagation();openDr('midiDr');if(!acc)connect();paint()};
