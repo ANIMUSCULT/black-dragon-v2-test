@@ -269,7 +269,7 @@ $('#forge').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fI
 const STAGES=['monad','dyad','triad','tetrad','decad'];let REV=null;
 function revStart(){
   if(REV||!A.ctx||silenced)return;const ctx=A.ctx,t=ctx.currentTime,g=gn(ctx,0),base=hBase();g.gain.setTargetAtTime(.5,t,.3);g.connect(MB('monBus'));g.connect(A.verb);
-  const nz=loopN(ctx,NB.pink),bp=bq(ctx,'bandpass',200,4);bp.frequency.setValueAtTime(200,t);bp.frequency.exponentialRampToValueAtTime(2600,t+9);nz.connect(bp).connect(gn(ctx,.22)).connect(g);
+  const nz=loopN(ctx,NB.pink),bp=bq(ctx,'bandpass',200,4);bp.frequency.setValueAtTime(200,t);bp.frequency.exponentialRampToValueAtTime(2600,t+9);nz.connect(bp).connect(gn(ctx,window.UMBRAJ&&UMBRAJ.mon?.22:.12)).connect(g);/* the whoosh sits lower under the keys (owner, 2026-12-03), not in the Umbra journey */
   const ris=ctx.createOscillator();ris.type='sawtooth';ris.frequency.setValueAtTime(base/2,t);ris.frequency.exponentialRampToValueAtTime(base*4,t+9);ris.connect(bq(ctx,'lowpass',1200)).connect(gn(ctx,.07)).connect(g);ris.start();
   REV={g,src:[nz,ris],st:-1,t0:performance.now(),base};$('#monad').classList.add('rev');REV.tm=setInterval(revTick,110);revTick()}
 function revTick(){
@@ -1375,7 +1375,8 @@ const MONW=`const TAU=6.283185307179586;
 class M extends AudioWorkletProcessor{constructor(){super();this.SR=sampleRate;this.rev=0;this.root=136.1;this.realm=0;this.seed=0x9e3779b9;this.blip=Array.from({length:10},()=>({on:false}));
  this.cb=[0,0,0,0];this.bc=[.1,1,0,.1,1,0];this.next=0;this.dub=-1;this.dubAmp=0;this.tt=0;this.brPh=0;this.humPh=0;this.humGate=0;this.humF=100;
  this.lvl=0;this.pos=0;this.lfo=0;this.dir=1;this.lastRev=0;this.subPh=0;this.ph=new Float64Array(24);this.svf=[0,0,0,0];this.dcL=0;this.dcR=0;this.dcxL=0;this.dcxR=0;
- this.port.onmessage=e=>{const m=e.data;if(m.rev!=null)this.rev=m.rev;if(m.root)this.root=m.root;if(m.realm!=null)this.realm=m.realm}}
+ this.heavy=1;this.gr=Array.from({length:10},()=>({on:false}));this.grNext=0;
+ this.port.onmessage=e=>{const m=e.data;if(m.heavy!=null)this.heavy=m.heavy;if(m.rev!=null)this.rev=m.rev;if(m.root)this.root=m.root;if(m.realm!=null)this.realm=m.realm}}
  rnd(){let s=this.seed;s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;this.seed=s;return (s&0xffffff)/16777216}
  rr(a,b){return a+(b-a)*this.rnd()}
  spawn(kind,f,secs,amp,slideTo=1,slideSecs=1,ratio=1,idx=0){for(const b of this.blip)if(!b.on){Object.assign(b,{on:true,kind,ph:0,mph:0,f,amp,dec:Math.exp(-1/(secs*this.SR)),fm:Math.pow(slideTo,1/(slideSecs*this.SR)),pan:this.rr(-.7,.7),ratio,idx});return}}
@@ -1404,20 +1405,22 @@ class M extends AudioWorkletProcessor{constructor(){super();this.SR=sampleRate;t
  static lp(s,i,x,g,k){const hp=(x-(2*k+g)*s[i]-s[i+1])/(1+2*k*g+g*g),b=g*hp+s[i];s[i]=g*hp+b;const lo=g*b+s[i+1];s[i+1]=g*b+lo;return lo}
  static blep(t,dt){if(t<dt){t/=dt;return t+t-t*t-1}if(t>1-dt){t=(t-1)/dt;return t*t+t+t+1}return 0}
  saw(k,f){const dt=f/this.SR;let p=this.ph[k]+dt;if(p>=1)p-=1;this.ph[k]=p;return 2*p-1-M.blep(p,dt)}
- charSample(){const nz=this.rnd()*2-1,bc=this.bc,b1=M.bp(this.cb,0,nz,bc[0],bc[1])*bc[2],b2=M.bp(this.cb,2,nz,bc[3],bc[4])*bc[5];let l=b1+.6*b2,r=.6*b1+b2;
+ charSample(){const nz=this.rnd()*2-1,bc=this.bc,b1=M.bp(this.cb,0,nz,bc[0],bc[1])*bc[2],b2=M.bp(this.cb,2,nz,bc[3],bc[4])*bc[5],nzg=1-.5*this.heavy;let l=(b1+.6*b2)*nzg,r=(.6*b1+b2)*nzg;
   if(this.humGate>0){this.humPh+=this.humF/this.SR;if(this.humPh>=1)this.humPh-=1;const h=(2*this.humPh-1)*this.humGate;l+=h;r+=h}
   for(const b of this.blip)if(b.on){b.ph+=b.f/this.SR;if(b.ph>=1)b.ph-=1;b.f*=b.fm;b.amp*=b.dec;if(b.amp<1e-4){b.on=false;continue}let x;
    if(b.kind===0)x=Math.sin(b.ph*TAU);else if(b.kind===1)x=(this.rnd()*2-1)*.7+Math.sin(b.ph*TAU)*.5;else{b.mph+=b.f*b.ratio/this.SR;if(b.mph>=1)b.mph-=1;x=Math.sin(b.ph*TAU+b.idx*b.amp*2*Math.sin(b.mph*TAU))}
    x*=b.amp;l+=x*(1-b.pan)*.7;r+=x*(1+b.pan)*.7}return[l,r]}
  process(ins,outs){const o=outs[0],L=o[0],R=o[1]||o[0],n=L.length,SR=this.SR,rev=this.rev,root=this.root;
   const d=rev-this.lastRev;this.lastRev=rev;if(d>2e-5)this.dir=1;else if(d<-2e-5)this.dir=-1;if(rev<1e-4&&this.lvl<1e-4)return true;
-  const base=Math.max(10,root/8);this.character(n,rev,root);const rate=this.dir*(.035+.12*rev),wahHz=1.4+2.2*rev,drive=1.6+2.4*rev,cL=1-Math.exp(-1/(.09*SR)),hpC=1-TAU*18/SR,s=this.svf;
+  const base=Math.max(10,root/8);this.character(n,rev,root);const hv=this.heavy;
+  this.grNext-=n/SR;if(hv&&rev>.02&&this.grNext<=0){const RT=[.5,1,1,1.5,2,2,3,4];for(const g of this.gr)if(!g.on){Object.assign(g,{on:true,ph:0,t:0,len:Math.round(this.rr(.025,.11)*SR),f:root*RT[(this.rnd()*8)|0]*Math.pow(2,this.rr(-8,8)/1200),amp:this.rr(.5,1),pan:this.rr(-.8,.8)});break}this.grNext=this.rr(.5,1.5)/(6+30*rev)}const rate=this.dir*(.035+.12*rev),wahHz=1.4+2.2*rev,drive=(1.6+2.4*rev)*(1+.25*hv),cL=1-Math.exp(-1/(.09*SR)),hpC=1-TAU*18/SR,s=this.svf;
   for(let i=0;i<n;i++){this.lvl+=(rev-this.lvl)*cL;this.pos+=rate/SR;if(this.pos>=1)this.pos-=1;else if(this.pos<0)this.pos+=1;this.lfo+=wahHz/SR;if(this.lfo>=1)this.lfo-=1;
    const w0=.5-.5*Math.cos(this.lfo*TAU),wah=w0*Math.sqrt(w0);let sl=0,sr=0;
+   if(hv)for(const g of this.gr)if(g.on){if(++g.t>=g.len){g.on=false;continue}g.ph+=g.f/SR;if(g.ph>=1)g.ph-=1;const e=Math.sin(Math.PI*g.t/g.len),x=(Math.sin(g.ph*TAU)+.4*Math.sin(2*g.ph*TAU)+.2*Math.sin(3*g.ph*TAU))*e*e*g.amp*.9;sl+=x*(1-g.pan);sr+=x*(1+g.pan)}
    for(let k=0;k<6;k++){const x=(k+this.pos)/6,win=.5-.5*Math.cos(x*TAU),f=base*Math.pow(2,k+this.pos);if(f>SR*.2)continue;const g=win*win/(1+Math.pow(f/150,1.3));
     const a=this.saw(k*4,f),b=this.saw(k*4+1,f*1.0045),c=this.saw(k*4+2,f*1.498),e=this.saw(k*4+3,f*1.498*.9962);sl+=g*(a+.55*c+.3*b);sr+=g*(b+.55*e+.3*a)}
    const fc=Math.min(SR*.2,70*Math.pow(2,.4+wah*(2+1.6*rev))),gq=Math.tan(Math.PI*fc/SR),kq=1/(2.6+2.2*rev);sl=M.lp(s,0,sl,gq,kq);sr=M.lp(s,2,sr,gq,kq);
-   this.subPh+=root/4/SR;if(this.subPh>=1)this.subPh-=1;const sub=(Math.sin(this.subPh*TAU)+.5*Math.sin(this.subPh*2*TAU))*(.55+.45*w0);
+   this.subPh+=root/4/SR;if(this.subPh>=1)this.subPh-=1;const sub=(Math.sin(this.subPh*TAU)+.5*Math.sin(this.subPh*2*TAU))*(.55+.45*w0)*(1+.7*hv);
    const amp=this.lvl*Math.sqrt(this.lvl)*(.72+.28*w0),l=Math.tanh((sl*1.1+sub*.55)*drive)*amp*.2,r=Math.tanh((sr*1.1+sub*.55)*drive)*amp*.2;
    this.dcL=l-this.dcxL+hpC*this.dcL;this.dcxL=l;this.dcR=r-this.dcxR+hpC*this.dcR;this.dcxR=r;
    const [cl,cr]=this.charSample(),cg=this.lvl*Math.sqrt(this.lvl)*.46;L[i]=this.dcL+cl*cg;if(R!==L)R[i]=this.dcR+cr*cg}
@@ -1426,9 +1429,11 @@ registerProcessor('bd-monad',M);`;
 {/* V2's stones mapped to Ascension's realms (0 Dream .. 13 Sand, Dragon = 12) */
   const RLM={dream:0,nature:1,wet:2,breath:3,celestial:4,universe:4,magnetism:5,blood:6,animal:6,underworld:7,gold:8,freeze:9,lust:10,heat:12,dragon:12,magic:11,sand:13,wyrm:7};
   let node=null,boot=null;const realm=()=>RLM[typeof ENV==='string'?ENV:(ENV&&ENV.id)]??0;
-  const make=()=>boot||(boot=A.ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([MONW],{type:'application/javascript'}))).then(()=>{node=new AudioWorkletNode(A.ctx,'bd-monad',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});const g=gn(A.ctx,MONAD_TRIM);node.connect(g);g.connect(MB('monBus'));g.connect(A.verb);return node}));
-  const MONAD_TRIM=.6;/* the full Monad sits at about 0.075 RMS, loud enough to be felt, under the ceiling */
-  let iv=null;const drive=()=>{if(!node)return;const r=window.REVV||0;node.port.postMessage({rev:r,root:hBase(),realm:realm()});if(!r&&!REV){clearInterval(iv);iv=null}};
+  const make=()=>boot||(boot=A.ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([MONW],{type:'application/javascript'}))).then(()=>{node=new AudioWorkletNode(A.ctx,'bd-monad',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});const g=gn(A.ctx,MONAD_TRIM);trimG=g;node.connect(g);g.connect(MB('monBus'));g.connect(A.verb);return node}));
+  const MONAD_TRIM=.6,MONAD_HEAVY=.85;/* the full Monad sits at about 0.075 RMS, loud enough to be felt, under the ceiling */
+  /* heavier and grainier (owner, 2026-12-03), except while the Umbra journey drives it: Umbra plays as made */
+  let trimG=null;const umb=()=>!!(window.UMBRAJ&&UMBRAJ.mon);
+  let iv=null;const drive=()=>{if(!node)return;const r=window.REVV||0,hv=umb()?0:1;node.port.postMessage({rev:r,root:hBase(),realm:realm(),heavy:hv});if(trimG)trimG.gain.setTargetAtTime(hv?MONAD_HEAVY:MONAD_TRIM,A.ctx.currentTime,.1);if(!r&&!REV){clearInterval(iv);iv=null}};
   const start0=revStart;revStart=function(){const was=!!REV;start0.apply(this,arguments);if(!REV||was||!A.ctx||!A.ctx.audioWorklet)return;
     make().then(()=>{drive();if(!iv)iv=setInterval(drive,50)}).catch(()=>{})};
   /* the stage tones and stage bells are no longer struck: the voice carries the rise */
@@ -1770,7 +1775,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
    Only a press on a stone does it, so start-up, reset and presets keep their own keys. */
 {const RKV={dream:'opal keys',nature:'moss reed',wet:'tide glass',breath:'cloud flute',universe:'star pad',celestial:'star pad',magnetism:'arc lead',
     blood:'heart strings',animal:'heart strings',underworld:'ash organ',wyrm:'ash organ',gold:'sun brass',freeze:'frost bells',lust:'velvet sigh',
-    magic:'black altar',dragon:'dragon throat',heat:'dragon throat',sand:'duduk'};
+    magic:'black mass',dragon:'dragon throat',heat:'dragon throat',sand:'duduk'};
   window.REALMKEYS={voice:id=>RKV[id]};
   $('#stones').addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;setTimeout(()=>{const id=b.dataset.id,v=RKV[id];
     if(ENV!==id||!v)return;const i=VOICES.indexOf(v);if(i>=0&&i!==S.voice){setVoice(i);say(`${ENVS.find(x=>x.id===id).n.toLowerCase()} · keys: ${typeof vDisp==='function'?vDisp(v):v}`)}},0)})}
@@ -1988,6 +1993,28 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
     lp:[4,1.1,.8,1.2],vib:[5.5,.006,.4],a:.02,peak:.5,r:.9,trim:.666,swoop:[-520,.18]});
   VOICES.push('black altar')}
 
+/* ================= BLACK MASS: the Black Magic stone's keys (owner, 2026-12-03: 'you can barely hear the keys') =================
+   The hoover sat at 115 to 230 Hz, under the stone's own drones and rumble, so a note added only 1 to 2 dB and was lost.
+   This follows GOD's rule for keys (docs/knowledge/sound-recipes/signature-keys.md): the melody plays from middle C up,
+   above the low sounds. A black-mass church organ, as in GOD: drawbar ranks (16', 8', 5 1/3', 4', 2 2/3', 2', 1 3/5', 1')
+   each a few cents off, a breath of chiff on the attack, a slow vibrato. Levelled by measurement. */
+VOX.push({n:'black mass',fam:'ascension realms',osc:[['sine',.5,-3,.32],['sine',1,0,.8],['triangle',1,5,.22],['sine',1.5,-2,.2],['sine',2,3,.42],['sine',3,-4,.2],['sine',4,2,.16],['sine',5,-3,.06],['sine',8,4,.04]],
+  uni:2,spread:7,noise:[[3,2.2,.05,.14]],vib:[5.2,.0022,.7],a:.16,peak:.42,r:2.2,trim:.45});
+VOICES.push('black mass');
+
+/* ================= REALM KEYS ABOVE THEIR STONES (owner, 2026-12-03: 'some of the keys are very quiet or hidden when the realms are activated') =================
+   Each stone was measured with its own realm keys, band by band (40 Hz to 5 kHz), the stone alone against a held triad alone.
+   Opal keys over Dream clear the stone by about 17 dB in their best band; these cleared it by 0 to 10. The low ones move up
+   into the open middle, as GOD's keys rule says (melody from middle C up); the airy ones come up 3 to 6 dB, so each now clears
+   its stone by 12 dB or more. Dragon throat sat two octaves down (63 to 72 Hz), inside the Dragon and Heat drones. */
+{const V=n=>VOX.find(v=>v.n===n);
+  Object.assign(V('dragon throat')||{},{oct:-1,trim:.5});
+  Object.assign(V('star pad')||{},{a:1.1,trim:1.9});
+  Object.assign(V('cloud flute')||{},{trim:.82});
+  Object.assign(V('velvet sigh')||{},{trim:.8});
+  Object.assign(V('ash organ')||{},{oct:0,trim:.6});
+  Object.assign(V('sun brass')||{},{trim:.8})}
+
 /* ================= POSSESS, DARKER AND MODERN (owner, 2026-11-27: "more vibey... like animuscult") =================
    Instead of wandering at random, the machine plays like a dark track: a short motif in the low register, repeated with
    small changes, locked to a slow tempo taken from the beat (folded into 68 to 96 a minute), with rests, long held notes
@@ -2013,7 +2040,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
    the screen's two accent colours to its colours, and its groove waits on a button at the top of the stone panel. A switch
    in the soundbar ('realms') turns this off, so a stone then only plays its sounds. Choosing a state brings its own colours back.
    Tones: Black Magic 66 Hz (an octave over its 33 Hz floor), Blood 144.72 Hz (Cousto's Mars), Dragon 126.22 Hz (Cousto's Sun). */
-{const RLM={magic:{fc:66,tun:'locrian',a:'#1a1418',b:'#b0303f',groove:'witch',gn:'the coven'},
+{const RLM={magic:{fc:66,tun:'phrygian',a:'#1a1418',b:'#b0303f',groove:'witch',gn:'the coven'},
     blood:{fc:144.72,tun:'phrygian',a:'#3a0008',b:'#e01b3c',groove:'phonk',gn:'the bloodline'},
     dragon:{fc:126.22,tun:'minor pentatonic',a:'#3a1606',b:'#ff8a2a',groove:'step',gn:'the dragon walks'}};
   let on=false,touch=true;try{on=localStorage.getItem('bd-realms')==='1';touch=localStorage.getItem('bd-touch')!=='0'}catch(_){}/* realms start off (owner, 2026-11-27): each state keeps its own tone until someone turns realms on */
@@ -2102,7 +2129,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
 {const SST={dream:['overtones','hall'],nature:['just major','hall'],blood:['phrygian','chamber'],breath:['tetractys','chamber'],magnetism:['siamese 7','hall'],
     heat:['minor pentatonic','hall'],wet:['hirajoshi','cave'],universe:['timaeus','hall'],lust:['miyako-bushi','chamber'],celestial:['pythagorean','cathedral'],
     animal:['dorian','chamber'],underworld:['locrian','cave'],dragon:['pythagorean','cave'],gold:['lydian','cathedral'],freeze:['phi spiral','hall'],
-    magic:['locrian','cathedral'],wyrm:['phrygian','cave'],sand:['double harmonic','hall']};
+    magic:['phrygian','cathedral'],wyrm:['phrygian','cave'],sand:['double harmonic','hall']};
   window.STONESET=SST;
   /* reset and silence go back to the hall, as the board starts */
   const rr=resetAll;resetAll=function(){const r=rr.apply(this,arguments);S.room='hall';if(A.ctx&&A.setRoom&&(!A.room||A.room.id!=='hall'))A.setRoom('hall');return r};
