@@ -1773,7 +1773,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
    Cosmos star pad, Electric arc lead, Blood heart strings, Underworld ash organ, Gold sun brass, Freeze frost bells, Lust velvet
    sigh, Magic fairy glass, Dragon dragon throat, Sand duduk (V2 has no 'sand keys'). V2's own stones take their realm's voice.
    Only a press on a stone does it, so start-up, reset and presets keep their own keys. */
-{const RKV={dream:'opal keys',nature:'moss reed',wet:'tide glass',breath:'cloud flute',universe:'star pad',celestial:'star pad',magnetism:'arc lead',
+{const RKV={dream:'opal keys',nature:'moss reed',wet:'tide glass',breath:'cloud flute',universe:'star pad',celestial:'seraph',magnetism:'arc lead',
     blood:'heart strings',animal:'heart strings',underworld:'ash organ',wyrm:'ash organ',gold:'sun brass',freeze:'frost bells',lust:'velvet sigh',
     magic:'black mass',dragon:'dragon throat',heat:'dragon throat',sand:'duduk'};
   window.REALMKEYS={voice:id=>RKV[id]};
@@ -2014,6 +2014,13 @@ VOICES.push('black mass');
   Object.assign(V('velvet sigh')||{},{trim:.8});
   Object.assign(V('ash organ')||{},{oct:0,trim:.6});
   Object.assign(V('sun brass')||{},{trim:.8})}
+
+/* ================= SERAPH: Celestial's keys (owner, 2026-12-03: 'celestial is a hot mess... we are looking for a bit of the music') =================
+   Star pad swelled in over two seconds and never spoke as a note. Seraph is plucked like a harp and rings on as a soft sung tone,
+   with a slow shimmer of two strings a breath apart, so a melody reads over the choirs. Levelled by measurement. */
+VOX.push({n:'seraph',fam:'ascension realms',osc:[['triangle',1,0,.8],['sine',2,3,.3],['sawtooth',1,-5,.1],['sine',3,0,.05]],uni:2,spread:6,
+  lp:[4,.6,2.2,.6],parts:[[1,.35,4],[2,.12,2.5]],beat:.35,vib:[5,.003,1.1],a:.008,d:2.4,s:.38,peak:.42,r:3,trim:.9});
+VOICES.push('seraph');
 
 /* ================= POSSESS, DARKER AND MODERN (owner, 2026-11-27: "more vibey... like animuscult") =================
    Instead of wandering at random, the machine plays like a dark track: a short motif in the low register, repeated with
