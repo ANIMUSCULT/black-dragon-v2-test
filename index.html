@@ -1161,7 +1161,7 @@ function initAudio(){
   if(ctx.audioWorklet){ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([MASTW],{type:'application/javascript'}))).then(()=>{
     const glue=ctx.createDynamicsCompressor();glue.threshold.value=-22;glue.knee.value=12;glue.ratio.value=1.6;glue.attack.value=.06;glue.release.value=.7;
     const ms=new AudioWorkletNode(ctx,'bd-master',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});ms.port.postMessage({trim:MAST_TRIM,osOn:MOBILE?0:1});
-    /* weight: a gentle lift under 100 Hz before the glue, giving back what the chain took from the low end (2026-11-27) */const lift=ctx.createBiquadFilter();lift.type='lowshelf';lift.frequency.value=100;lift.gain.value=2;A.lift=lift;
+    /* weight: a gentle lift under 100 Hz before the glue, giving back what the chain took from the low end (2026-11-27) */const lift=ctx.createBiquadFilter();lift.type='lowshelf';lift.frequency.value=100;lift.gain.value=2;lift.channelCount=2;lift.channelCountMode='explicit';/* fixed at two channels so it never resets and clicks when only mono sounds play */A.lift=lift;
     A.master.disconnect(lim);A.master.connect(lift).connect(glue).connect(ms).connect(lim);A.glue=glue;A.mast=ms;A.limC=lim}).catch(()=>{})}
   A.toneBus=ctx.createGain();A.toneBus.connect(A.master);const split=ctx.createChannelSplitter(2);A.toneBus.connect(split);
   A.anM=ctx.createAnalyser();A.anM.fftSize=32768;A.anM.smoothingTimeConstant=.6;lim.connect(A.anM);A.bufM=new Float32Array(A.anM.frequencyBinCount);
@@ -1681,9 +1681,9 @@ $('#gate').onclick=()=>{if(A.ctx)return;try{if(navigator.audioSession)navigator.
 window.__bd={S,A,STATES,setState};
 </script>
 <nav id="tabs" aria-label="Sections"><button data-a="rituals" title="Rituals: guided sessions">rituals</button><button data-t="states">states</button><button data-t="stones">stones</button><button data-t="mix">mix</button><button data-a="dice" title="Throw the vision dials and the picture behind them">dice</button><button data-t="more">more</button></nav>
-<script src="bank.js?v=1129zi"></script>
-<script src="env.js?v=1129zi"></script>
-<script src="table.js?v=1129zi"></script>
-<script src="luxuria.js?v=1129zi"></script>
+<script src="bank.js?v=1129zj"></script>
+<script src="env.js?v=1129zj"></script>
+<script src="table.js?v=1129zj"></script>
+<script src="luxuria.js?v=1129zj"></script>
 </body>
 </html>

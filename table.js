@@ -739,17 +739,19 @@ if(/[?&]diag\b/.test(location.search)){
  window.UMBRAJ=UJ;
 
  const umbraOn=()=>{
-   if(!A.ctx)return;envPads('universe').forEach(k=>setLayer(k,null));
+   if(!A.ctx)return;/* Umbra plays alone (owner, 2026-12-04): every other sound, groove and loop fades and returns on release; Umbra itself is untouched */
+   if(window.HUSH&&!RUN&&(!HUSH.on||HUSH.by==='music'))HUSH.take({by:'umbra',keepEnv:true});
+   envPads('universe').forEach(k=>setLayer(k,null));
    setState(STATES.findIndex(x=>x.id==='desire'));
    Object.assign(S,{fc:+ROOT.toFixed(2),beat:.9,mode:'monaural',tone:.4,body:.45,air:0,close:0,space:.85,echo:.62,att:.72,rel:.8,tide:false,speed:.14,trails:.72,warp:.25,grain:.22,veil:.5,twist:0,mirrors:0});
    $('#bTide').classList.remove('on');tun=TUN.findIndex(t=>t[0]==='pythagorean');{const vx=$('#vox');if(vx&&vx._sync)vx._sync()}
    setVoice(VOICES.indexOf('opium choir'));window.ENVCOL='#b1123c';window.UMBPRE=1;paintDial();paintModes();paintKnobs();applyAll();setLayer('umbra',.6);window.UMBPRE=0;ujStart()};
- const umbraOff=()=>{ujStop(false);UJ.added.forEach(id=>setLayer(id,null));UJ.added.clear();setLayer('umbra',null);applyAll();const e=ENVS.find(x=>x.id===ENV);window.ENVCOL=e?e.col:null;say('umbra · released')};
+ const umbraOff=()=>{ujStop(false);UJ.added.forEach(id=>setLayer(id,null));UJ.added.clear();setLayer('umbra',null);applyAll();if(window.HUSH&&HUSH.by==='umbra')HUSH.give();const e=ENVS.find(x=>x.id===ENV);window.ENVCOL=e?e.col:null;say('umbra · released')};
  const umbPaint=()=>{const u=$('#bUmbra');if(u)u.classList.toggle('on',umbIsOn())};
  const b0=buildPads;buildPads=()=>{b0();if(ENV!=='universe')return;const u=document.createElement('button');u.id='bUmbra';u.className='umbraBtn';u.title='Umbra: a love hypnosis journey of about fourteen minutes, in sound alone. Umbra stays when it ends. Press again to release it.';
     u.textContent='Umbra';u.onclick=()=>{umbIsOn()?umbraOff():umbraOn();umbPaint()};$('#pads h3').after(u);umbPaint()};
  const p0=paintPads;paintPads=()=>{p0();umbPaint()};
- const s0=setEnv;setEnv=(id,start)=>{s0(id,start);if(ENV!=='universe'&&umbIsOn())setLayer('umbra',null)};
+ const s0=setEnv;setEnv=(id,start)=>{s0(id,start);if(ENV!=='universe'&&umbIsOn()){setLayer('umbra',null);if(window.HUSH&&HUSH.by==='umbra')HUSH.drop()}};
  buildPads();paintPads()}
 
 /* ================= the Keys bar: choose the keyboard's voice from directly over the keyboard, centred =================
@@ -1066,12 +1068,12 @@ void main(){vec2 fc0=gl_FragCoord.xy,uv0=fc0/uRes;float mn=min(uRes.x,uRes.y);ve
   const fadeOut=(c,s)=>{if(!c)return;const t=A.ctx.currentTime;c.f.gain.cancelScheduledValues(t);c.f.gain.setValueAtTime(c.f.gain.value,t);c.f.gain.linearRampToValueAtTime(0,t+s);setTimeout(()=>{try{c.src.stop()}catch(_){}try{c.f.disconnect()}catch(_){}},s*1000+150)};
   const lockBeat=()=>{if(!L.lock||!L.cur)return;const base=L.cur.bpm/240,k=Math.max(1,Math.round(S.beat/base)),nb=+(base*k).toFixed(3);S.beat=nb;paintDial();applyBeat();st(`${L.cur.name} · the beat tone is ${nb} Hz, ${k} pulses to each bar`)};
   const paint=()=>{d.querySelectorAll('.lpGrid .chip').forEach(x=>x.classList.toggle('on',!!L.cur&&x.dataset.id===L.cur.id));d.querySelector('#lpLock').classList.toggle('on',L.lock)};
-  const play=id=>{if(!A.ctx)return say('enter first, then choose a loop');const row=LPA.find(r=>r[0]===id),my=++L.busy;st('loading '+row[1]);
+  const play=id=>{if(!A.ctx)return say('enter first, then choose a loop');if(window.MUSICON)MUSICON();const row=LPA.find(r=>r[0]===id),my=++L.busy;st('loading '+row[1]);
     load(id).then(buf=>{if(my!==L.busy)return;const G=build(),ctx=A.ctx,src=ctx.createBufferSource(),f=gn(ctx,0);src.buffer=buf;src.loop=true;src.connect(f).connect(G.in);
       const old=L.cur;L.cur={id,name:row[1],bpm:row[2],rms:row[3],src,f};src.start();f.gain.setValueAtTime(0,ctx.currentTime);f.gain.linearRampToValueAtTime(1,ctx.currentTime+(old?3:1.5));fadeOut(old,3);
       applyHaze();applyLevel();paint();st(`${row[1]} · ${Math.floor(row[4]/60)}:${String(Math.round(row[4]%60)).padStart(2,'0')} · ${Math.round(row[2])} beats a minute`);lockBeat();say('loop · '+row[1])})
     .catch(()=>{if(my===L.busy)st('that loop would not load on this device')})};
-  const stop=()=>{L.busy++;fadeOut(L.cur,1.5);L.cur=null;paint();st('')};
+  const stop=()=>{L.busy++;fadeOut(L.cur,1.5);L.cur=null;paint();st('');if(window.MUSICOFF)MUSICOFF()};
   d.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;e.stopPropagation();
     if(x.dataset.id){if(L.cur&&L.cur.id===x.dataset.id){stop();say('loop off')}else play(x.dataset.id)}
     else if(x.id==='lpStop'){stop();say('loop off')}else if(x.id==='lpLock'){L.lock=!L.lock;paint();if(L.lock)lockBeat();else if(L.cur)st(`${L.cur.name} · ${Math.round(L.cur.bpm)} beats a minute`);say(L.lock?'beat locked to the loop':'beat unlocked')}});
@@ -1472,7 +1474,7 @@ registerProcessor('bd-monad',M);`;
    ['step','The dragon walks',140,{kick:[0],tom:[[8,.9]],wob:1,shk:[4,12],prog:[0,0,5,6]}]];
   const G={cur:null,bus:null,echo:null,lp:null,level:.5,follow:true,step:0,next:0,bar:0,iv:null};
   const ctxOK=()=>!!A.ctx;
-  const build=()=>{if(G.bus)return;const ctx=A.ctx;G.bus=gn(ctx,0);G.lp=bq(ctx,'lowpass',9000,.5);const out=gn(ctx,1);G.bus.connect(G.lp).connect(out);out.connect(A.master);
+  const build=()=>{if(G.bus)return;const ctx=A.ctx;G.bus=gn(ctx,0);G.lp=bq(ctx,'lowpass',9000,.5);const out=gn(ctx,1);/* held at two channels: the shaker's noise is stereo and the rest mono, and a filter whose channel count changes resets and clicks (owner heard it, 2026-12-04) */[G.bus,G.lp].forEach(n=>{n.channelCount=2;n.channelCountMode='explicit'});G.bus.connect(G.lp).connect(out);out.connect(A.master);
     /* the dub echo: a dotted eighth, darkened each time round */
     G.eIn=gn(ctx,1);G.dl=ctx.createDelay(2);G.fb=gn(ctx,.42);const dk=bq(ctx,'lowpass',1500,.6),hp=bq(ctx,'highpass',180,.6);G.eIn.connect(G.dl);G.dl.connect(dk).connect(hp).connect(G.fb).connect(G.dl);hp.connect(gn(ctx,.8)).connect(G.lp);
     G.bus.connect(A.verb);G.out=out};
@@ -1540,9 +1542,9 @@ registerProcessor('bd-monad',M);`;
   const GLV={witch:1.3,step:1.45,phonk:1.1};
   const setLevel=()=>{if(G.bus&&A.ctx)G.bus.gain.setTargetAtTime(G.cur?G.level*GTRIM*(GLV[G.cur[0]]||1):0,A.ctx.currentTime,.4)};
   const GTRIM=.5;/* set by measurement (2026-11-27, after the voices moved up where speakers can play them): a groove at the middle of its slider sits near 0.05 */
-  const play=id=>{if(!ctxOK())return say('enter first, then choose a groove');build();const g=GR.find(x=>x[0]===id);if(!g)return;G.cur=g;G.step=0;G.next=A.ctx.currentTime+.1;
+  const play=id=>{if(!ctxOK())return say('enter first, then choose a groove');if(window.MUSICON)MUSICON();build();const g=GR.find(x=>x[0]===id);if(!g)return;G.cur=g;G.step=0;G.next=A.ctx.currentTime+.1;
     if(!G.iv)G.iv=setInterval(tick,30);setLevel();paint();say('groove · '+g[1].toLowerCase()+({witch:' (witch house)',phonk:' (phonk)',step:' (early dubstep)'}[g[0]]||'')+' · '+Math.round(bpm())+' beats a minute'+(G.follow?' · following the beat':''))};
-  const stop=()=>{G.cur=null;setLevel();clearInterval(G.iv);G.iv=null;paint()};
+  const stop=()=>{G.cur=null;setLevel();clearInterval(G.iv);G.iv=null;paint();if(window.MUSICOFF)MUSICOFF()};
   /* in the Loops drawer, under its own heading */
   const d=$('#loops');let box=null;
   const paint=()=>{if(!box)return;box.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',!!G.cur&&c.dataset.g===G.cur[0]));box.querySelector('.grF').classList.toggle('on',G.follow)};
@@ -2276,22 +2278,39 @@ VOICES.push('seraph');
    the sound already playing. Additive rituals (healing, vowels, fornax, phantoms, breath, tide, aestus) leave the board
    alone. Silence or reset during a ritual forgets the saved board. */
 {const H={snap:null,switching:false};
-  const take=()=>{if(H.snap)return;
-    H.snap={env:ENV,layers:Object.assign({},S.layers),groove:window.GROOVE&&GROOVE.G.cur?GROOVE.G.cur[0]:null,loop:window.LOOPS?LOOPS.cur:null};
-    if(H.snap.groove)GROOVE.stop();if(H.snap.loop)LOOPS.stop();
-    if(ENV){const q=window.say;window.say=()=>{};try{setEnv(null)}finally{window.say=q}}
-    clearLayers()};
-  const give=()=>{const s=H.snap;if(!s)return;H.snap=null;
-    const q=window.say;window.say=()=>{};
-    try{if(s.env)setEnv(s.env,false);Object.entries(s.layers).forEach(([id,v])=>{if(!(id in S.layers))setLayer(id,v)});
-      if(s.groove)GROOVE.play(s.groove);if(s.loop)LOOPS.play(s.loop)}finally{window.say=q}
+  /* who holds the hush: 'ritual' (programs, rites, the Dreamachine), 'possess', 'umbra', or 'music' (a groove or a loop,
+     which keeps playing while the rest fades: owner, 2026-12-04). A ritual, Possess or Umbra started over music stops the
+     music too, and when it ends the music comes back alone. bed: the body chord and the tide rest as well. */
+  const busyM=()=>(window.GROOVE&&GROOVE.G.cur)||(window.LOOPS&&LOOPS.cur);
+  const take=(o={})=>{const by=o.by||'ritual';
+    if(H.snap){if(H.snap.by!=='music'||by==='music')return;
+      const m={groove:GROOVE.G.cur?GROOVE.G.cur[0]:null,loop:LOOPS.cur};H.snap.music=m;H.snap.by=by;
+      H.quiet=true;try{if(m.groove)GROOVE.stop();if(m.loop)LOOPS.stop()}finally{H.quiet=false}return}
+    H.snap={by,env:ENV,layers:Object.assign({},S.layers),groove:!o.keep&&window.GROOVE&&GROOVE.G.cur?GROOVE.G.cur[0]:null,loop:!o.keep&&window.LOOPS?LOOPS.cur:null};
+    H.quiet=true;try{if(H.snap.groove)GROOVE.stop();if(H.snap.loop)LOOPS.stop()}finally{H.quiet=false}
+    if(o.bed){H.snap.bed={body:S.body,tide:S.tide};S.body=0;S.tide=false;$('#bTide').classList.remove('on');paintKnobs();applyAll()}
+    if(ENV&&!o.keepEnv){const q=window.say;window.say=()=>{};try{setEnv(null)}finally{window.say=q}}
+    clearLayers();if(typeof paintLive==='function')paintLive()};
+  const give=()=>{const s=H.snap;if(!s)return;
+    if(s.music){const m=s.music;s.music=null;s.by='music';const q=window.say;window.say=()=>{};
+      H.quiet=true;try{if(m.groove)GROOVE.play(m.groove);if(m.loop)LOOPS.play(m.loop)}finally{H.quiet=false;window.say=q}
+      if(typeof paintLive==='function')paintLive();return}
+    H.snap=null;const q=window.say;window.say=()=>{};H.quiet=true;
+    const moved=s.by==='music'&&ENV!==s.env;/* a stone chosen during the music stays */
+    try{if(!moved){if(s.env&&ENV!==s.env)setEnv(s.env,false);Object.entries(s.layers).forEach(([id,v])=>{if(!(id in S.layers))setLayer(id,v)})}
+      if(s.groove)GROOVE.play(s.groove);if(s.loop)LOOPS.play(s.loop);
+      if(s.bed){if(S.body===0)S.body=s.bed.body;if(s.bed.tide&&!S.tide){S.tide=true;$('#bTide').classList.add('on')}paintKnobs();applyAll()}}finally{H.quiet=false;window.say=q}
     if(typeof paintLive==='function')paintLive();say('the board returns')};
-  window.HUSH={take,give,get on(){return !!H.snap}};
+  window.HUSH={take,give,drop:()=>{H.snap=null},get on(){return !!H.snap},get by(){return H.snap?H.snap.by:null}};
+  /* grooves and loops play alone: the stone, the chosen sounds, the Dream spell, the body chord and the tide fade out,
+     and come back when the music stops */
+  window.MUSICON=()=>{if(A.ctx&&!RUN&&!H.snap&&!H.quiet)take({by:'music',keep:true,bed:true,keepEnv:true})};/* the stone stays chosen (its realm groove button lives on it); only its sounds rest */
+  window.MUSICOFF=()=>{if(!H.quiet&&H.snap&&H.snap.by==='music'&&!H.snap.music&&!busyM())give()};
   /* body programs and extasis inductions; rites */
   const wrap=fn=>function(x,btn){const same=RUN&&RUN.name===(x.n||x.name);if(!A.ctx||same)return fn.apply(this,arguments);
     if(RUN)H.switching=true;try{take();return fn.apply(this,arguments)}finally{H.switching=false}};
   runProg=wrap(runProg);runRite=wrap(runRite);
-  const bs=stopRun;stopRun=function(){const had=!!RUN;const r=bs.apply(this,arguments);if(had&&!H.switching&&!window.BLANKING&&!H.resetting&&!(window.POSSESS&&POSSESS.on))give();/* Possess keeps the hush it holds */return r};
+  const bs=stopRun;stopRun=function(){const had=!!RUN;const r=bs.apply(this,arguments);if(had&&!H.switching&&!window.BLANKING&&!H.resetting&&!(window.POSSESS&&POSSESS.on)&&H.snap&&H.snap.by==='ritual')give();/* Possess, Umbra and music keep the hush they hold */return r};
   const br=resetAll;resetAll=function(){H.snap=null;H.resetting=true;try{return br.apply(this,arguments)}finally{H.resetting=false}};
 
   /* the Dreamachine: its own audio or the sound you have */
@@ -2316,4 +2335,4 @@ VOICES.push('seraph');
       Object.assign(S,T.snap);paintDial();if(typeof paintModes==='function')paintModes();applyBeat();applyAll()};
     let running=false;
     gate.querySelector('#dmEnter').addEventListener('click',()=>{if(!A.ctx||!own)return;running=true;take();tripOn()},true);
-    new MutationObserver(()=>{if(room.hidden&&running){running=false;tripOff();give()}}).observe(room,{attributes:true,attributeFilter:['hidden']})}}
+    new MutationObserver(()=>{if(room.hidden&&running){running=false;tripOff();if(H.snap&&H.snap.by==='ritual')give()}}).observe(room,{attributes:true,attributeFilter:['hidden']})}}

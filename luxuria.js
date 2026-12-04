@@ -486,7 +486,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
     pn.pan.setValueAtTime(-.7*s,t);pn.pan.linearRampToValueAtTime(.7*s,t+d);src.connect(f).connect(g).connect(pn).connect(P.out);src.stop(t+d+.1)};
   const tick=()=>{if(!P.on||!A.ctx||A.ctx.state!=='running'||!P.eng)return;const t=A.ctx.currentTime;
     /* Possess plays alone (owner, 2026-12-04): it holds the board's hush while it plays; a ritual that starts on top still quiets it */
-    if(window.HUSH&&!RUN){if(!HUSH.on)HUSH.take();P.took=true}
+    if(window.HUSH&&!RUN){if(!HUSH.on)HUSH.take({by:'possess'});P.took=true}
     if(window.HUSH&&HUSH.on&&(!P.took||RUN)){if(!P.hushed){P.hushed=true;P.out.gain.setTargetAtTime(0,t,.7);setTimeout(()=>{if(P.hushed){send({t:'allOff'});P.sl={}}},3000)}return}
     if(P.hushed){P.hushed=false;P.out.gain.setTargetAtTime(1,t,1.2);P.next=0}
     const el=t-P.t0,u=(el%CY)/CY,o=arc(u),w=wav(u),cyc=Math.floor(el/CY);
@@ -509,17 +509,15 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
     const dl=c.createDelay(2),fb=gn(c,.36),dlp=bq(c,'lowpass',2200,.5),dg=gn(c,.4);dl.delayTime.value=.94;P.tkW.connect(dl);dl.connect(dlp).connect(fb).connect(dl);dlp.connect(dg).connect(P.out);
     if(A.verb){P.tkW.connect(A.verb);dg.connect(A.verb)}P.nodes=[P.out,P.sw,P.eg,P.tkD,P.tkW,dl,fb,dlp,dg]};
   const start=()=>{if(!A.ctx){say('press anywhere first, then possess');return false}
-    P.took=false;P.bed=null;if(window.HUSH&&!HUSH.on&&!RUN){HUSH.take();P.took=true;
-      /* the body chord and the tide drone too: they rest while Possess plays (the beat tone stays, it is the state) */
-      P.bed={body:S.body,tide:S.tide};S.body=0;S.tide=false;$('#bTide').classList.remove('on');paintKnobs();applyAll()}
+    /* the body chord and the tide drone too: they rest while Possess plays (the beat tone stays, it is the state); a groove or loop stops and returns after */
+    P.took=false;if(window.HUSH&&!RUN&&(!HUSH.on||HUSH.by==='music')){HUSH.take({by:'possess',bed:true});P.took=true}
     Object.assign(P,{on:true,hushed:false,sl:{},n:0,r:0,first:true,moved:false,steer:null,next:0,nTk:0,nBr:A.ctx.currentTime+rnd(25,45),t0:A.ctx.currentTime,cyc:0});
     build();const mine=P.out;P.out.gain.setTargetAtTime(1,A.ctx.currentTime,1.4);
     ASC.make({space:.82,echo:.13,shimmer:.25,bloom:.12,shape:.15,drive:.12,bpm:48,width:1,root:degFreq(0)*.5,carrier:S.fc}).then(nd=>{
       if(!P.on||P.out!==mine){nd.port.postMessage({t:'end'});return}P.eng=nd;nd.connect(P.eg);tick()})
       .catch(()=>{say('this device cannot run the Ascension engine');stop()});
     P.iv=setInterval(tick,250);return true};
-  const stop=()=>{if(!P.on)return;P.on=false;clearInterval(P.iv);if(P.took){P.took=false;if(window.HUSH&&HUSH.on&&!RUN){HUSH.give();const b=P.bed;
-      if(b){if(S.body===0)S.body=b.body;if(b.tide&&!S.tide){S.tide=true;$('#bTide').classList.add('on')}paintKnobs();applyAll()}}}P.bed=null;const eng=P.eng,nodes=P.nodes||[],out=P.out;P.eng=null;
+  const stop=()=>{if(!P.on)return;P.on=false;clearInterval(P.iv);if(P.took){P.took=false;if(window.HUSH&&HUSH.on&&!RUN&&HUSH.by!=='umbra')HUSH.give()}const eng=P.eng,nodes=P.nodes||[],out=P.out;P.eng=null;
     if(eng)try{eng.port.postMessage({t:'allOff'})}catch(_){}
     if(out&&A.ctx)out.gain.setTargetAtTime(0,A.ctx.currentTime,1.6);
     setTimeout(()=>{if(eng)try{eng.port.postMessage({t:'end'});eng.disconnect()}catch(_){}nodes.forEach(x=>{try{x.disconnect()}catch(_){}})},9000)};
