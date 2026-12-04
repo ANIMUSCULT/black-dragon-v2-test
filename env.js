@@ -344,7 +344,7 @@ $('#pads').addEventListener('wheel',e=>{const b=e.target.closest('.pad');if(!b||
    say(`monad · ${nm.toLowerCase()} · ${n} by ${n} · every line adds to ${n*(n*n+1)/2}`);
    if(A.ctx&&!silenced)MON.sq[0].slice(0,5).forEach((v,j)=>{const d=Math.round((v-1)/(n*n-1)*14);setTimeout(()=>{noteOn('C'+j,d,.6);setTimeout(()=>noteOff('C'+j,d),500)},j*90)})}}
 $('#bTide').addEventListener('click',()=>{say(S.tide?'tide on · a swell that builds and breaks, starting now':'tide off');if(S.tide&&A.ctx)tide()});
-$('#bPossess').addEventListener('click',()=>say(possess?'possess on · the machine plays itself. touch a key to steer it':'possess off'));
+$('#bPossess').addEventListener('click',()=>say(possess?'possess on · a soundscape grows by itself. touch a key to move it':'possess off'));
 $('#bDescent').addEventListener('click',()=>say(desc?'descent · fifteen minutes down to the bottom':'descent stopped'));
 $('#bBreath').addEventListener('click',()=>say(S.breath?'breath on · follow the ring. six a minute':'breath off'));
 $('#knobs').addEventListener('pointermove',e=>{if(!e.buttons)return;const k=e.target.closest('.knob');if(k){const i=[...$('#knobs').children].indexOf(k);say(`${KN[i][1]} · ${Math.round(S[KN[i][0]]*100)}`)}});

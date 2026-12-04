@@ -442,3 +442,82 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
     background:rgba(12,8,16,.95);border:1px solid color-mix(in srgb,var(--env,#f2455c) 60%,transparent);font:13px/1.3 var(--body);color:#efe7da}
   #mlBar[hidden]{display:none}`;
   document.head.appendChild(css)})();
+
+/* ================= POSSESS, THE SOUNDSCAPE (owner, 2026-12-03: "deep and beautiful soundscapes... that change and expand
+   and become beautiful and then swell and oscillate and tinkle") =================
+   Possess no longer plays the keys. It grows its own soundscape on one Ascension engine (pads, choir, bass, its reverb and
+   octave shimmer, its Monad drones), steered by a slow arc of about five minutes that starts again, never the same:
+   deep (a low beating drone and an open fifth), then it opens (more notes, the filter opens, the room widens, the drones
+   rise), grows beautiful (a choir enters, the wavetable leans toward vowels), then swells and oscillates (the filter and
+   the level move in slow waves) while soft glass sparkles fall into the reverb, then settles and begins again.
+   Breathy resonant swells pass now and then. Chords move a note or two at a time, from the keys' own scale and carrier.
+   Touch a key and the next chord moves to it. Rituals that hush the board hush Possess too.
+   Sparkles: sine with a quiet octave, a 35-70 ms rise (no strike), lowpassed, mostly reverb. */
+{const P={on:false},ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),rnd=(a,b)=>a+Math.random()*(b-a),CY=MOBILE?270:300,
+  TRIM={eng:.5,tk:3,br:8};/* set by measurement */
+  const scN=()=>{const f0=degFreq(0);for(let k=1;k<13;k++)if(degFreq(k)/f0>1.999)return k;return 7};
+  const fifth=n=>{const f0=degFreq(0);let b=1,e=9;for(let k=1;k<n;k++){const d=Math.abs(degFreq(k)/f0-1.5);if(d<e){e=d;b=k}}return b};
+  const send=m=>{if(P.eng)try{P.eng.port.postMessage(m)}catch(_){}};
+  const arc=u=>.15+.85*(u<.62?ss(u/.62):1-ss((u-.62)/.38));          /* how open: .15 deep ... 1 at the height */
+  const wav=u=>u>.45&&u<.95?Math.sin(Math.PI*(u-.45)/.5):0;            /* how strongly it swells and oscillates */
+  /* one voice slot: changing its note fades the old one out (6.5 s) while the new one rises (3.6 s) */
+  const slot=(k,f,v,p)=>{const o=P.sl[k];if(o&&o.f&&Math.abs(o.f/f-1)<.001&&o.p===p)return;if(o)send({t:'off',id:o.id});
+    const id='s'+k+'_'+(P.n++);P.sl[k]={id,f,p};send({t:'on',id,f,v,p})};
+  const free=k=>{const o=P.sl[k];if(o){send({t:'off',id:o.id});delete P.sl[k]}};
+  const chord=(t,o,first)=>{const n=scN(),fi=fifth(n),r=P.r,F=d=>degFreq(d)*.5;
+    /* the bass and a slow beating twin a few cents above it */
+    slot('b0',F(r),.4,'bass');slot('b1',F(r)*1.0042,.28,'bass');
+    const vo=[r+fi,r+n,r+n+2,r+n+fi,r+n+1],k=Math.min(MOBILE?3:5,2+Math.round(o*3.2));
+    vo.forEach((d,i)=>{if(i<k)setTimeout(()=>{if(P.on&&!P.hushed)slot('p'+i,F(d),.72-i*.06,'pad')},first?i*900:rnd(0,3200));else free('p'+i)});
+    /* the choir comes in when it has grown beautiful */
+    const ch=o>.62?(MOBILE?1:2):0;[r+2*n,r+2*n+2].forEach((d,i)=>{if(i<ch)setTimeout(()=>{if(P.on&&!P.hushed)slot('c'+i,F(d),.42-i*.08,'choir')},rnd(1500,5000));else free('c'+i)});
+    send({t:'set',k:'root',v:F(r)})};
+  const nextRoot=n=>{const fi=fifth(n),c=[0,0,fi,fi,2,fi-1,n-1,n-2,1].filter(d=>d>=0&&d<n&&d!==P.r);return c[Math.random()*c.length|0]};
+  /* glass sparkles: soft, high, mostly heard in the reverb */
+  const spark=(t,f,g)=>{const c=A.ctx;while(f>2400)f/=2;const lp=bq(c,'lowpass',3000,.4),e=c.createGain(),pn=c.createStereoPanner(),att=rnd(.035,.07),dur=rnd(2.6,5.2);
+    pn.pan.value=rnd(-.85,.85);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+att);e.gain.setTargetAtTime(0,t+att,dur/5);
+    [[1,1],[1.0036,.55],[2,.1]].forEach(([m,a])=>{const os=c.createOscillator(),og=gn(c,a);os.frequency.value=f*m;os.connect(og).connect(lp);os.start(t);os.stop(t+att+dur+.1)});
+    lp.connect(e).connect(pn);pn.connect(P.tkD);pn.connect(P.tkW)};
+  /* a breathy resonant swell, tuned to the chord */
+  const breath=(t,o)=>{const c=A.ctx,d=rnd(10,18),lo=degFreq(P.r),src=loopN(c,NB.pink),f=bq(c,'bandpass',lo,3.2),g=c.createGain(),pn=c.createStereoPanner(),s=Math.random()<.5?-1:1;
+    f.frequency.setValueAtTime(lo,t);f.frequency.exponentialRampToValueAtTime(lo*rnd(2.6,3.8),t+d*.55);f.frequency.exponentialRampToValueAtTime(lo*1.1,t+d);
+    const cv=new Float32Array(64),g0=.11*TRIM.br*(.6+.4*o);for(let i=0;i<64;i++){const x=i/63;cv[i]=g0*Math.pow(Math.sin(Math.PI*x),2)}g.gain.value=0;g.gain.setValueCurveAtTime(cv,t,d);
+    pn.pan.setValueAtTime(-.7*s,t);pn.pan.linearRampToValueAtTime(.7*s,t+d);src.connect(f).connect(g).connect(pn).connect(P.out);src.stop(t+d+.1)};
+  const tick=()=>{if(!P.on||!A.ctx||A.ctx.state!=='running'||!P.eng)return;const t=A.ctx.currentTime;
+    if(window.HUSH&&HUSH.on){if(!P.hushed){P.hushed=true;P.out.gain.setTargetAtTime(0,t,.7);setTimeout(()=>{if(P.hushed){send({t:'allOff'});P.sl={}}},3000)}return}
+    if(P.hushed){P.hushed=false;P.out.gain.setTargetAtTime(1,t,1.2);P.next=0}
+    const el=t-P.t0,u=(el%CY)/CY,o=arc(u),w=wav(u),cyc=Math.floor(el/CY);
+    if(cyc!==P.cyc){P.cyc=cyc;P.r=nextRoot(scN());P.next=0}
+    /* the slow motion: filter, shimmer, room, drones, width, all following the arc; in the swell, slow waves on top */
+    const osc=Math.sin(el*2*Math.PI/11)*.6+Math.sin(el*2*Math.PI/17.3)*.4;
+    send({t:'setMany',v:{bloom:Math.min(.8,.12+.52*o+.2*w*osc),shimmer:.25+.42*o,space:.8+.17*o,shape:.15+1.25*o,rev:Math.min(.36,.07+.24*o+.06*w*Math.sin(el*2*Math.PI/23)),
+      width:1+.45*o,echo:.13+.14*o,drive:.12,bpm:48}});
+    P.sw.gain.setTargetAtTime((.68+.32*o)*(1+.2*w*Math.sin(el*2*Math.PI/13)),t,.6);
+    /* chords: every 16 to 30 seconds, or soon after a key is touched */
+    if(P.steer!=null){const n=scN(),d=((P.steer%n)+n)%n;P.steer=null;if(d!==P.r){P.r=d;P.next=Math.min(P.next,t+1.2)}}
+    if(t>=P.next){if(P.next>0&&!P.moved)P.r=nextRoot(scN());P.moved=false;chord(t,o,P.first);P.first=false;P.next=t+rnd(16,30)}
+    /* sparkles once it has opened, thickest in the swell; now and then a short rising run */
+    if(o>.42&&t>=P.nTk){const n=scN(),fi=fifth(n),tones=[0,2,fi,n,n+2].map(d=>P.r+d),run=Math.random()<.3,m=run?3:1,b=tones[Math.random()*tones.length|0];
+      for(let j=0;j<m;j++)spark(t+.05+j*rnd(.17,.26),degFreq(b+j*(run?1:0))*4,.022*TRIM.tk*(.7+.3*o));P.nTk=t+rnd(2,4.5)/(.35+o*.65+w*.6)}
+    if(o>.25&&t>=P.nBr){breath(t+.05,o);P.nBr=t+rnd(18,40)}};
+  const build=()=>{const c=A.ctx;P.out=gn(c,0);P.out.connect(A.master);P.sw=gn(c,.73);P.sw.connect(P.out);P.eg=gn(c,TRIM.eng);P.eg.connect(P.sw);
+    /* the sparkles' dry part, their room, and a dark ping-pong echo that feeds the room */
+    P.tkD=gn(c,.32);P.tkD.connect(P.out);P.tkW=gn(c,1);
+    const dl=c.createDelay(2),fb=gn(c,.36),dlp=bq(c,'lowpass',2200,.5),dg=gn(c,.4);dl.delayTime.value=.94;P.tkW.connect(dl);dl.connect(dlp).connect(fb).connect(dl);dlp.connect(dg).connect(P.out);
+    if(A.verb){P.tkW.connect(A.verb);dg.connect(A.verb)}P.nodes=[P.out,P.sw,P.eg,P.tkD,P.tkW,dl,fb,dlp,dg]};
+  const start=()=>{if(!A.ctx){say('press anywhere first, then possess');return false}
+    Object.assign(P,{on:true,hushed:false,sl:{},n:0,r:0,first:true,moved:false,steer:null,next:0,nTk:0,nBr:A.ctx.currentTime+rnd(25,45),t0:A.ctx.currentTime,cyc:0});
+    build();const mine=P.out;P.out.gain.setTargetAtTime(1,A.ctx.currentTime,1.4);
+    ASC.make({space:.82,echo:.13,shimmer:.25,bloom:.12,shape:.15,drive:.12,bpm:48,width:1,root:degFreq(0)*.5,carrier:S.fc}).then(nd=>{
+      if(!P.on||P.out!==mine){nd.port.postMessage({t:'end'});return}P.eng=nd;nd.connect(P.eg);tick()})
+      .catch(()=>{say('this device cannot run the Ascension engine');stop()});
+    P.iv=setInterval(tick,250);return true};
+  const stop=()=>{if(!P.on)return;P.on=false;clearInterval(P.iv);const eng=P.eng,nodes=P.nodes||[],out=P.out;P.eng=null;
+    if(eng)try{eng.port.postMessage({t:'allOff'})}catch(_){}
+    if(out&&A.ctx)out.gain.setTargetAtTime(0,A.ctx.currentTime,1.6);
+    setTimeout(()=>{if(eng)try{eng.port.postMessage({t:'end'});eng.disconnect()}catch(_){}nodes.forEach(x=>{try{x.disconnect()}catch(_){}})},9000)};
+  possessStep=function(){};
+  $('#bPossess').onclick=()=>{if(possess){possess=null;stop()}else if(start())possess=P;$('#bPossess').classList.toggle('on',!!possess)};
+  /* a touched key steers the next chord */
+  {const on0=noteOn;noteOn=function(id,i){const r=on0.apply(this,arguments);if(P.on&&typeof i==='number'){P.steer=i;P.moved=true}return r}}
+  window.POSSESS=P}
