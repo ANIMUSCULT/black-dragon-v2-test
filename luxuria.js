@@ -521,3 +521,13 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   /* a touched key steers the next chord */
   {const on0=noteOn;noteOn=function(id,i){const r=on0.apply(this,arguments);if(P.on&&typeof i==='number'){P.steer=i;P.moved=true}return r}}
   window.POSSESS=P}
+
+/* ================= DIALS LET GO (owner, 2026-12-04: 'a blue square... sticking... the dial is doing ghost movements') =================
+   A dial stopped dragging only on its own pointerup; when that was missed (released off the dial, a window switch) it kept following
+   the mouse. Now any mouse move with the button up, or a lost capture, ends the drag before the dial's own handler sees it, and a
+   dial gives up focus when the mouse lets go, so the musical keys and the arrows never land on it by surprise. */
+{const dl=e=>e.target&&e.target.closest&&e.target.closest('.knob,#dial');
+  const end=(k,id)=>{try{k.dispatchEvent(new PointerEvent('pointerup',{pointerId:id}))}catch(_){}};
+  document.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType!=='mouse')return;const k=dl(e);if(k)end(k,e.pointerId)},true);
+  document.addEventListener('lostpointercapture',e=>{const k=dl(e);if(k)end(k,e.pointerId)},true);
+  document.addEventListener('pointerup',e=>{if(!e.isTrusted||e.pointerType!=='mouse')return;const k=dl(e);if(k&&k.blur)setTimeout(()=>k.blur(),0)},true)}

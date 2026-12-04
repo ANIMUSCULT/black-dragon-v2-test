@@ -292,6 +292,9 @@ TUN.push(['locrian',[1,16/15,6/5,4/3,64/45,8/5,9/5]],['phrygian',[1,16/15,6/5,4/
 /* four more for the stones (2026-11-28), again at the end */
 TUN.push(['just major',[1,9/8,5/4,3/2,5/3]],['lydian',[1,9/8,5/4,45/32,3/2,5/3,15/8]],['dorian',[1,9/8,6/5,4/3,3/2,5/3,9/5]],['double harmonic',[1,16/15,5/4,4/3,3/2,8/5,15/8]]);
 const DEFTUN=Math.max(0,TUN.findIndex(t=>t[0]==='pythagorean'));let tun=DEFTUN;
+/* the one scale everything tonal plays in: the keys' scale when one is chosen (a stone sets its own), else the state's.
+   Stone pads, grooves and magic chords read it too, so they agree with the keys (owner, 2026-12-04: Dream and Dragon sounded off) */
+function curScale(){return (TUN[tun]&&TUN[tun][1])||STATES[S.state].scale}
 {const d0=degFreq;degFreq=i=>{const sc=TUN[tun][1];if(!sc)return d0(i);const n=sc.length;let base=S.fc*2;while(base<150)base*=2;while(base>330)base/=2;return base*sc[((i%n)+n)%n]*Math.pow(2,Math.floor(i/n))}}
 /* the scale the keys play: chosen in step 4 of the instruments page */
 function setTun(i){tun=clamp(i|0,0,TUN.length-1);const v=$('#vox');if(v&&v._sync)v._sync();say('scale · '+TUN[tun][0])}
@@ -1230,11 +1233,11 @@ ASC.make=fx=>ASC.load().then(()=>{const op={numberOfInputs:0,numberOfOutputs:1,o
   const engine=()=>keys||(keys=ASC.make({space:S.space,echo:.18,shimmer:.45,root:S.fc,carrier:S.fc}).then(n=>{const g=gn(A.ctx,KTRIM*(typeof MIX==='object'&&MIX.keys!=null?MIX.keys*2:1));n.connect(g).connect(A.master);A.asc=n;A.ascOut=g;ready=n;return n}).catch(e=>{keys=null;throw e}));
   const on0=noteOn,off0=noteOff;
   noteOn=(id,i,vel=1)=>{const V=VOX[S.voice];if(!V||!V.asc)return on0(id,i,vel);if(!A.ctx||live[id])return;
-    const f=(KEYHZ[id]||degFreq(i))*Math.pow(2,V.oct||0);live[id]=1;flash(i,true);pluck=1;
+    const f=(KEYHZ[id]||degFreq(i))*Math.pow(2,V.oct||0);live[id]={i};flash(i,true);pluck=1;
     const send=n=>{if(!live[id])return;n.port.postMessage({t:'setMany',v:{shape:V.sh,space:S.space,root:S.fc}});n.port.postMessage({t:'on',id:'k'+id,f,v:.85*vel*(V.tr||1),p:V.asc})};
     if(ready){send(ready);return}engine().then(send)
-      .catch(()=>{delete live[id];flash(i,false);say('this device cannot run the Ascension engine')})};
-  noteOff=(id,i)=>{if(!live[id])return off0(id,i);delete live[id];flash(i,false);if(A.asc)A.asc.port.postMessage({t:'off',id:'k'+id})};
+      .catch(()=>{if(live[id])flash(live[id].i,false);delete live[id];say('this device cannot run the Ascension engine')})};
+  noteOff=(id,i)=>{if(!live[id])return off0(id,i);flash(live[id].i,false);delete live[id];if(A.asc)A.asc.port.postMessage({t:'off',id:'k'+id})};
   const mix0=applyMix;applyMix=function(){mix0.apply(this,arguments);if(A.ascOut&&typeof MIX==='object')A.ascOut.gain.setTargetAtTime(KTRIM*MIX.keys*2,A.ctx.currentTime,.04)};
   {const w=setInterval(()=>{if(!A.ctx)return;clearInterval(w);if(VOX[S.voice]&&VOX[S.voice].asc)engine().catch(()=>{})},400);
     const sv0=setVoice;setVoice=function(i){const r=sv0.apply(this,arguments);if(A.ctx&&VOX[S.voice]&&VOX[S.voice].asc)engine().catch(()=>{});return r}}
@@ -1314,9 +1317,9 @@ window.ASCP=ASCP;window.VENG='asc';
   const uses=V=>V&&ASCP[V.n]&&window.VENG!=='v2';
   const on0=noteOn,off0=noteOff;
   noteOn=(id,i,vel=1)=>{const V=VOX[S.voice];if(!uses(V))return on0(id,i,vel);if(!A.ctx||live[id])return;
-    const f=(KEYHZ[id]||degFreq(i))*Math.pow(2,V.oct||0),P=ASCP[V.n];live[id]=1;flash(i,true);
-    const send=n=>{if(live[id])n.port.postMessage({t:'on',id,f,v:Math.min(1,vel)*(P.tr||1),P})};if(node)send(node);else mount().then(send).catch(()=>{delete live[id];flash(i,false)})};
-  noteOff=(id,i)=>{if(!live[id])return off0(id,i);delete live[id];flash(i,false);if(node)node.port.postMessage({t:'off',id})};
+    const f=(KEYHZ[id]||degFreq(i))*Math.pow(2,V.oct||0),P=ASCP[V.n];live[id]={i};flash(i,true);
+    const send=n=>{if(live[id])n.port.postMessage({t:'on',id,f,v:Math.min(1,vel)*(P.tr||1),P})};if(node)send(node);else mount().then(send).catch(()=>{if(live[id])flash(live[id].i,false);delete live[id]})};
+  noteOff=(id,i)=>{if(!live[id])return off0(id,i);flash(live[id].i,false);delete live[id];if(node)node.port.postMessage({t:'off',id})};
   {const w=setInterval(()=>{if(!A.ctx||!A.vBus)return;clearInterval(w);if(uses(VOX[S.voice]))mount().catch(()=>{})},400);
     const sv0=setVoice;setVoice=function(i){const r=sv0.apply(this,arguments);if(A.ctx&&uses(VOX[S.voice]))mount().catch(()=>{});return r}}
   window.ASCV={mount,live,get node(){return node}}}
@@ -1349,7 +1352,11 @@ EASE.add('e:dragon:9');EASE.add('e:dragon:10');EASE.add('e:dragon:15');['e:lust:
   const PROG={maj:[[1,5/4,3/2],[5/4,3/2,15/8],[1,5/4,5/3],[1,4/3,5/3]],min:[[1,6/5,3/2],[6/5,3/2,9/5],[1,6/5,8/5],[1,4/3,8/5]],
     open:[[1,3/2],[1,9/8,3/2],[1,4/3,3/2],[1,4/3,16/9]]};
   let MCI=-1,MCT=-1e9;const mood=()=>{const sc=STATES[S.state].scale,has=x=>sc.some(v=>Math.abs(v/x-1)<.004);return has(5/4)?'maj':has(6/5)?'min':'open'};
-  const sweet=d=>{const P=PROG[mood()],ch=P[((MCI%P.length)+P.length)%P.length],f=degFreq(d);let base=S.fc*2;while(base<150)base*=2;while(base>330)base/=2;
+  /* the chords are built from the scale the keys play (owner, 2026-12-04): a ring of triads on its degrees (I iii vi IV in a seven-note
+     scale), or root with fifth and fourth in a scale of three or four notes, so magic never retunes a key away from the stone */
+  const sweet=d=>{const sc=curScale(),n=sc.length,has=x=>sc.some(v=>Math.abs(v/x-1)<.004);let ch;
+    if(n>=5){const R=[0,2,5,3],r0=R[((MCI%4)+4)%4];ch=[0,2,4].map(k=>{const g=r0+k;return sc[g%n]*Math.pow(2,Math.floor(g/n))})}
+    else ch=MCI%2?[1,has(4/3)?4/3:sc[1]]:[1,has(3/2)?3/2:sc[n-1]];const f=degFreq(d);let base=S.fc*2;while(base<150)base*=2;while(base>330)base/=2;
     const tones=[];for(let o=-3;o<5;o++)ch.forEach(r=>tones.push(base*r*Math.pow(2,o)));tones.sort((x,y)=>x-y);
     let j=0;while(j+1<tones.length&&tones[j+1]<=f*1.03)j++;const out=[tones[j],tones[j+1],tones[j+2]];if(ch.length<3)out[2]=out[0]*2;
     return out.map(hz=>[d,hz,1]).concat([[d,out[0]*2,.55]])};
@@ -1471,7 +1478,7 @@ registerProcessor('bd-monad',M);`;
     G.bus.connect(A.verb);G.out=out};
   const bpm=()=>{if(!G.follow||!G.cur)return G.cur?G.cur[2]:100;let b=(S.beat||1.5)*60;while(b<70)b*=2;while(b>150)b/=2;return b};
   const base=()=>{let b=hBase();while(b>130)b/=2;while(b<55)b*=2;return b};
-  const deg=(d,oct)=>{const sc=STATES[S.state].scale,n=sc.length;return base()*oct*sc[((d%n)+n)%n]*Math.pow(2,Math.floor(d/n))};
+  const deg=(d,oct)=>{const sc=curScale(),n=sc.length;return base()*oct*sc[((d%n)+n)%n]*Math.pow(2,Math.floor(d/n))};
   const env=(g,t,a,lv,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lv,t+a);g.gain.setTargetAtTime(0,t+a,d)};
   /* kick: a deep body with a rounded knock above it, so laptop and phone speakers hear the beat; soft 6 ms front, never a slap */
   const kick=(t,lv)=>{const ctx=A.ctx,o=ctx.createOscillator(),o2=ctx.createOscillator(),g=gn(ctx,0),g2=gn(ctx,0),f=bq(ctx,'lowpass',700,.6);
@@ -2133,7 +2140,7 @@ VOICES.push('seraph');
 /* ================= EACH STONE ITS OWN SCALE AND ROOM (owner, 2026-11-28) =================
    Pressing a stone sets the keys' scale and the reverb room to that stone's own, as pressing it already sets its keys voice.
    Never at start-up, reset or presets; with realms on, a realm's own scale wins. Both can still be changed by hand after. */
-{const SST={dream:['overtones','hall'],nature:['just major','hall'],blood:['phrygian','chamber'],breath:['tetractys','chamber'],magnetism:['siamese 7','hall'],
+{const SST={dream:['just major','hall'],/* was overtones: its 11th and 13th harmonics made chords and Dream's own pads sound wrong (owner, 2026-12-04) */nature:['just major','hall'],blood:['phrygian','chamber'],breath:['tetractys','chamber'],magnetism:['siamese 7','hall'],
     heat:['minor pentatonic','hall'],wet:['hirajoshi','cave'],universe:['timaeus','hall'],lust:['miyako-bushi','chamber'],celestial:['pythagorean','cathedral'],
     animal:['dorian','chamber'],underworld:['locrian','cave'],dragon:['pythagorean','cave'],gold:['lydian','cathedral'],freeze:['phi spiral','hall'],
     magic:['phrygian','cathedral'],wyrm:['phrygian','cave'],sand:['double harmonic','hall']};
