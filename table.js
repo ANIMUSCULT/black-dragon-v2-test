@@ -2291,7 +2291,7 @@ VOICES.push('seraph');
   const wrap=fn=>function(x,btn){const same=RUN&&RUN.name===(x.n||x.name);if(!A.ctx||same)return fn.apply(this,arguments);
     if(RUN)H.switching=true;try{take();return fn.apply(this,arguments)}finally{H.switching=false}};
   runProg=wrap(runProg);runRite=wrap(runRite);
-  const bs=stopRun;stopRun=function(){const had=!!RUN;const r=bs.apply(this,arguments);if(had&&!H.switching&&!window.BLANKING&&!H.resetting)give();return r};
+  const bs=stopRun;stopRun=function(){const had=!!RUN;const r=bs.apply(this,arguments);if(had&&!H.switching&&!window.BLANKING&&!H.resetting&&!(window.POSSESS&&POSSESS.on))give();/* Possess keeps the hush it holds */return r};
   const br=resetAll;resetAll=function(){H.snap=null;H.resetting=true;try{return br.apply(this,arguments)}finally{H.resetting=false}};
 
   /* the Dreamachine: its own audio or the sound you have */
