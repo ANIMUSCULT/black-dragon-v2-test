@@ -1875,7 +1875,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
    sigh, Magic fairy glass, Dragon dragon throat, Sand duduk (V2 has no 'sand keys'). V2's own stones take their realm's voice.
    Only a press on a stone does it, so start-up, reset and presets keep their own keys. */
 {const RKV={dream:'opal keys',nature:'moss reed',wet:'undine',breath:'cloud flute',universe:'star pad',celestial:'seraph',magnetism:'lodestone',
-    blood:'heart strings',animal:'heart strings',underworld:'ash organ',wyrm:'ash organ',gold:'sun brass',freeze:'frost bells',lust:'velvet sigh',
+    blood:'blood strings',animal:'heart strings',underworld:'ash organ',wyrm:'ash organ',gold:'sun brass',freeze:'frost bells',lust:'velvet sigh',
     magic:'black mass',dragon:'dragon throat',heat:'ember throat',sand:'duduk'};
   window.REALMKEYS={voice:id=>RKV[id]};
   $('#stones').addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;setTimeout(()=>{const id=b.dataset.id,v=RKV[id];
@@ -2113,6 +2113,9 @@ VOICES.push('black mass');
   /* Heat's own throat (owner, 2026-12-04: 'heat also gets overpowered'): Heat is the loudest stone (0.100 RMS at the output against Dragon's 0.068),
      so its keys are the dragon throat 3.5 dB up, and stones are never turned down */
   {const dt=V('dragon throat');if(dt){VOX.push(Object.assign({},dt,{n:'ember throat',trim:(dt.trim||1)*1.5}));VOICES.push('ember throat')}}
+  /* Blood's own heart strings, 3 dB up (owner, 2026-12-04: the Blood sounds drowned the keys): settled, the Blood stone sits near 0.10 RMS and
+     heart strings cleared it by only 10.8 dB in their best band; Animal keeps the original */
+  {const hs=V('heart strings');if(hs){VOX.push(Object.assign({},hs,{n:'blood strings',trim:(hs.trim||1)*1.41}));VOICES.push('blood strings')}}
   Object.assign(V('star pad')||{},{a:1.1,trim:1.9});
   /* Breath's keys an octave lower (owner, 2026-12-04: 'piercing'): on Breath's tetractys scale the top key reached 4.4 kHz; now 272 Hz to 2.2 kHz, 1% above 3.5 kHz in a triad (was 3.3%), still 18 dB clear of the stone */
   Object.assign(V('cloud flute')||{},{trim:.82,oct:0});
