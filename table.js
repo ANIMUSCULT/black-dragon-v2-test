@@ -2384,6 +2384,9 @@ VOICES.push('seraph');
      music too, and when it ends the music comes back alone. bed: the body chord and the tide rest as well. */
   const busyM=()=>(window.GROOVE&&GROOVE.G.cur)||(window.LOOPS&&LOOPS.cur);
   const take=(o={})=>{const by=o.by||'ritual';
+    /* a groove started while another groove already holds the board (owner, 2026-12-04: a new stone's sounds kept playing under its groove):
+       the stone chosen since then is hushed too, and that stone is what comes back when the music stops */
+    if(H.snap&&H.snap.by==='music'&&by==='music'&&!H.snap.music){if(Object.keys(S.layers).length){H.snap.env=ENV;H.snap.layers=Object.assign({},S.layers);clearLayers();paintLive()}return}
     if(H.snap){if(H.snap.by!=='music'||by==='music')return;
       const m={groove:GROOVE.G.cur?GROOVE.G.cur[0]:null,loop:LOOPS.cur};H.snap.music=m;H.snap.by=by;
       H.quiet=true;try{if(m.groove)GROOVE.stop();if(m.loop)LOOPS.stop()}finally{H.quiet=false}return}
@@ -2405,7 +2408,7 @@ VOICES.push('seraph');
   window.HUSH={take,give,drop:()=>{H.snap=null},get on(){return !!H.snap},get by(){return H.snap?H.snap.by:null}};
   /* grooves and loops play alone: the stone, the chosen sounds, the Dream spell, the body chord and the tide fade out,
      and come back when the music stops */
-  window.MUSICON=()=>{if(A.ctx&&!RUN&&!H.snap&&!H.quiet)take({by:'music',keep:true,bed:true,keepEnv:true})};/* the stone stays chosen (its realm groove button lives on it); only its sounds rest */
+  window.MUSICON=()=>{if(A.ctx&&!RUN&&!H.quiet&&(!H.snap||H.snap.by==='music'))take({by:'music',keep:true,bed:true,keepEnv:true})};/* the stone stays chosen (its realm groove button lives on it); only its sounds rest */
   window.MUSICOFF=()=>{if(!H.quiet&&H.snap&&H.snap.by==='music'&&!H.snap.music&&!busyM())give()};
   /* body programs and extasis inductions; rites */
   const wrap=fn=>function(x,btn){const same=RUN&&RUN.name===(x.n||x.name);if(!A.ctx||same)return fn.apply(this,arguments);
