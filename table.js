@@ -1370,6 +1370,41 @@ VOX.push({n:'lodestone',fam:'ascension realms',grain:1,a:.09,r:1.4,den:46,trim:1
     else if(lode)lode.port.postMessage({t:'off',id})};
   window.WETMAG={DROP,LODE,live,get lode(){return lode}}}
 
+/* ================= HOURGLASS: the keys of Sand (owner, 2026-12-04: 'little bits of sand going through an hourglass') =================
+   Each held note pours a steady stream of tiny grains, every one a soft ping at the note or one of its harmonics with a breath
+   of grit, falling at random like sand through the neck of an hourglass, over a quiet tone so the pitch stays clear. The
+   stream wanders a little across the ears. Let go and it thins out to the last few grains. Rounded 3 ms fronts and a gentle two-stage lowpass near 2.6 kHz,
+   so it trickles instead of clicking. Into the keys bus. Level set by measurement. */
+const HOURW=`class H extends AudioWorkletProcessor{constructor(){super();this.v=new Map();this.g=[];this.sr=sampleRate;this.lp=[0,0,0,0];
+  this.port.onmessage=e=>{const m=e.data;if(m.t==='on')this.v.set(m.id,{f:m.f,lv:m.v,e:0,tg:1,a:m.a,r:m.r,ph:0,nx:0,den:m.den,d:1,pan:Math.random()*.8-.4,cap:m.cap||2800,grit:m.grit==null?.05:m.grit});else if(m.t==='off'){const x=this.v.get(m.id);if(x)x.tg=0}else if(m.t==='all')this.v.forEach(x=>x.tg=0);else if(m.t==='end'){this.v.forEach(x=>x.tg=0);this.dead=true}}}
+  grain(x){const R=[1,1,2,2,3,1.5,2,4],sr=this.sr;let r=R[Math.random()*R.length|0];if(x.f*r>x.cap)r=1;const tau=(.008+Math.random()*.018)*sr,len=Math.round(tau*6),at=Math.round(.003*sr);
+    x.pan=Math.max(-.6,Math.min(.6,x.pan+(Math.random()-.5)*.08));const p=Math.max(-.85,Math.min(.85,x.pan+(Math.random()-.5)*.5));
+    const a=x.lv*(r>=3?.55:r>1?.8:1)*(.4+Math.random()*.6)*(x.tg?1:.6+.4*x.d);
+    this.g.push({w:6.2832*x.f*r*Math.pow(2,(Math.random()-.5)*.004)/sr,ph:Math.random()*6.283,n:0,len,at,dk:Math.exp(-1/tau),dn:Math.exp(-1/(.003*sr)),env:1,ne:1,gr:x.grit,a,L:Math.cos((p+1)*Math.PI/4),R:Math.sin((p+1)*Math.PI/4)})}
+  process(_,o){const L=o[0][0],R=o[0][1]||o[0][0],n=L.length,sr=this.sr;L.fill(0);if(R!==L)R.fill(0);if(!this.v.size&&!this.g.length)return !this.dead;
+    for(const [id,x] of this.v){const as=1/(x.a*sr),rs=1/(x.r*sr);
+      for(let i=0;i<n;i++){if(x.tg)x.e+=(1-x.e)*as*3;else{x.e-=x.e*rs*3;x.d-=x.d*rs*2}
+        const s=(Math.sin(x.ph)+.12*Math.sin(2*x.ph))*x.lv*.2*x.e;x.ph+=6.2832*x.f/sr;if(x.ph>6.2832)x.ph-=6.2832;L[i]+=s;R[i]+=s;
+        if(--x.nx<=0){const rate=x.den*(x.tg?Math.min(1,x.e*1.5):x.d);if(rate>1.5)this.grain(x);x.nx=rate>1.5?-Math.log(1-Math.random())*sr/rate:sr*.05}}
+      if(!x.tg&&x.e<.0005&&x.d<.02)this.v.delete(id)}
+    const keep=[];for(const g of this.g){for(let i=0;i<n&&g.n<g.len;i++,g.n++){const atk=g.n<g.at?g.n/g.at:1;g.env*=g.dk;g.ne*=g.dn;const s=(Math.sin(g.ph)*g.env+(Math.random()*2-1)*g.gr*g.ne)*atk*atk*g.a;g.ph+=g.w;L[i]+=s*g.L;R[i]+=s*g.R}if(g.n<g.len)keep.push(g)}this.g=keep;
+    const k=.32,q=this.lp;for(let i=0;i<n;i++){q[0]+=k*(L[i]-q[0]);q[2]=(q[2]||0)+k*(q[0]-(q[2]||0));L[i]=q[2];if(R!==L){q[1]+=k*(R[i]-q[1]);q[3]=(q[3]||0)+k*(q[1]-(q[3]||0));R[i]=q[3]}}return true}}registerProcessor('bd-hour',H)`;
+VOX.push({n:'hourglass',fam:'ascension realms',hour:1,a:.25,r:1.6,den:90,trim:1});VOICES.push('hourglass');
+/* one module for the keys and the Sand stone's Hourglass sound; a stone's node ends itself with {t:'end'} */
+window.HOURMOD=()=>window.__hourMod||(window.__hourMod=A.ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([HOURW],{type:'application/javascript'}))).catch(e=>{window.__hourMod=null;throw e}));
+{const HG={trim:1.45};/* measured 2026-12-04: a held note near 0.056 at the keys bus; 14.9 dB clear of the Sand stone */let node=null,boot=null;const live={};
+  const mount=()=>boot||(boot=HOURMOD().then(()=>{
+    node=new AudioWorkletNode(A.ctx,'bd-hour',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});node.connect(A.vBus);return node}).catch(e=>{boot=null;throw e}));
+  const on0=noteOn,off0=noteOff;
+  noteOn=(id,i,vel=1)=>{const V=VOX[S.voice];if(!V||!V.hour)return on0(id,i,vel);if(!A.ctx||live[id])return;
+    const f=(KEYHZ[id]||degFreq(i))*Math.pow(2,V.oct||0),soft=Math.min(1,Math.pow(520/f,.5)),rel=(V.r||1.5)*Math.pow(2,(S.rel-.5)*4);
+    {const hk=Object.keys(live);if(hk.length>=(MOBILE?5:10))noteOff(hk[0])}
+    flash(i,true);pluck=1;live[id]={i};
+    const go=n=>{if(live[id])n.port.postMessage({t:'on',id,f,v:.3*HG.trim*vel*soft,a:V.a,r:rel,den:MOBILE?Math.round(V.den*.6):V.den})};
+    if(node)go(node);else mount().then(go).catch(()=>{})};
+  noteOff=(id,i)=>{const h=live[id];if(!h)return off0(id,i);delete live[id];flash(h.i,false);if(node)node.port.postMessage({t:'off',id})};
+  window.HOURGLASS={HG,live,get node(){return node}}}
+
 /* ================= CHORDS AND MAGIC CHORDS: the keyboard modes of Black Dragon: Ascension =================
    Notes plays one note a key. Chords builds a chord on each key from the scale (d, d+2, d+4). Magic makes every key play
    the chord the Dream is on at that moment (a chord spell in the Dragon stone), walking up through its inversions along
@@ -1876,7 +1911,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
    Only a press on a stone does it, so start-up, reset and presets keep their own keys. */
 {const RKV={dream:'opal keys',nature:'moss reed',wet:'undine',breath:'cloud flute',universe:'star pad',celestial:'seraph',magnetism:'lodestone',
     blood:'blood strings',animal:'heart strings',underworld:'ash organ',wyrm:'ash organ',gold:'sun brass',freeze:'frost bells',lust:'velvet sigh',
-    magic:'black mass',dragon:'dragon throat',heat:'ember throat',sand:'duduk'};
+    magic:'black mass',dragon:'dragon throat',heat:'ember throat',sand:'hourglass'};
   window.REALMKEYS={voice:id=>RKV[id]};
   $('#stones').addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;setTimeout(()=>{const id=b.dataset.id,v=RKV[id];
     if(ENV!==id||!v)return;const i=VOICES.indexOf(v);if(i>=0&&i!==S.voice){setVoice(i);say(`${ENVS.find(x=>x.id===id).n.toLowerCase()} · keys: ${typeof vDisp==='function'?vDisp(v):v}`)}},0)})}
