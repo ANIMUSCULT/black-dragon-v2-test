@@ -1411,9 +1411,11 @@ window.HOURMOD=()=>window.__hourMod||(window.__hourMod=A.ctx.audioWorklet.addMod
    buzz fades as the note dies, the 'jiii' of a sitar. Each note scoops up into pitch, and a note played within half a second of the last slides over from it
    (meend). Seven sympathetic strings (taraf), tuned to the board's scale and spread wide, are fed by everything played and
    ring on softly after. A gentle two-stage lowpass near 2.7 kHz keeps it warm. Into the keys bus; level set by measurement. */
-const SITW=`class S extends AudioWorkletProcessor{constructor(){super();this.sr=sampleRate;this.v=new Map();this.t=[];this.lp=[0,0,0,0];this.tf='';
+const SITW=`class S extends AudioWorkletProcessor{constructor(){super();this.sr=sampleRate;this.v=new Map();this.t=[];this.lp=[0,0,0,0];this.tf='';this.tp={on:0,g:0,s:[],k:0,nx:0,key:''};
   this.port.onmessage=e=>{const m=e.data;if(m.t==='on')this.v.set(m.id,this.mk(m));else if(m.t==='off'){const x=this.v.get(m.id);if(x)x.rd=Math.exp(-6.9/(m.r*this.sr))}
-    else if(m.t==='tarb')this.tune(m.f);else if(m.t==='all')this.v.forEach(x=>{x.rd=Math.exp(-6.9/(.4*this.sr))})}}
+    else if(m.t==='tarb')this.tune(m.f);else if(m.t==='tp')this.tpSet(m);else if(m.t==='all')this.v.forEach(x=>{x.rd=Math.exp(-6.9/(.4*this.sr))})}}
+  tpSet(m){const T=this.tp;T.on=m.on?1:0;if(!m.on)return;T.v=m.v;const k=m.f.map(f=>f.toFixed(1)).join();if(k!==T.key){T.key=k;T.s=m.f.map((f,i)=>{const s=this.str(f,7);s.cur=f;s.th=.1*m.v;s.c=.72;s.pan=[-.35,.15,-.15,.35][i];return s});T.nx=0}}
+  tpPluck(s){const len=Math.floor(this.sr/s.f);let a=0;for(let j=0;j<len;j++){const w=Math.sin(Math.PI*j/len);a+=.25*((Math.random()*2-1)-a);const ix=((s.w-len+j)%s.N+s.N)%s.N;s.buf[ix]+=a*w*this.tp.v*1.3}}
   str(f,sus){const sr=this.sr,N=Math.ceil(sr/(f*.97))+4;return {buf:new Float32Array(N),N,w:0,f,z:0,g:Math.pow(.001,1/(sus*sr))}}
   tune(fs){const k=fs.map(f=>f.toFixed(1)).join();if(k===this.tf)return;this.tf=k;this.t=fs.map((f,i)=>Object.assign(this.str(f,9),{pan:(i%2?1:-1)*(.35+.1*i)}))}
   mk(m){const sr=this.sr,f0=m.f0||m.f*Math.pow(2,-25/1200),s=this.str(Math.min(f0,m.f),m.sus);s.f=m.f;s.f0=f0;s.gn=0;s.glN=Math.round((m.gl||.07)*sr);s.rd=1;s.amp=1;s.lv=m.v;s.th=.22*m.v*Math.max(1,Math.sqrt(m.f/300));s.c=m.c;
@@ -1424,11 +1426,13 @@ const SITW=`class S extends AudioWorkletProcessor{constructor(){super();this.sr=
   process(_,o){const L=o[0][0],R=o[0][1]||o[0][0],n=L.length;L.fill(0);if(R!==L)R.fill(0);if(!this.v.size&&!this.t.length)return true;
     for(let i=0;i<n;i++){let mono=0,l=0,r=0;
       for(const [id,s] of this.v){if(s.gn<s.glN){s.cur=s.f0*Math.pow(s.f/s.f0,s.gn/s.glN);s.gn++}else s.cur=s.f;s.amp*=s.rd;const y=this.step(s,0,s.c,true)*s.amp;mono+=y;l+=y*s.L;r+=y*s.R}
+      const T=this.tp;T.g+=((T.on?1:0)-T.g)*.00002;if(T.s.length&&(T.on||T.g>1e-4)){if(T.on&&--T.nx<=0){this.tpPluck(T.s[T.k%T.s.length]);T.k++;T.nx=this.sr*1.2*(.95+Math.random()*.1)}
+        for(const s of T.s){const y=this.step(s,0,s.c,true)*T.g;mono+=y*.3;l+=y*Math.cos((s.pan+1)*Math.PI/4);r+=y*Math.sin((s.pan+1)*Math.PI/4)}}
       let tl=0,tr=0;for(const t of this.t){t.cur=t.f;const y=this.step(t,mono*.006,.55,false);const pl=Math.cos((t.pan+1)*Math.PI/4),pr=Math.sin((t.pan+1)*Math.PI/4);tl+=y*pl;tr+=y*pr}
       l+=tl*.8;r+=tr*.8;const k=.3,q=this.lp;q[0]+=k*(l-q[0]);q[2]+=k*(q[0]-q[2]);q[1]+=k*(r-q[1]);q[3]+=k*(q[1]-q[3]);L[i]=q[2];if(R!==L)R[i]=q[3]}
     for(const [id,s] of this.v)if(s.amp<1e-4||(s.rd<1&&s.amp<1e-3))this.v.delete(id);return true}}registerProcessor('bd-sitar',S)`;
 VOX.push({n:'dune sitar',fam:'ascension realms',sitar:1,r:1.2,trim:1});VOICES.push('dune sitar');
-{const ST={trim:5.6};/* measured 2026-12-04: a held note near 0.06 over its first 1.5 s, under 1% above 3.5 kHz, about 13 dB clear of the Sand stone */let node=null,boot=null;const live={};
+{let wake=()=>{};const ST={trim:5.6};/* measured 2026-12-04: a held note near 0.06 over its first 1.5 s, under 1% above 3.5 kHz, about 13 dB clear of the Sand stone */let node=null,boot=null;const live={};
   const mount=()=>boot||(boot=A.ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([SITW],{type:'application/javascript'}))).then(()=>{
     node=new AudioWorkletNode(A.ctx,'bd-sitar',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});node.connect(A.vBus);return node}).catch(e=>{boot=null;throw e}));
   const on0=noteOn,off0=noteOff;
@@ -1440,10 +1444,25 @@ VOX.push({n:'dune sitar',fam:'ascension realms',sitar:1,r:1.2,trim:1});VOICES.pu
     {const hk=Object.keys(live);if(hk.length>=(MOBILE?5:10))noteOff(hk[0])}
     flash(i,true);pluck=1;live[id]={i,rel};
     const go=n=>{if(!live[id])return;n.port.postMessage({t:'tarb',f:[0,1,2,3,4,5,7].map(d=>degFreq(d))});
-      n.port.postMessage({t:'on',id,f,f0,gl,v:.35*ST.trim*vel*soft,sus:clamp(3.2*Math.pow(220/f,.25),1.6,4.5),c:clamp(.6+f/2600,.6,.92),p:pan})};
+      wake();n.port.postMessage({t:'on',id,f,f0,gl,v:.35*ST.trim*vel*soft,sus:clamp(3.2*Math.pow(220/f,.25),1.6,4.5),c:clamp(.6+f/2600,.6,.92),p:pan})};
     if(node)go(node);else mount().then(go).catch(()=>{})};
-  noteOff=(id,i)=>{const h=live[id];if(!h)return off0(id,i);delete live[id];flash(h.i,false);if(node)node.port.postMessage({t:'off',id,r:h.rel})};
-  window.SITAR={ST,live,get node(){return node}}}
+  noteOff=(id,i)=>{const h=live[id];if(!h)return off0(id,i);delete live[id];flash(h.i,false);if(node)node.port.postMessage({t:'off',id,r:h.rel});tpRest()};
+  /* the tanpura (owner, 2026-12-04): four plucked drone strings under the sitar, Pa Sa Sa and low Sa, one every 1.2 s with a heavy
+     jawari buzz. It wakes with the first note, rests 12 s after the last, and has its own switch in the keys bar while the sitar plays. */
+  let tpOn=true,tpLive=false,tpT=null;try{tpOn=localStorage.getItem('bd-tanpura')!=='0'}catch(_){}
+  const TPV=.7;/* measured 2026-12-04: the drone near 0.028 at the keys bus, about 6 dB under one sitar note */
+  const tpF=()=>{const sa=degFreq(0)/2,sc=typeof curScale==='function'?curScale():[1],has=r=>sc.some(x=>Math.abs(Math.log2(x/r))<.01);return [has(1.5)?sa*1.5:has(4/3)?sa*4/3:sa*2,sa*2,sa*2,sa]};
+  const tpSleep=()=>{clearTimeout(tpT);if(node&&tpLive)node.port.postMessage({t:'tp',on:0});tpLive=false};
+  const tpRest=()=>{if(!tpLive)return;clearTimeout(tpT);tpT=setTimeout(()=>{if(!Object.keys(live).length)tpSleep()},12000)};
+  wake=()=>{if(!node||!tpOn)return;node.port.postMessage({t:'tp',on:1,f:tpF(),v:.35*ST.trim*TPV});tpLive=true;clearTimeout(tpT)};
+  const tb=document.createElement('button');tb.className='pill kmode';tb.id='bTanpura';tb.title='The tanpura: a soft drone of plucked strings under the sitar while you play';tb.textContent='tanpura';
+  const tpaint=()=>{const sit=!!(VOX[S.voice]&&VOX[S.voice].sitar);tb.style.display=sit?'':'none';tb.classList.toggle('on',tpOn)};
+  tb.onclick=e=>{e.stopPropagation();tpOn=!tpOn;try{localStorage.setItem('bd-tanpura',tpOn?'1':'0')}catch(_){}tpaint();if(!tpOn)tpSleep();else if(Object.keys(live).length)wake();say('tanpura · '+(tpOn?'on, under the sitar while you play':'off'))};
+  {const kb=document.getElementById('keysBar');if(kb)kb.append(tb)}tpaint();
+  const sv1=setVoice;setVoice=function(){const r=sv1.apply(this,arguments);tpaint();if(!(VOX[S.voice]&&VOX[S.voice].sitar))tpSleep();return r};
+  const ra1=resetAll;resetAll=function(){tpSleep();return ra1.apply(this,arguments)};
+  {const bl=document.getElementById('bBlank');if(bl)bl.addEventListener('click',tpSleep)}
+  window.SITAR={ST,live,get node(){return node},tanpura:{get on(){return tpOn},get live(){return tpLive},wake:()=>wake(),sleep:tpSleep}}}
 
 /* ================= CHORDS AND MAGIC CHORDS: the keyboard modes of Black Dragon: Ascension =================
    Notes plays one note a key. Chords builds a chord on each key from the scale (d, d+2, d+4). Magic makes every key play
@@ -2412,6 +2431,7 @@ VOICES.push('seraph');
    ['#midiDr','MIDI','Play from a MIDI keyboard. Turn its knobs to move the dials.'],
    ['#bMode','Two ways in','<b>vigil</b>: set it and let it play, with less on screen. <b>instrument</b>: everything, with the keys and dials.','below'],
    ['#vgProof','Measured','The tones in each ear right now, measured live. The difference is the beat.'],
+   ['#bTanpura','Tanpura','A soft drone of plucked strings under the sitar while you play. Press to turn it off.','below'],
    ['#vgMix','Mix','Turn on the Dream spell, the tide, Possess or the light. The sliders set how loud each part is. Leave it alone and the panels fade away.']];
   const top=document.querySelector('header.top'),ps=document.getElementById('bSilence');
   const q=document.createElement('button');q.className='pill';q.id='bHelp';q.textContent='?';q.title='What is all this? Plain notes over every part';q.setAttribute('aria-label','Help: what everything does');
