@@ -193,7 +193,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
       <button class="fxA fxLight" aria-label="Charge the seal" disabled><b class="lt"></b><span>charge it</span></button>
     </div>
     <p class="fxRead" aria-live="polite"></p>
-    <button class="pill fxSkip">take me to the synth</button></div>`;
+    <div class="fxGo"><button class="pill fxSkip" data-m="instrument" title="The keyboard, the dials, the Monad, every sound and setting">take me to the instrument</button><button class="pill fxSkip" data-m="vigil" title="Set it and let it play: a state, a stone, a groove, the light, a timer">take me to the vigil</button></div></div>`;
   document.body.appendChild(card);
   const $c=q=>card.querySelector(q),line=$c('.fxLine'),dot=$c('.fxStart'),bar=$c('.fxEnd'),grid=$c('.fxGrid'),inp=$c('#fxIn'),rd=$c('.fxRead'),orbB=$c('.fxOrb'),ltB=$c('.fxLight'),fireB=$c('.fxFire');
   const paintGrid=()=>{const [,n]=KAMEA[MON.i],s=160/n;let h='';for(let i=0;i<=n;i++){const p=-80+i*s;h+=`<line x1="${p}" y1="-80" x2="${p}" y2="80"/><line x1="-80" y1="${p}" x2="80" y2="${p}"/>`}grid.innerHTML=h;
@@ -219,11 +219,12 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   const close=()=>{card.hidden=true;card.classList.remove('charging','gone');clearTimeout(exT)};
   ltB.onclick=e=>{e.stopPropagation();if(!forged||card.classList.contains('charging'))return;card.classList.add('charging');revStart();
     setTimeout(()=>card.classList.add('gone'),5200);setTimeout(()=>{close();say('the seal is charged · the synth is yours')},7000);setTimeout(revStop,9500)};
-  $c('.fxSkip').onclick=e=>{e.stopPropagation();close();say('the synth is yours')};
+  /* two doors out of the furnace (owner, 2026-12-04): the full instrument or the vigil; the last one chosen is lit */
+  card.querySelectorAll('.fxSkip').forEach(b=>b.onclick=e=>{e.stopPropagation();close();const v=b.dataset.m==='vigil';if(window.VIGIL)VIGIL.set(v);else say('the synth is yours')});
   card.addEventListener('click',e=>{if(e.target===card&&!card.classList.contains('charging'))close()});
   card.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target===inp)doForge();else if(e.key==='Escape')close()});
   card.addEventListener('keyup',e=>e.stopPropagation());
-  const show=()=>{if(location.hash.startsWith('#b=')||TEST==='nocard')return;paintGrid();inp.value='';unforge();card.hidden=false;exI=Math.random()*EX.length|0;cycle();if(!MOBILE)setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(_){}},400)};
+  const show=()=>{if(location.hash.startsWith('#b=')||TEST==='nocard')return;card.querySelectorAll('.fxSkip').forEach(b=>b.classList.toggle('on',(b.dataset.m==='vigil')===!!(window.VIGIL&&VIGIL.on)));paintGrid();inp.value='';unforge();card.hidden=false;exI=Math.random()*EX.length|0;cycle();if(!MOBILE)setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(_){}},400)};
   const w=setInterval(()=>{if(!A.ctx||A.ctx.state!=='running')return;clearInterval(w);setTimeout(show,1400)},300);
   window.FORNAXCARD={show,close};
   const css=document.createElement('style');css.textContent=`
@@ -278,6 +279,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   #fxCard.gone{animation:fxGone 1.8s ease forwards}
   #fxCard .fxRead{min-height:18px;margin:4px 0 10px;font:12.5px/1.4 var(--body);opacity:.85}
   #fxCard .fxRead b{font-weight:600;letter-spacing:.08em}
+  #fxCard .fxGo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   #fxCard .fxSkip{width:100%;min-height:40px;font-size:12px}
   @keyframes fxFade{from{opacity:0}to{opacity:1}}
   @keyframes fxFl1{0%{transform:scale(1,1) skewX(-3deg)}50%{transform:scale(.92,1.12) skewX(4deg)}100%{transform:scale(1.04,.94) skewX(-2deg)}}
@@ -541,7 +543,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
    The bottom row (dials, Monad, keys, stone sounds) needs about 1430 px; on a narrower window the keys and the stone panel ran
    off the right edge. Now the whole row scales down evenly until it fits, so nothing moves or changes shape. Desktop only. */
 {const d=document.querySelector('.deck');
-  const fit=()=>{if(!d)return;if(MOBILE||innerWidth<=1000){if(d.style.zoom)d.style.zoom='';return}
+  const fit=()=>{if(!d)return;if(MOBILE||innerWidth<=1000||document.body.classList.contains('vigil')){if(d.style.zoom)d.style.zoom='';return}
     d.style.zoom='';/* measured on the panels only: the jaw ornament is meant to run wider than the row */
     const r=d.getBoundingClientRect();let right=r.left;for(const c of d.children){if(!c.offsetParent||c.id==='jawp'||c.classList.contains('sr-only'))continue;right=Math.max(right,c.getBoundingClientRect().right)}
     if(right>r.right+1)d.style.zoom=((r.right-r.left)/(right-r.left)*.998).toFixed(4)};
@@ -550,3 +552,85 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   const sv=setVoice;setVoice=function(){const r=sv.apply(this,arguments);soon();return r};
   const se=setEnv;setEnv=function(){const r=se.apply(this,arguments);soon();return r};
   window.DECKFIT=fit}
+
+/* ================= VIGIL: SET IT AND LET IT PLAY (owner, 2026-12-04; mockup notes/mockups/two-modes.html) =================
+   The second way in, chosen on the Fornax card ('take me to the vigil'), remembered for the next visit, switched any time
+   from the pill in the top row. Same engine, same sounds, less on screen: the states with the measured tones under them,
+   the Monad, the eighteen stones, the chosen stone's sounds and groove, and five sliders with the Dream spell, the tide,
+   Possess and the light. The keys, the dials, the beat dial, the full Proof and the Session group stay in the instrument.
+   After 20 seconds untouched every panel fades away and the Monad stays; a move or a touch brings them back. */
+{const KEY='bd-mode';let on=false;try{on=localStorage.getItem(KEY)==='vigil'}catch(_){}
+  const B=document.body,hud=document.getElementById('hud');
+  /* the measured tones, one line under the states, copied from the Proof (which measures whether it shows or not) */
+  const pr=document.createElement('div');pr.id='vgProof';pr.className='jelly';pr.title='Measured on the live tone channel, as in the Proof';
+  const sl=document.getElementById('shellL');if(sl)sl.appendChild(pr);
+  const paintPr=()=>{if(!on)return;const t=id=>(document.getElementById(id)||{}).textContent||'–',lk=document.getElementById('psL');
+    pr.innerHTML=`<span>${t('lL')} <b>${t('mL')}</b></span><span>${t('lR')} <b>${t('mR')}</b></span><span>${t('lD')} <b>${t('mD')}</b> Hz</span><em>${lk&&lk.classList.contains('ok')?'measured · locked':'measured live'}</em>`};
+  setInterval(paintPr,500);
+  /* the mix: five sliders, each one already in the instrument (the mixer's tones and world, the groove level, the Dream level, the space dial) */
+  const MXV=[['tone','The beat tones and the healing tones',()=>MIX.tones,v=>{MIX.tones=v;applyMix();const m=document.querySelector('#mixer input[data-k=tones]');if(m)m.value=v}],
+    ['environment','Every stone sound together',()=>MIX.world,v=>{MIX.world=v;applyMix();const m=document.querySelector('#mixer input[data-k=world]');if(m)m.value=v}],
+    ['groove','The groove',()=>window.GROOVE?GROOVE.G.level:.5,v=>{if(window.GROOVE)GROOVE.setLevel(v)}],
+    ['dream','The Dream spell',()=>window.DREAMSP?DREAMSP.level:.5,v=>{if(window.DREAMSP)DREAMSP.setLevel(v)}],
+    ['space','The room around everything',()=>S.space,v=>{S.space=v;applyAll();paintKnobs()}]];
+  const SW=[['dream','The Dream spells: chords that play themselves',()=>window.DREAMSP&&DREAMSP.cur>=0,()=>{const b=document.getElementById('bDreamSp');if(b&&b.onclick)b.onclick({stopPropagation(){}})}],
+    ['tide','A slow swell about once a minute',()=>$('#bTide').classList.contains('on'),()=>$('#bTide').click()],
+    ['possess','A deep soundscape that grows by itself',()=>{const b=document.getElementById('bPossess');return !!(b&&b.classList.contains('on'))},()=>{const b=document.getElementById('bPossess');if(b)b.click()}],
+    ['light','The Dreamachine: flicker for closed eyes',()=>{const d=document.getElementById('dream');return !!(d&&!d.hidden)},()=>{const b=document.getElementById('bDream');if(b)b.click()}]];
+  const mx=document.createElement('section');mx.id='vgMix';mx.className='jelly';mx.setAttribute('aria-label','Vigil mix');
+  mx.innerHTML='<div class="vgSw">'+SW.map(([n,t],i)=>`<button class="pill" data-i="${i}" title="${t}">${n}</button>`).join('')+'</div><h3>Mix</h3>'
+    +MXV.map(([n,t],i)=>`<label class="vgSl" title="${t}"><span>${n}</span><input type="range" min="0" max="1" step=".01" data-i="${i}" aria-label="${n}"></label>`).join('');
+  hud.appendChild(mx);
+  mx.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;e.stopPropagation();SW[+b.dataset.i][3]();setTimeout(paintMx,300)});
+  mx.addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;const m=MXV[+i];m[3](+e.target.value);say(m[0]+' · '+Math.round(+e.target.value*200))});
+  const paintMx=()=>{if(!on)return;mx.querySelectorAll('button[data-i]').forEach(b=>b.classList.toggle('on',!!SW[+b.dataset.i][2]()));
+    mx.querySelectorAll('input[data-i]').forEach(x=>{if(document.activeElement!==x)x.value=MXV[+x.dataset.i][2]()})};
+  setInterval(paintMx,800);
+  /* the pills in the top row: the way between the two, and the next visualizer (its own button sits with the hidden dials) */
+  const sw=document.createElement('button');sw.className='pill';sw.id='bMode';
+  const vz=document.createElement('button');vz.className='pill';vz.id='bVgFilm';vz.textContent='visualizer';vz.title='Next visualizer';vz.onclick=e=>{e.stopPropagation();const f=document.getElementById('bFilm');if(f)f.click()};
+  const place=()=>{const acts=document.querySelector('#row2 .acts')||document.getElementById('row2');if(!acts)return false;const hide=document.getElementById('bHide');acts.insertBefore(vz,hide||null);acts.insertBefore(sw,hide||null);return true};
+  if(!place()){const w=setInterval(()=>{if(place())clearInterval(w)},300)}
+  const paintSw=()=>{sw.textContent=on?'instrument':'vigil';sw.title=on?'Go to the full instrument: the keyboard, the dials, every setting':'Go to the vigil: set it and let it play'};
+  sw.onclick=e=>{e.stopPropagation();set(!on)};
+  /* fading after 20 seconds untouched; a touch while faded only wakes the panels */
+  let idleT=null,swallow=false;const IDLE=20000;
+  const busy=()=>!!document.querySelector('.drawer:not([hidden]),#fxCard:not([hidden]),#dream:not([hidden])');
+  const arm=()=>{clearTimeout(idleT);if(on)idleT=setTimeout(()=>{if(on&&!busy())B.classList.add('vgIdle');else arm()},IDLE)};
+  const wake=()=>{if(B.classList.contains('vgIdle'))B.classList.remove('vgIdle');arm()};
+  ['pointermove','keydown','wheel'].forEach(t=>addEventListener(t,wake,{passive:true,capture:true}));
+  addEventListener('pointerdown',e=>{if(B.classList.contains('vgIdle')&&e.pointerType!=='mouse')swallow=true;wake()},true);
+  addEventListener('click',e=>{if(swallow){swallow=false;e.stopPropagation();e.preventDefault()}},true);
+  const set=v=>{on=!!v;B.classList.toggle('vigil',on);if(!on)B.classList.remove('vgIdle');try{localStorage.setItem(KEY,on?'vigil':'instrument')}catch(_){}
+    paintSw();paintPr();paintMx();arm();if(window.DECKFIT)setTimeout(DECKFIT,50);
+    if(MOBILE||innerWidth<=1000){const t=hud.dataset.tab;if(typeof goTab==='function'&&on&&t==='mix'){}}
+    if(A.ctx)say(on?'vigil · set it and let it play':'the instrument · everything is yours')};
+  window.VIGIL={set,get on(){return on}};
+  B.classList.toggle('vigil',on);paintSw();
+  const css=document.createElement('style');css.textContent=`
+  body:not(.vigil) #vgMix,body:not(.vigil) #vgProof,body:not(.vigil) #bVgFilm{display:none!important}
+  body.vigil #core,body.vigil #proof,body.vigil .knobwrap,body.vigil #keysBar,body.vigil #keys,body.vigil #live,body.vigil .rside,body.vigil #jawp,body.vigil .hint,body.vigil .sideTab,body.vigil #bgSession{display:none!important}
+  #vgProof{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:8px;padding:8px 12px;box-sizing:border-box;font:11px var(--body);opacity:.8}
+  #vgProof b{font:500 11px Michroma,sans-serif;color:#fff;margin-left:2px}#vgProof em{flex-basis:100%;font-style:normal;font-size:10px;opacity:.7}
+  #vgMix{box-sizing:border-box;padding:10px 12px}
+  #vgMix h3{margin:6px 0 4px;font:17px "Grenze Gotisch",serif}
+  #vgMix .vgSw{display:flex;flex-wrap:wrap;gap:5px}#vgMix .vgSw .pill{font-size:11px;padding:4px 10px}
+  #vgMix .vgSl{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:8px;margin:3px 0;font:12px var(--body)}
+  #vgMix input{width:100%}
+  body.vigil :is(.top,#row2,#shellL,#pads,#vgMix,#stones,#tabs){transition:opacity 1.6s ease}
+  body.vigil.vgIdle :is(.top,#row2,#shellL,#pads,#vgMix,#stones,#tabs){opacity:0;pointer-events:none}
+  @media (min-width:1001px){
+    body.vigil .hud{grid-template-rows:auto auto minmax(0,1fr) auto auto!important}
+    body.vigil .deck{display:contents!important}
+    body.vigil #shellR{display:none!important}
+    body.vigil #shellL{grid-column:1;grid-row:3/5;align-self:start;display:flex;flex-direction:column}
+    body.vigil #monad{grid-column:2;grid-row:4;justify-self:center;align-self:end;margin-bottom:6px}
+    body.vigil #stones{grid-column:1/3;grid-row:5;align-self:end}
+    body.vigil #pads{grid-column:3;grid-row:3;align-self:start;overflow:auto;min-height:0;max-height:100%;height:auto!important;flex:none}
+    body.vigil #pads .padg{height:auto!important}
+    body.vigil #vgMix{grid-column:3;grid-row:4/6;align-self:end}
+  }
+  @media (max-width:1000px){
+    body.vigil #vgMix{display:none}
+    body.vigil .hud[data-tab=mix] #vgMix{display:block}
+  }`;document.head.appendChild(css)}

@@ -1653,7 +1653,7 @@ registerProcessor('bd-monad',M);`;
   const bl=liveList;liveList=function(){const R=bl();if(G.cur)R.push(['groove · '+G.cur[1],stop]);return R};
   const br=resetAll;resetAll=function(){if(G.cur)stop();return br.apply(this,arguments)};
   $('#bReset').onclick=()=>resetAll();
-  window.GROOVE={play,stop,G,names:GR.map(g=>g[0])}}
+  window.GROOVE={play,stop,G,names:GR.map(g=>g[0]),setLevel:v=>{G.level=v;setLevel();const i=box&&box.querySelector('input');if(i)i.value=v}}}
 
 /* the Monad's glow breathes at the beat: one swell per beat, slowed by whole octaves until it is calm enough to watch */
 {const setP=()=>{let p=1/Math.max(.2,S.beat||1);while(p<.9)p*=2;document.documentElement.style.setProperty('--beatP',p.toFixed(3)+'s')};const ab=applyBeat;applyBeat=function(){const r=ab.apply(this,arguments);setP();return r};setP()}
@@ -1741,7 +1741,7 @@ registerProcessor('bd-monad',M);`;
   d.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const v=+e.target.value;
     if(k==='lvl'){lvl0=v;const c=cur();if(c>=0)setLayer(id(c),v)}else if(k==='drift'){drift=v;window.DDRIFT=Math.pow(2,(.5-v)*2)}else{DOVR[k]=v;send()}});
   const br=resetAll;resetAll=function(){window.DOVR={};window.DDRIFT=1;drift=.5;lvl0=.5;return br.apply(this,arguments)};
-  window.DREAMSP={cast,SP,get cur(){return cur()}}}
+  window.DREAMSP={cast,SP,get cur(){return cur()},get level(){return lvl0},setLevel:v=>{lvl0=v;const c=cur();if(c>=0)setLayer(id(c),v);const i=d.querySelector('input[data-k=lvl]');if(i)i.value=v}}}
 /* the board opens on the Dragon stone, with opal keys on one note (owner, 2026-11-27); reset comes back here too.
    A shared link that brings its own board is left as it is. */
 {const w=setInterval(()=>{if(!A.ctx)return;clearInterval(w);setTimeout(()=>{if(!ENV&&!location.hash.startsWith('#b='))setEnv('dragon')},600)},300);
@@ -2330,7 +2330,10 @@ VOICES.push('seraph');
    ['#monad','The Monad','Tap for the next magic square. Hold it to hear the square traced.'],
    ['#keys','The keys','Tap them, or type on your computer keyboard, to play notes. The bar above picks the instrument, and single notes or chords.'],
    ['#knobs','Dials','Shape the sound: volume, tone, space and echo. Vision dials change the picture.'],
-   ['#midiDr','MIDI','Play from a MIDI keyboard. Turn its knobs to move the dials.']];
+   ['#midiDr','MIDI','Play from a MIDI keyboard. Turn its knobs to move the dials.'],
+   ['#bMode','Two ways in','<b>vigil</b>: set it and let it play, with less on screen. <b>instrument</b>: everything, with the keys and dials.','below'],
+   ['#vgProof','Measured','The tones in each ear right now, measured live. The difference is the beat.'],
+   ['#vgMix','Mix','Turn on the Dream spell, the tide, Possess or the light. The sliders set how loud each part is. Leave it alone and the panels fade away.']];
   const top=document.querySelector('header.top'),ps=document.getElementById('bSilence');
   const q=document.createElement('button');q.className='pill';q.id='bHelp';q.textContent='?';q.title='What is all this? Plain notes over every part';q.setAttribute('aria-label','Help: what everything does');
   if(top&&ps)top.insertBefore(q,ps);
