@@ -1405,6 +1405,46 @@ window.HOURMOD=()=>window.__hourMod||(window.__hourMod=A.ctx.audioWorklet.addMod
   noteOff=(id,i)=>{const h=live[id];if(!h)return off0(id,i);delete live[id];flash(h.i,false);if(node)node.port.postMessage({t:'off',id})};
   window.HOURGLASS={HG,live,get node(){return node}}}
 
+/* ================= DUNE SITAR: the keys of Sand (owner, 2026-12-04: 'make them sound like an indian instrument... like a sitar') =================
+   A plucked string, modelled (Karplus-Strong): a soft noise pluck rings in a tuned delay line. The jawari, the sitar's curved
+   bridge, is a soft limit inside the loop: while the string swings wide it brushes the bridge and buzzes, and the
+   buzz fades as the note dies, the 'jiii' of a sitar. Each note scoops up into pitch, and a note played within half a second of the last slides over from it
+   (meend). Seven sympathetic strings (taraf), tuned to the board's scale and spread wide, are fed by everything played and
+   ring on softly after. A gentle two-stage lowpass near 2.7 kHz keeps it warm. Into the keys bus; level set by measurement. */
+const SITW=`class S extends AudioWorkletProcessor{constructor(){super();this.sr=sampleRate;this.v=new Map();this.t=[];this.lp=[0,0,0,0];this.tf='';
+  this.port.onmessage=e=>{const m=e.data;if(m.t==='on')this.v.set(m.id,this.mk(m));else if(m.t==='off'){const x=this.v.get(m.id);if(x)x.rd=Math.exp(-6.9/(m.r*this.sr))}
+    else if(m.t==='tarb')this.tune(m.f);else if(m.t==='all')this.v.forEach(x=>{x.rd=Math.exp(-6.9/(.4*this.sr))})}}
+  str(f,sus){const sr=this.sr,N=Math.ceil(sr/(f*.97))+4;return {buf:new Float32Array(N),N,w:0,f,z:0,g:Math.pow(.001,1/(sus*sr))}}
+  tune(fs){const k=fs.map(f=>f.toFixed(1)).join();if(k===this.tf)return;this.tf=k;this.t=fs.map((f,i)=>Object.assign(this.str(f,9),{pan:(i%2?1:-1)*(.35+.1*i)}))}
+  mk(m){const sr=this.sr,f0=m.f0||m.f*Math.pow(2,-25/1200),s=this.str(Math.min(f0,m.f),m.sus);s.f=m.f;s.f0=f0;s.gn=0;s.glN=Math.round((m.gl||.07)*sr);s.rd=1;s.amp=1;s.lv=m.v;s.th=.22*m.v*Math.max(1,Math.sqrt(m.f/300));s.c=m.c;
+    const len=Math.floor(sr/f0);let a=0;for(let i=0;i<len;i++){const w=Math.sin(Math.PI*i/len);a+=.4*((Math.random()*2-1)-a);s.buf[i]=a*w*m.v*1.6}s.w=len;
+    s.L=Math.cos((m.p+1)*Math.PI/4);s.R=Math.sin((m.p+1)*Math.PI/4);return s}
+  step(s,inp,c,bridge){const N=s.N,D=this.sr/s.cur-(1-c)/c;let r=s.w-D;while(r<0)r+=N;const i0=r|0,fr=r-i0,i1=(i0+1)%N,x=s.buf[i0]*(1-fr)+s.buf[i1]*fr;
+    s.z+=c*(x-s.z);let y=s.z*s.g;if(bridge){const a=Math.abs(y);if(a>s.th)y=Math.sign(y)*(s.th+(a-s.th)*.4)}s.dc=(s.dc||0)+.0005*(y-(s.dc||0));y-=s.dc;s.buf[s.w]=y+inp;s.w=(s.w+1)%N;return y}
+  process(_,o){const L=o[0][0],R=o[0][1]||o[0][0],n=L.length;L.fill(0);if(R!==L)R.fill(0);if(!this.v.size&&!this.t.length)return true;
+    for(let i=0;i<n;i++){let mono=0,l=0,r=0;
+      for(const [id,s] of this.v){if(s.gn<s.glN){s.cur=s.f0*Math.pow(s.f/s.f0,s.gn/s.glN);s.gn++}else s.cur=s.f;s.amp*=s.rd;const y=this.step(s,0,s.c,true)*s.amp;mono+=y;l+=y*s.L;r+=y*s.R}
+      let tl=0,tr=0;for(const t of this.t){t.cur=t.f;const y=this.step(t,mono*.006,.55,false);const pl=Math.cos((t.pan+1)*Math.PI/4),pr=Math.sin((t.pan+1)*Math.PI/4);tl+=y*pl;tr+=y*pr}
+      l+=tl*.8;r+=tr*.8;const k=.3,q=this.lp;q[0]+=k*(l-q[0]);q[2]+=k*(q[0]-q[2]);q[1]+=k*(r-q[1]);q[3]+=k*(q[1]-q[3]);L[i]=q[2];if(R!==L)R[i]=q[3]}
+    for(const [id,s] of this.v)if(s.amp<1e-4||(s.rd<1&&s.amp<1e-3))this.v.delete(id);return true}}registerProcessor('bd-sitar',S)`;
+VOX.push({n:'dune sitar',fam:'ascension realms',sitar:1,r:1.2,trim:1});VOICES.push('dune sitar');
+{const ST={trim:5.6};/* measured 2026-12-04: a held note near 0.06 over its first 1.5 s, under 1% above 3.5 kHz, about 13 dB clear of the Sand stone */let node=null,boot=null;const live={};
+  const mount=()=>boot||(boot=A.ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([SITW],{type:'application/javascript'}))).then(()=>{
+    node=new AudioWorkletNode(A.ctx,'bd-sitar',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});node.connect(A.vBus);return node}).catch(e=>{boot=null;throw e}));
+  const on0=noteOn,off0=noteOff;
+  let lastF=0,lastT=0;
+  noteOn=(id,i,vel=1)=>{const V=VOX[S.voice];if(!V||!V.sitar)return on0(id,i,vel);if(!A.ctx||live[id])return;
+    const f=(KEYHZ[id]||degFreq(i))*Math.pow(2,V.oct||0),soft=Math.min(1,Math.pow(400/f,.4)),rel=(V.r||1.2)*Math.pow(2,(S.rel-.5)*4),pan=clamp((i-7)/12,-.5,.5);
+    /* meend: a note played within half a second of the last one slides over from it, as a sitar player pulls the string; otherwise it scoops up from below */
+    const now=A.ctx.currentTime,leg=lastF&&now-lastT<.5&&Math.abs(Math.log2(lastF/f))<1&&Math.abs(lastF-f)>1,f0=leg?lastF:f*Math.pow(2,-40/1200),gl=leg?clamp(.12+Math.abs(Math.log2(lastF/f))*.25,.12,.3):.09;lastF=f;lastT=now;
+    {const hk=Object.keys(live);if(hk.length>=(MOBILE?5:10))noteOff(hk[0])}
+    flash(i,true);pluck=1;live[id]={i,rel};
+    const go=n=>{if(!live[id])return;n.port.postMessage({t:'tarb',f:[0,1,2,3,4,5,7].map(d=>degFreq(d))});
+      n.port.postMessage({t:'on',id,f,f0,gl,v:.35*ST.trim*vel*soft,sus:clamp(3.2*Math.pow(220/f,.25),1.6,4.5),c:clamp(.6+f/2600,.6,.92),p:pan})};
+    if(node)go(node);else mount().then(go).catch(()=>{})};
+  noteOff=(id,i)=>{const h=live[id];if(!h)return off0(id,i);delete live[id];flash(h.i,false);if(node)node.port.postMessage({t:'off',id,r:h.rel})};
+  window.SITAR={ST,live,get node(){return node}}}
+
 /* ================= CHORDS AND MAGIC CHORDS: the keyboard modes of Black Dragon: Ascension =================
    Notes plays one note a key. Chords builds a chord on each key from the scale (d, d+2, d+4). Magic makes every key play
    the chord the Dream is on at that moment (a chord spell in the Dragon stone), walking up through its inversions along
@@ -1911,7 +1951,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
    Only a press on a stone does it, so start-up, reset and presets keep their own keys. */
 {const RKV={dream:'opal keys',nature:'moss reed',wet:'undine',breath:'cloud flute',universe:'star pad',celestial:'seraph',magnetism:'lodestone',
     blood:'blood strings',animal:'heart strings',underworld:'ash organ',wyrm:'ash organ',gold:'sun brass',freeze:'frost bells',lust:'velvet sigh',
-    magic:'black mass',dragon:'dragon throat',heat:'ember throat',sand:'hourglass'};
+    magic:'black mass',dragon:'dragon throat',heat:'ember throat',sand:'dune sitar'};
   window.REALMKEYS={voice:id=>RKV[id]};
   $('#stones').addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;setTimeout(()=>{const id=b.dataset.id,v=RKV[id];
     if(ENV!==id||!v)return;const i=VOICES.indexOf(v);if(i>=0&&i!==S.voice){setVoice(i);say(`${ENVS.find(x=>x.id===id).n.toLowerCase()} · keys: ${typeof vDisp==='function'?vDisp(v):v}`)}},0)})}
