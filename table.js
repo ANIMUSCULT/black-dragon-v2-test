@@ -1515,7 +1515,33 @@ registerProcessor('bd-monad',M);`;
       under a wobbling filter, a hushed knock where the snare would be. */
    ['witch','The coven',70,{kick:[0,10],sub:[[0,0],[8,0]],chant:[6,14],shk:[3,7,11,15],pad:1,prog:[0,1,0,6]}],
    ['phonk','The bloodline',140,{kick:[0,10],e808:[[0,0],[3,0],[7,4],[10,2]],bell:[[0,0],[3,2],[6,4],[8,2],[11,0],[14,1]],shk:[2,6,10,14],hatroll:1,prog:[0,0,5,4]}],
-   ['step','The dragon walks',140,{kick:[0],tom:[[8,.9]],wob:1,shk:[4,12],prog:[0,0,5,6]}]];
+   ['step','The dragon walks',140,{kick:[0],tom:[[8,.9]],wob:1,shk:[4,12],prog:[0,0,5,6]}],
+   /* the stone grooves (owner, 2026-12-04: "every environment should have a groove... i really like the coven"). Slow and dark
+      like the coven, each in its stone's own sound: drops for Wet, grains for Magnetism, breath for Breath, hand drums for Sand,
+      Nature and Animal, a choir for Celestial. All on the board's scale and root. */
+   ['sleep','The sleepwalk',72,{kick:[0,10],sub:[[0,0],[10,2]],shk:[4,12],pad:2,arp:[0,4,7,4],arpR:2,prog:[0,5,3,4]}],
+   ['grove','The grove',96,{tom:[[0,1],[7,.6],[10,.8]],tek:[[3,.7],[6,.5],[11,.8],[14,.5]],sub:[[0,0],[7,4],[10,0]],shk:[2,6,10,14],pad:2,prog:[0,3,4,0]}],
+   ['bellows','The bellows',70,{kick:[0],sub:[[0,0],[8,0]],puff:[[4,4],[12,4]],chant:[8],vow:'ah',cd:1,pad:1,prog:[0,0,3,4]}],
+   ['pull','The pull',100,{kick:[0,6,10],sub:[[0,0],[3,0],[6,2],[10,4]],grain:[2,5,9,13,15],shk:[4,12],prog:[0,4,1,3]}],
+   ['embers','The embers',75,{kick:[0,11],e808:[[0,0],[7,0],[11,3]],shk:[4,12],hatroll:1,chant:[8],cd:.8,prog:[0,0,3,4]}],
+   ['undertow','The undertow',84,{kick:[0,10],sub:[[0,0],[6,0],[10,3]],drop:[[3,0],[7,2],[11,4],[14,7]],stab:[4],shk:[2,10],prog:[0,0,3,4]}],
+   ['orbit','The orbit',70,{kick:[0],sub:[[0,0],[10,4]],arp:[0,4,7,11,7,4],arpR:2,shk:[8],pad:2,prog:[0,5,3,4]}],
+   ['silk','The silk',78,{kick:[0,7,10],sub:[[0,0],[7,2],[10,4]],chant:[4,12],vow:'oo',shk:[2,6,10,14],pad:1,prog:[0,5,3,6]}],
+   ['procession','The procession',70,{tom:[[0,.8],[8,.6]],sub:[[0,0]],chant:[0,8],vow:'ah',cd:1.6,coct:4,arp:[0,4,7,9],arpR:4,pad:2,prog:[0,3,4,0]}],
+   ['hunt','The hunt',112,{kick:[0,8],tom:[[0,1],[3,.6],[6,.8],[10,.7],[12,.9]],tek:[[2,.6],[8,.8],[14,.6]],sub:[[0,0],[6,0],[12,3]],shk:[2,6,10,14],prog:[0,0,3,4]}],
+   ['descent','The descent',70,{kick:[0],tom:[[8,.8]],wob:1,wobM:.5,chant:[12],vow:'oo',cd:1,prog:[0,1,0,4]}],
+   ['gilding','The gilding',112,{kick:[0,4,8,12],sub:[[2,0],[6,0],[10,4],[14,0]],stab:[6,14],shk:[2,6,10,14],pad:2,prog:[0,1,4,3]}],
+   ['frost','The frost',72,{kick:[0],sub:[[0,0],[8,4]],arp:[0,7,4,9],arpR:4,shk:[12],pad:2,prog:[0,4,3,5]}],
+   ['crawl','The crawl',70,{kick:[0,9],tom:[[6,.7],[14,.5]],sub:[[0,0],[9,1],[12,0]],shk:[4,12],pad:1,prog:[0,1,0,5]}],
+   ['caravan','The caravan',96,{tom:[[0,1],[8,.9]],tek:[[2,.8],[6,.7],[12,.8],[14,.4]],sub:[[0,0],[8,4]],arp:[0,1,4,3],arpR:2,shk:[4,10],prog:[0,0,3,0]}]];
+  /* which stone plays which (the realm stones keep their own in REALMS) */
+  window.STONEGR={dream:{groove:'sleep',gn:'the sleepwalk'},nature:{groove:'grove',gn:'the grove'},breath:{groove:'bellows',gn:'the bellows'},
+    magnetism:{groove:'pull',gn:'the pull'},heat:{groove:'embers',gn:'the embers'},wet:{groove:'undertow',gn:'the undertow'},universe:{groove:'orbit',gn:'the orbit'},
+    lust:{groove:'silk',gn:'the silk'},celestial:{groove:'procession',gn:'the procession'},animal:{groove:'hunt',gn:'the hunt'},underworld:{groove:'descent',gn:'the descent'},
+    gold:{groove:'gilding',gn:'the gilding'},freeze:{groove:'frost',gn:'the frost'},wyrm:{groove:'crawl',gn:'the crawl'},sand:{groove:'caravan',gn:'the caravan'}};
+  const GENRE={witch:'witch house',phonk:'phonk',step:'early dubstep',sleep:'dream pop',grove:'downtempo, hand drums',bellows:'ambient dub',pull:'glitch',embers:'slow trap',
+    undertow:'liquid dub',orbit:'space downtempo',silk:'slow dark r&b',procession:'choral',hunt:'tribal',descent:'doom dub',gilding:'slow deep house',frost:'glacial dub',crawl:'sludge dub',caravan:'maqsum'};
+  const STONEIDS=new Set(Object.values(window.STONEGR).map(x=>x.groove));
   const G={cur:null,bus:null,echo:null,lp:null,level:.5,follow:true,step:0,next:0,bar:0,iv:null};
   const ctxOK=()=>!!A.ctx;
   const build=()=>{if(G.bus)return;const ctx=A.ctx;G.bus=gn(ctx,0);G.lp=bq(ctx,'lowpass',9000,.5);const out=gn(ctx,1);/* held at two channels: the shaker's noise is stereo and the rest mono, and a filter whose channel count changes resets and clicks (owner heard it, 2026-12-04) */[G.bus,G.lp].forEach(n=>{n.channelCount=2;n.channelCountMode='explicit'});G.bus.connect(G.lp).connect(out);out.connect(A.master);
@@ -1540,18 +1566,33 @@ registerProcessor('bd-monad',M);`;
     [0,2,4].forEach((k,i)=>{const fr=deg(root+k,4);['sawtooth','triangle'].forEach((w,j)=>{const o=ctx.createOscillator();o.type=w;o.frequency.value=fr;o.detune.value=(j?7:-7)+i*2;o.connect(gn(ctx,j?.5:.25)).connect(f);o.start(t);o.stop(t+spb*2)})});
     f.frequency.setValueAtTime(1900,t);f.frequency.exponentialRampToValueAtTime(650,t+spb*1.2);env(g,t,.012,.15*lv,spb*.45)};
   /* arp: a short soft pluck, sine and a detuned triangle under a 2.6 kHz lowpass, half of it sent to the echo */
-  const arp=(t,f,lv,s16)=>{const ctx=A.ctx,o=ctx.createOscillator(),o2=ctx.createOscillator(),g=gn(ctx,0),fl=bq(ctx,'lowpass',2600,.6);o.frequency.value=f;o2.type='triangle';o2.frequency.value=f;o2.detune.value=6;
-    o.connect(fl);o2.connect(gn(ctx,.5)).connect(fl);fl.connect(g);g.connect(G.bus);g.connect(gn(ctx,.55)).connect(G.eIn);env(g,t,.004,.07*lv,s16*.9);o.start(t);o2.start(t);o.stop(t+s16*6);o2.stop(t+s16*6)};
+  const arp=(t,f,lv,s16,R=1)=>{const ctx=A.ctx,o=ctx.createOscillator(),o2=ctx.createOscillator(),g=gn(ctx,0),fl=bq(ctx,'lowpass',2600,.6);o.frequency.value=f;o2.type='triangle';o2.frequency.value=f;o2.detune.value=6;
+    o.connect(fl);o2.connect(gn(ctx,.5)).connect(fl);fl.connect(g);g.connect(G.bus);g.connect(gn(ctx,.55)).connect(G.eIn);env(g,t,.004,.07*lv,s16*.9*R);o.start(t);o2.start(t);o.stop(t+s16*6*R);o2.stop(t+s16*6*R)};
   /* chant: a chopped choir stab, three saws through an 'oh' (400 and 800 Hz), half into the echo */
-  const chant=(t,root,lv,spb)=>{const ctx=A.ctx,g=gn(ctx,0),mix=gn(ctx,1);[[400,.9],[800,.45]].forEach(([fr,a])=>{const b=bq(ctx,'bandpass',fr,7);mix.connect(b).connect(gn(ctx,a*3)).connect(g)});
-    [0,2,4].forEach((k,i)=>{const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=deg(root+k,2);o.detune.value=(i-1)*9;o.connect(mix);o.start(t);o.stop(t+spb*2)});
-    g.connect(G.bus);g.connect(gn(ctx,.5)).connect(G.eIn);env(g,t,.02,.05*lv,spb*.5)};
+  const VOW={oh:[[400,.9],[800,.45]],ah:[[700,.9],[1150,.4]],oo:[[300,.9],[870,.3]]};
+  const chant=(t,root,lv,spb,P={})=>{const ctx=A.ctx,g=gn(ctx,0),mix=gn(ctx,1),cd=P.cd||.5;(VOW[P.vow]||VOW.oh).forEach(([fr,a])=>{const b=bq(ctx,'bandpass',fr,7);mix.connect(b).connect(gn(ctx,a*3)).connect(g)});
+    [0,2,4].forEach((k,i)=>{const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=deg(root+k,P.coct||2);o.detune.value=(i-1)*9;o.connect(mix);o.start(t);o.stop(t+spb*(2+cd*3))});
+    g.connect(G.bus);g.connect(gn(ctx,.5)).connect(G.eIn);env(g,t,.02,.05*lv,spb*cd)};
+  /* drop: a water bloop, a sine that rises into its note in 38 ms, half of it into the echo */
+  const drop=(t,f,lv)=>{const ctx=A.ctx,o=ctx.createOscillator(),g=gn(ctx,0),fl=bq(ctx,'lowpass',Math.min(3800,f*4),.5);o.frequency.setValueAtTime(f*.74,t);o.frequency.exponentialRampToValueAtTime(f,t+.038);
+    o.connect(fl).connect(g);g.connect(G.bus);g.connect(gn(ctx,.6)).connect(G.eIn);env(g,t,.005,.11*lv,.09);o.start(t);o.stop(t+.7)};
+  /* grain: a small cloud of tiny FM blips (25 to 75 ms) at the note, its octaves and fifth, scattered across both ears, under 3.4 kHz */
+  const grain=(t,f,lv,s16)=>{const ctx=A.ctx,n=4+Math.floor(Math.random()*4),fl=bq(ctx,'lowpass',3400,.5);fl.channelCount=2;fl.channelCountMode='explicit';fl.connect(G.bus);
+    for(let i=0;i<n;i++){const tt=t+Math.random()*s16*1.6,d=.025+Math.random()*.05,r=[1,2,1.5,.5,1][Math.floor(Math.random()*5)],o=ctx.createOscillator(),m=ctx.createOscillator(),mg=gn(ctx,f*r*(.4+Math.random()*1.2)),g=gn(ctx,0),pn=ctx.createStereoPanner();
+      pn.pan.value=Math.random()*1.4-.7;o.frequency.value=f*r;m.frequency.value=f*r*2;m.connect(mg).connect(o.frequency);o.connect(g).connect(pn).connect(fl);
+      g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.05*lv,tt+d/2);g.gain.linearRampToValueAtTime(0,tt+d);o.start(tt);m.start(tt);o.stop(tt+d+.02);m.stop(tt+d+.02)}};
+  /* puff: a breath that swells into the next beat and lets go, pink noise through a rising band */
+  const puff=(t,lv,dur)=>{const ctx=A.ctx,s=ctx.createBufferSource(),f=bq(ctx,'bandpass',600,.6),l=bq(ctx,'lowpass',2400,.5),g=gn(ctx,0);s.buffer=NB.pink||NB.white;s.loop=true;s.connect(f).connect(l).connect(g).connect(G.bus);
+    f.frequency.setValueAtTime(600,t);f.frequency.linearRampToValueAtTime(1300,t+dur*.7);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09*lv,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur);s.start(t,Math.random()*2);s.stop(t+dur+.05)};
+  /* tek: the high stroke of a hand drum, a soft wooden knock with a breath of skin, never a slap */
+  const tek=(t,lv)=>{const ctx=A.ctx,o=ctx.createOscillator(),g=gn(ctx,0),fl=bq(ctx,'lowpass',1600,.6);o.type='triangle';o.frequency.setValueAtTime(360,t);o.frequency.exponentialRampToValueAtTime(290,t+.05);env(g,t,.006,.22*lv,.045);o.connect(fl).connect(g).connect(G.bus);o.start(t);o.stop(t+.4);
+    const s=ctx.createBufferSource(),bf=bq(ctx,'bandpass',1500,1.2),g2=gn(ctx,0);s.buffer=NB.pink||NB.white;env(g2,t,.004,.05*lv,.02);s.connect(bf).connect(g2).connect(G.bus);s.start(t,Math.random()*2,.15)};
   /* bell: the soft phonk cowbell, two triangles a fifth-and-a-bit apart under a dark lowpass */
   const bell=(t,f,lv)=>{const ctx=A.ctx,g=gn(ctx,0),fl=bq(ctx,'lowpass',1700,.7);[1,1.48].forEach((r,i)=>{const o=ctx.createOscillator();o.type='triangle';o.frequency.value=f*r;o.connect(gn(ctx,i?.5:1)).connect(fl);o.start(t);o.stop(t+.6)});
     fl.connect(g).connect(G.bus);g.connect(gn(ctx,.3)).connect(G.eIn);env(g,t,.008,.085*lv,.11)};
   /* wob: one deep note a bar, two saws and a sine under a resonant lowpass swung by an LFO at a quarter or an eighth note */
   const wob=(t,f,dur,lv,spb,bar)=>{const ctx=A.ctx,g=gn(ctx,0),fl=bq(ctx,'lowpass',620,5),lfo=ctx.createOscillator(),lg=gn(ctx,480);
-    lfo.frequency.value=(bar%2?2:1)/spb*(bar%4===3?2:1);lfo.connect(lg).connect(fl.frequency);
+    lfo.frequency.value=(bar%2?2:1)/spb*(bar%4===3?2:1)*(G.cur&&G.cur[3].wobM||1);lfo.connect(lg).connect(fl.frequency);
     [['sawtooth',1,0,.5],['sawtooth',1,9,.5],['sawtooth',2,-5,.25],['sine',1,0,.5]].forEach(([w,r,dt,a])=>{const o=ctx.createOscillator();o.type=w;o.frequency.value=f*r;o.detune.value=dt;o.connect(gn(ctx,a)).connect(fl);o.start(t);o.stop(t+dur+.3)});
     fl.connect(g).connect(G.bus);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2*lv,t+.03);g.gain.setValueAtTime(.2*lv,t+dur*.9);g.gain.linearRampToValueAtTime(0,t+dur);lfo.start(t);lfo.stop(t+dur+.3)};
   /* e808: the phonk bass. A sine that drops into its note in 50 ms and dies away in about half a second, with a soft octave
@@ -1576,24 +1617,31 @@ registerProcessor('bd-monad',M);`;
       (P.stab||[]).forEach(k=>{if(k===st&&!(bar%4===2&&Math.random()<.3))stab(tt,root,lv,spb)});
       (P.e808||[]).forEach(([k,d])=>{if(k===st)e808(tt,deg(root+d,1),lv)});
       if(P.hatroll&&bar%2===1&&st>=12&&st%1===0)shk(tt+s16*.5,.45);
-      (P.chant||[]).forEach(k=>{if(k===st&&Math.random()>.1)chant(tt,root,lv,spb)});
+      (P.chant||[]).forEach(k=>{if(k===st&&Math.random()>.1)chant(tt,root,lv,spb,P)});
+      (P.drop||[]).forEach(([k,d])=>{if(k===st&&Math.random()>.1)drop(tt,deg(root+d+(Math.random()<.25?2:0),4),lv)});
+      (P.grain||[]).forEach(k=>{if(k===st)grain(tt,deg(root+[0,2,4][Math.floor(Math.random()*3)],4),lv,s16)});
+      (P.puff||[]).forEach(([k,n])=>{if(k===st)puff(tt,lv,n*s16)});
+      (P.tek||[]).forEach(([k,v])=>{if(k===st&&Math.random()>.06)tek(tt,v*(.85+Math.random()*.3))});
       (P.bell||[]).forEach(([k,d])=>{if(k===st&&Math.random()>.06)bell(tt,deg(root+d+(bar%4===3?1:0),4),lv*(st===0?1:.8))});
       if(P.wob&&st===0)wob(tt,deg(root,1),spb*4,lv*.8,spb,bar);
       if(P.roll&&st%2===0&&!(bar%4===3&&st>=12))sub(tt,deg(root,1)*(st%4===2?2:1),s16*1.7,lv*.75);
-      if(P.arp&&Math.random()>.07){const seq=bar%4===3?P.arp.slice().reverse():P.arp,d=seq[st%seq.length]+(bar%8>=4?2:0);arp(tt,deg(root+d,4),lv*(st%4===0?1:.7),s16)}
+      const aR=P.arpR||1;if(P.arp&&st%aR===0&&Math.random()>.07){const seq=bar%4===3?P.arp.slice().reverse():P.arp,d=seq[(st/aR)%seq.length]+(bar%8>=4?2:0);arp(tt,deg(root+d,4),lv*(st%4===0?1:.7),s16,aR)}
       G.step++;G.next+=s16}};
   /* per-groove trim, measured with a state playing (2026-11-27): each sits near 0.055 at the middle of the slider */
-  const GLV={witch:1.3,step:1.45,phonk:1.1};
+  const GLV={witch:1.3,step:1.45,phonk:1.1,
+    /* the stone grooves, measured alone at the groove's own output (2026-12-04) to sit with the realm grooves near 0.056 */
+    sleep:1.17,grove:1.41,bellows:1.48,embers:1.24,undertow:1.11,orbit:1.33,procession:1.47,hunt:1.03,descent:1.45,gilding:.81,frost:1.26,crawl:1.15,caravan:1.4};
   const setLevel=()=>{if(G.bus&&A.ctx)G.bus.gain.setTargetAtTime(G.cur?G.level*GTRIM*(GLV[G.cur[0]]||1):0,A.ctx.currentTime,.4)};
   const GTRIM=.5;/* set by measurement (2026-11-27, after the voices moved up where speakers can play them): a groove at the middle of its slider sits near 0.05 */
   const play=id=>{if(!ctxOK())return say('enter first, then choose a groove');if(window.MUSICON)MUSICON();build();const g=GR.find(x=>x[0]===id);if(!g)return;G.cur=g;G.step=0;G.next=A.ctx.currentTime+.1;
-    if(!G.iv)G.iv=setInterval(tick,30);setLevel();paint();say('groove · '+g[1].toLowerCase()+({witch:' (witch house)',phonk:' (phonk)',step:' (early dubstep)'}[g[0]]||'')+' · '+Math.round(bpm())+' beats a minute'+(G.follow?' · following the beat':''))};
+    if(!G.iv)G.iv=setInterval(tick,30);setLevel();paint();say('groove · '+g[1].toLowerCase()+(GENRE[g[0]]?' ('+GENRE[g[0]]+')':'')+' · '+Math.round(bpm())+' beats a minute'+(G.follow?' · following the beat':''))};
   const stop=()=>{G.cur=null;setLevel();clearInterval(G.iv);G.iv=null;paint();if(window.MUSICOFF)MUSICOFF()};
   /* in the Loops drawer, under its own heading */
   const d=$('#loops');let box=null;
   const paint=()=>{if(!box)return;box.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',!!G.cur&&c.dataset.g===G.cur[0]));box.querySelector('.grF').classList.toggle('on',G.follow)};
   if(d){box=document.createElement('div');box.className='grooves';box.innerHTML='<h4>Grooves, from the synth</h4><p class="vh">Played live in the key and scale of the state. They follow the beat unless you set them free.</p>'
-      +'<div class="chips">'+GR.map(([id,n])=>`<button class="chip" data-g="${id}">${n}</button>`).join('')+'</div>'
+      +'<div class="chips">'+GR.filter(g=>!STONEIDS.has(g[0])).map(([id,n])=>`<button class="chip" data-g="${id}">${n}</button>`).join('')+'</div>'
+      +'<h4 style="margin-top:10px">The stone grooves</h4><div class="chips">'+GR.filter(g=>STONEIDS.has(g[0])).map(([id,n])=>`<button class="chip" data-g="${id}">${n}</button>`).join('')+'</div>'
       +'<label class="mrow"><span>groove level</span><input type="range" min="0" max="1" step=".01" value=".5" aria-label="groove level"></label>'
       +'<div class="vg" style="margin-top:8px"><button class="vb grF on" title="Tempo from the beat rate, or each groove at its own tempo">follow the beat</button><button class="vb grX">stop the groove</button></div>';
     d.querySelector('.dclose').after(box);
@@ -2114,11 +2162,13 @@ VOICES.push('seraph');
   $('#stones').addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;setTimeout(()=>{if(ENV===b.dataset.id&&RLM[ENV])enter(ENV);else if(!ENV||!RLM[ENV])stateCols()},0)});
   document.querySelectorAll('.st').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{if(ENV&&RLM[ENV]&&on&&document.querySelector('.st.on')){/* a state chosen inside a realm takes the screen back to the state's colours */stateCols()}},0)));
   /* the realm's groove, on a button at the top of the stone panel */
-  let gOn=null;const gBtn=()=>{const p=document.getElementById('pads'),R=ENV&&RLM[ENV];if(!p)return;let b=p.querySelector('.rlmG');if(!R){if(b)b.remove();return}
-    if(!b){b=document.createElement('button');b.className='vb rlmG';b.style.cssText='width:100%;margin:2px 0 8px';p.prepend(b);
-      b.onclick=e=>{e.stopPropagation();const R2=RLM[ENV];if(!R2)return;if(gOn===R2.groove){const st=[...document.querySelectorAll('#loops button')].find(x=>x.textContent.trim()==='stop the groove');if(st)st.click();gOn=null}
-        else{const gb=document.querySelector(`#loops [data-g=${R2.groove}]`);if(gb){gb.click();gOn=R2.groove}}gBtn()}}
-    b.textContent=(gOn===R.groove?'stop':'play')+' · '+R.gn;b.classList.toggle('on',gOn===R.groove)};
+  /* every stone's groove (2026-12-04): the realm stones' own, or the stone groove; on Universe it sits under the pads, so Umbra stays on top */
+  const gFor=id=>RLM[id]||(window.STONEGR||{})[id];
+  const gBtn=()=>{const p=document.getElementById('pads'),R=ENV&&gFor(ENV);if(!p)return;let b=p.querySelector('.rlmG');if(!R){if(b)b.remove();return}
+    if(!b){b=document.createElement('button');b.className='vb rlmG';if(ENV==='universe'){b.style.cssText='width:100%;margin:8px 0 2px';p.append(b)}else{b.style.cssText='width:100%;margin:2px 0 8px';p.prepend(b)}
+      b.onclick=e=>{e.stopPropagation();const R2=gFor(ENV);if(!R2||!window.GROOVE)return;if(GROOVE.G.cur&&GROOVE.G.cur[0]===R2.groove){GROOVE.stop();say('groove off')}else GROOVE.play(R2.groove);gBtn()}}
+    const lit=!!(window.GROOVE&&GROOVE.G.cur&&GROOVE.G.cur[0]===R.groove),tx=(lit?'stop':'play')+' · '+R.gn;if(b.textContent!==tx)b.textContent=tx;b.classList.toggle('on',lit)};
+  setInterval(gBtn,700);
   new MutationObserver(()=>gBtn()).observe(document.getElementById('pads'),{childList:true});gBtn();
   /* switches in the soundbar */
   const sw=(label,get,set)=>{const b=document.createElement('button');b.className='pill';const p=()=>{b.textContent=label+': '+(get()?'on':'off');b.classList.toggle('on',get())};b.onclick=e=>{e.stopPropagation();set(!get());p()};p();return b};
