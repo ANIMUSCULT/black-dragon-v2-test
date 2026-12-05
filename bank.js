@@ -345,6 +345,8 @@ function buildCodex(){
   <h4>About Black Dragon</h4>${[...document.querySelectorAll('#about p')].map(p=>'<p>'+p.innerHTML+'</p>').join('')}
   <p>Every number on this instrument is exact and can be checked with any tuner or analyser. What has been measured, studied or recorded carries a mark.</p>
   <p>${tg(ME)} A physical fact about the sound.<br>${tg(ST)} Explored in published research.<br>${tg(RC)} A recording of a real place or thing.</p>
+  <h4>Two ways in</h4>
+  <p><b>The instrument.</b> Everything: the keys, the dials, the beat dial, the Proof, every sound and setting.<br><b>Vigil.</b> Set it and let it play. Pick a state, a stone, its groove, the Dream spell, the tide or the light, set five sliders, start the timer, and close your eyes. The panels fade after 20 seconds; move or touch to bring them back. The measured tones stay under the states.<br>Choose on the Fornax card when you enter. The pill in the top row switches between them any time.</p>
   <h4>How the beat works</h4>
   <p><b>Binaural.</b> One tone in each ear, a few hertz apart. The beat is made inside the head, so it needs headphones. It only works with tones under about 1,000 Hz.</p>
   <p><b>Monaural.</b> Both tones in both ears. The beat is in the air and drives the brain harder in EEG studies.</p>

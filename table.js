@@ -2114,7 +2114,8 @@ VOICES.push('black mass');
      so its keys are the dragon throat 3.5 dB up, and stones are never turned down */
   {const dt=V('dragon throat');if(dt){VOX.push(Object.assign({},dt,{n:'ember throat',trim:(dt.trim||1)*1.5}));VOICES.push('ember throat')}}
   Object.assign(V('star pad')||{},{a:1.1,trim:1.9});
-  Object.assign(V('cloud flute')||{},{trim:.82});
+  /* Breath's keys an octave lower (owner, 2026-12-04: 'piercing'): on Breath's tetractys scale the top key reached 4.4 kHz; now 272 Hz to 2.2 kHz, 1% above 3.5 kHz in a triad (was 3.3%), still 18 dB clear of the stone */
+  Object.assign(V('cloud flute')||{},{trim:.82,oct:0});
   Object.assign(V('velvet sigh')||{},{trim:.8});
   Object.assign(V('ash organ')||{},{oct:0,trim:.6});
   Object.assign(V('sun brass')||{},{trim:.8})}
