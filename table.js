@@ -1326,6 +1326,50 @@ window.ASCP=ASCP;window.VENG='asc';
     const sv0=setVoice;setVoice=function(i){const r=sv0.apply(this,arguments);if(A.ctx&&uses(VOX[S.voice]))mount().catch(()=>{});return r}}
   window.ASCV={mount,live,get node(){return node}}}
 
+/* ================= UNDINE AND LODESTONE: the keys of Wet and Magnetism (owner, 2026-12-04) =================
+   Wet: 'more like water... little bloops but magical'. Each note is a drop: a soft sine that rises into its pitch the way a
+   bubble does, a quiet body under it, a faint octave shimmer, and two or three smaller drops falling after it, an octave or
+   a twelfth up, every one in tune. Magnetism: 'more granular'. The grain idea from Eve's GOD synth (its grain bed cuts its
+   own tones into short moving grains that follow the chord): each held note is a cloud of short FM grains at the note,
+   its octaves and fifth, scattered across the ears, over a soft core so the pitch stays clear. Both play into the keys bus,
+   so the keys' room, echo and chorus apply. Levels set by measurement. */
+const LODEW=`class L extends AudioWorkletProcessor{constructor(){super();this.v=new Map();this.g=[];this.sr=sampleRate;this.lp=[0,0];
+  this.port.onmessage=e=>{const m=e.data;if(m.t==='on')this.v.set(m.id,{f:m.f,lv:m.v,e:0,tg:1,a:m.a,r:m.r,ph:0,nx:0,den:m.den});else if(m.t==='off'){const x=this.v.get(m.id);if(x)x.tg=0}else if(m.t==='all')this.v.forEach(x=>x.tg=0)}}
+  grain(x){const R=[1,1,1,2,2,.5,1.5,3],r=R[Math.random()*R.length|0],len=(.025+Math.random()*.065)*this.sr,c=Math.cos(Math.random()*Math.PI*.5+Math.PI*.25*(Math.random()<.5?-1:1)*.9);
+    const p=Math.random()*1.4-.7;this.g.push({f:x.f*r*Math.pow(2,(Math.random()-.5)*.006),n:0,len,ph:Math.random()*6.283,I:.4+Math.random()*1.3,mr:Math.random()<.5?1:2,a:x.lv*(r>2?.45:r>1?.7:1)*(.55+Math.random()*.45),x,L:Math.cos((p+1)*Math.PI/4),R:Math.sin((p+1)*Math.PI/4)})}
+  process(_,o){const L=o[0][0],R=o[0][1]||o[0][0],n=L.length,sr=this.sr;L.fill(0);if(R!==L)R.fill(0);if(!this.v.size&&!this.g.length)return true;
+    for(const [id,x] of this.v){const step=x.tg?1/(x.a*sr):1/(x.r*sr);
+      for(let i=0;i<n;i++){x.e+=x.tg?(1-x.e)*step*3:-x.e*step*3;const s=Math.sin(x.ph)*x.lv*.32*x.e;x.ph+=6.2832*x.f/sr;if(x.ph>6.2832)x.ph-=6.2832;L[i]+=s;R[i]+=s;
+        if(--x.nx<=0){if(x.e>.02)this.grain(x);x.nx=sr/(x.den*(.7+Math.random()*.6))}}
+      if(!x.tg&&x.e<.0005)this.v.delete(id)}
+    const keep=[];for(const g of this.g){const env=g.x.e;for(let i=0;i<n&&g.n<g.len;i++,g.n++){const w=.5-.5*Math.cos(6.2832*g.n/g.len),ph=g.ph+6.2832*g.f*g.n/sr,s=Math.sin(ph+g.I*w*Math.sin(ph*g.mr))*w*g.a*env;L[i]+=s*g.L;R[i]+=s*g.R}if(g.n<g.len)keep.push(g)}this.g=keep;
+    const k=.38;for(let i=0;i<n;i++){this.lp[0]+=k*(L[i]-this.lp[0]);L[i]=this.lp[0];if(R!==L){this.lp[1]+=k*(R[i]-this.lp[1]);R[i]=this.lp[1]}}return true}}registerProcessor('bd-lode',L)`;
+VOX.push({n:'undine',fam:'ascension realms',drop:1,a:.006,r:1.6,trim:1});VOICES.push('undine');
+VOX.push({n:'lodestone',fam:'ascension realms',grain:1,a:.09,r:1.4,den:46,trim:1});VOICES.push('lodestone');
+{const DROP={trim:.95},LODE={trim:1};/* measured 2026-12-04: a held drop peaks near 0.2, a held lodestone note sits near 0.055 */let lode=null,boot=null;const live={};
+  const mount=()=>boot||(boot=A.ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([LODEW],{type:'application/javascript'}))).then(()=>{
+    lode=new AudioWorkletNode(A.ctx,'bd-lode',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});lode.connect(A.vBus);return lode}).catch(e=>{boot=null;throw e}));
+  /* one drop: rises from below into f in t1 seconds, then rings away (or holds softly while the key is down) */
+  const blip=(ctx,t,f,lv,dec,pan,out,hold)=>{const o=ctx.createOscillator(),g=ctx.createGain(),p=ctx.createStereoPanner();o.frequency.setValueAtTime(f*.74,t);o.frequency.exponentialRampToValueAtTime(f,t+.038);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lv,t+.007);g.gain.setTargetAtTime(hold?lv*.3:0,t+.012,dec);p.pan.value=pan;o.connect(g).connect(p).connect(out);o.start(t);if(!hold)o.stop(t+.012+dec*8);return {o,g}};
+  const on0=noteOn,off0=noteOff;
+  noteOn=(id,i,vel=1)=>{const V=VOX[S.voice];if(!V||!(V.drop||V.grain))return on0(id,i,vel);if(!A.ctx||live[id])return;
+    const ctx=A.ctx,t=ctx.currentTime,f=(KEYHZ[id]||degFreq(i))*Math.pow(2,V.oct||0),pan=clamp((i-7)/9,-.7,.7),soft=Math.min(1,Math.pow(520/f,.5)),rel=(V.r||1.5)*Math.pow(2,(S.rel-.5)*4);
+    {const hk=Object.keys(live);if(hk.length>=(MOBILE?5:10))noteOff(hk[0])}
+    flash(i,true);pluck=1;
+    if(V.drop){const lv=.5*DROP.trim*vel*soft,out=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=clamp(f*5,1800,4200);lp.Q.value=.5;out.connect(lp).connect(A.vBus);
+      const main=blip(ctx,t,f,lv,.28,pan,out,true),body=ctx.createOscillator(),bg=ctx.createGain(),sh=ctx.createOscillator(),sg=ctx.createGain(),os=[main.o,body,sh];
+      body.type='triangle';body.frequency.value=f;bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(lv*.22,t+.05);bg.gain.setTargetAtTime(lv*.12,t+.05,.6);body.connect(bg).connect(out);body.start(t);
+      sh.frequency.value=f*2*Math.pow(2,4/1200);sg.gain.setValueAtTime(0,t);sg.gain.linearRampToValueAtTime(lv*.12,t+.02);sg.gain.setTargetAtTime(0,t+.02,.5);sh.connect(sg).connect(out);sh.start(t);
+      const n=2+(Math.random()<.5?1:0);for(let k=0;k<n;k++){const d=.07+k*.09+Math.random()*.08,r=[2,3,2,4][Math.random()*4|0];blip(ctx,t+d,f*r,lv*(.22-.05*k)*(r>2?.7:1),.07+Math.random()*.05,clamp(pan+(Math.random()-.5)*.9,-.9,.9),out,false)}
+      live[id]={i,out,os,gs:[main.g,bg],rel}}
+    else{const go=n=>{if(live[id]&&live[id].wait)n.port.postMessage({t:'on',id,f,v:.32*LODE.trim*vel*soft,a:V.a,r:rel,den:MOBILE?Math.round(V.den*.6):V.den})};
+      live[id]={i,wait:1,rel};if(lode)go(lode);else mount().then(go).catch(()=>{})}};
+  noteOff=(id,i)=>{const h=live[id];if(!h)return off0(id,i);delete live[id];flash(h.i,false);const t=A.ctx.currentTime;
+    if(h.out){h.gs.forEach(g=>{holdP(g.gain,t);g.gain.setTargetAtTime(0,t,h.rel/3)});h.os.forEach(o=>{try{o.stop(t+h.rel*2.2)}catch(_){}});setTimeout(()=>{try{h.out.disconnect()}catch(_){}},h.rel*2400+300)}
+    else if(lode)lode.port.postMessage({t:'off',id})};
+  window.WETMAG={DROP,LODE,live,get lode(){return lode}}}
+
 /* ================= CHORDS AND MAGIC CHORDS: the keyboard modes of Black Dragon: Ascension =================
    Notes plays one note a key. Chords builds a chord on each key from the scale (d, d+2, d+4). Magic makes every key play
    the chord the Dream is on at that moment (a chord spell in the Dragon stone), walking up through its inversions along
@@ -1782,9 +1826,9 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
    Cosmos star pad, Electric arc lead, Blood heart strings, Underworld ash organ, Gold sun brass, Freeze frost bells, Lust velvet
    sigh, Magic fairy glass, Dragon dragon throat, Sand duduk (V2 has no 'sand keys'). V2's own stones take their realm's voice.
    Only a press on a stone does it, so start-up, reset and presets keep their own keys. */
-{const RKV={dream:'opal keys',nature:'moss reed',wet:'tide glass',breath:'cloud flute',universe:'star pad',celestial:'seraph',magnetism:'arc lead',
+{const RKV={dream:'opal keys',nature:'moss reed',wet:'undine',breath:'cloud flute',universe:'star pad',celestial:'seraph',magnetism:'lodestone',
     blood:'heart strings',animal:'heart strings',underworld:'ash organ',wyrm:'ash organ',gold:'sun brass',freeze:'frost bells',lust:'velvet sigh',
-    magic:'black mass',dragon:'dragon throat',heat:'dragon throat',sand:'duduk'};
+    magic:'black mass',dragon:'dragon throat',heat:'ember throat',sand:'duduk'};
   window.REALMKEYS={voice:id=>RKV[id]};
   $('#stones').addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;setTimeout(()=>{const id=b.dataset.id,v=RKV[id];
     if(ENV!==id||!v)return;const i=VOICES.indexOf(v);if(i>=0&&i!==S.voice){setVoice(i);say(`${ENVS.find(x=>x.id===id).n.toLowerCase()} · keys: ${typeof vDisp==='function'?vDisp(v):v}`)}},0)})}
@@ -2018,6 +2062,9 @@ VOICES.push('black mass');
    its stone by 12 dB or more. Dragon throat sat two octaves down (63 to 72 Hz), inside the Dragon and Heat drones. */
 {const V=n=>VOX.find(v=>v.n===n);
   Object.assign(V('dragon throat')||{},{oct:-1,trim:.5});
+  /* Heat's own throat (owner, 2026-12-04: 'heat also gets overpowered'): Heat is the loudest stone (0.100 RMS at the output against Dragon's 0.068),
+     so its keys are the dragon throat 3.5 dB up, and stones are never turned down */
+  {const dt=V('dragon throat');if(dt){VOX.push(Object.assign({},dt,{n:'ember throat',trim:(dt.trim||1)*1.5}));VOICES.push('ember throat')}}
   Object.assign(V('star pad')||{},{a:1.1,trim:1.9});
   Object.assign(V('cloud flute')||{},{trim:.82});
   Object.assign(V('velvet sigh')||{},{trim:.8});

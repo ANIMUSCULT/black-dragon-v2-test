@@ -536,3 +536,17 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   document.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType!=='mouse')return;const k=dl(e);if(k)end(k,e.pointerId)},true);
   document.addEventListener('lostpointercapture',e=>{const k=dl(e);if(k)end(k,e.pointerId)},true);
   document.addEventListener('pointerup',e=>{if(!e.isTrusted||e.pointerType!=='mouse')return;const k=dl(e);if(k&&k.blur)setTimeout(()=>k.blur(),0)},true)}
+
+/* ================= THE DECK FITS THE WINDOW (owner, 2026-12-04: 'the keyboard is going out on the right hand side') =================
+   The bottom row (dials, Monad, keys, stone sounds) needs about 1430 px; on a narrower window the keys and the stone panel ran
+   off the right edge. Now the whole row scales down evenly until it fits, so nothing moves or changes shape. Desktop only. */
+{const d=document.querySelector('.deck');
+  const fit=()=>{if(!d)return;if(MOBILE||innerWidth<=1000){if(d.style.zoom)d.style.zoom='';return}
+    d.style.zoom='';/* measured on the panels only: the jaw ornament is meant to run wider than the row */
+    const r=d.getBoundingClientRect();let right=r.left;for(const c of d.children){if(!c.offsetParent||c.id==='jawp'||c.classList.contains('sr-only'))continue;right=Math.max(right,c.getBoundingClientRect().right)}
+    if(right>r.right+1)d.style.zoom=((r.right-r.left)/(right-r.left)*.998).toFixed(4)};
+  let q=0;const soon=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(fit)};
+  addEventListener('resize',soon);[300,1500,4000].forEach(ms=>setTimeout(fit,ms));
+  const sv=setVoice;setVoice=function(){const r=sv.apply(this,arguments);soon();return r};
+  const se=setEnv;setEnv=function(){const r=se.apply(this,arguments);soon();return r};
+  window.DECKFIT=fit}
