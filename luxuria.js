@@ -634,3 +634,17 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
     body.vigil #vgMix{display:none}
     body.vigil .hud[data-tab=mix] #vgMix{display:block}
   }`;document.head.appendChild(css)}
+
+/* ================= EACH BODY PROGRAM ITS OWN PICTURE (owner, 2026-12-06) =================
+   A body program brings its own film into the visualizer while it runs, and the film you had comes back when it ends.
+   Chosen to fit: cool and distant for pain, the red mist for sleep (deep red is the light that least holds back sleep),
+   still water and flowers for calm, one ring of light to fix the eyes on for focus. No blood, no horror, no writing. */
+{const BFILM={'Pain':'film-08-liminal','Deep sleep':'film-41-slow-dreamy-mist','Calm':'film-31-behind-glowing-plants','Focus':'film-39-beautiful-view-city',
+    'Vibro, 40 Hz':'film-13-slowmoving-art-piece','Teeth':'film-35-static-horror-clouds','Pineal':'film-19-macro-fisheye-lens','Headache':'gate-07-green-veil',
+    'Cramps':'gate-01-red-tide','Body aches':'film-09-orca','Arthritis':'film-27-slowly-moving-through','Vision':'film-42-extreme-close-up'};
+  window.BFILM=BFILM;let saved=null,switching=false;
+  const rp=runProg;runProg=function(p){const want=p&&BFILM[p.n],idx=want?FILMS.indexOf(want):-1,already=RUN&&RUN.name===p.n;
+    if(saved==null)saved=film;switching=true;let r;try{r=rp.apply(this,arguments)}finally{switching=false}
+    if(RUN&&RUN.name===p.n&&!already){if(idx>=0&&idx!==film)setFilm(idx)}else if(!RUN&&saved!=null){if(saved!==film)setFilm(saved);saved=null}
+    return r};
+  const sr=stopRun;stopRun=function(){const was=RUN;const r=sr.apply(this,arguments);if(was&&!RUN&&!switching&&saved!=null){if(saved!==film)setFilm(saved);saved=null}return r}}

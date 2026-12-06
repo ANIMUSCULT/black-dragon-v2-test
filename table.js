@@ -131,8 +131,31 @@ function buildProgs(id,title,intro,list){const el=$('#'+id),keep=el.querySelecto
   el.prepend(keep)}
 function buildAllProgs(){buildProgs('body','Body programs','',BODY);
   buildProgs('trance','Extasis','Hypnotic inductions built from how hypnotists actually work. The words appear in the glass; follow them. Headphones, a dark room, alone.',TRANCE)}
-['body','trance'].forEach(id=>$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+['body','trance'].forEach(id=>$('#'+id).addEventListener('click',e=>{const b=e.target.closest('button'),row=e.target.closest('.prow');
+  if(id==='body'&&row&&(!b||b.classList.contains('prun'))){const pb=row.querySelector('.prun'),i=+pb.dataset.i;if(RUN&&RUN.name===BODY[i].n&&b)return stopRun();return bodyCard(i)}
+  if(!b)return;
   if(b.classList.contains('pl')){plen=+b.dataset.m;buildAllProgs()}else if(b.classList.contains('prun'))runProg((b.dataset.l==='body'?BODY:TRANCE)[+b.dataset.i],b)}));
+/* the body program card (owner, 2026-12-06): pressing a program opens a small window with its name, the numbers it plays and
+   short, full or long; begin starts it. A press outside the window closes only the window, so the body page stays open. */
+function bodyCard(i){const p=BODY[i];let c=document.querySelector('.pCard');if(!c){c=document.createElement('div');c.className='pCard';c.setAttribute('role','dialog');document.body.appendChild(c);
+    c.addEventListener('click',e=>{e.stopPropagation();const x=e.target;if(x===c||x.classList.contains('pcX')){c.remove();return}
+      if(x.classList.contains('pcL')){plen=+x.dataset.m;buildAllProgs();bodyCard(+c.dataset.i)}
+      else if(x.classList.contains('pcGo')){const k=+c.dataset.i,q=BODY[k];c.remove();if(RUN&&RUN.name===q.n){stopRun();return}runProg(q,document.querySelector(`#body .prun[data-i="${k}"]`))}})}
+  const uniq=a=>[...new Set(a)],cs=uniq(p.st.map(s=>s[1])),bs=uniq(p.st.flatMap(s=>Array.isArray(s[2])?s[2]:[s[2]])),ts=uniq(p.st.flatMap(s=>(s[4]&&s[4].tones)||[])),t=p.st.reduce((a,s)=>a+s[0],0),on=RUN&&RUN.name===p.n;
+  c.dataset.i=i;c.setAttribute('aria-label',p.n);
+  c.innerHTML=`<div class="pcIn"><button class="pcX" aria-label="Close">×</button><h4>${p.n}</h4>
+    <p class="pcHz"><span>carrier</span><b>${cs.join(' · ')}</b> Hz</p><p class="pcHz"><span>beat</span><b>${bs.join(' → ')}</b> Hz</p>${ts.length?`<p class="pcHz"><span>tones</span><b>${ts.join(' · ')}</b> Hz</p>`:''}
+    <div class="vg pcLens">${[[.5,'short'],[1,'full'],[2,'long']].map(([m,l])=>`<button class="vb pcL${m===plen?' on':''}" data-m="${m}">${l} · ${Math.round(t*m)} min</button>`).join('')}</div>
+    <button class="vb pcGo${on?' on':''}">${on?'stop':'begin'}</button></div>`}
+{const st=document.createElement('style');st.textContent=`
+  .pCard{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(4,2,8,.45)}
+  .pCard .pcIn{position:relative;width:min(390px,92vw);box-sizing:border-box;padding:18px 20px 16px;border-radius:14px;background:rgba(14,8,14,.96);border:1px solid rgba(242,69,92,.45);box-shadow:0 14px 50px rgba(0,0,0,.7);text-align:center;color:#efe7da}
+  .pCard h4{margin:0 0 10px;font:600 26px "Grenze Gotisch",serif;color:#fff}
+  .pCard .pcHz{margin:3px 0;font:13px var(--body)}.pCard .pcHz span{opacity:.6;margin-right:6px}.pCard .pcHz b{font:500 13px Michroma,sans-serif;letter-spacing:.02em}
+  .pCard .pcLens{display:flex;gap:6px;justify-content:center;margin:14px 0 10px}.pCard .pcL{font-size:11px;padding:6px 8px;white-space:nowrap}
+  .pCard .pcGo{width:100%;min-height:40px;font-size:13px;letter-spacing:.12em}
+  .pCard .pcX{position:absolute;top:6px;right:8px;background:none;border:0;color:#efe7da;font-size:20px;cursor:pointer;opacity:.7}
+  #body .prow{cursor:pointer}#body .prow:hover{background:rgba(255,255,255,.04)}`;document.head.appendChild(st)}
 
 /* ================= RITES, carried over from Black Dragon 01 ================= */
 const V7=['I','Ē','O','U','E','A','Ō'],ABRA=['ABRACADABRA','ABRACADABR','ABRACADAB','ABRACADA','ABRACAD','ABRACA','ABRAC','ABRA','ABR','AB','A'],SATOR='SATOR\nAREPO\nTENET\nOPERA\nROTAS';
@@ -1842,7 +1865,8 @@ registerProcessor('bd-monad',M);`;
   const br=resetAll;resetAll=function(){const r=br.apply(this,arguments);if(!window.BLANKING){setEnv('dragon');say('reset · the board is back to its starting places')}return r}}
 /* menus close with a click anywhere outside them (the keys bar is left out, so the instruments can be stepped through
    with the instrument page open); vision dials let the picture show while they turn; the Sound group sits with the keys */
-document.addEventListener('click',e=>{if(e.target.closest('.drawer,.sideTab,#gate,#keysBar,#pads'))return;DR.forEach(d=>{const el=document.getElementById(d);if(el&&!el.hidden)el.hidden=true})});
+/* a button that redraws its own menu is gone from the page by the time this runs: that click was inside a menu, so the menu stays (owner, 2026-12-06) */
+document.addEventListener('click',e=>{if(!e.target.isConnected||e.target.closest('.drawer,.sideTab,#gate,#keysBar,#pads,.pCard'))return;DR.forEach(d=>{const el=document.getElementById(d);if(el&&!el.hidden)el.hidden=true})});
 {const off=()=>document.body.classList.remove('peek');
   document.addEventListener('pointerdown',e=>{const k=e.target.closest('.knob');if(k&&k.dataset.b==='v')document.body.classList.add('peek')},true);
   addEventListener('pointerup',off);addEventListener('pointercancel',off);addEventListener('blur',off)}
