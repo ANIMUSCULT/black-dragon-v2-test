@@ -2535,7 +2535,8 @@ VOICES.push('seraph');
   window.MUSICOFF=()=>{if(!H.quiet&&H.snap&&H.snap.by==='music'&&!H.snap.music&&!busyM())give()};
   /* body programs and extasis inductions; rites */
   const wrap=fn=>function(x,btn){const same=RUN&&RUN.name===(x.n||x.name);if(!A.ctx||same)return fn.apply(this,arguments);
-    if(RUN)H.switching=true;try{take();return fn.apply(this,arguments)}finally{H.switching=false}};
+    /* the body chord and the tide rest too (owner, 2026-12-06: 'why are the sounds not stopping when the body sessions start'), as they do for Possess and the grooves */
+    if(RUN)H.switching=true;try{take({bed:true});return fn.apply(this,arguments)}finally{H.switching=false}};
   runProg=wrap(runProg);runRite=wrap(runRite);
   const bs=stopRun;stopRun=function(){const had=!!RUN;const r=bs.apply(this,arguments);if(had&&!H.switching&&!window.BLANKING&&!H.resetting&&!(window.POSSESS&&POSSESS.on)&&H.snap&&H.snap.by==='ritual')give();/* Possess, Umbra and music keep the hush they hold */return r};
   const br=resetAll;resetAll=function(){H.snap=null;H.resetting=true;try{return br.apply(this,arguments)}finally{H.resetting=false}};
