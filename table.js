@@ -418,7 +418,7 @@ let TAP=null;const SL=new Float32Array(2048),SR=new Float32Array(2048);
 function sigilTap(){if(TAP)return TAP;if(!A.ctx||!A.toneBus)return null;
   const sp=A.ctx.createChannelSplitter(2),l=A.ctx.createAnalyser(),r=A.ctx.createAnalyser();l.fftSize=r.fftSize=2048;A.toneBus.connect(sp);sp.connect(l,0);sp.connect(r,1);return TAP={l,r}}
 {const c=$('#cym'),bar=$('#cymBar');
-  const gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});
+  const gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true})||NOGL();
   const SHP=['square','circle','hexagram','quasicrystal'],TONES=['pure','glass','choir','bowl','tetractys'],TH=[1,3,3,4,4],
     VISN=['plate','spiral','tunnel','kaleido','echo','hypnodisc','mandala','vortex','liquid','hyperspace','lotus','fractal','womb mandala','heptagram','kaen'],
     TM=[[0,1,2,3,4,5,6,7],[0,2,4,6,8,10,12,14],[0,1,1,2,3,3,4,5],[0,2,4,6,9,12,15,19],[0,1,2,3,5,7,8,11]],
@@ -859,7 +859,7 @@ const PH={};
    from the 1816 kaleidoscope's heirs to datamoshing. The vision dials steer every machine: effect and warp are each
    machine's own two handles; speed, twist, mirrors, colour, exposure, trails, split and grain work on all of them. */
 {const c=$('#trans'),bar=$('#transBar'),nm=$('#transName'),v=$('#veil');
-  const gl=c.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false});
+  const gl=c.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false})||NOGL();
   /* name, what it is, what effect does, what warp does */
   const M=[['rutt-etra','The Rutt/Etra scan processor, 1972: the picture tube’s beam bent by brightness, so every scan line becomes a ridge of light.','ridge height','line count'],
     ['magnet','Nam June Paik and Shuya Abe, 1970: magnets on the picture tube bend the raster; a colorizer paints each grey a new hue.','pull of the magnet','ripple'],

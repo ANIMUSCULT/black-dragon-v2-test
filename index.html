@@ -792,6 +792,7 @@ body.peek .knobwrap .ktabs{opacity:.35;transition:opacity .25s ease}
 .gCred{letter-spacing:.06em}.gCred b{font-weight:400;opacity:.7;margin-left:.4em}
 @media (max-width:1000px){.gate-foot{flex-direction:column;align-items:center}}
 </style>
+<style>html.nogl #veil{opacity:.85!important;position:fixed;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.2) contrast(1.05)!important}html.nogl #field{display:none}</style>
 </head>
 <body>
 <h1 class="sr-only">Black Dragon II</h1><p class="sr-only">An occult hypno-synth for trance, self-hypnosis and sound work. Thirteen states of exact binaural, monaural and isochronic beats, measured live in the Proof panel. Eighteen sound stones, Ascension's synth voice on the keys, chords and magic chords, live cymatics, rites and a Dreamachine.</p>
@@ -1515,8 +1516,13 @@ function proof(){
   sx.fillStyle='rgba(255,255,255,.55)';sx.font='16px "Chakra Petch"';for(const f of [50,100,200,500,1000]){const x=Math.log(f/f1)/Math.log(f2/f1)*W;sx.fillRect(x,H-8,1,8);sx.fillText(f,x+4,H-6)}
 }
 
+/* without WebGL (graphics switched off, an old device, a browser that has lost its GPU) every WebGL call would throw and stop
+   the rest of the page, the sound included. A silent stand-in answers every call and draws nothing; the film itself is
+   shown as the picture instead (html.nogl). (2026-12-10) */
+window.NOGL=()=>{document.documentElement.classList.add('nogl');const o={},f=()=>o;
+  return new Proxy({},{get:(t,k)=>k==='isContextLost'?()=>false:(k==='getShaderParameter'||k==='getProgramParameter')?()=>true:k==='getExtension'?()=>null:k==='checkFramebufferStatus'?()=>36053:typeof k==='string'&&/^[A-Z_0-9]+$/.test(k)?0:f})};
 /* ---------- the field ---------- */
-const cv=$('#field'),gl=cv.getContext('webgl',{antialias:false,alpha:false});
+const cv=$('#field'),gl=cv.getContext('webgl',{antialias:false,alpha:false})||NOGL();
 const FS=`precision highp float;uniform vec2 r,m,vr;uniform float t,lvl,br,md,inten,pk,fb,ma,vis,mir,tws,wrp,hue;uniform vec3 c1;uniform sampler2D pv,vd;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
@@ -1681,9 +1687,9 @@ $('#gate').onclick=()=>{if(A.ctx)return;try{if(navigator.audioSession)navigator.
 window.__bd={S,A,STATES,setState};
 </script>
 <nav id="tabs" aria-label="Sections"><button data-a="rituals" title="Rituals: guided sessions">rituals</button><button data-t="states">states</button><button data-t="stones">stones</button><button data-t="mix">mix</button><button data-a="dice" title="Throw the vision dials and the picture behind them">dice</button><button data-t="more">more</button></nav>
-<script src="bank.js?v=1129zw"></script>
-<script src="env.js?v=1129zw"></script>
-<script src="table.js?v=1129zw"></script>
-<script src="luxuria.js?v=1129zw"></script>
+<script src="bank.js?v=1129zx"></script>
+<script src="env.js?v=1129zx"></script>
+<script src="table.js?v=1129zx"></script>
+<script src="luxuria.js?v=1129zx"></script>
 </body>
 </html>
