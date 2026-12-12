@@ -375,21 +375,57 @@ bankBoot();buildPads();paintPads();
   el.querySelector('.q').after(row)})();
 
 /* ---------- sounding now: everything making sound, each with an off switch ---------- */
+/* every entry: [name, turn it off, [read its level 0..1, set its level]] (owner, 2026-12-12: one mixer; everything that sounds has its level here) */
+const sLv=k=>[()=>S[k],v=>{S[k]=v;applyAll();if(typeof paintKnobs==='function')paintKnobs()}];
+const wLv=k=>[()=>window[k]==null?.5:window[k],v=>{window[k]=v;applyAll()}];
 function liveList(){
   const s=STATES[S.state],L=[];
-  if(S.tone>.01)L.push(['beat tone, '+S.beat+' hz',()=>{S.tone=0}]);
-  if(S.tone>.01&&s.drum)L.push(['drum',()=>{S.tone=0}]);
-  if(S.body>.01)L.push(['body chord',()=>{S.body=0}]);
-  if(S.air>.01)L.push(['air',()=>{S.air=0}]);
-  if(S.close>.01)L.push(['close whisper',()=>{S.close=0}]);
-  if(S.tide)L.push(['tide',()=>$('#bTide').click()]);
-  if(possess)L.push(['possess',()=>$('#bPossess').click()]);
-  Object.keys(S.layers).forEach(id=>BK[id]&&L.push([BK[id].n,()=>setLayer(id,null)]));
+  if(S.tone>.01)L.push(['beat tone, '+S.beat+' hz',()=>{S.tone=0},sLv('tone')]);
+  if(S.tone>.01&&s.drum)L.push([window.DRUMLV===0?'drum (resting)':'drum',()=>{window.DRUMLV=0},wLv('DRUMLV')]);
+  if(S.body>.01)L.push(['body chord',()=>{S.body=0},sLv('body')]);
+  if(S.breath&&S.body>.01)L.push(['breath',()=>$('#bBreath').click(),wLv('BRLV')]);
+  if(S.air>.01)L.push(['air',()=>{S.air=0},sLv('air')]);
+  if(S.close>.01)L.push(['close whisper',()=>{S.close=0},sLv('close')]);
+  if(S.tide)L.push(['tide',()=>$('#bTide').click(),wLv('TIDELV')]);
+  if(possess)L.push(['possess',()=>$('#bPossess').click(),window.POSSESS&&POSSESS.setLevel?[()=>POSSESS.level,v=>POSSESS.setLevel(v)]:null]);
+  Object.keys(S.layers).forEach(id=>BK[id]&&L.push([BK[id].n,()=>setLayer(id,null),[()=>S.layers[id]||0,v=>{if(!(id in S.layers))return;S.layers[id]=v;if(act[id]&&A.ctx)act[id].g.gain.setTargetAtTime(v*lyrLvl(id),A.ctx.currentTime,.05);if(typeof paintBank==='function')paintBank()}]]));
   return L}
 let liveKey='';
-function paintLive(){const L=liveList(),key=L.map(x=>x[0]).join('|')+silenced;if(key===liveKey)return;liveKey=key;const el=$('#live');
+/* each chip: press the name for its level, × to turn it off */
+function paintLive(){const L=liveList(),key=L.map(x=>x[0]+(x[1]?'':'-')).join('|')+silenced;if(key===liveKey){lvPopSync(L);return}liveKey=key;const el=$('#live');
   el.innerHTML='<b>'+(silenced?'silenced':'sounding now')+'</b>'+(L.length?'':'<span style="opacity:.6">nothing but the keys</span>');
-  L.forEach(([n,off])=>{const b=document.createElement('button');b.className='lv';b.textContent=n;b.title='Turn off '+n;b.onclick=()=>{off();paintKnobs();applyAll();say(n+' · off')};el.appendChild(b)})}
+  L.forEach(([n,off,lv])=>{const c=document.createElement('span');c.className='lv';
+    const nb=document.createElement('button');nb.className='lvN';nb.textContent=n;nb.title=lv?'Set the level of '+n:n;nb.onclick=e=>{e.stopPropagation();lvPopOpen(n,nb)};c.appendChild(nb);
+    if(off){const x=document.createElement('button');x.className='lvX';x.textContent='×';x.title='Turn off '+n;x.setAttribute('aria-label','Turn off '+n);x.onclick=e=>{e.stopPropagation();off();paintKnobs();applyAll();say(n+' · off');lvPopClose();liveKey='';paintLive()};c.appendChild(x)}
+    el.appendChild(c)});lvPopSync(L)}
+/* the level window: one at a time, beside the chip that opened it */
+let lvPop=null,lvName=null;
+function lvPopClose(){if(lvPop)lvPop.hidden=true;lvName=null}
+function lvPopOpen(n,anchor){const E=liveList().find(x=>x[0]===n);if(!E)return;
+  if(!lvPop){lvPop=document.createElement('div');lvPop.id='lvPop';lvPop.hidden=true;lvPop.setAttribute('role','dialog');document.body.appendChild(lvPop);
+    lvPop.addEventListener('click',e=>e.stopPropagation());
+    lvPop.addEventListener('input',e=>{const E2=liveList().find(x=>x[0]===lvName);if(E2&&E2[2]){E2[2][1](+e.target.value);lvPop.querySelector('.lvV').textContent=Math.round(+e.target.value*200)}});
+    lvPop.addEventListener('click',e=>{if(e.target.classList.contains('lvOff')){const E2=liveList().find(x=>x[0]===lvName);if(E2&&E2[1]){E2[1]();paintKnobs();applyAll();say(lvName+' · off')}lvPopClose();liveKey='';paintLive()}});
+    document.addEventListener('click',e=>{if(lvPop&&!lvPop.hidden&&!e.target.closest('#lvPop,#live'))lvPopClose()});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')lvPopClose()})}
+  if(lvName===n&&!lvPop.hidden){lvPopClose();return}
+  lvName=n;const v=E[2]?E[2][0]():null;
+  lvPop.innerHTML=`<b>${n}</b>`+(E[2]?`<label><input type="range" min="0" max="1" step=".01" value="${v}" aria-label="${n} level"><span class="lvV">${Math.round(v*200)}</span></label>`:'<p>on or off only</p>')+(E[1]?'<button class="lvOff">off</button>':'');
+  lvPop.hidden=false;const r=anchor.getBoundingClientRect(),w=lvPop.offsetWidth,h=lvPop.offsetHeight;
+  lvPop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';lvPop.style.top=(r.top-h-8>8?r.top-h-8:r.bottom+8)+'px'}
+function lvPopSync(L){if(!lvPop||lvPop.hidden||!lvName)return;const E=L.find(x=>x[0]===lvName);if(!E){lvPopClose();return}const i=lvPop.querySelector('input');if(i&&E[2]&&document.activeElement!==i){const v=E[2][0]();i.value=v;lvPop.querySelector('.lvV').textContent=Math.round(v*200)}}
+{const st=document.createElement('style');st.textContent=`
+  #live .lv{display:inline-flex;align-items:stretch;padding:0;overflow:hidden}
+  #live .lv .lvN,#live .lv .lvX{all:unset;cursor:pointer;padding:3px 8px;font:inherit;color:inherit}
+  #live .lv .lvX{padding:3px 8px 3px 4px;opacity:.65}#live .lv .lvX:hover{opacity:1}
+  #lvPop{position:fixed;z-index:70;min-width:200px;padding:10px 12px;border-radius:12px;background:rgba(14,8,14,.96);border:1px solid rgba(242,69,92,.45);box-shadow:0 10px 34px rgba(0,0,0,.6);color:#efe7da;font:13px var(--body)}
+  #lvPop[hidden]{display:none}
+  #lvPop b{display:block;margin-bottom:6px;font:600 16px "Grenze Gotisch",serif}
+  #lvPop label{display:grid;grid-template-columns:1fr 34px;gap:8px;align-items:center}#lvPop input{width:100%}
+  #lvPop .lvV{font:11px Michroma,sans-serif;text-align:right;opacity:.8}
+  #lvPop p{margin:0;opacity:.7}
+  #lvPop .lvOff{margin-top:8px;width:100%;padding:5px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:inherit;font:12px var(--body);cursor:pointer}
+  @media (max-width:1000px){#lvPop input{min-height:28px}}`;document.head.appendChild(st)}
 setInterval(paintLive,400);paintLive();
 $$('.ktabs .pill').forEach(b=>b.onclick=()=>{$('#knobs').dataset.b=b.dataset.b;$$('.ktabs .pill').forEach(x=>x.classList.toggle('on',x===b));say(b.textContent)});
 

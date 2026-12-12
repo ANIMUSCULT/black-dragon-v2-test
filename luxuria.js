@@ -505,11 +505,13 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
     if(o>.42&&t>=P.nTk){const n=scN(),fi=fifth(n),tones=[0,2,fi,n,n+2].map(d=>P.r+d),run=Math.random()<.3,m=run?3:1,b=tones[Math.random()*tones.length|0];
       for(let j=0;j<m;j++)spark(t+.05+j*rnd(.17,.26),degFreq(b+j*(run?1:0))*4,.022*TRIM.tk*(.7+.3*o));P.nTk=t+rnd(2,4.5)/(.35+o*.65+w*.6)}
     if(o>.25&&t>=P.nBr){breath(t+.05,o);P.nBr=t+rnd(18,40)}};
-  const build=()=>{const c=A.ctx;P.out=gn(c,0);P.out.connect(A.master);P.sw=gn(c,.73);P.sw.connect(P.out);P.eg=gn(c,TRIM.eng);P.eg.connect(P.sw);
+  /* its own level, for the one mixer (2026-12-12): .5 is as made */
+  P.level=.5;P.setLevel=v=>{P.level=v;if(P.lv&&A.ctx)P.lv.gain.setTargetAtTime(2*v,A.ctx.currentTime,.1)};
+  const build=()=>{const c=A.ctx;P.lv=gn(c,2*P.level);P.lv.connect(A.master);P.out=gn(c,0);P.out.connect(P.lv);P.sw=gn(c,.73);P.sw.connect(P.out);P.eg=gn(c,TRIM.eng);P.eg.connect(P.sw);
     /* the sparkles' dry part, their room, and a dark ping-pong echo that feeds the room */
     P.tkD=gn(c,.32);P.tkD.connect(P.out);P.tkW=gn(c,1);
     const dl=c.createDelay(2),fb=gn(c,.36),dlp=bq(c,'lowpass',2200,.5),dg=gn(c,.4);dl.delayTime.value=.94;P.tkW.connect(dl);dl.connect(dlp).connect(fb).connect(dl);dlp.connect(dg).connect(P.out);
-    if(A.verb){P.tkW.connect(A.verb);dg.connect(A.verb)}P.nodes=[P.out,P.sw,P.eg,P.tkD,P.tkW,dl,fb,dlp,dg]};
+    if(A.verb){P.tkW.connect(A.verb);dg.connect(A.verb)}P.nodes=[P.lv,P.out,P.sw,P.eg,P.tkD,P.tkW,dl,fb,dlp,dg]};
   const start=()=>{if(!A.ctx){say('press anywhere first, then possess');return false}
     /* the body chord and the tide drone too: they rest while Possess plays (the beat tone stays, it is the state); a groove or loop stops and returns after */
     P.took=false;if(window.HUSH&&!RUN&&(!HUSH.on||HUSH.by==='music')){HUSH.take({by:'possess',bed:true});P.took=true}
@@ -648,3 +650,16 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
     if(RUN&&RUN.name===p.n&&!already){if(idx>=0&&idx!==film)setFilm(idx)}else if(!RUN&&saved!=null){if(saved!==film)setFilm(saved);saved=null}
     return r};
   const sr=stopRun;stopRun=function(){const was=RUN;const r=sr.apply(this,arguments);if(was&&!RUN&&!switching&&saved!=null){if(saved!==film)setFilm(saved);saved=null}return r}}
+
+/* ================= THE ONE MIXER (owner, 2026-12-12: 'does every single thing that makes noise have volume control when active?') =================
+   "Sounding now" is the mixer: press any name for its level, × turns it off. Beside the parts each block lists itself,
+   the keys are always there (the keys fader), and the tanpura, a running rite and the Dreamachine's sound appear while they play. */
+{const mx=k=>[()=>MIX[k],v=>{MIX[k]=v;applyMix();const m=document.querySelector(`#mixer input[data-k=${k}]`);if(m)m.value=v}];
+  const l0=liveList;liveList=function(){const L=l0();
+    L.unshift(['keys',null,mx('keys')]);
+    if(window.SITAR&&SITAR.tanpura.live)L.push(['tanpura',()=>SITAR.tanpura.sleep(),[()=>SITAR.tanpura.level,v=>SITAR.tanpura.setLevel(v)]]);
+    if(RUN&&RUN.kind!=='prog')L.push([RUN.name,()=>stopRun(),mx('rites')]);
+    const dm=document.getElementById('dream');if(dm&&!dm.hidden)L.push(['dreamachine sound',null,mx('rites')]);
+    return L}
+  /* reset puts the drum, the tide and the breath back as made */
+  const rs=resetAll;resetAll=function(){window.DRUMLV=window.TIDELV=window.BRLV=null;if(window.SITAR&&SITAR.tanpura.setLevel)SITAR.tanpura.setLevel(.5);if(window.POSSESS&&POSSESS.setLevel)POSSESS.setLevel(.5);if(typeof lvPopClose==='function')lvPopClose();return rs.apply(this,arguments)}}

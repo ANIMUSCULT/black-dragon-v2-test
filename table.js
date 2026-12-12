@@ -852,7 +852,8 @@ const PH={};
   /* each running phantom shows in "sounding now" with its own off switch */
   /* silence and reset stop them too */
   const hushAll=()=>Object.keys(NAME).forEach(k=>{if(PH[k])fadeStop(k,.6)});const baseReset=resetAll;resetAll=function(){hushAll();return baseReset.apply(this,arguments)};
-  const baseLive=liveList;liveList=function(){const L=baseLive();Object.keys(NAME).forEach(k=>{if(PH[k])L.push([NAME[k],()=>fadeStop(k)])});return L}}
+  const phLv=k=>{const p=PH[k];if(!p||!p.out||(k!=='shepard'&&k!=='orbit'))return null;return [()=>p.uv==null?.5:p.uv,v=>{if(p.g0==null)p.g0=p.out.gain.value||.3;p.uv=v;p.out.gain.setTargetAtTime(p.g0*2*v,A.ctx.currentTime,.08)}]};
+  const baseLive=liveList;liveList=function(){const L=baseLive();Object.keys(NAME).forEach(k=>{if(PH[k])L.push([NAME[k],()=>fadeStop(k),phLv(k)])});return L}}
 
 /* ================= THE TRANSMUTATION DECK: the clip run through the machines of the image underground =================
    A separate deck over the glass. It reads the playing clip as it is and passes it through thirteen image machines,
@@ -1102,7 +1103,7 @@ void main(){vec2 fc0=gl_FragCoord.xy,uv0=fc0/uRes;float mn=min(uRes.x,uRes.y);ve
     if(x.dataset.id){if(L.cur&&L.cur.id===x.dataset.id){stop();say('loop off')}else play(x.dataset.id)}
     else if(x.id==='lpStop'){stop();say('loop off')}else if(x.id==='lpLock'){L.lock=!L.lock;paint();if(L.lock)lockBeat();else if(L.cur)st(`${L.cur.name} · ${Math.round(L.cur.bpm)} beats a minute`);say(L.lock?'beat locked to the loop':'beat unlocked')}});
   d.addEventListener('input',e=>{const c=e.target.dataset.c;if(!c)return;L[c]=+e.target.value;if(c==='haze')applyHaze();else applyLevel();say(`${c} · ${Math.round(L[c]*100)}`)});
-  const baseLive2=liveList;liveList=function(){const R=baseLive2();if(L.cur)R.push(['loop · '+L.cur.name,stop]);return R};
+  const baseLive2=liveList;liveList=function(){const R=baseLive2();if(L.cur)R.push(['loop · '+L.cur.name,stop,[()=>L.level,v=>{L.level=v;applyLevel();const i=document.querySelector('#loops input[data-c="level"]');if(i)i.value=v}]]);return R};
   window.LOOPS={play,stop,get cur(){return L.cur?L.cur.id:null}};
   const baseReset2=resetAll;resetAll=function(){if(L.cur)stop();return baseReset2.apply(this,arguments)};
   /* the reset button held the first resetAll; point it at the current one so loops and phantoms stop with it too */
@@ -1167,7 +1168,7 @@ void main(){vec2 fc0=gl_FragCoord.xy,uv0=fc0/uRes;float mn=min(uRes.x,uRes.y);ve
   const shape=(px,py,tc=.06)=>{const G=VW.g;if(!G)return;const t=A.ctx.currentTime,[f1,f2]=toF(px,py),f3=f3At(px,py),fs=[f1,f2,f3,3300];
     G.F.forEach((o,i)=>{o.f.frequency.setTargetAtTime(fs[i],t,tc);o.f.Q.setTargetAtTime(fs[i]/o.bw,t,tc)});G.src.frequency.setTargetAtTime(pitch(),t,.05)};
   const level=v=>{const G=VW.g;if(!G)return;const t=A.ctx.currentTime;G.out.gain.cancelScheduledValues(t);G.out.gain.setValueAtTime(G.out.gain.value,t);G.out.gain.linearRampToValueAtTime(v,t+(v?.25:.6))};
-  const LV=1;
+  let LV=1;
   const label=()=>{const v=near(VW.x,VW.y);st(VW.on||VW.hold?`singing ${v.k} (“${SAY[v.k]}”) on ${pitch().toFixed(1)} Hz${VW.oct===1?', the carrier':VW.oct<1?', an octave under the carrier':', an octave over the carrier'}`:`press and drag across the mouth · sings on ${pitch().toFixed(1)} Hz`)};
   const start=()=>{if(!A.ctx){say('enter first, then sing');return false}build();shape(VW.x,VW.y,.01);level(LV);VW.on=true;label();return true};
   const end=()=>{VW.on=false;if(!VW.hold)level(0);label()};
@@ -1193,7 +1194,7 @@ void main(){vec2 fc0=gl_FragCoord.xy,uv0=fc0/uRes;float mn=min(uRes.x,uRes.y);ve
   const ch0=chant;chant=function(v,f,dur){const o=VOWEL_F[v];if(o){[VW.x,VW.y]=toXY(o);VW.flash=1;if(VW.hold)shape(VW.x,VW.y,.08);label()}return ch0.apply(this,arguments)};
   /* sounding now, and reset */
   const stopAll=()=>{VW.hold=false;VW.on=false;level(0);paintB();label()};
-  const baseLive3=liveList;liveList=function(){const R=baseLive3();if(VW.hold||VW.on)R.push(['vowels',stopAll]);return R};
+  const baseLive3=liveList;liveList=function(){const R=baseLive3();if(VW.hold||VW.on)R.push(['vowels',stopAll,[()=>LV/2,v=>{LV=v*2;if(VW.on||VW.hold)level(LV)}]]);return R};
   const baseReset3=resetAll;resetAll=function(){stopAll();return baseReset3.apply(this,arguments)}}
 
 /* descent is the same glide as Journey; its button shows only while a glide is running, as the countdown and the way to stop it */
@@ -1478,7 +1479,8 @@ VOX.push({n:'dune sitar',fam:'ascension realms',sitar:1,r:1.2,trim:1});VOICES.pu
   const tpF=()=>{const sa=degFreq(0)/2,sc=typeof curScale==='function'?curScale():[1],has=r=>sc.some(x=>Math.abs(Math.log2(x/r))<.01);return [has(1.5)?sa*1.5:has(4/3)?sa*4/3:sa*2,sa*2,sa*2,sa]};
   const tpSleep=()=>{clearTimeout(tpT);if(node&&tpLive)node.port.postMessage({t:'tp',on:0});tpLive=false};
   const tpRest=()=>{if(!tpLive)return;clearTimeout(tpT);tpT=setTimeout(()=>{if(!Object.keys(live).length)tpSleep()},12000)};
-  wake=()=>{if(!node||!tpOn)return;node.port.postMessage({t:'tp',on:1,f:tpF(),v:.35*ST.trim*TPV});tpLive=true;clearTimeout(tpT)};
+  let tpMul=.5;/* the tanpura's own level, for the one mixer; .5 is as measured */
+  wake=()=>{if(!node||!tpOn)return;node.port.postMessage({t:'tp',on:1,f:tpF(),v:.35*ST.trim*TPV*2*tpMul});tpLive=true;clearTimeout(tpT)};
   const tb=document.createElement('button');tb.className='pill kmode';tb.id='bTanpura';tb.title='The tanpura: a soft drone of plucked strings under the sitar while you play';tb.textContent='tanpura';
   const tpaint=()=>{const sit=!!(VOX[S.voice]&&VOX[S.voice].sitar);tb.style.display=sit?'':'none';tb.classList.toggle('on',tpOn)};
   tb.onclick=e=>{e.stopPropagation();tpOn=!tpOn;try{localStorage.setItem('bd-tanpura',tpOn?'1':'0')}catch(_){}tpaint();if(!tpOn)tpSleep();else if(Object.keys(live).length)wake();say('tanpura · '+(tpOn?'on, under the sitar while you play':'off'))};
@@ -1486,7 +1488,7 @@ VOX.push({n:'dune sitar',fam:'ascension realms',sitar:1,r:1.2,trim:1});VOICES.pu
   const sv1=setVoice;setVoice=function(){const r=sv1.apply(this,arguments);tpaint();if(!(VOX[S.voice]&&VOX[S.voice].sitar))tpSleep();return r};
   const ra1=resetAll;resetAll=function(){tpSleep();return ra1.apply(this,arguments)};
   {const bl=document.getElementById('bBlank');if(bl)bl.addEventListener('click',tpSleep)}
-  window.SITAR={ST,live,get node(){return node},tanpura:{get on(){return tpOn},get live(){return tpLive},wake:()=>wake(),sleep:tpSleep}}}
+  window.SITAR={ST,live,get node(){return node},tanpura:{get on(){return tpOn},get live(){return tpLive},wake:()=>wake(),sleep:tpSleep,get level(){return tpMul},setLevel:v=>{tpMul=v;if(tpLive&&node)node.port.postMessage({t:'tp',on:1,f:tpF(),v:.35*ST.trim*TPV*2*tpMul})}}}}
 
 /* ================= CHORDS AND MAGIC CHORDS: the keyboard modes of Black Dragon: Ascension =================
    Notes plays one note a key. Chords builds a chord on each key from the scale (d, d+2, d+4). Magic makes every key play
@@ -1768,7 +1770,7 @@ registerProcessor('bd-monad',M);`;
       else if(x.classList.contains('grF')){G.follow=!G.follow;paint();if(G.cur)say('groove · '+Math.round(bpm())+' beats a minute')}
       else if(x.classList.contains('grX')){stop();say('groove off')}});
     box.querySelector('input').addEventListener('input',e=>{G.level=+e.target.value;setLevel()})}
-  const bl=liveList;liveList=function(){const R=bl();if(G.cur)R.push(['groove · '+G.cur[1],stop]);return R};
+  const bl=liveList;liveList=function(){const R=bl();if(G.cur)R.push(['groove · '+G.cur[1],stop,[()=>G.level,v=>{G.level=v;setLevel();const i=box&&box.querySelector('input');if(i)i.value=v}]]);return R};
   const br=resetAll;resetAll=function(){if(G.cur)stop();return br.apply(this,arguments)};
   $('#bReset').onclick=()=>resetAll();
   window.GROOVE={play,stop,G,names:GR.map(g=>g[0]),setLevel:v=>{G.level=v;setLevel();const i=box&&box.querySelector('input');if(i)i.value=v}}}
@@ -1867,7 +1869,7 @@ registerProcessor('bd-monad',M);`;
 /* menus close with a click anywhere outside them (the keys bar is left out, so the instruments can be stepped through
    with the instrument page open); vision dials let the picture show while they turn; the Sound group sits with the keys */
 /* a button that redraws its own menu is gone from the page by the time this runs: that click was inside a menu, so the menu stays (owner, 2026-12-06) */
-document.addEventListener('click',e=>{if(!e.target.isConnected||e.target.closest('.drawer,.sideTab,#gate,#keysBar,#pads,.pCard'))return;DR.forEach(d=>{const el=document.getElementById(d);if(el&&!el.hidden)el.hidden=true})});
+document.addEventListener('click',e=>{if(!e.target.isConnected||e.target.closest('.drawer,.sideTab,#gate,#keysBar,#pads,.pCard,#lvPop,#live'))return;DR.forEach(d=>{const el=document.getElementById(d);if(el&&!el.hidden)el.hidden=true})});
 {const off=()=>document.body.classList.remove('peek');
   document.addEventListener('pointerdown',e=>{const k=e.target.closest('.knob');if(k&&k.dataset.b==='v')document.body.classList.add('peek')},true);
   addEventListener('pointerup',off);addEventListener('pointercancel',off);addEventListener('blur',off)}

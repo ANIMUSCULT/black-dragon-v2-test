@@ -1260,7 +1260,7 @@ function applyAll(){
   applyBeat();if(!A.ctx)return;const s=STATES[S.state];
   /* the bed sits 2 dB lower so the synth comes through (owner, 2026-11-28); Umbra plays as made */const bk=('umbra' in S.layers||window.UMBPRE)?1:.794;at(A.tone.gain,S.tone*.5*bk);at(A.body.gain,S.body*.5*bk);at(A.air.gain,S.air*.6);at(A.wet.gain,S.space*.7);at(A.echoIn.gain,S.echo*.56);at(A.close.gain,S.close*.9,.3);
   at(A.airLP.frequency,s.airLP||6000,.8);at(A.sub.frequency,s.ghost||19,.2);at(A.subG.gain,s.ghost?S.tone*.5:0,.6);
-  at(A.brG.gain,S.breath?S.body*.28:0,.5);
+  at(A.brG.gain,S.breath?S.body*.28*2*(window.BRLV==null?.5:window.BRLV):0,.5);
   if(!silenced)at(A.vol.gain,S.vol,.05);bankApply();
 }
 const nz=(t,dur,off)=>{const n=A.ctx.createBufferSource();n.buffer=A.nbuf;n.start(t,off==null?Math.random()*5:off,dur);return n};
@@ -1268,7 +1268,7 @@ const nz=(t,dur,off)=>{const n=A.ctx.createBufferSource();n.buffer=A.nbuf;n.star
 let drumNext=0,drumN=0;
 function drumTick(){
   if(!A.ctx||!STATES[S.state].drum)return;const ctx=A.ctx;if(drumNext<ctx.currentTime)drumNext=ctx.currentTime+.05;
-  while(drumNext<ctx.currentTime+.14){const t=drumNext,acc=drumN%4===0?1:(drumN%2?.5:.7),v=S.tone*acc*.62*(.9+Math.random()*.2),bus=ctx.createGain();bus.gain.value=v;bus.connect(A.master);bus.connect(A.verb);
+  while(drumNext<ctx.currentTime+.14){const t=drumNext,acc=drumN%4===0?1:(drumN%2?.5:.7),v=S.tone*acc*.62*(.9+Math.random()*.2)*2*(window.DRUMLV==null?.5:window.DRUMLV),bus=ctx.createGain();bus.gain.value=v;bus.connect(A.master);bus.connect(A.verb);
     for(const [f0,f1,l,dec] of [[92,62,.62,.34],[138,104,.12,.16]]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+.11);
       g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(l,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+dec);o.connect(g).connect(bus);o.start(t);o.stop(t+dec+.02)}
     const sl=nz(t,.06),sf=ctx.createBiquadFilter(),sg=ctx.createGain();sf.type='lowpass';sf.frequency.value=650;sf.Q.value=.5;sg.gain.setValueAtTime(.55,t);sg.gain.exponentialRampToValueAtTime(.001,t+.05);sl.connect(sf).connect(sg).connect(bus);
@@ -1669,7 +1669,7 @@ function descentTick(ms){if(!desc)return;const k=clamp((ms-desc.t0)/desc.dur,0,1
 /* ---------- tide: build, break, release ---------- */
 function bell(i){const ctx=A.ctx,t=ctx.currentTime,f=degFreq(i),g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.15,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+6);
   [1,2.76,5.4].forEach((r,k)=>{const o=ctx.createOscillator(),og=ctx.createGain();o.frequency.value=f*r;og.gain.value=1/(k*2+1);o.connect(og).connect(g);o.start(t);o.stop(t+6.2)});g.connect(A.vBus)}
-function tide(){if(!A.ctx||!S.tide)return;const t=A.ctx.currentTime,f=A.bodyLP.frequency;f.cancelScheduledValues(t);f.setValueAtTime(f.value,t);f.linearRampToValueAtTime(3200,t+16);f.linearRampToValueAtTime(900,t+27);
+function tide(){if(!A.ctx||!S.tide)return;const t=A.ctx.currentTime,f=A.bodyLP.frequency;f.cancelScheduledValues(t);f.setValueAtTime(f.value,t);f.linearRampToValueAtTime(900+2300*2*(window.TIDELV==null?.5:window.TIDELV),t+16);f.linearRampToValueAtTime(900,t+27);
   setTimeout(()=>{if(!S.tide)return;pluck=1.6},16000)}
 $('#bTide').onclick=()=>{S.tide=!S.tide;$('#bTide').classList.toggle('on',S.tide)};
 setTimeout(()=>{tide();setInterval(tide,52000)},20000);
@@ -1687,9 +1687,9 @@ $('#gate').onclick=()=>{if(A.ctx)return;try{if(navigator.audioSession)navigator.
 window.__bd={S,A,STATES,setState};
 </script>
 <nav id="tabs" aria-label="Sections"><button data-a="rituals" title="Rituals: guided sessions">rituals</button><button data-t="states">states</button><button data-t="stones">stones</button><button data-t="mix">mix</button><button data-a="dice" title="Throw the vision dials and the picture behind them">dice</button><button data-t="more">more</button></nav>
-<script src="bank.js?v=1129zx"></script>
-<script src="env.js?v=1129zx"></script>
-<script src="table.js?v=1129zx"></script>
-<script src="luxuria.js?v=1129zx"></script>
+<script src="bank.js?v=1129zy"></script>
+<script src="env.js?v=1129zy"></script>
+<script src="table.js?v=1129zy"></script>
+<script src="luxuria.js?v=1129zy"></script>
 </body>
 </html>
