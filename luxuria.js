@@ -663,3 +663,72 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
     return L}
   /* reset puts the drum, the tide and the breath back as made */
   const rs=resetAll;resetAll=function(){window.DRUMLV=window.TIDELV=window.BRLV=null;if(window.SITAR&&SITAR.tanpura.setLevel)SITAR.tanpura.setLevel(.5);if(window.POSSESS&&POSSESS.setLevel)POSSESS.setLevel(.5);if(typeof lvPopClose==='function')lvPopClose();return rs.apply(this,arguments)}}
+
+/* ================= THE LAYOUT CLEANUP (owner, 2026-12-12; mockup notes/mockups/layout-cleanup.html) =================
+   Everything in one place, nothing twice. The top row has four equal menus: Sound, Vision, Rituals, Session. The state's
+   dials lose the doubled volume (the top slider stays) and the keys' attack and release, which move to the keys' own corner
+   with the keys' level and an octave control. Close is 'whisper', carrier 'root', tone 'beat' (labels only). Possess joins
+   the Rituals; dice and your video join the Vision menu; the Soundbar's Mix page keeps only the group levels. Sounding now
+   stays on one line. On phones the '?' sits in the top bar and both rows of keys clear the tab bar. Buttons are moved,
+   never copied, so each keeps every behaviour it had. */
+{const done={};const $i=id=>document.getElementById(id);
+  const css=document.createElement('style');css.textContent=`
+  #keyCtl{display:flex;align-items:center;gap:10px;font:11px var(--body);color:#efe7da}
+  #keyCtl .kcL{opacity:.65;letter-spacing:.08em;margin-right:2px}
+  #keyCtl .knob{display:flex;flex-direction:row;align-items:center;gap:5px;width:auto!important;min-width:0;height:auto;margin:0}
+  #keyCtl .knob i{width:24px!important;height:24px!important;flex:none}
+  #keyCtl .knob::before{width:32px!important;height:32px!important;top:-4px!important;left:-4px!important}
+  #keyCtl{gap:16px}#live .lv,#live>b{white-space:nowrap;flex:none}
+  #gVision .vzMore{display:flex;gap:6px;margin:8px 0 2px}
+  #keyCtl .knob span{position:static!important;font-size:11px;opacity:.85;transform:none!important;margin:0!important}
+  #keyCtl .kcOct{display:inline-flex;align-items:center;gap:2px;margin-left:auto}
+  #keyCtl .kcOct button{min-width:24px;min-height:22px;padding:0 6px;font-size:12px}
+  #keyCtl .kcOct b{min-width:22px;text-align:center;font:500 11px Michroma,sans-serif}
+  body.vigil #keyCtl{display:none!important}
+  .ktabs .visRow,.ktabs #bDice,.ktabs #bPossess{display:none!important}
+  @media (min-width:1001px){
+    .deck>#keyCtl{grid-column:3;grid-row:1;align-self:start;justify-self:stretch;margin-top:36px;z-index:2}
+    .deck>#live{margin-top:72px!important;flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;scrollbar-width:none;max-height:28px}
+    .deck>#live::-webkit-scrollbar{display:none}
+    .deck>#keys{height:96px!important}
+  }
+  @media (max-width:1000px){
+    #keyCtl{display:none;padding:6px 4px;flex-wrap:wrap;gap:12px}
+    .hud[data-tab=mix] #keyCtl{display:flex}
+    .top #bHelp{position:static!important;width:30px!important;height:30px!important;min-width:0!important;padding:0!important;border-radius:50%!important;flex:none}
+    .hud[data-tab=play]{padding-bottom:78px}
+  }`;document.head.appendChild(css);
+  const try1=()=>{
+    /* 1. the top row: Sound and Vision beside Rituals and Session */
+    if(!done.row){const row=document.querySelector('#row2 .grpRow'),gs=$i('bgSound'),gv=$i('bgVision'),gr=$i('bgRituals');
+      if(row&&gs&&gv&&gr){gs.classList.remove('kbSound');gs.textContent='Sound';row.insertBefore(gs,gr);row.insertBefore(gv,gr);gv.hidden=false;
+        const disp=getComputedStyle(gr).display;gv.style.setProperty('display',disp,'important');gs.style.setProperty('display',disp,'important');
+        const h=document.querySelector('#gSound h3');if(h)h.textContent='Sound';done.row=true}}
+    /* 2. the state's dials */
+    if(!done.dials&&typeof knobEls!=='undefined'&&knobEls.vol){knobEls.vol.style.display='none';
+      [['tone','beat'],['close','whisper'],['car','root']].forEach(([k,l])=>{const s=knobEls[k]&&knobEls[k].querySelector('span');if(s)s.textContent=l});done.dials=true}
+    /* 3. the keys' corner: level, attack, release, octave */
+    if(!done.keys&&typeof knobEls!=='undefined'&&knobEls.att&&$i('keysBar')){const deck=document.querySelector('.deck'),kb=$i('keysBar');
+      const c=document.createElement('div');c.id='keyCtl';c.setAttribute('aria-label','The keys');c.innerHTML='<span class="kcL">keys</span>';
+      const lv=document.createElement('div');lv.className='knob';lv.dataset.b='k';lv.tabIndex=0;lv.setAttribute('role','slider');lv.setAttribute('aria-label','keys level');lv.innerHTML='<i></i><span>level</span>';
+      const lset=v=>{MIX.keys=clamp(v,0,1);lv.style.setProperty('--v',MIX.keys);applyMix();const m=document.querySelector('#mixer input[data-k=keys]');if(m)m.value=MIX.keys};
+      let y0=null,v0=0;lv.addEventListener('pointerdown',e=>{lv.setPointerCapture(e.pointerId);y0=e.clientY;v0=MIX.keys});lv.addEventListener('pointermove',e=>{if(y0!=null&&e.buttons)lset(v0+(y0-e.clientY)/160)});
+      ['pointerup','pointercancel','lostpointercapture'].forEach(t=>lv.addEventListener(t,()=>{y0=null}));
+      lv.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight')lset(MIX.keys+.04);if(e.key==='ArrowDown'||e.key==='ArrowLeft')lset(MIX.keys-.04)});
+      lv.style.setProperty('--v',MIX.keys);setInterval(()=>{if(y0==null)lv.style.setProperty('--v',MIX.keys)},700);
+      c.append(lv,knobEls.att,knobEls.rel);
+      const oc=document.createElement('span');oc.className='kcOct';oc.innerHTML='<span class="kcL">octave</span><button class="pill" aria-label="Octave down">−</button><b></b><button class="pill" aria-label="Octave up">+</button>';
+      const op=()=>{oc.querySelector('b').textContent=(kOct>0?'+':'')+kOct};op();setInterval(op,500);
+      oc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();kOct=clamp(kOct+(b.getAttribute('aria-label')==='Octave up'?1:-1),-2,2);op();say('keys · octave '+(kOct>0?'+':'')+kOct)});
+      c.appendChild(oc);if(deck&&kb.parentNode===deck)kb.after(c);else kb.after(c);done.keys=true}
+    /* 4. Possess to the Rituals; dice and your video to the Vision menu */
+    /* older code moves Possess and dice into the dial tabs once the sound starts, so this holds them in their menus */
+    {const rg=document.querySelector('#gRituals .grpGrid'),vg=(()=>{const st=document.querySelector('#gVision .vzStep');if(!st)return document.querySelector('#gVision .grpGrid')||$i('gVision');let m=document.querySelector('#gVision .vzMore');if(!m){m=document.createElement('div');m.className='vzMore';st.after(m)}return m})(),pos=$i('bPossess'),dice=$i('bDice'),own=$i('bOwn');
+      if(rg&&vg&&pos&&dice){if(pos.parentNode!==rg){pos.classList.remove('mini');const tide=$i('bTide');tide&&tide.parentNode===rg?tide.after(pos):rg.appendChild(pos)}
+        if(dice.parentNode!==vg){vg.appendChild(dice)}if(own&&own.parentNode!==vg)dice.after(own);done.menus=true}}
+    /* 5. the Soundbar's Mix page keeps the group levels only (space and echo are on the state's dials) */
+    if(!done.sb){const g=$i('gSound'),tabs=g&&g.querySelector('.sbTabs');if(tabs){const t=[...tabs.querySelectorAll('.vb')].find(b=>b.textContent==='Mix');if(t)t.textContent='Levels';
+        const room=[...g.querySelectorAll('.sbSec')].find(s=>{const h=s.querySelector('h4');return h&&h.textContent==='Room'});if(room)room.remove();done.sb=true}}
+    return done.row&&done.dials&&done.keys&&done.menus&&done.sb};
+  /* a light check every second: late code can move a button back after the sound starts */
+  setInterval(try1,1000);try1()}
