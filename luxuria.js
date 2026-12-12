@@ -691,6 +691,13 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
     .deck>#live{margin-top:72px!important;flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;scrollbar-width:none;max-height:28px}
     .deck>#live::-webkit-scrollbar{display:none}
     .deck>#keys{height:96px!important}
+    /* the stone panel fits without scrolling: the groove's play button shares the title line, the pads take only the rows they need */
+    #pads{display:grid!important;grid-template-columns:1fr auto;column-gap:8px;align-content:start}
+    #pads>*{grid-column:1/-1}
+    #pads>h3{grid-column:1;grid-row:1;align-self:center;margin:0 0 4px!important}
+    #pads>.rlmG{grid-column:2;grid-row:1;width:auto!important;margin:0 0 4px!important;min-height:0!important;padding:3px 12px!important;font-size:10px!important;align-self:center}
+    #pads .padg{height:auto!important;min-height:0!important;grid-auto-rows:auto!important;gap:4px!important}
+    #pads .padg>*{line-height:1.12!important;min-height:28px!important}
   }
   @media (max-width:1000px){
     #keyCtl{display:none;padding:6px 4px;flex-wrap:wrap;gap:12px}
