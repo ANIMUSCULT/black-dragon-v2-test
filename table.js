@@ -2179,15 +2179,15 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
     if(!bl){bl=new Float32Array(t.l.fftSize);br=new Float32Array(t.r.fftSize);fq=new Float32Array(t.l.frequencyBinCount);sm=new Float32Array(96)}
     t.l.getFloatTimeDomainData(bl);t.r.getFloatTimeDomainData(br);lx.clearRect(0,0,W,H);hx.clearRect(0,0,W,H);const c=col();lx.fillStyle=c;lx.strokeStyle=c;
     /* black glass: each drop dark and clear at its heart with an oil-slick rim whose hue drifts across the strip and in time */
-    const tt=performance.now()/1000;const drop=(x,y,r)=>{if(r<.5)return;const hu=(x/W*220+tt*14)%360,g=lx.createRadialGradient(x-r*.35,y-r*.35,r*.05,x,y,r);
-      g.addColorStop(0,'rgba(16,14,24,.88)');g.addColorStop(.62,'rgba(6,6,12,.9)');g.addColorStop(.86,`hsla(${hu},70%,62%,.75)`);g.addColorStop(1,`hsla(${(hu+70)%360},80%,72%,.9)`);
+    const tt=performance.now()/1000;const drop=(x,y,r)=>{if(r<.5)return;const SH=window.STONEHUE&&STONEHUE(),hu=SH==null?(x/W*220+tt*14)%360:(SH+Math.sin(x/W*4+tt*.7)*18+360)%360,g=lx.createRadialGradient(x-r*.35,y-r*.35,r*.05,x,y,r);
+      g.addColorStop(0,'rgba(16,14,24,.88)');g.addColorStop(.62,'rgba(6,6,12,.9)');g.addColorStop(.86,`hsla(${hu},70%,62%,.75)`);g.addColorStop(1,`hsla(${(hu+(SH==null?70:24))%360},80%,72%,.9)`);
       lx.fillStyle=g;lx.beginPath();lx.arc(x,y,r,0,7);lx.fill()};let m=.02;for(let i=0;i<bl.length;i++)m=Math.max(m,Math.abs(bl[i]),Math.abs(br[i]));
     const path=[];
     if(view===0){/* the waveform, eased frame to frame so it moves like something thick */
       let z=0;for(let i=1;i<bl.length/2;i++)if(bl[i-1]<0&&bl[i]>=0){z=i;break}const n=sm.length;
       for(let k=0;k<n;k++){const v=bl[z+Math.floor(k*(bl.length/2-1)/n)]/m;sm[k]+=(v-sm[k])*.22;const x=(k+.5)*W/n,y=H/2-sm[k]*H*.36,body=Math.pow(Math.sin(Math.PI*(k+.5)/n),.7);path.push([x,y]);drop(x,y,(1.2+body*3.4+Math.abs(sm[k])*1.6)*d)}}
     else if(view===1){/* the spectrum from 30 Hz to 3 kHz on a log scale, as molten columns rising out of a pool */
-      t.l.getFloatFrequencyData(fq);const n=40,sr=A.ctx.sampleRate,bin=sr/t.l.fftSize;{const g=lx.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(8,8,14,.9)');g.addColorStop(.5,`hsla(${(tt*14)%360},60%,55%,.55)`);g.addColorStop(1,'rgba(8,8,14,.9)');lx.fillStyle=g;lx.fillRect(0,H-5*d,W,5*d)}
+      t.l.getFloatFrequencyData(fq);const n=40,sr=A.ctx.sampleRate,bin=sr/t.l.fftSize;{const g=lx.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(8,8,14,.9)');g.addColorStop(.5,`hsla(${window.STONEHUE&&STONEHUE()!=null?STONEHUE():(tt*14)%360},60%,55%,.55)`);g.addColorStop(1,'rgba(8,8,14,.9)');lx.fillStyle=g;lx.fillRect(0,H-5*d,W,5*d)}
       for(let k=0;k<n;k++){const f=30*Math.pow(100,k/(n-1)),i=Math.min(fq.length-1,Math.round(f/bin));const db=Math.max(fq[i],fq[Math.max(0,i-1)],fq[Math.min(fq.length-1,i+1)]);
         const v=Math.max(0,Math.min(1,(db+95)/70));sm[k]+=(v-sm[k])*.2;const x=(k+.5)*W/n,top=H-5*d-sm[k]*(H-12*d);for(let y=H-5*d;y>top;y-=4*d)drop(x,y,2.4*d);if(sm[k]>.04){drop(x,top,3.4*d);path.push([x,top])}}}
     else if(view===2){/* left ear across, right ear up: the figure the two tones draw together */
