@@ -739,3 +739,16 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
     return done.row&&done.dials&&done.keys&&done.menus&&done.sb};
   /* a light check every second: late code can move a button back after the sound starts */
   setInterval(try1,1000);try1()}
+
+/* ================= THE KEYS CLEAR THE TAB BAR (phone, 2026-12-12) =================
+   On an iPhone 13 in Safari (390x664 once its bars show) the home screen ran about 150 px past the tab bar, so the keys sat
+   below it; and under 560 px each key row was 84 px tall inside a 122 px box, so the lower row's bottom half lay under the
+   tabs and a press there hit 'rituals' or 'states'. Under 560 px the two rows are 59 px each, inside the box. On short screens
+   the Monad sits beside a smaller beat dial (play tab only, not in Vigil), so both key rows sit above the tab bar. */
+{const css=document.createElement('style');css.textContent=`@media (max-width:560px){
+  #keys .key{height:59px!important}}
+@media (max-width:560px) and (max-height:800px){
+  body:not(.vigil) .hud[data-tab=play] #core{align-self:flex-start;margin-left:6px}
+  body:not(.vigil) .hud[data-tab=play] #dial{width:min(52vw,210px)}
+  body:not(.vigil) .hud[data-tab=play] #monad{align-self:flex-end;margin:calc((min(52vw,210px) + 124px) / -2 - 8px) 10px calc((min(52vw,210px) - 124px) / 2) auto}}`;
+  document.head.appendChild(css)}
