@@ -716,14 +716,15 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
       [['tone','beat'],['close','whisper'],['car','root']].forEach(([k,l])=>{const s=knobEls[k]&&knobEls[k].querySelector('span');if(s)s.textContent=l});done.dials=true}
     /* 3. the keys' corner: level, attack, release, octave */
     if(!done.keys&&typeof knobEls!=='undefined'&&knobEls.att&&$i('keysBar')){const deck=document.querySelector('.deck'),kb=$i('keysBar');
-      const c=document.createElement('div');c.id='keyCtl';c.setAttribute('aria-label','The keys');c.innerHTML='<span class="kcL">keys</span>';
-      const lv=document.createElement('div');lv.className='knob';lv.dataset.b='k';lv.tabIndex=0;lv.setAttribute('role','slider');lv.setAttribute('aria-label','keys level');lv.innerHTML='<i></i><span>level</span>';
+      const c=document.createElement('div');c.id='keyCtl';c.setAttribute('aria-label','The keys');
+      const lv=document.createElement('div');lv.className='knob';lv.dataset.b='s';lv.tabIndex=0;lv.setAttribute('role','slider');lv.setAttribute('aria-label','keys level');lv.innerHTML='<i></i><span>keys</span>';
       const lset=v=>{MIX.keys=clamp(v,0,1);lv.style.setProperty('--v',MIX.keys);applyMix();const m=document.querySelector('#mixer input[data-k=keys]');if(m)m.value=MIX.keys};
       let y0=null,v0=0;lv.addEventListener('pointerdown',e=>{lv.setPointerCapture(e.pointerId);y0=e.clientY;v0=MIX.keys});lv.addEventListener('pointermove',e=>{if(y0!=null&&e.buttons)lset(v0+(y0-e.clientY)/160)});
       ['pointerup','pointercancel','lostpointercapture'].forEach(t=>lv.addEventListener(t,()=>{y0=null}));
       lv.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight')lset(MIX.keys+.04);if(e.key==='ArrowDown'||e.key==='ArrowLeft')lset(MIX.keys-.04)});
       lv.style.setProperty('--v',MIX.keys);setInterval(()=>{if(y0==null)lv.style.setProperty('--v',MIX.keys)},700);
-      c.append(lv,knobEls.att,knobEls.rel);
+      /* owner, 2026-12-12 (1129zzc): the dials go back among the sound dials, before root: keys level, attack, release */
+      {const kn=$i('knobs');if(kn&&knobEls.car&&knobEls.car.parentNode===kn){kn.insertBefore(lv,knobEls.car);kn.insertBefore(knobEls.att,knobEls.car);kn.insertBefore(knobEls.rel,knobEls.car)}else c.append(lv,knobEls.att,knobEls.rel)}
       const oc=document.createElement('span');oc.className='kcOct';oc.innerHTML='<span class="kcL">octave</span><button class="pill" aria-label="Octave down">−</button><b></b><button class="pill" aria-label="Octave up">+</button>';
       const op=()=>{oc.querySelector('b').textContent=(kOct>0?'+':'')+kOct};op();setInterval(op,500);
       oc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();kOct=clamp(kOct+(b.getAttribute('aria-label')==='Octave up'?1:-1),-2,2);op();say('keys · octave '+(kOct>0?'+':'')+kOct)});
