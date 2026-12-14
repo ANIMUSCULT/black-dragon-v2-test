@@ -1321,8 +1321,19 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     heymoon:{name:'hey moon',dur:334.4,rms:.1867,stems:[['vocals','vocals','0010000000000000000010000000000001'],['drums','drums','1000001111001111111011111111111111'],
       ['perc','percussion','0000001001100101111011111111111101'],['bass','bass','1111111111111111111111111111111111'],['synth','synth','1111111111111111111111111111111111'],
       ['keys','keyboard','1111111111111111111111111111111111'],['guitar','guitar','0111111111111111111110110000011001'],['strings','strings','1111111111111111111111111110001111'],
-      ['brass','brass','1100011101111000010000001110001111'],['winds','woodwinds','0111111111111000011000000100001001'],['fx','fx','1110111111111111111111111111111111']]}};
-  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon'};
+      ['brass','brass','1100011101111000010000001110001111'],['winds','woodwinds','0111111111111000011000000100001001'],['fx','fx','1110111111111111111111111111111111']]},
+    /* BLOOD MOON (file: blood moon cinema), Blood's song (owner, 2026-12-14): nine stems summed measure -14.6 LUFS, RMS .1577 */
+    bloodmoon:{name:'blood moon',dur:289.92,rms:.1577,stems:[['vocals','vocals','00111111111111111111101100111'],['bvox','voices','00111111111111111111111111111'],
+      ['bass','bass','11111111111111111111111111111'],['synth','synth','11111111111111111111111111111'],['keys','keyboard','11111111111111111111111111111'],
+      ['guitar','guitar','01111111111111111111100111111'],['strings','strings','00111111111111111111111111111'],['brass','brass','00110111111110000111011100011'],
+      ['winds','woodwinds','00111111111110111111111111111']]},
+    /* BLEED BETWEEN THE LINES (file: bleed betweenthe lines), Luxuria's song (owner, 2026-12-14): twelve stems summed measure -14.6 LUFS, RMS .1577 */
+    bleed:{name:'bleed between the lines',dur:289.72,rms:.1577,stems:[['vocals','vocals','00001111111011111111101111111'],['bvox','voices','00001111101011111111000000001'],
+      ['drums','drums','00000001001111111111101111001'],['perc','percussion','00001001111111111111111111101'],['bass','bass','11111111111111111111111111111'],
+      ['synth','synth','11111111111111111111111111111'],['keys','keyboard','11111111111111111111111111111'],['guitar','guitar','01111111111111111111111111111'],
+      ['strings','strings','11111111111111111111111111111'],['brass','brass','01101111111011111111011111101'],['winds','woodwinds','00110111111011111111111111101'],
+      ['fx','fx','10111111111111111111111111111']]}};
+  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',lust:'bleed'};
   let CUR='heygod',STEMS=SONGS.heygod.stems,TRIM=.072/.2015,NAME='hey god';
   const LVS={};Object.keys(SONGS).forEach(id=>{const o={};try{Object.assign(o,JSON.parse(localStorage.getItem('bd-'+id)||'{}'))}catch(_){}SONGS[id].stems.forEach(([st])=>{if(typeof o[st]!=='number')o[st]=.5});LVS[id]=o});
   SG.lv=LVS.heygod;
@@ -1330,7 +1341,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   const save=()=>{try{localStorage.setItem('bd-'+CUR,JSON.stringify(SG.lv))}catch(_){}};
   /* choose the song to play (only while none plays): its stems, length, level and sliders */
   const use=id=>{if(!SONGS[id]||id===CUR||SG.on)return;const x=SONGS[id];CUR=id;STEMS=x.stems;TRIM=.072/x.rms;NAME=x.name;SG.dur=x.dur;SG.lv=LVS[id];SG.pos=0;lastK=Math.ceil(SG.dur/SG.L)-1;
-    if(SG.g)ALLST.forEach(st=>SG.g.st[st].gain.setValueAtTime(STEMS.some(t=>t[0]===st)?SG.lv[st]*2:0,A.ctx.currentTime))};
+    if(SG.g)ALLST.forEach(st=>SG.g.st[st].gain.setTargetAtTime(STEMS.some(t=>t[0]===st)?SG.lv[st]*2:0,A.ctx.currentTime,.08))};
   const build=()=>{if(SG.g)return SG.g;const ctx=A.ctx,g={st:{}};
     g.bus=gn(ctx,0);g.hp=bq(ctx,'highpass',25,.7);
     /* mono and stereo stems meet here: hold the filter and the bus at two channels, or a channel change resets the biquad and clicks */
@@ -1355,13 +1366,29 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
       else{f.gain.setValueAtTime(0,now);f.gain.linearRampToValueAtTime(1,now+.25)}/* late, or a resume mid-piece: a soft fade in */
       f.gain.setValueAtTime(1,Math.max(now+.26,end-X));f.gain.linearRampToValueAtTime(0,end+X);
       if(t0>=now)src.start(t0);else src.start(now,now-t0);src.stop(end+X+.05);
-      SG.srcs.add(src);src.onended=()=>{SG.srcs.delete(src);try{f.disconnect()}catch(_){}}}).catch(()=>{}):null))};
+      src._f=f;SG.srcs.add(src);src.onended=()=>{SG.srcs.delete(src);try{f.disconnect()}catch(_){}}}).catch(()=>{}):null))};
   const tick=()=>{if(!SG.on||!SG.next)return;const ctx=A.ctx;let n=SG.next;
-    while(SG.T0+n.it*SG.dur+n.k*SG.L-ctx.currentTime<7){place(n.k,n.it,SG.busy);n=n.k>=lastK?{k:0,it:n.it+1}:{k:n.k+1,it:n.it}}SG.next=n;
-    SG.pos=((ctx.currentTime-SG.T0)%SG.dur+SG.dur)%SG.dur};
+    while(SG.T0+n.it*SG.dur+n.k*SG.L-ctx.currentTime<7){if(SG.queue&&n.it>=1)break;place(n.k,n.it,SG.busy);n=n.k>=lastK?{k:0,it:n.it+1}:{k:n.k+1,it:n.it}}SG.next=n;
+    SG.pos=((ctx.currentTime-SG.T0)%SG.dur+SG.dur)%SG.dur;
+    /* the queue (owner, 2026-12-14): at the end of a song the next one plays, round and round; its opening is fetched a few seconds early */
+    if(SG.queue){const left=SG.T0+SG.dur-ctx.currentTime;if(left<8&&!SG.pre){SG.pre=true;const nx=SONGS[nextOf(CUR)];nx.stems.forEach(([id,,live])=>{if(live[0]==='1')songFetch('gem-songs/'+nextOf(CUR)+'/'+id+'-0.mp3').catch(()=>{})})}
+      if(left<.15)swap(nextOf(CUR))}};
+  const QUEUE=Object.keys(SONGS),nextOf=id=>QUEUE[(QUEUE.indexOf(id)+1)%QUEUE.length];
+  /* one song gives way to the next without handing the board back: its pieces fade out, the next one starts */
+  const swap=id=>{SG.busy++;clearInterval(SG.iv);SG.iv=null;SG.on=false;const t=A.ctx.currentTime,old=[...SG.srcs];SG.srcs.clear();
+    old.forEach(s=>{try{if(s._f){s._f.gain.cancelScheduledValues(t);s._f.gain.setValueAtTime(s._f.gain.value,t);s._f.gain.linearRampToValueAtTime(0,t+.5)}s.stop(t+.55)}catch(_){}});
+    const q=SG.queue;play(0,id);SG.queue=q;paint()};
+  /* the song button (owner, 2026-12-14): off, a press plays the stone's song; playing, a press starts the queue with the next song;
+     in the queue, a press turns it off */
+  const press=()=>{if(!A.ctx)return say('enter first, then play the song');
+    if(!SG.on){SG.queue=false;play(0,SONGFOR[ENV]||CUR);return}
+    /* another stone's song is playing on its own (hey god starts on entry): the press plays this stone's song first */
+    if(!SG.queue&&SONGFOR[ENV]&&CUR!==SONGFOR[ENV]){swap(SONGFOR[ENV]);say('the song · '+NAME);return}
+    if(!SG.queue){SG.queue=true;const nx=nextOf(CUR);swap(nx);say('the queue · every song, round and round');return}
+    stop();SG.pos=0;say('the song · off')};
   const paint=()=>{document.querySelectorAll('#pads .rlmG').forEach(fixBtn);paintMix();if(typeof paintLive==='function')paintLive()};
   const play=(from,id)=>{if(!A.ctx)return say('enter first, then play the song');if(SG.on)return;use(id||SONGFOR[ENV]||CUR);
-    SG.on=true;const my=++SG.busy;/* on before the groove or loop stops, so the board is not handed back in between */
+    SG.on=true;SG.pre=false;const my=++SG.busy;/* on before the groove or loop stops, so the board is not handed back in between */
     /* every other sound stops while the song plays (owner, 2026-12-13): a ritual and Possess end, the board rests (stone, chosen sounds,
        Dream spell, body chord, tide), the beat tone, air and whisper go to zero, and anything else still listed in 'sounding now' is put
        away. The keys stay playable. When the song stops, the board, the beat tone, air and whisper come back. */
@@ -1373,7 +1400,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     Promise.all(STEMS.map(([id,,live])=>live[k0]==='1'?load(id,k0):null)).then(()=>{if(my!==SG.busy)return;
       SG.T0=A.ctx.currentTime+.12-s0;SG.next={k:k0,it:0};setLevel();clearInterval(SG.iv);SG.iv=setInterval(tick,250);tick();say('the song · '+NAME)})
       .catch(()=>{if(my===SG.busy){SG.on=false;paint();say('the song would not load on this device')}})};
-  const stop=(quiet)=>{if(!SG.on)return;SG.on=false;SG.busy++;clearInterval(SG.iv);SG.iv=null;
+  const stop=(quiet)=>{if(!SG.on)return;SG.on=false;SG.queue=false;SG.busy++;clearInterval(SG.iv);SG.iv=null;
     if(SG.g){const t=A.ctx.currentTime,b=SG.g.bus.gain;b.cancelScheduledValues(t);b.setValueAtTime(b.value,t);b.linearRampToValueAtTime(0,t+.6)}
     const old=[...SG.srcs];SG.srcs.clear();setTimeout(()=>old.forEach(s=>{try{s.stop()}catch(_){}}),700);
     if(SG.prev){const v=SG.prev;SG.prev=null;['tone','air','close'].forEach(k=>{if(!S[k])S[k]=v[k]});paintKnobs();applyAll()}
@@ -1388,9 +1415,9 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   /* the groove button of a stone with a song (Dragon: hey god, Black Magic: mirror) plays that song */
   const isDr=()=>!!SONGFOR[ENV],mine=()=>SG.on&&CUR===SONGFOR[ENV];
   try{Object.keys(SONGFOR).forEach(k=>{if(window.REALMS&&REALMS.data[k])REALMS.data[k].gn=SONGS[SONGFOR[k]].name})}catch(_){}
-  const fixBtn=b=>{if(!isDr())return;const on=mine(),tx=(on?'stop':'play')+' · '+SONGS[SONGFOR[ENV]].name;if(b.textContent!==tx)b.textContent=tx;if(b.classList.contains('on')!==on)b.classList.toggle('on',on)};
+  const fixBtn=b=>{if(!isDr())return;const on=SG.on,tx=(!SG.on||(!SG.queue&&CUR!==SONGFOR[ENV]))?'play · '+SONGS[SONGFOR[ENV]].name:!SG.queue?'queue · every song':'stop · the queue';if(b.textContent!==tx)b.textContent=tx;if(b.classList.contains('on')!==on)b.classList.toggle('on',on)};
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rlmG');if(!b||!isDr())return;e.stopImmediatePropagation();e.preventDefault();
-    if(mine()){stop();SG.pos=0;say('the song · off')}else{if(SG.on){stop(true);SG.pos=0}play(0,SONGFOR[ENV])}},true);
+    press()},true);
   const mo=new MutationObserver(ms=>{for(const m of ms){const b=m.target.closest?m.target.closest('.rlmG'):m.target.parentNode&&m.target.parentNode.closest&&m.target.parentNode.closest('.rlmG');if(b)fixBtn(b)}});
   const watch=()=>{const p=$i2('pads');if(!p){setTimeout(watch,500);return}mo.observe(p,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
     new MutationObserver(()=>paintMix()).observe(p,{childList:true})};
@@ -1413,7 +1440,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
       m.addEventListener('dblclick',e=>{const i=e.target.closest('input');if(!i||i.dataset.st==='master')return;i.value=.5;SG.lv[i.dataset.st]=.5;setStem(i.dataset.st);save()});}
     const g=p.querySelector('.rlmG');if(g){if(g.nextSibling!==m)g.after(m)}else if(m.parentNode!==p)p.prepend(m)};
   watch();setInterval(()=>{paintMix();document.querySelectorAll('#pads .rlmG').forEach(fixBtn)},700);
-  window.SONG={play,stop,SG,SONGS,SONGFOR,get STEMS(){return STEMS},get on(){return SG.on},get cur(){return CUR},get name(){return NAME},
+  window.SONG={play,stop,press,SG,SONGS,SONGFOR,QUEUE,get queue(){return !!SG.queue},get STEMS(){return STEMS},get on(){return SG.on},get cur(){return CUR},get name(){return NAME},
     /* the song the gem would play now: the chosen stone's, else the last one */
     nameFor:()=>SG.on?NAME:SONGS[SONGFOR[ENV]||CUR].name,stoneFor:()=>{const id=SG.on?CUR:(SONGFOR[ENV]||CUR);return Object.keys(SONGFOR).find(k=>SONGFOR[k]===id)||'dragon'}}}
 
@@ -1442,7 +1469,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   const img=new Image();const film=()=>(window.STONEFILM&&STONEFILM[window.SONG&&SONG.stoneFor?SONG.stoneFor():'dragon'])||'';let imgFor='';
   const on=()=>!!(window.SONG&&SONG.on);
   const label=()=>{const nm=window.SONG&&SONG.nameFor?SONG.nameFor():'hey god',t=(on()?'stop':'play')+' the song · '+nm;el.title=t;el.setAttribute('aria-label',t);el.dataset.nm=nm};
-  const toggle=()=>{if(!window.SONG)return;if(SONG.on){SONG.stop();SONG.SG.pos=0;say('the song · off')}else SONG.play(0);label();draw(performance.now()/1000,true)};
+  const toggle=()=>{if(!window.SONG)return;SONG.press();label();draw(performance.now()/1000,true)};
   ['pointerdown','mousedown','touchstart'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation()));
   el.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();toggle()});
   el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();toggle()}});
@@ -2005,7 +2032,44 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     z.strokeStyle=`rgba(${Math.round(170+80*lit)},${Math.round(20+40*lit)},30,.95)`;z.lineWidth=.9;z.lineJoin='round';z.beginPath();z.moveTo(-pr*.55,-pr*.32);z.lineTo(pr*.55,-pr*.32);z.lineTo(0,pr*.6);z.closePath();z.stroke();
     z.fillStyle=`rgba(255,${Math.round(60+120*lit)},60,${(.5+.5*lit).toFixed(2)})`;z.beginPath();z.arc(0,-pr*.05,pr*.11,0,6.283);z.fill();
     z.save();z.translate(-pr*.36,-pr*.42);z.rotate(-.6);z.fillStyle='rgba(255,255,255,.35)';z.beginPath();z.ellipse(0,0,pr*.26,pr*.11,0,0,6.283);z.fill();z.restore();z.restore()}
-  const ZIPS={universe:draw,magic:candles};
+  /* BLOOD'S ZIPPER (owner, 2026-12-14: 'a moon that as you drag it through a twinkling night sky to be loud it turns red and bleeds'):
+     the pull is the moon, crossing a night sky full of twinkling stars. Turned up, it warms from silver to blood red, the sky and the stars near it
+     redden, and it bleeds: drops swell on its lower edge, let go and run down, more of them the louder it is. Zipped shut it goes dark, eclipsed. */
+  const BM={drops:[],red:0,dark:0};
+  function bloodMoon(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,x0=pad,x1=w-pad,px=clamp(Z.x,x0,x1),slow=RM.matches?.35:1;
+    BM.red+=(clamp((vol-.3)/.55,0,1)-BM.red)*Math.min(1,dt*2);BM.dark+=((vol<.02?1:0)-BM.dark)*Math.min(1,dt*3);const R=BM.red,dk=BM.dark,pr=8.5;
+    const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
+    z.save();cap();{const bg=z.createLinearGradient(0,cy-17,0,cy+17);bg.addColorStop(0,`rgb(${Math.round(6+22*R)},${Math.round(8-2*R)},${Math.round(22-10*R)})`);bg.addColorStop(1,`rgb(${Math.round(2+30*R)},${Math.round(3)},${Math.round(10-4*R)})`);z.fillStyle=bg}z.fill();z.clip();
+    /* the haze of the sky, and the moon's own light on it */
+    {const g=z.createRadialGradient(px,cy,0,px,cy,46);g.addColorStop(0,`rgba(${Math.round(200+55*R)},${Math.round(210-170*R)},${Math.round(235-200*R)},${(.22*(1-dk)).toFixed(3)})`);g.addColorStop(1,'rgba(0,0,0,0)');z.fillStyle=g;z.fillRect(px-46,cy-17,92,34)}
+    /* the stars: each twinkles on its own, slowly; near the moon they take its red */
+    for(let i=0;i<46;i++){const h1=Math.sin(i*91.7)*43758.5453,h2=Math.sin(i*277.3)*43758.5453,h3=Math.sin(i*19.1)*43758.5453,sx=3+(h1-Math.floor(h1))*(w-6),sy=cy-15+(h2-Math.floor(h2))*30,big=(h3-Math.floor(h3))>.84;
+      const tw=.2+.8*Math.pow(Math.abs(Math.sin(tt*slow*(.35+(i%7)*.12)+i*1.7)),2),near=Math.max(0,1-Math.abs(sx-px)/40)*R,a=tw*(big?.95:.6)*(1-dk*.5);
+      z.fillStyle=`rgba(255,${Math.round(244-200*near)},${Math.round(232-200*near)},${a.toFixed(3)})`;
+      if(big){z.fillRect(sx-.5,sy-.5,1.2,1.2);z.globalAlpha=a*.5;z.fillRect(sx-1.6,sy-.15,3.4,.4);z.fillRect(sx-.15,sy-1.6,.4,3.4);z.globalAlpha=1}else z.fillRect(sx,sy,.9,.9)}
+    /* still zipped: a faint silver line ahead of the moon */
+    z.strokeStyle='rgba(190,196,220,.22)';z.lineWidth=.6;z.beginPath();z.moveTo(Math.min(x1+4,px+pr+2),cy);z.lineTo(x1+4,cy);z.stroke();
+    /* the blood: a bead swells on the moon's lower edge, lets go and runs down, thinning, and soaks away */
+    if(R>.08&&dk<.5&&Math.random()<dt*(R*R*8)){const a=Math.PI*(.25+Math.random()*.5);BM.drops.push({x:px+Math.cos(a)*pr*.92,y0:cy+Math.sin(a)*pr*.92,y:cy+Math.sin(a)*pr*.92,dx:Math.cos(a)*pr*.92,vy:0,r:.3,Rm:rand(1.4,2.5),hang:rand(.3,.8),t:0,reach:rand(14,24)})}
+    for(let i=BM.drops.length-1;i>=0;i--){const b=BM.drops[i];b.t+=dt;if(b.t<b.hang){b.r=Math.min(b.Rm,b.r+dt*b.Rm/b.hang);b.x=px+b.dx;b.y=b.y0+b.r*.5}else{b.vy=Math.min(40,b.vy+60*dt);b.y+=b.vy*dt}
+      const f=clamp((b.y-b.y0)/b.reach,0,1);if(f>=1||b.t>6){BM.drops.splice(i,1);continue}const fa=(f<.5?1:1-(f-.5)/.5),rr=b.r*(1-.5*f),y1=Math.max(b.y0,b.y-b.reach*.6);
+      if(b.y-y1>1){const g=z.createLinearGradient(0,y1,0,b.y);g.addColorStop(0,'rgba(120,0,8,0)');g.addColorStop(1,`rgba(170,6,18,${(.75*fa).toFixed(3)})`);z.strokeStyle=g;z.lineWidth=Math.max(.5,rr*.8);z.lineCap='round';z.beginPath();z.moveTo(b.x,y1);z.lineTo(b.x,b.y);z.stroke()}
+      z.fillStyle=`rgba(${Math.round(150+40*fa)},6,18,${fa.toFixed(3)})`;z.beginPath();z.moveTo(b.x,b.y-rr*1.8);z.quadraticCurveTo(b.x+rr*1.1,b.y-rr*.3,b.x+rr,b.y);z.arc(b.x,b.y,rr,0,Math.PI);z.quadraticCurveTo(b.x-rr*1.1,b.y-rr*.3,b.x,b.y-rr*1.8);z.fill();
+      z.fillStyle=`rgba(255,190,190,${(.5*fa).toFixed(3)})`;z.beginPath();z.arc(b.x-rr*.3,b.y-rr*.15,Math.max(.25,rr*.25),0,6.283);z.fill()}
+    if(BM.drops.length>40)BM.drops.splice(0,BM.drops.length-40);
+    z.restore();cap();z.strokeStyle=`rgba(${Math.round(120+80*R)},${Math.round(130-110*R)},${Math.round(160-130*R)},.75)`;z.lineWidth=1;z.stroke();
+    /* the moon: silver turning to blood, with soft craters, a glow that reddens, and dark when shut */
+    z.save();z.translate(Z.x,cy);const mix=(a,b)=>a.map((v,i)=>Math.round(v+(b[i]-v)*R));
+    const c0=mix([255,255,255],[255,110,96]),c1=mix([238,238,244],[196,14,22]),c2=mix([196,200,214],[118,4,12]),c3=mix([134,140,160],[44,0,4]);
+    z.shadowColor=`rgba(${mix([226,234,255],[230,20,30]).join(',')},${(.85*(1-dk)).toFixed(2)})`;z.shadowBlur=(7+5*R+Math.sin(tt*2.2)*2)*(1-dk);
+    let q=z.createRadialGradient(-pr*.32,-pr*.36,pr*.06,0,0,pr);q.addColorStop(0,`rgb(${c0})`);q.addColorStop(.5,`rgb(${c1})`);q.addColorStop(.85,`rgb(${c2})`);q.addColorStop(1,`rgb(${c3})`);z.fillStyle=q;z.beginPath();z.arc(0,0,pr,0,6.283);z.fill();z.shadowBlur=0;
+    z.save();z.clip();for(const [a,b,d] of [[.32,.3,.24],[-.3,.44,.18],[.5,-.22,.15],[-.5,-.05,.12],[.05,-.5,.1]]){q=z.createRadialGradient(a*pr,b*pr,0,a*pr,b*pr,d*pr);q.addColorStop(0,`rgba(${mix([110,116,142],[70,0,6]).join(',')},.42)`);q.addColorStop(1,'rgba(0,0,0,0)');z.fillStyle=q;z.beginPath();z.arc(a*pr,b*pr,d*pr,0,6.283);z.fill()}
+      if(dk>.01){z.fillStyle=`rgba(4,3,8,${(.82*dk).toFixed(3)})`;z.beginPath();z.arc(-pr*.25*(1-dk),0,pr*1.02,0,6.283);z.fill()}z.restore();
+    z.strokeStyle=`rgba(${mix([255,255,255],[255,120,110]).join(',')},${(.8*(1-dk*.6)).toFixed(2)})`;z.lineWidth=.9;z.beginPath();z.arc(0,0,pr,0,6.283);z.stroke();
+    z.globalAlpha=1-dk*.8;z.save();z.translate(-pr*.34,-pr*.4);z.rotate(-.6);z.fillStyle='rgba(255,255,255,.8)';z.beginPath();z.ellipse(0,0,pr*.28,pr*.13,0,0,6.283);z.fill();z.restore();z.globalAlpha=1;
+    z.restore()}
+  const ZIPS={universe:draw,magic:candles,blood:bloodMoon};
   let tl=performance.now();
   const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-tl)/1000);tl=n;
     const zf=typeof ENV!=='undefined'&&ZIPS[ENV],on=!!zf&&matchMedia('(min-width:1001px)').matches&&!document.body.classList.contains('vigil');
