@@ -989,6 +989,8 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
 
 
 
+/* the same jewel in any colour, for gems that are not stones (the Fornax planets) */
+window.JEWELDRAW=(g,cx,cy,R,col,src,T,o)=>{ENVC['~'+col]=col;return jewel(g,cx,cy,R,'~'+col,src,T,o)};
 /* the jewel: HEY GOD's sun, in the stone's colour, each stone with its own cut */
 function jewel(g,cx,cy,R,id,src,T,o={}){
   const P=pal(id),lvl=o.lvl??.5,kick=o.kick||0,sleep=lvl<.04,ck=o.clk??T,pop=o.pop||0,cells=o.cells||1,ph=o.ph||0;
@@ -1426,6 +1428,9 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
      stones page; never at start-up, reset or presets. */
   const forStone=id=>{if(!A.ctx||A.ctx.state!=='running')return;const mine=SONGFOR[id];
     if(mine){if(SG.on&&CUR===mine)return;if(SG.on){swap(mine);say('the song · '+NAME)}else play(0,mine);return}
+    /* a stone with no song plays its groove: the song stops, the groove takes its place */
+    const R=((window.REALMS&&REALMS.data)||{})[id]||(window.STONEGR||{})[id];
+    if(R&&R.groove&&window.GROOVE){if(GROOVE.G.cur&&GROOVE.G.cur[0]===R.groove)return;if(SG.on)stop();setTimeout(()=>{try{GROOVE.play(R.groove);say('the groove · '+(R.gn||R.groove))}catch(_){}},SG.on?0:50);return}
     if(SG.on)try{liveList().forEach(e=>{if(e[1]&&!/^keys|^song/.test(e[0]))try{e[1]()}catch(_){}})}catch(_){}};
   {const st=document.getElementById('stones');if(st)st.addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;const id=b.dataset.id;setTimeout(()=>{if(ENV===id)forStone(id)},80)})}
   const paint=()=>{document.querySelectorAll('#pads .rlmG').forEach(fixBtn);paintMix();if(typeof paintLive==='function')paintLive()};
@@ -1858,22 +1863,26 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
    voice copy, undine, lodestone, sitar, hourglass) the sends are 2x the dial; on the Ascension key engine (A.ascOut) above .5
    adds a send and below .5 turns its own space and echo down. Oscillation starts at 0 (as made). Reset puts all three back;
    they are kept in localStorage 'bd-keydials'. */
-{const $i=id=>document.getElementById(id),KEY='bd-keydials',DEF={space:.5,echo:.5,osc:0};
-  const KD=Object.assign({},DEF);try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');['space','echo','osc'].forEach(k=>{if(typeof o[k]==='number')KD[k]=clamp(o[k],0,1)})}catch(_){}
+{const $i=id=>document.getElementById(id),KEY='bd-keydials',DEF={space:.5,echo:.5,osc:0,tone:1};
+  const KD=Object.assign({},DEF);try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');['space','echo','osc','tone'].forEach(k=>{if(typeof o[k]==='number')KD[k]=clamp(o[k],0,1)})}catch(_){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(KD))}catch(_){}};
   const rate=()=>{let r=(typeof S!=='undefined'&&S.beat)||6;while(r>8)r/=2;while(r<.25)r*=2;return r};
   let N=null;
   const ascP=()=>{if(typeof A==='undefined'||!A.asc)return;A.asc.port.postMessage({t:'setMany',v:{space:S.space*Math.min(1,KD.space*2),echo:.18*Math.min(1,KD.echo*2)}})};
   const apply=()=>{if(!N)return;const t=A.ctx.currentTime,at=(p,v)=>p.setTargetAtTime(v,t,.05);
-    at(N.sv.gain,KD.space*2);at(N.ev.gain,KD.echo*2);at(N.sa.gain,Math.max(0,KD.space-.5)*2);at(N.ea.gain,Math.max(0,KD.echo-.5)*2);at(N.dep.gain,KD.osc*.4);ascP()};
+    at(N.sv.gain,KD.space*2);at(N.ev.gain,KD.echo*2);at(N.sa.gain,Math.max(0,KD.space-.5)*2);at(N.ea.gain,Math.max(0,KD.echo-.5)*2);at(N.dep.gain,KD.osc*.4);const f=hz();[N.lv1,N.lv2,N.la1,N.la2].forEach(b=>at(b.frequency,f));ascP()};
+  /* tone: two gentle lowpass stages on both key paths; full is as made (20 kHz), down to 260 Hz */
+  const hz=()=>260*Math.pow(20000/260,KD.tone);
+  const lp=c=>{const b=c.createBiquadFilter();b.type='lowpass';b.Q.value=.55;b.frequency.value=hz();b.channelCount=2;b.channelCountMode='explicit';return b};
   const wire=()=>{if(typeof A==='undefined'||!A.ctx||!A.vOut||!A.vSway||!A.verb||!A.echoIn)return;const c=A.ctx;
-    if(!N){N={sv:c.createGain(),ev:c.createGain(),sa:c.createGain(),ea:c.createGain(),ta:c.createGain(),dep:c.createGain(),lfo:c.createOscillator(),asc:null};
+    if(!N){N={sv:c.createGain(),ev:c.createGain(),sa:c.createGain(),ea:c.createGain(),ta:c.createGain(),dep:c.createGain(),lfo:c.createOscillator(),asc:null,lv1:lp(c),lv2:lp(c),la1:lp(c),la2:lp(c)};
+      try{A.vSway.disconnect(A.vOut)}catch(_){}A.vSway.connect(N.lv1).connect(N.lv2).connect(A.vOut);N.la1.connect(N.la2).connect(N.ta);
       [N.sv,N.ev,N.sa,N.ea,N.ta].forEach(n=>{n.channelCount=2;n.channelCountMode='explicit'});
       try{A.vOut.disconnect(A.verb)}catch(_){}try{A.vOut.disconnect(A.echoIn)}catch(_){}
       A.vOut.connect(N.sv);N.sv.connect(A.verb);A.vOut.connect(N.ev);N.ev.connect(A.echoIn);
       N.ta.gain.value=1;N.ta.connect(A.master);N.ta.connect(N.sa);N.sa.connect(A.verb);N.ta.connect(N.ea);N.ea.connect(A.echoIn);N.sa.gain.value=0;N.ea.gain.value=0;
       N.lfo.frequency.value=rate();N.dep.gain.value=0;N.lfo.connect(N.dep);N.dep.connect(A.vSway.gain);N.dep.connect(N.ta.gain);N.lfo.start();apply()}
-    if(A.ascOut&&N.asc!==A.ascOut){try{A.ascOut.disconnect(A.master)}catch(_){}A.ascOut.connect(N.ta);N.asc=A.ascOut;ascP()}
+    if(A.ascOut&&N.asc!==A.ascOut){try{A.ascOut.disconnect(A.master)}catch(_){}A.ascOut.connect(N.la1);N.asc=A.ascOut;ascP()}
     N.lfo.frequency.setTargetAtTime(rate(),c.currentTime,.3)};
   setInterval(wire,500);
   /* the Ascension engine sets its own space on every note: put the keys' share back after it */
@@ -1889,19 +1898,20 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   const build=()=>{const kn=$i('knobs'),kt=document.querySelector('.ktabs'),lv=kn&&kn.querySelector('.knob[aria-label="keys level"]');
     if(!kn||!kt||!lv||typeof knobEls==='undefined'||!knobEls.att||!window.CHORDS){setTimeout(build,400);return}
     const sb=kt.querySelector('.pill[data-b=s]'),vb=kt.querySelector('.pill[data-b=v]');if(sb)sb.textContent='ambiance dials';
-    const kb=document.createElement('button');kb.className='pill';kb.dataset.b='k';kb.textContent='key dials';kb.title='The keys\' own dials: level, attack, length, notes, oscillation, space, echo, octave';
+    const kb=document.createElement('button');kb.className='pill';kb.dataset.b='k';kb.textContent='key dials';kb.title='The keys\' own dials: level, attack, length, tone, notes, oscillation, space, echo, octave';
     kb.onclick=()=>{kn.dataset.b='k';document.querySelectorAll('.ktabs .pill').forEach(x=>x.classList.toggle('on',x===kb));say('key dials')};
     (vb||sb).after(kb);
     /* the other two tabs also clear the new one */
     [sb,vb].forEach(b=>b&&b.addEventListener('click',()=>kb.classList.remove('on')));
     const nd=mk(MODES[CHORDS.mode],'notes: one note, chords or magic',()=>CHORDS.mode/2,v=>{const m=Math.round(v*2);if(m!==CHORDS.mode){CHORDS.mode=m;say('keys · '+MODES[m])}});
+    const td=mk('tone','tone: turn down to darken the keys, full is as made',()=>KD.tone,v=>{KD.tone=v;apply();save()});
     const od=mk('oscillation','oscillation: the keys swell slowly at the beat',()=>KD.osc,v=>{KD.osc=v;apply();save()});
     const sd=mk('space','the keys\' own space',()=>KD.space,v=>{KD.space=v;apply();save()});
     const ed=mk('echo','the keys\' own echo',()=>KD.echo,v=>{KD.echo=v;apply();save()});
-    dials.push(nd,od,sd,ed);
+    dials.push(td,nd,od,sd,ed);
     lv.dataset.b='k';knobEls.att.dataset.b='k';knobEls.rel.dataset.b='k';
     {const s=knobEls.rel.querySelector('span');if(s)s.textContent='length'}
-    const ref=$i('keyCtl');[lv,knobEls.att,knobEls.rel,nd,od,sd,ed].forEach(e=>ref&&ref.parentNode===kn?kn.insertBefore(e,ref):kn.appendChild(e));
+    const ref=$i('keyCtl');[lv,knobEls.att,knobEls.rel,td,nd,od,sd,ed].forEach(e=>ref&&ref.parentNode===kn?kn.insertBefore(e,ref):kn.appendChild(e));
     setInterval(()=>{dials.forEach(d=>d._paint());const s=nd.querySelector('span');if(s&&s.textContent!==MODES[CHORDS.mode])s.textContent=MODES[CHORDS.mode]},500)};
   build();
   const css=document.createElement('style');css.textContent=`
@@ -2921,8 +2931,11 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   @media (min-width:1001px) and (pointer:fine){
   body.vgDock:not(.vigil) #bHide{display:none!important}
   body:not(.vigil) .ktabs #bgSound.kSnd{margin-left:auto;font-family:Texturina,serif;font-size:11px;min-height:26px;padding:4px 14px!important}
-  body:not(.vigil) #visDock .vdHead{grid-column:1/-1;justify-self:stretch;display:flex;justify-content:center;margin:0 0 1px}
-  body:not(.vigil) #visDock .vdHead .grpBtn{min-width:46%;height:22px;min-height:0;padding:0 14px;font-size:13px;line-height:20px}
+  body:not(.vigil) #visDock .vdHead{grid-column:1/-1;justify-self:stretch;display:flex;justify-content:center;align-items:center;gap:5px;margin:0 0 1px}
+  body:not(.vigil) #visDock .vdHead button.vdF{height:22px;min-height:0;padding:0 14px;font-size:13px;line-height:20px;min-width:46%;font-family:Texturina,serif}
+  body:not(.vigil) #visDock .vdHead button.vdF b{font-family:Michroma,sans-serif;font-weight:400;font-size:10.5px;letter-spacing:.04em;margin-left:6px}
+  body:not(.vigil) #visDock .vdHead button.vdB{height:22px;width:26px;min-height:0;padding:0;font-size:14px;line-height:20px}
+  body.vgDock #visDock .kFilm{display:none!important}
   body:not(.vigil) #visDock.on{display:grid;position:absolute;z-index:4;grid-template-columns:repeat(5,1fr);justify-items:center;gap:2px 0;padding:4px 4px 0;box-sizing:border-box;
     --kf:47px;--kr:56px;background:none;border:0;box-shadow:none}
   body.vgDock .ktabs .pill[data-b=v]{display:none!important}
@@ -2943,10 +2956,18 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     else{dock.classList.remove('on');document.body.classList.remove('vgDock')}};
   /* the Vision menu button leaves the top bar for the head of this box */
   const head=document.createElement('div');head.className='vdHead';dock.prepend(head);
+  /* the head steps through the films: the big button goes to the next, the small one back; each film shows its number */
+  const fBack=document.createElement('button'),fNext=document.createElement('button');fBack.className='pill vdB';fNext.className='pill vdF';
+  fBack.textContent='‹';fBack.title='The film before';fBack.setAttribute('aria-label','previous film');fNext.title='The next film';
+  const fPaint=()=>{if(typeof FILMS==='undefined')return;const t=`vision<b>${film+1} / ${FILMS.length}</b>`;if(fNext.innerHTML!==t){fNext.innerHTML=t;fNext.setAttribute('aria-label','next film, now '+(film+1)+' of '+FILMS.length)}};
+  const fStep=d=>e=>{e.stopPropagation();setFilm(film+d);say('film · '+(film+1)+' of '+FILMS.length);fPaint()};
+  /* the Vision menu button waits out of sight while the head steps films (older code forces it visible, so it is parked, not hidden) */
+  const park=document.createElement('div');park.hidden=true;park.style.display='none';dock.appendChild(park);
+    fBack.onclick=fStep(-1);fNext.onclick=fStep(1);head.append(fBack,fNext);fPaint();setInterval(fPaint,700);
   const vbtn=()=>{const b=document.getElementById('bgVision');if(!b)return;const want=dock.classList.contains('on');
-    if(want&&b.parentNode!==head)head.appendChild(b);
+    if(want&&b.parentNode!==park)park.appendChild(b);
     const r=document.querySelector('.grpRow');
-    if(!want&&b.parentNode===head&&r)r.insertBefore(b,document.getElementById('bgRituals'));
+    if(!want&&b.parentNode===park&&r)r.insertBefore(b,document.getElementById('bgRituals'));
     /* the Sound menu button leaves the top bar too: it sits after the dial tabs as 'sound bar' */
     const sb=document.getElementById('bgSound'),kt=document.querySelector('.knobwrap .ktabs');if(!sb||!kt||!r)return;
     if(want&&sb.parentNode!==kt){kt.appendChild(sb);sb.textContent='sound bar';sb.classList.add('kSnd')}
@@ -2973,3 +2994,187 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   .st>*{color:rgba(255,250,244,.1)!important;-webkit-text-stroke:.35px rgba(255,246,236,.85);text-shadow:none!important;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.6))}
   .st:hover>*{-webkit-text-stroke-color:#fff;color:rgba(255,250,244,.18)!important}
   .st.on>*{-webkit-text-stroke:.45px #fff8ee}}`;document.head.appendChild(css)}
+
+
+/* ================= THE FURNACE, ALIVE =================
+   Computers only. The Fornax card's fire is a living flame (rising tongues of light, a white-gold core, sparks that drift up and
+   fade, a glow that breathes on the bowl and the card); it roars when the mouse is on it and flares when a seal is forged.
+   The seven planets are cut like the stone jewels, each in its own colour with its film in the window, glittering with the sound.
+   The card's ground is the film on screen, darkened to deep red, with slow smoke turning over it and the fire's glow rising
+   from below. One drawing loop, running only while the card is open. */
+{if(!MOBILE){
+  const card=document.getElementById('fxCard');if(card){
+  const inn=card.querySelector('.fxIn'),fire=card.querySelector('.fxFire'),veil=document.getElementById('veil');
+  const css=document.createElement('style');css.textContent=`
+  #fxCard .fxIn{background:#0a0204!important;isolation:isolate;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    border-color:rgba(255,120,90,.28)!important;box-shadow:0 18px 60px rgba(0,0,0,.75),0 0 50px rgba(150,10,10,.35),inset 0 1px 0 rgba(255,220,200,.14)!important}
+  #fxCard .fxBg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;border-radius:inherit;pointer-events:none}
+  #fxCard .fxFire .fl,#fxCard .fxFire .em{display:none}
+  #fxCard .fxFlame{position:absolute;left:50%;bottom:28px;width:110px;height:150px;margin-left:-55px;pointer-events:none}
+  #fxCard .fxFire::before{z-index:1}
+  #fxCard .fxP i{background:none!important;box-shadow:none!important;overflow:visible!important;color:transparent!important;text-shadow:none!important}
+  #fxCard .fxP i::before,#fxCard .fxP i::after{display:none!important}
+  #fxCard .fxP i canvas{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;pointer-events:none}
+  #fxCard .fxP.on i,#fxCard .fxP:hover i{box-shadow:none!important}`;document.head.appendChild(css);
+  /* the ground */
+  const bg=document.createElement('canvas');bg.className='fxBg';inn.prepend(bg);const bgx=bg.getContext('2d');
+  /* the flame */
+  const fc=document.createElement('canvas');fc.className='fxFlame';fire.prepend(fc);const fx=fc.getContext('2d');
+  /* the planets */
+  const pls=[...card.querySelectorAll('.fxP')].map(b=>{const i=b.querySelector('i'),c=document.createElement('canvas');i.appendChild(c);
+    const m=/url\(['"]?([^'")]+)/.exec(b.style.getPropertyValue('--pim')||''),im=new Image();if(m)im.src=m[1];
+    return{b,c,g:c.getContext('2d'),im,col:b.style.getPropertyValue('--pc').trim()||'#c8c8d6',seed:Math.random()*100}});
+  /* a soft round sprite for the fire */
+  const spr=document.createElement('canvas');spr.width=spr.height=64;{const g=spr.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);
+    q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.35,'rgba(255,255,255,.55)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64)}
+  const tint={};const sprite=(r,gg,b)=>{const k=r+','+gg+','+b;if(tint[k])return tint[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+    g.drawImage(spr,0,0);g.globalCompositeOperation='source-in';g.fillStyle=`rgb(${k})`;g.fillRect(0,0,64,64);return tint[k]=c};
+  /* the fire's colour by age: white-gold at the root, amber, orange, deep red, then gone */
+  const RAMP=[[255,250,225],[255,214,120],[255,150,50],[240,80,20],[170,24,8],[90,6,4]];
+  const rampAt=t=>{const x=Math.min(.999,Math.max(0,t))*(RAMP.length-1),i=x|0,f=x-i,a=RAMP[i],b=RAMP[i+1];return[0,1,2].map(k=>Math.round((a[k]+(b[k]-a[k])*f)/16)*16)};
+  const P=[],E=[];let heat=.6,hover=false,flare=0,tL=0,acc=0,fk=0;
+  fire.addEventListener('pointerenter',()=>hover=true);fire.addEventListener('pointerleave',()=>hover=false);
+  fire.addEventListener('click',()=>setTimeout(()=>{if(card.classList.contains('flare'))flare=1},40));
+  /* smoke for the ground */
+  const SM=Array.from({length:7},(_,i)=>({x:Math.random(),y:Math.random(),r:.35+Math.random()*.4,vx:(Math.random()-.5)*.012,vy:-.006-Math.random()*.01,ph:Math.random()*6.28,c:i%3}));
+  const fit=(c,w,h)=>{const d=Math.min(2,devicePixelRatio||1),W=Math.round(w*d),H=Math.round(h*d);if(c.width!==W||c.height!==H){c.width=W;c.height=H}return d};
+  const frame=now=>{requestAnimationFrame(frame);if(card.hidden||document.hidden)return;const T=now/1000,dt=Math.min(.05,T-(tL||T));tL=T;
+    const H=window.HEAR||{lvl:0,kick:0},lv=Math.min(1,H.lvl||0),charging=card.classList.contains('charging');
+    const want=(hover?1:.62)+(charging?.6:0)+lv*.25;heat+=(want-heat)*Math.min(1,dt*3);flare=Math.max(0,flare-dt*.9);
+    const flick=.5+.5*Math.sin(T*9.3)*Math.sin(T*5.7+1)*Math.sin(T*2.3+2);
+    /* ---- the ground: the film, darkened to deep red, slow smoke, the fire's glow ---- */
+    {const r=inn.getBoundingClientRect(),w=r.width,h=inn.clientHeight||r.height,d=fit(bg,w,h);bgx.setTransform(d,0,0,d,0,0);
+      bgx.globalCompositeOperation='source-over';bgx.fillStyle='#0b0204';bgx.fillRect(0,0,w,h);
+      if(veil&&veil.readyState>=2){const vw=veil.videoWidth||16,vh=veil.videoHeight||9,k=Math.max(w/vw,h/vh)*(1.12+.05*Math.sin(T*.11)),dw=vw*k,dh=vh*k;
+        bgx.globalAlpha=.5;try{bgx.drawImage(veil,(w-dw)/2+Math.sin(T*.07)*w*.03,(h-dh)/2+Math.cos(T*.05)*h*.02,dw,dh)}catch(_){}bgx.globalAlpha=1}
+      bgx.globalCompositeOperation='multiply';bgx.fillStyle='#7a1016';bgx.fillRect(0,0,w,h);
+      bgx.globalCompositeOperation='lighter';
+      for(const s of SM){s.x+=s.vx*dt;s.y+=s.vy*dt;s.ph+=dt*.3;if(s.y<-.4){s.y=1.3;s.x=Math.random()}if(s.x<-.4)s.x=1.3;if(s.x>1.4)s.x=-.3;
+        const R=s.r*Math.max(w,h)*(1+.1*Math.sin(s.ph)),col=s.c===0?[120,14,12]:s.c===1?[90,8,20]:[140,40,10],q=bgx.createRadialGradient(s.x*w,s.y*h,0,s.x*w,s.y*h,R);
+        q.addColorStop(0,`rgba(${col},${.16+.06*Math.sin(s.ph*1.7)})`);q.addColorStop(1,`rgba(${col},0)`);bgx.fillStyle=q;bgx.fillRect(0,0,w,h)}
+      /* the fire lights the card from below */
+      {const fr=fire.getBoundingClientRect(),fx0=fr.left+fr.width/2-r.left,fy0=fr.top+fr.height*.55-r.top+inn.scrollTop,gr=h*(.55+.12*heat+.25*flare),q=bgx.createRadialGradient(fx0,fy0,0,fx0,fy0,gr);
+        q.addColorStop(0,`rgba(255,110,40,${.16+.1*flick*heat+.25*flare})`);q.addColorStop(.4,`rgba(180,30,10,${.08+.05*heat})`);q.addColorStop(1,'rgba(120,10,6,0)');bgx.fillStyle=q;bgx.fillRect(0,0,w,h)}
+      bgx.globalCompositeOperation='source-over';
+      {const q=bgx.createRadialGradient(w/2,h*.45,Math.min(w,h)*.35,w/2,h*.5,Math.max(w,h)*.75);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,'rgba(4,0,2,.7)');bgx.fillStyle=q;bgx.fillRect(0,0,w,h)}
+      bgx.fillStyle='rgba(6,1,3,.28)';bgx.fillRect(0,0,w,h)}
+    /* ---- the flame ---- */
+    {const w=110,h=150,d=fit(fc,w,h);fx.setTransform(d,0,0,d,0,0);fx.clearRect(0,0,w,h);const bx=w/2,by=h-8;
+      acc+=(40+40*heat+200*flare)*dt;const n=acc|0;acc-=n;for(let k=0;k<n;k++){const a=Math.random()*6.283,rr=Math.random()*(12+6*heat);
+        P.push({x:bx+Math.cos(a)*rr,y:by-2+Math.random()*3,vx:(Math.random()-.5)*10,vy:-(44+Math.random()*50)*(.75+.45*heat+.9*flare),age:0,life:.7+Math.random()*.7*(.7+.5*heat),s:5+Math.random()*6+4*flare,sd:Math.random()*100,tg:Math.floor(Math.random()*5)})}
+      if(Math.random()<dt*(3+5*heat+20*flare))E.push({x:bx+(Math.random()-.5)*16,y:by-10,vx:(Math.random()-.5)*16,vy:-(40+Math.random()*50)*(1+flare),age:0,life:1+Math.random()*1.4,sd:Math.random()*100});
+      /* the glow on the bowl */
+      {const q=fx.createRadialGradient(bx,by-6,0,bx,by-6,30+10*heat+14*flare);q.addColorStop(0,`rgba(255,150,60,${.35+.2*flick})`);q.addColorStop(1,'rgba(255,60,10,0)');fx.fillStyle=q;fx.fillRect(0,0,w,h)}
+      fx.globalCompositeOperation='lighter';
+      /* the body: tongues in three layers, deep red outside, orange, gold; each tongue's tip sways on its own clock */
+      const tongue=(ox,wd,ht,sw,c0,c1,a)=>{const tx=bx+ox+sw,ty=by-ht,q=fx.createLinearGradient(0,by,0,ty);q.addColorStop(0,`rgba(${c0},${a})`);q.addColorStop(.55,`rgba(${c1},${a*.75})`);q.addColorStop(1,`rgba(${c1},0)`);
+        fx.fillStyle=q;fx.beginPath();fx.moveTo(bx+ox-wd,by);fx.bezierCurveTo(bx+ox-wd*1.05,by-ht*.42,tx-wd*.35-sw*.3,by-ht*.72,tx,ty);fx.bezierCurveTo(tx+wd*.35-sw*.3,by-ht*.72,bx+ox+wd*1.05,by-ht*.42,bx+ox+wd,by);
+        fx.quadraticCurveTo(bx+ox,by+wd*.5,bx+ox-wd,by);fx.fill()};
+      const nz=(k,sp)=>Math.sin(T*sp+k*1.7)*.6+Math.sin(T*sp*2.13+k*3.1)*.3+Math.sin(T*sp*4.7+k*.9)*.1;
+      const HB=(56+26*heat+34*flare)*(.92+.12*flick);
+      fx.filter='blur(2.5px)';
+      for(let k=0;k<5;k++){const ox=(k-2)*5.2,ht=HB*(k===2?1:k===1||k===3?.78:.55)*(1+.18*nz(k,3.3)),sw=nz(k+7,2.4)*(8+6*heat)*(ht/HB);tongue(ox*1.35,13-Math.abs(k-2)*2,ht,sw,'220,40,10','150,10,4',.55)}
+      fx.filter='blur(1.6px)';
+      for(let k=0;k<3;k++){const ox=(k-1)*4,ht=HB*(k===1?.78:.55)*(1+.16*nz(k+3,4.1)),sw=nz(k+11,3)*(6+4*heat)*(ht/HB);tongue(ox*1.3,10-Math.abs(k-1)*2,ht,sw,'255,150,40','240,70,12',.7)}
+      fx.filter='blur(1.2px)';
+      {const ht=HB*.5*(1+.15*nz(21,5)),sw=nz(23,3.6)*4;tongue(0,7,ht,sw,'255,236,170','255,170,60',.85)}
+      fx.filter='blur(2px)';{const q=fx.createRadialGradient(bx,by-6,0,bx,by-6,7);q.addColorStop(0,`rgba(255,252,236,${.7+.2*flick})`);q.addColorStop(1,'rgba(255,220,150,0)');fx.fillStyle=q;fx.beginPath();fx.ellipse(bx,by-7,6,10,0,0,6.283);fx.fill()}
+      fx.filter='none';
+      /* licks: loose flames that break off the tips and fade as they rise */
+      for(let i=P.length-1;i>=0;i--){const p=P[i];p.age+=dt;const t=p.age/p.life;if(t>=1){P.splice(i,1);continue}
+        const lean=Math.sin(T*(2.3+p.tg*.7)+p.tg*1.9+p.y*.06)*(14+8*heat);p.vx+=((bx-p.x)*2.4+lean)*dt;p.vy-=18*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+        if(p.y>by-HB*.35)continue;const c=rampAt(.35+t*.65),sz=p.s*(1-t*.5),al=Math.sin(Math.PI*t)*.3;fx.globalAlpha=al;fx.drawImage(sprite(...c),p.x-sz*.8,p.y-sz*1.8,sz*1.6,sz*3.6)}
+      fx.globalAlpha=1;
+      for(let i=E.length-1;i>=0;i--){const e=E[i];e.age+=dt;const t=e.age/e.life;if(t>=1||e.y<0){E.splice(i,1);continue}
+        e.vx+=Math.sin(T*2+e.sd)*30*dt;e.vy+=8*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;const tw=.6+.4*Math.sin(T*22+e.sd);
+        fx.globalAlpha=(1-t)*tw;fx.fillStyle=t<.4?'#ffe2a0':'#ff8a3a';fx.beginPath();fx.arc(e.x,e.y,1.1*(1-t*.5),0,6.283);fx.fill()}
+      fx.globalAlpha=1;fx.globalCompositeOperation='source-over';if(P.length>420)P.splice(0,P.length-420)}
+    /* ---- the planets, cut like the stones ---- */
+    fk^=1;if(window.JEWELDRAW&&fk){for(const q of pls){const on=q.b.classList.contains('on'),hv=q.b.matches(':hover'),w=66,d=fit(q.c,w,w);
+      q.g.setTransform(d,0,0,d,0,0);q.g.clearRect(0,0,w,w);
+      try{JEWELDRAW(q.g,w/2,w/2,w*(on?.27:.24),q.col,q.im,T+q.seed,{lvl:on?Math.max(.45,lv):hv?.38:.2+lv*.3,kick:on?(H.kick||0):0,cells:1.1})}catch(_){}}}
+    };
+  requestAnimationFrame(frame)}}}
+
+
+/* ================= THE TRANSMUTE DIAL CLICKS =================
+   Computers only. The transmute dial is notched: one notch for off and one for each machine round its scale, always shown,
+   the chosen one lit. The pointer jumps notch to notch with a small overshoot, the face knocks in on each step, a ring of light
+   flashes and the machine's number and name show above the dial for a moment. Nothing sounds. */
+{if(!MOBILE){
+  const css=document.createElement('style');css.textContent=`@media (min-width:1001px){
+  body:not(.vigil) .knob.kTrans{transition:--v .26s cubic-bezier(.3,1.9,.45,1),opacity .25s ease,filter .25s ease!important}
+  body:not(.vigil) .knob.kTrans .kSv line{display:none!important}
+  body:not(.vigil) .knob.kTrans .kSv circle.nt{fill:rgba(255,240,226,.5);transition:fill .2s,r .2s}
+  body:not(.vigil) .knob.kTrans .kSv circle.nt.on{fill:#ffcf8a;filter:drop-shadow(0 0 3px #ff9a3a)}
+  body:not(.vigil) .knob.kTrans .kSv circle.nt.off{fill:rgba(255,240,226,.55)}
+  body:not(.vigil) .knob.kTrans i{transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+  body:not(.vigil) .knob.kTrans.kKnock i{transform:scale(.93)}
+  body:not(.vigil) .knob.kTrans .kRing{position:absolute;left:calc(50% - var(--kf)/2 - 3px);top:-3px;width:calc(var(--kf) + 6px);height:calc(var(--kf) + 6px);border-radius:50%;pointer-events:none;
+    box-shadow:0 0 0 1.5px rgba(255,190,110,.9),0 0 12px rgba(255,140,50,.7);opacity:0}
+  body:not(.vigil) .knob.kTrans.kKnock .kRing{animation:kRing .45s ease-out}
+  @keyframes kRing{0%{opacity:1;transform:scale(.96)}100%{opacity:0;transform:scale(1.22)}}
+  body:not(.vigil) .kTag{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-100%);padding:3px 10px;border-radius:9px;white-space:nowrap;
+    background:rgba(12,5,6,.88);border:1px solid rgba(255,190,110,.45);color:#fff2e2;font:13px Texturina,serif;box-shadow:0 4px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .25s}
+  body:not(.vigil) .kTag.on{opacity:1}
+  body:not(.vigil) .kTag b{font:400 10px Michroma,sans-serif;color:#ffcf8a;margin-right:7px}}`;document.head.appendChild(css);
+  const NS='http://www.w3.org/2000/svg',C=68;
+  const tag=document.createElement('div');tag.className='kTag';document.body.appendChild(tag);let tagT=0,knT=0;
+  /* notches: from lower left over the top to lower right, like the dial's own scale */
+  const notch=()=>{const k=document.querySelector('.knob.kTrans'),sv=k&&k.querySelector(':scope>.kSv'),n=window.TRANS?TRANS.names.length:0;if(!sv||!n)return null;
+    if(!k.querySelector(':scope>.kRing')){const r=document.createElement('b');r.className='kRing';k.appendChild(r)}
+    let g=sv.querySelector('g.nts');if(!g||g.childElementCount!==n+1){if(g)g.remove();g=document.createElementNS(NS,'g');g.setAttribute('class','nts');let h='';
+      for(let t=0;t<=n;t++){const a=(135+t*270/n)*Math.PI/180,r=55.5;h+=`<circle class="nt${t?'':' off'}" cx="${(C+Math.cos(a)*r).toFixed(2)}" cy="${(C+Math.sin(a)*r).toFixed(2)}" r="${t?2.4:2.9}"/>`}
+      g.innerHTML=h;sv.appendChild(g)}return{k,g,n}};
+  const light=st=>{const o=notch();if(!o)return;[...o.g.children].forEach((c,i)=>c.classList.toggle('on',i===st))};
+  setInterval(()=>{const o=notch();if(o&&!o.g.querySelector('.on')){const v=parseFloat(getComputedStyle(o.k).getPropertyValue('--v'))||0;light(Math.round(v*o.n))}},1000);
+  addEventListener('bd-transmute',e=>{const st=e.detail,o=notch();if(!o)return;light(st);
+    o.k.classList.remove('kKnock');void o.k.offsetWidth;o.k.classList.add('kKnock');clearTimeout(knT);knT=setTimeout(()=>o.k.classList.remove('kKnock'),460);
+    const r=o.k.getBoundingClientRect();tag.style.left=(r.left+r.width/2)+'px';tag.style.top=(r.top-6)+'px';
+    tag.innerHTML=st?`<b>${st} / ${o.n}</b>${TRANS.names[st-1]}`:'<b>0</b>off';tag.classList.add('on');clearTimeout(tagT);tagT=setTimeout(()=>tag.classList.remove('on'),1300)})}}
+
+
+/* ================= FOUR VISION DIALS TAKEN OUT =================
+   rotate (the visualizer never read it), split (only showed inside the lens), grain and lens did too little to keep. Their
+   dials are hidden and their settings held at zero, so a saved session or the dice cannot leave them on unseen. The other
+   vision dials in the box under Theta are bigger. */
+{const css=document.createElement('style');css.textContent=`.knob.kGone{display:none!important}
+  @media (min-width:1001px){body.vgDock:not(.vigil) #visDock.on{--kf:56px;--kr:66px;row-gap:6px}}`;document.head.appendChild(css);
+  const GONE=['rotate','split','grain','lens'];
+  const tag=()=>{document.querySelectorAll('.knob[data-b=v]').forEach(k=>{const sp=k.querySelector(':scope>span'),w=(k.getAttribute('aria-label')||(sp&&sp.textContent)||'').trim();if(GONE.includes(w))k.classList.add('kGone')})};
+  const zero=()=>{if(typeof S==='undefined')return;if(S.grain)S.grain=0;if(S.lens)S.lens=0;if(S.split)S.split=0};
+  tag();zero();setInterval(()=>{tag();zero()},1000)}
+
+/* ================= TALLER KEYS =================
+   Computers outside Vigil. The keys are taller (124 px, sounding now moves up to make room) and built like real keys:
+   dark smoked glass with a polished top, lit edges, a bevelled front lip and a gap shadow between them. A press sinks the
+   key, folds its lip in and lets the stone's colour glow up through the glass. Where you press sets how hard: near the top
+   of a key plays soft, the lower half plays full. Typed keys play full. */
+{if(!MOBILE){
+  const css=document.createElement('style');css.textContent=`@media (min-width:1001px){
+  body:not(.vigil) .deck #keys{height:124px!important;gap:3px!important}
+  body:not(.vigil) .deck #live{margin-bottom:134px!important}
+  body:not(.vigil) .deck #keys .key{height:124px!important;border-radius:3px 3px 7px 7px!important;border:0!important;overflow:hidden;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--th,#f2455c) 10%,#1d1519) 0%,#130d10 38%,#0b0709 78%,#060405 100%)!important;
+    box-shadow:inset 1px 0 0 rgba(255,236,220,.12),inset -1px 0 0 rgba(0,0,0,.7),inset 0 1px 0 rgba(255,240,226,.16),0 7px 10px rgba(0,0,0,.7),0 1px 0 rgba(0,0,0,.9)!important;
+    transition:transform .07s ease-out,box-shadow .12s ease-out,background .12s!important}
+  /* the polished top: a long soft reflection */
+  body:not(.vigil) .deck #keys .key::before{content:"";position:absolute;left:12%;right:12%;top:4px;height:44%;border-radius:2px 2px 40% 40%/2px 2px 18px 18px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,244,232,.16),rgba(255,244,232,.03) 70%,transparent);transition:opacity .12s}
+  /* the front lip */
+  body:not(.vigil) .deck #keys .key::after{content:""!important;display:block!important;position:absolute!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;height:11px!important;border-radius:0 0 7px 7px!important;filter:none!important;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,236,220,.2),rgba(255,236,220,.06) 30%,#050304 100%)!important;box-shadow:inset 0 1px 0 rgba(255,240,226,.22);transform-origin:50% 100%;transition:transform .07s ease-out}
+  body:not(.vigil) .deck #keys .key kbd{bottom:17px!important;font-family:Texturina,serif!important;font-size:12px!important;letter-spacing:.06em;color:rgba(255,236,220,.55);text-shadow:0 -1px 0 rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.06)}
+  /* pressed: it sinks, the lip folds under, the far end goes into shadow and the stone's colour glows up through it */
+  body:not(.vigil) .deck #keys .key.on{transform:translateY(4px)!important;
+    background:linear-gradient(180deg,#050304 0%,color-mix(in srgb,var(--th,#f2455c) 22%,#140c0f) 40%,color-mix(in srgb,var(--th,#f2455c) 38%,#1a0e12) 100%)!important;
+    box-shadow:inset 0 14px 16px -6px rgba(0,0,0,.85),inset 0 -30px 34px -16px color-mix(in srgb,var(--th,#f2455c) 70%,transparent),inset 1px 0 0 rgba(255,236,220,.1),0 2px 3px rgba(0,0,0,.8),0 0 18px color-mix(in srgb,var(--th,#f2455c) 35%,transparent)!important}
+  body:not(.vigil) .deck #keys .key.on::after{transform:scaleY(.35)}
+  body:not(.vigil) .deck #keys .key.on::before{opacity:.35}
+  body:not(.vigil) .deck #keys .key.on kbd{color:#fff2e2}
+  body:not(.vigil) .deck #keys .key:hover:not(.on){background:linear-gradient(180deg,color-mix(in srgb,var(--th,#f2455c) 16%,#231a1e) 0%,#160f12 38%,#0c080a 78%,#060405 100%)!important}}`;document.head.appendChild(css);
+  /* how hard: from where the key is pressed */
+  const keysEl=document.getElementById('keys');let vNext=null;
+  if(keysEl)keysEl.addEventListener('pointerdown',e=>{const k=e.target.closest('.key');if(!k||document.body.classList.contains('vigil')||innerWidth<1001){vNext=null;return}
+    const r=k.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));vNext=Math.min(1,.45+1.1*f)},true);
+  const on0=noteOn;noteOn=function(id,i,vel){if(vNext!=null&&typeof id==='string'&&id[0]==='p'&&/^p\d+$/.test(id)){const v=vNext;vNext=null;return on0.call(this,id,i,(vel==null?1:vel)*v)}return on0.apply(this,arguments)}}}

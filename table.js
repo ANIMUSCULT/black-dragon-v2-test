@@ -2144,13 +2144,14 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
     d._paint=paint;paint();return d};
   let tv=0,step=-1;const N=()=>window.TRANS?TRANS.names.length:0;
   const tSet=v=>{tv=v;const n=N();if(!n)return;const k=Math.round(v*n);if(k===step)return;step=k;try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(12)}catch(_){}
-    if(k===0){if(TRANS.on)TRANS.set(false);say('transmute · off')}else{TRANS.pick(k-1);if(!TRANS.on)TRANS.set(true);say('transmute · '+TRANS.names[k-1])}};
+    if(k===0){if(TRANS.on)TRANS.set(false);say('transmute · off')}else{TRANS.pick(k-1);if(!TRANS.on)TRANS.set(true);say('transmute · '+TRANS.names[k-1])}
+    try{window.dispatchEvent(new CustomEvent('bd-transmute',{detail:k}))}catch(_){}};
   const tTxt=()=>step<=0?'off':(TRANS.names[step-1]||'');
   const w=setInterval(()=>{const kn=document.getElementById('knobs'),first=kn&&kn.querySelector('.knob[data-b=v]');if(!first||!window.TRANS)return;clearInterval(w);
-    const kt=mk('transmute',()=>tv,tSet,tTxt),kr=mk('rotate',()=>S.rot,v=>{S.rot=v;say('rotate · '+Math.round(v*100))},()=>String(Math.round(S.rot*100)));
+    const kt=mk('transmute',()=>step>=0&&N()?step/N():tv,tSet,tTxt),kr=mk('rotate',()=>S.rot,v=>{S.rot=v;say('rotate · '+Math.round(v*100))},()=>String(Math.round(S.rot*100)));
     /* film (first of the vision dials): turned, it steps through every film in the rotation; it follows when the film changes elsewhere */
     const fN=()=>FILMS.length,kf=mk('film',()=>fN()>1?film/(fN()-1):0,v=>{const k=Math.round(v*(fN()-1));if(k!==film){setFilm(k);say('film · '+(k+1)+' of '+fN())}},()=>(film+1)+' of '+fN());
-    setInterval(()=>kf._paint(),700);
+    kf.classList.add('kFilm');kt.classList.add('kTrans');setInterval(()=>kf._paint(),700);
     kf.addEventListener('keydown',e=>{const u=e.key==='ArrowUp'||e.key==='ArrowRight',dn=e.key==='ArrowDown'||e.key==='ArrowLeft';if(u||dn){e.preventDefault();e.stopImmediatePropagation();setFilm(film+(u?1:-1));kf._paint()}},true);/* the arrows step one film */
     first.before(kf,kt,kr);
     /* hide panels, in the spare place at the end of the vision dials: leaves you with the picture */
@@ -2479,7 +2480,7 @@ VOICES.push('seraph');
    ['#monad','The Monad','Tap for the next magic square. Hold it to hear the square traced.'],
    ['#keys','The keys','Tap them, or type on your computer keyboard, to play notes. The bar above picks the instrument, and single notes or chords.'],
    ['#knobs','Dials','<b>ambiance dials</b>: the sound around the keys (beat, body, air, whisper, space, echo, and root, the pitch it all sits on). <b>vision dials</b> (on computers they sit under the band panel): the picture. <b>key dials</b>: how the keys sound.'],
-   ['#visDock','Vision dials','They change the picture, not the sound. Film picks the film, transmute runs it through an image machine, the rest turn, smear, colour and bend it. The screen clears while you turn one. The eye hides the panels.'],
+   ['#visDock','Vision dials','They change the picture, not the sound. The bar on top steps to the next film, ‹ goes back one; the number is the film. Transmute runs it through an image machine, the rest turn, smear, colour and bend it. The screen clears while you turn one. The eye hides the panels.'],
    ['#keyCtl','Key dials','How loud the keys play, how softly a note starts, how long it rings, one note or chords, a slow swell, the keys\' own room and echo, and which octave they sit in.'],
    ['#midiDr','MIDI','Play from a MIDI keyboard. Turn its knobs to move the dials.'],
    ['#bMode','Two ways in','<b>vigil</b>: set it and let it play, with less on screen. <b>instrument</b>: everything, with the keys and dials.','below'],
