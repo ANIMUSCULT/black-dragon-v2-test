@@ -1339,8 +1339,12 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     /* THE DUST OF WHAT IS LEFT OF US, shown as 'the dust', Sand's song: eight stems summed measure -14.7 LUFS, RMS .1503 */
     dust:{name:'the dust',dur:334.4,rms:.1503,stems:[['vocals','vocals','0000001111111111111011100110100001'],['bass','bass','1111111111111111111111111111111111'],
       ['synth','synth','1111111111111111111111111111111111'],['keys','keyboard','1111111111111111111111111111111111'],['guitar','guitar','0000001111110111111111011110100001'],
-      ['strings','strings','1111111111111111111111111111111111'],['brass','brass','0111111111100111111101111111111111'],['winds','woodwinds','0000000111110111111000000000000001']]}};
-  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',lust:'bleed',wyrm:'doom',sand:'dust'};
+      ['strings','strings','1111111111111111111111111111111111'],['brass','brass','0111111111100111111101111111111111'],['winds','woodwinds','0000000111110111111000000000000001']]},
+    /* BREATHE (file: brainworm breathe cinema), Breath's song: eleven stems summed measure -14.9 LUFS, RMS .1549 */
+    breathe:{name:'breathe',dur:260.68,rms:.1549,stems:[['vocals','vocals','111111111111101111110111111'],['bvox','voices','011111111111111111111100010'],['drums','drums','000100000110101111111000000'],
+      ['perc','percussion','000011111111111111111100000'],['bass','bass','111111111111111111111111110'],['synth','synth','111111111111111111111111110'],['keys','keyboard','000011000111111111111111100'],
+      ['guitar','guitar','000000000000000000000010000'],['strings','strings','000000111101110111111000000'],['winds','woodwinds','000011111000000001110000000'],['fx','fx','000100100000111000111110000']]}};
+  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',lust:'bleed',wyrm:'doom',sand:'dust',breath:'breathe'};
   let CUR='heygod',STEMS=SONGS.heygod.stems,TRIM=.072/.2015,NAME='hey god';
   const LVS={};Object.keys(SONGS).forEach(id=>{const o={};try{Object.assign(o,JSON.parse(localStorage.getItem('bd-'+id)||'{}'))}catch(_){}SONGS[id].stems.forEach(([st])=>{if(typeof o[st]!=='number')o[st]=.5});LVS[id]=o});
   SG.lv=LVS.heygod;
@@ -2478,6 +2482,47 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     {z.save();z.translate(px,cy);z.shadowColor='rgba(230,200,120,.7)';z.shadowBlur=4+4*v;z.fillStyle='#0e1426';z.beginPath();z.arc(0,0,5.2,0,6.283);z.fill();z.shadowBlur=0;
       z.strokeStyle='#e0c070';z.lineWidth=.9;z.beginPath();z.arc(0,0,5.2,0,6.283);z.stroke();z.lineWidth=.8;z.lineCap='round';z.beginPath();
       for(let k=0;k<=36;k++){const f=k/36,th=-tt*.8*slow+f*2.2*6.283,r=4.2*(1-f*.9);k?z.lineTo(Math.cos(th)*r,Math.sin(th)*r):z.moveTo(Math.cos(th)*r,Math.sin(th)*r)}z.stroke();z.restore()}}
+  /* BREATH'S ZIPPER: a misty wind pushing across a sparkling cosmos. Mist streams in from the left up to the pull and is
+     carried by a wind that curls into slow swirls (a few drifting eddies bend it round); turned up, the wind thickens and quickens
+     and the eddies spin harder with the sound; dragging the pull sends a gust through it. Behind it the stars twinkle softly in
+     pale blue, lilac and gold, brighter where the mist passes over them. The pull is a small orb of turning mist. */
+  const CW={p:[],v:0,gust:0,last:null,vx:[{x:.2,y:-4,s:1},{x:.55,y:5,s:-1},{x:.85,y:-2,s:1}],spr:null};
+  const cwSprite=()=>{const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d'),q=g.createRadialGradient(24,24,0,24,24,24);
+    q.addColorStop(0,'rgba(214,224,250,.9)');q.addColorStop(.35,'rgba(196,208,244,.45)');q.addColorStop(1,'rgba(180,192,236,0)');g.fillStyle=q;g.fillRect(0,0,48,48);return c};
+  function cosmicWind(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;CW.v+=(vol-CW.v)*Math.min(1,dt*1.6);const v=CW.v;if(!CW.spr)CW.spr=cwSprite();
+    if(CW.last==null)CW.last=px;const mv=px-CW.last;CW.last=px;CW.gust+=(clamp(mv/Math.max(dt,.008)*.35,-60,60)-CW.gust)*Math.min(1,dt*2.2);
+    const snd=(P.b[2]+P.b[3]+P.b[4])/3,low=(P.b[0]+P.b[1])/2;
+    z.save();capP(w,cy);{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#070818');g.addColorStop(.55,'#0d0c26');g.addColorStop(1,'#120a2a');z.fillStyle=g}z.fill();z.clip();
+    /* faint nebulae drifting */
+    for(let i=0;i<3;i++){const nx=w*(.18+.33*i)+Math.sin(tt*.05+i*2)*12,ny=cy+Math.sin(tt*.07+i)*5,g=z.createRadialGradient(nx,ny,0,nx,ny,34);
+      const c=[[120,90,200],[60,120,190],[150,90,170]][i];g.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},${(.13+.08*v).toFixed(3)})`);g.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`);z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
+    /* the stars: soft points that twinkle; the mist lights them as it passes */
+    for(let i=0;i<70;i++){const h1=Math.sin(i*12.9898)*43758.5453,h2=Math.sin(i*78.233)*12543.17,x=(h1-Math.floor(h1))*w,y=cy-15+(h2-Math.floor(h2))*30;
+      const tw=.5+.5*Math.sin(tt*(1.1+(i%7)*.37)*slow+i*1.7),near=x<px?clamp(v*1.6,0,1):.25,a=(.18+.5*tw)*(.45+.55*near)*(1+snd*.6);
+      const c=i%5===0?'255,226,170':i%3===0?'212,196,255':'198,218,255',r=(i%9===0?.95:.5)*(.8+.4*tw);
+      if(i%9===0){const g=z.createRadialGradient(x,y,0,x,y,r*4);g.addColorStop(0,`rgba(${c},${(a*.5).toFixed(3)})`);g.addColorStop(1,`rgba(${c},0)`);z.fillStyle=g;z.fillRect(x-r*4,y-r*4,r*8,r*8)}
+      z.fillStyle=`rgba(${c},${Math.min(.9,a).toFixed(3)})`;z.beginPath();z.arc(x,y,r,0,6.283);z.fill()}
+    /* the wind: a steady push to the right bent round a few drifting eddies */
+    const U=(8+46*v)*slow+CW.gust*.6,G=(26+70*v)*(1+snd*.8)*slow;
+    CW.vx.forEach((e,j)=>{e.x+=((4+10*v)*slow/w)*dt;if(e.x>1.15){e.x=-.15;e.y=rand(-6,6);e.s=Math.random()<.5?-1:1}});
+    const vel=(x,y)=>{let ux=U,uy=Math.sin(x*.05+tt*.6)*(2+4*v);for(const e of CW.vx){const ex=e.x*w,ey=cy+e.y,dx=x-ex,dy=y-ey,d2=dx*dx+dy*dy+36;const f=e.s*G*Math.exp(-d2/900);ux+=-dy*f/Math.sqrt(d2);uy+=dx*f/Math.sqrt(d2)}return [ux,uy]};
+    let n=dt*(10+75*Math.pow(v,1.2))*(px>pad+2?1:0);while(n>0){if(Math.random()<n)CW.p.push({x:rand(-14,-2),y:cy+rand(-15,15),t:0,life:rand(4,8),sz:rand(4,9),wisp:Math.random()<.3,ox:null,oy:null});n-=1}
+    if(CW.p.length<6&&v>.02)for(let k=0;k<40;k++)CW.p.push({x:rand(0,Math.max(4,px)),y:cy+rand(-15,15),t:rand(0,3),life:rand(4,8),sz:rand(4,9),wisp:Math.random()<.3,ox:null,oy:null});
+    for(let i=CW.p.length-1;i>=0;i--){const q=CW.p[i],[ux,uy]=vel(q.x,q.y);q.ox=q.x;q.oy=q.y;q.x+=ux*dt;q.y+=uy*dt;q.t+=dt;
+      if(q.t>q.life||q.x>px+14||q.y<cy-24||q.y>cy+24){CW.p.splice(i,1);continue}
+      const f=q.t/q.life,edge=clamp((px+8-q.x)/16,0,1)*clamp((q.x+14)/26,0,1),a=Math.min(1,f*5)*(1-f)*edge*(.06+.1*v)*(1+low*.5);if(a<.004)continue;
+      const sp=Math.hypot(ux,uy),ang=Math.atan2(uy,ux),r=q.sz*(.8+f*.9);
+      z.save();z.translate(q.x,q.y);z.rotate(ang);z.scale(1+Math.min(1.6,sp/40),.55);z.globalAlpha=a;z.drawImage(CW.spr,-r,-r,r*2,r*2);z.restore();
+      if(q.wisp&&q.ox!=null){z.globalAlpha=a*2.2;z.strokeStyle='rgba(220,230,255,1)';z.lineWidth=.35;z.beginPath();z.moveTo(q.x-ux*.12,q.y-uy*.12);z.lineTo(q.x,q.y);z.stroke()}}
+    z.globalAlpha=1;if(CW.p.length>420)CW.p.splice(0,CW.p.length-420);
+    z.restore();capP(w,cy);z.strokeStyle=`rgba(${Math.round(150+60*v)},${Math.round(160+50*v)},230,.7)`;z.lineWidth=1;z.stroke();
+    /* the pull: an orb of turning mist */
+    {z.save();z.translate(px,cy);z.shadowColor='rgba(190,206,255,.85)';z.shadowBlur=5+5*v+snd*4;
+      const g=z.createRadialGradient(-1.6,-1.8,0,0,0,6);g.addColorStop(0,'#eef2ff');g.addColorStop(.5,'#9aa8d8');g.addColorStop(1,'#2a2e5a');z.fillStyle=g;z.beginPath();z.arc(0,0,6,0,6.283);z.fill();z.shadowBlur=0;
+      z.strokeStyle='rgba(240,244,255,.85)';z.lineWidth=.8;z.lineCap='round';for(let a2=0;a2<2;a2++){z.beginPath();
+        for(let k=0;k<=30;k++){const f=k/30,th=-tt*(1.2+v)*slow+a2*Math.PI+f*1.6*6.283,r=5*(1-f*.85);k?z.lineTo(Math.cos(th)*r,Math.sin(th)*r*.8):z.moveTo(Math.cos(th)*r,Math.sin(th)*r*.8)}z.stroke()}
+      z.restore()}}
   const capP=(w,cy)=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
   /* FREEZE'S ZIPPER: a snowfall at night. Fine distant flakes, mid flakes with a few turning crystals, and big soft flakes close by, each depth
      at its own speed; dragging blows a wind through them; turned up, the snow thickens and the drifts deepen under a soft moon and snowy pines.
@@ -2718,7 +2763,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       if(KT.dr>.32&&KT.dr<.34&&!KT.pu){KT.pu=1;for(let k=0;k<5;k++)KT.sm.push({x:cx+2,y:y-3,vx:rand(4,9),vy:-rand(1,3),t:0,life:rand(1.2,2),ph:rand(0,6),ring:k===4})}if(KT.dr>.5)KT.pu=0;
       z.globalAlpha=1}
     z.restore();z.restore();capP(w,cy);z.strokeStyle=`rgba(${Math.round(170+40*v)},${Math.round(130+40*v)},230,.8)`;z.lineWidth=1;z.stroke()}
-  const ZIPS={universe:draw,magic:candles,blood:bloodMoon,lust:nails,wyrm:dragon,celestial:vapor,dragon:goldDragon,nature:roses,sand:sandPyr,wet:wave,heat:ember,breath:mistSwirl,
+  const ZIPS={universe:draw,magic:candles,blood:bloodMoon,lust:nails,wyrm:dragon,celestial:vapor,dragon:goldDragon,nature:roses,sand:sandPyr,wet:wave,heat:ember,breath:cosmicWind,
     freeze:snowDeer,underworld:butterfly,animal:leopards,gold:liquidGold,magnetism:planets,dream:kitten};
   let tl=performance.now();
   const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-tl)/1000);tl=n;
@@ -2757,3 +2802,66 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   #knobs[data-b=v] .knob::before{width:50px!important;height:50px!important;left:calc(50% - 25px)!important;top:-6px!important}
   #knobs[data-b=v] .knob i::after{height:11px!important}
   #knobs[data-b=v] .knob span{font-size:9px!important;letter-spacing:.02em;white-space:nowrap}}`;document.head.appendChild(css)}
+
+/* ================= ANALOG DIALS =================
+   Computers only. The dial names leave the row under each dial and are engraved round its foot, in the gap of the value ring,
+   so the faces grow in the same panel: ambiance and key dials sit four to a row at 58 px, the vision dials seven to a row at
+   43 px (their scale shows while one is turned). Each face is machined metal with a knurled grip, a brushed cap and an engraved pointer; the light on it stays still
+   while the face turns, a scale of ticks sits round it, and the dial eases to its value like a weighted knob. The dial being
+   turned swells to nearly twice its size and settles back when let go. */
+{if(window.CSS&&CSS.registerProperty){try{CSS.registerProperty({name:'--v',syntax:'<number>',inherits:true,initialValue:'0.5'})}catch(_){}}
+  const css=document.createElement('style');css.textContent=`@media (min-width:1001px) and (pointer:fine){
+  body:not(.vigil) #knobs{--kf:58px;--kr:68px}
+  body:not(.vigil) #knobs[data-b=v]{--kf:43px;--kr:50px}
+  body:not(.vigil) #knobs[data-b=s],body:not(.vigil) #knobs[data-b=k]{grid-template-columns:repeat(4,1fr)!important;gap:4px 0!important;justify-items:center}
+  body:not(.vigil) #knobs[data-b=v]{grid-template-columns:repeat(7,52px)!important;gap:6px 0!important;justify-items:center}
+  body:not(.vigil) #knobs .knob{width:var(--kr)!important;height:calc(var(--kf)/2 + var(--kr)*.7)!important;margin-top:calc((var(--kr) - var(--kf))/2);
+    transition:--v .16s cubic-bezier(.2,.75,.3,1),transform .2s cubic-bezier(.3,1.4,.5,1);transform-origin:50% 62%;z-index:1}
+  body:not(.vigil) #knobs .knob>span{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap}
+  body:not(.vigil) #knobs .knob::before{width:var(--kr)!important;height:var(--kr)!important;left:calc(50% - var(--kr)/2)!important;top:calc((var(--kf) - var(--kr))/2)!important;
+    -webkit-mask:radial-gradient(circle closest-side,transparent 0 calc(100% - 4px),#000 calc(100% - 3.5px) calc(100% - .5px),transparent 100%)!important;
+    mask:radial-gradient(circle closest-side,transparent 0 calc(100% - 4px),#000 calc(100% - 3.5px) calc(100% - .5px),transparent 100%)!important}
+  body:not(.vigil) #knobs .knob:not(.kHide) i{width:var(--kf)!important;height:var(--kf)!important;margin:0 auto!important;
+    background:radial-gradient(circle,transparent 0 63%,rgba(0,0,0,.7) 64% 66%,rgba(255,255,255,.12) 67%,transparent 68%),
+      repeating-radial-gradient(circle,rgba(255,255,255,.055) 0 .6px,rgba(0,0,0,.07) .9px 1.6px),
+      radial-gradient(circle,#55585f 0,#3b3e44 45%,#26282c 64.5%,transparent 65%),
+      repeating-conic-gradient(#121315 0 3.5deg,#4e5259 4.5deg 6.5deg,#121315 7.5deg 10deg)!important;
+    box-shadow:0 6px 10px rgba(0,0,0,.8),0 2px 3px rgba(0,0,0,.9),0 0 0 1px #000!important}
+  body:not(.vigil) #knobs .knob:not(.kHide) i::after{left:50%!important;top:9%!important;width:2px!important;height:30%!important;margin:0 0 0 -1px!important;border-radius:1px!important;
+    background:linear-gradient(#fff6ea,rgba(255,240,226,.55))!important;box-shadow:0 0 3px rgba(255,220,190,.55),0 1px 0 rgba(0,0,0,.8)!important}
+  body:not(.vigil) #knobs .knob .kGl{position:absolute;left:calc(50% - var(--kf)/2);top:0;width:var(--kf);height:var(--kf);border-radius:50%;pointer-events:none;
+    background:radial-gradient(ellipse 46% 30% at 38% 24%,rgba(255,255,255,.34),transparent 70%),radial-gradient(circle at 50% 120%,rgba(0,0,0,.45),transparent 55%),
+      conic-gradient(from 200deg,transparent,rgba(255,255,255,.1) 40deg,transparent 80deg,transparent 200deg,rgba(255,255,255,.06) 240deg,transparent 280deg)}
+  body:not(.vigil) #knobs .knob.kHide .kGl{display:none}
+  body:not(.vigil) #knobs .knob .kSv{position:absolute;width:calc(var(--kr)*1.36);height:calc(var(--kr)*1.36);left:calc(50% - var(--kr)*.68);top:calc(var(--kf)/2 - var(--kr)*.68);
+    pointer-events:none;overflow:visible}
+  body:not(.vigil) #knobs .knob .kSv text{font-family:'Texturina',serif;font-size:var(--kt,15px);letter-spacing:.06em;fill:rgba(255,240,226,.78);paint-order:stroke;stroke:rgba(0,0,0,.75);stroke-width:2.5px}
+  body:not(.vigil) #knobs[data-b=v] .knob .kSv text{--kt:16px}
+  body:not(.vigil) #knobs .knob .kSv line{stroke:rgba(255,240,226,.38);stroke-width:1.3;stroke-linecap:round}
+  body:not(.vigil) #knobs .knob .kSv line.mj{stroke:rgba(255,240,226,.6);stroke-width:1.8}
+  body:not(.vigil) #knobs .knob.kHeld{transform:scale(1.85);z-index:40}
+  body:not(.vigil) #knobs .knob.kHeld .kSv text{fill:#fff6ea}
+  body:not(.vigil) #knobs .knob.kHide i{width:var(--kf)!important;height:var(--kf)!important;margin:0 auto!important}
+  body:not(.vigil) #knobs .knob.kHide .kSv line{display:none}
+  body:not(.vigil) #knobs .knob.kHide::before{display:none!important}
+  body:not(.vigil) #knobs[data-b=v] .knob:not(.kHeld) .kSv line{display:none}
+  }`;document.head.appendChild(css);
+  const NS='http://www.w3.org/2000/svg',C=68;
+  /* the scale (270 degrees from lower left over the top to lower right) and the name along the foot */
+  const deco=k=>{const sp=k.querySelector(':scope>span');if(!sp)return;let sv=k.querySelector(':scope>.kSv');
+    if(!sv){const gl=document.createElement('b');gl.className='kGl';k.appendChild(gl);
+      sv=document.createElementNS(NS,'svg');sv.setAttribute('class','kSv');sv.setAttribute('viewBox','0 0 136 136');sv.setAttribute('aria-hidden','true');
+      let h='';for(let t=0;t<=10;t++){const a=(135+t*27)*Math.PI/180,r1=52,r2=t%5?55.5:57.5;
+        h+=`<line${t%5?'':' class="mj"'} x1="${(C+Math.cos(a)*r1).toFixed(2)}" y1="${(C+Math.sin(a)*r1).toFixed(2)}" x2="${(C+Math.cos(a)*r2).toFixed(2)}" y2="${(C+Math.sin(a)*r2).toFixed(2)}"/>`}
+      const id='kp'+Math.random().toString(36).slice(2,8),R=62,a1=150*Math.PI/180,a2=30*Math.PI/180;
+      h+=`<path id="${id}" fill="none" d="M${(C+Math.cos(a1)*R).toFixed(2)} ${(C+Math.sin(a1)*R).toFixed(2)} A${R} ${R} 0 0 0 ${(C+Math.cos(a2)*R).toFixed(2)} ${(C+Math.sin(a2)*R).toFixed(2)}"/>`+
+        `<text text-anchor="middle"><textPath href="#${id}" startOffset="50%"></textPath></text>`;
+      sv.innerHTML=h;k.appendChild(sv)}
+    const tp=sv.querySelector('textPath'),w=sp.textContent.trim();if(tp.textContent!==w)tp.textContent=w};
+  const run=()=>{if(MOBILE)return;document.querySelectorAll('#knobs .knob').forEach(deco)};run();setInterval(run,1000);
+  /* the dial in hand swells */
+  let held=null,tm=0;const let_go=()=>{if(!held)return;const k=held;held=null;clearTimeout(tm);tm=setTimeout(()=>k.classList.remove('kHeld'),120)};
+  document.addEventListener('pointerdown',e=>{if(MOBILE||e.pointerType==='touch')return;const k=e.target.closest&&e.target.closest('#knobs .knob');if(!k||k.classList.contains('kHide'))return;
+    if(held&&held!==k)held.classList.remove('kHeld');clearTimeout(tm);held=k;k.classList.add('kHeld')},true);
+  addEventListener('pointerup',let_go,true);addEventListener('pointercancel',let_go,true);addEventListener('blur',let_go);
+  document.addEventListener('pointermove',e=>{if(held&&!e.buttons&&e.pointerType==='mouse')let_go()},true)}
