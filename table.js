@@ -135,7 +135,7 @@ function buildAllProgs(){buildProgs('body','Body programs','',BODY);
   if(row&&(!b||b.classList.contains('prun'))){const pb=row.querySelector('.prun'),i=+pb.dataset.i,L=id==='body'?BODY:TRANCE;if(RUN&&RUN.name===L[i].n&&b)return stopRun();return bodyCard(i,id)}
   if(!b)return;
   if(b.classList.contains('pl')){plen=+b.dataset.m;buildAllProgs()}else if(b.classList.contains('prun'))runProg((b.dataset.l==='body'?BODY:TRANCE)[+b.dataset.i],b)}));
-/* the program card (owner, 2026-12-06; Extasis too, the same day): pressing a program opens a small window with its name, the numbers it plays and
+/* the program card: pressing a program opens a small window with its name, the numbers it plays and
    short, full or long; begin starts it. A press outside the window closes only the window, so the body page stays open. */
 function bodyCard(i,lid='body'){const L=lid==='body'?BODY:TRANCE,p=L[i];let c=document.querySelector('.pCard');if(!c){c=document.createElement('div');c.className='pCard';c.setAttribute('role','dialog');document.body.appendChild(c);
     c.addEventListener('click',e=>{e.stopPropagation();const x=e.target;if(x===c||x.classList.contains('pcX')){c.remove();return}
@@ -293,7 +293,7 @@ $('#forge').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fI
 const STAGES=['monad','dyad','triad','tetrad','decad'];let REV=null;
 function revStart(){
   if(REV||!A.ctx||silenced)return;const ctx=A.ctx,t=ctx.currentTime,g=gn(ctx,0),base=hBase();g.gain.setTargetAtTime(.5,t,.3);g.connect(MB('monBus'));g.connect(A.verb);
-  const nz=loopN(ctx,NB.pink),bp=bq(ctx,'bandpass',200,4);bp.frequency.setValueAtTime(200,t);bp.frequency.exponentialRampToValueAtTime(2600,t+9);nz.connect(bp).connect(gn(ctx,window.UMBRAJ&&UMBRAJ.mon?.22:.12)).connect(g);/* the whoosh sits lower under the keys (owner, 2026-12-03), not in the Umbra journey */
+  const nz=loopN(ctx,NB.pink),bp=bq(ctx,'bandpass',200,4);bp.frequency.setValueAtTime(200,t);bp.frequency.exponentialRampToValueAtTime(2600,t+9);nz.connect(bp).connect(gn(ctx,window.UMBRAJ&&UMBRAJ.mon?.22:.12)).connect(g);/* the whoosh sits lower under the keys, not in the Umbra journey */
   const ris=ctx.createOscillator();ris.type='sawtooth';ris.frequency.setValueAtTime(base/2,t);ris.frequency.exponentialRampToValueAtTime(base*4,t+9);ris.connect(bq(ctx,'lowpass',1200)).connect(gn(ctx,.07)).connect(g);ris.start();
   REV={g,src:[nz,ris],st:-1,t0:performance.now(),base};$('#monad').classList.add('rev');REV.tm=setInterval(revTick,110);revTick()}
 function revTick(){
@@ -310,14 +310,14 @@ monadStart=()=>{MON.held=true;revStart()};monadStop=()=>{MON.held=false;revStop(
 const PHI=(1+Math.sqrt(5))/2,fold=x=>{while(x>=2)x/=2;while(x<1)x*=2;return x};
 const TUN=[['by state',null],['pythagorean',[1,9/8,81/64,3/2,27/16]],['tetractys',[1,4/3,3/2]],['overtones',[1,9/8,5/4,11/8,3/2,13/8,7/4,15/8]],['siamese 7',[0,1,2,3,4,5,6].map(k=>Math.pow(2,k/7))],
   ['hirajoshi',[1,9/8,6/5,3/2,8/5]],['phi spiral',[0,1,2,3,4].map(k=>fold(Math.pow(PHI,k))).sort((a,b)=>a-b)],['timaeus',[1,9/8,81/64,4/3,3/2,27/16,243/128]],['miyako-bushi',[1,16/15,4/3,3/2,8/5]]];
-/* the keys start on the pythagorean scale (owner, 2026-11-27) */
+/* the keys start on the pythagorean scale */
 /* three modes for the realms (2026-11-27), at the end so saved sessions keep their tuning numbers */
 TUN.push(['locrian',[1,16/15,6/5,4/3,64/45,8/5,9/5]],['phrygian',[1,16/15,6/5,4/3,3/2,8/5,9/5]],['minor pentatonic',[1,6/5,4/3,3/2,9/5]]);
 /* four more for the stones (2026-11-28), again at the end */
 TUN.push(['just major',[1,9/8,5/4,3/2,5/3]],['lydian',[1,9/8,5/4,45/32,3/2,5/3,15/8]],['dorian',[1,9/8,6/5,4/3,3/2,5/3,9/5]],['double harmonic',[1,16/15,5/4,4/3,3/2,8/5,15/8]]);
 const DEFTUN=Math.max(0,TUN.findIndex(t=>t[0]==='pythagorean'));let tun=DEFTUN;
 /* the one scale everything tonal plays in: the keys' scale when one is chosen (a stone sets its own), else the state's.
-   Stone pads, grooves and magic chords read it too, so they agree with the keys (owner, 2026-12-04: Dream and Dragon sounded off) */
+   Stone pads, grooves and magic chords read it too, so they agree with the keys */
 function curScale(){return (TUN[tun]&&TUN[tun][1])||STATES[S.state].scale}
 {const d0=degFreq;degFreq=i=>{const sc=TUN[tun][1];if(!sc)return d0(i);const n=sc.length;let base=S.fc*2;while(base<150)base*=2;while(base>330)base/=2;return base*sc[((i%n)+n)%n]*Math.pow(2,Math.floor(i/n))}}
 /* the scale the keys play: chosen in step 4 of the instruments page */
@@ -733,8 +733,7 @@ if(/[?&]diag\b/.test(location.search)){
   @keyframes umbraPulse{0%,100%{transform:scale(.6);opacity:.35}50%{transform:scale(1.15);opacity:.9}}
   @media (prefers-reduced-motion:reduce){.umbraBtn::before{animation:none}}`;document.head.appendChild(st);
  const umbIsOn=()=>'umbra' in S.layers;
- /* the Umbra journey: a love hypnosis in Umbra's own tone, about fourteen minutes, told in sound alone (the owner took the
-    words off the screen, 2026-11-27): sinking in, drawing closer, a sensual rise and crest in the middle, an afterglow, and back.
+ /* the Umbra journey: a love hypnosis in Umbra's own tone, about fourteen minutes, told in sound alone: sinking in, drawing closer, a sensual rise and crest in the middle, an afterglow, and back.
     Umbra itself never changes; the beat glides, the Lust stone's sounds and the Monad's voice rise and fall around it.
     When the journey ends, Umbra keeps playing until it is released. */
  const UJ={on:false,t0:0,iv:null,ti:0,added:new Set(),word:-1,mon:false};
@@ -763,7 +762,7 @@ if(/[?&]diag\b/.test(location.search)){
  window.UMBRAJ=UJ;
 
  const umbraOn=()=>{
-   if(!A.ctx)return;/* Umbra plays alone (owner, 2026-12-04): every other sound, groove and loop fades and returns on release; Umbra itself is untouched */
+   if(!A.ctx)return;/* Umbra plays alone: every other sound, groove and loop fades and returns on release; Umbra itself is untouched */
    if(window.HUSH&&!RUN&&(!HUSH.on||HUSH.by==='music'))HUSH.take({by:'umbra',keepEnv:true});
    envPads('universe').forEach(k=>setLayer(k,null));
    setState(STATES.findIndex(x=>x.id==='desire'));
@@ -1063,7 +1062,7 @@ void main(){vec2 fc0=gl_FragCoord.xy,uv0=fc0/uRes;float mn=min(uRes.x,uRes.y);ve
 {const LP=[['dreamscape','Dreamscape',154.093,0.1804,114.8,'m4a'],['aura-1','Aura I',167.795,0.1802,192.0,'m4a'],['aura-2','Aura II',154.901,0.1757,176.4,'m4a'],['dub-1','Dub I',171.429,0.1985,140.0,'m4a'],['dub-2','Dub II',170.175,0.1971,156.1,'m4a'],
     ['garden-1','Garden I',138.553,0.1917,163.3,'m4a'],['garden-2','Garden II',165.624,0.1839,183.9,'m4a'],['liquid-1','Liquid I',139.206,0.1815,208.7,'m4a'],['liquid-2','Liquid II',115.995,0.1847,214.1,'m4a'],['nebula-1','Nebula I',86.079,0.1789,139.4,'m4a'],
     ['nebula-2','Nebula II',157.506,0.1713,143.0,'m4a'],['pulse-1','Pulse I',116.346,0.1611,165.7,'m4a'],['pulse-2','Pulse II',136.776,0.1698,176.2,'m4a'],['temple','Temple',138.678,0.1768,196.5,'m4a'],['velvet-1','Velvet I',162.609,0.1998,166.0,'m4a'],['velvet-2','Velvet II',165.019,0.2027,155.9,'m4a']];
-  /* both sets are mastered from the Suno WAVs to −14 LUFS with a −1 dBTP ceiling and a 25 Hz high-pass, AAC 256 kbps; the second set was made for Black Dragon itself */
+  /* both sets are mastered from the source WAVs to −14 LUFS with a −1 dBTP ceiling and a 25 Hz high-pass, AAC 256 kbps; the second set was made for Black Dragon itself */
   const LP2=[['crypt-1','Crypt I',132.004,0.1843,214.8,'m4a'],['crypt-2','Crypt II',130.59,0.1879,237.2,'m4a'],['syrup-1','Syrup I',130.991,0.1978,148.9,'m4a'],['syrup-2','Syrup II',149.795,0.1952,138.0,'m4a'],['noir-1','Noir I',93.453,0.1715,180.0,'m4a'],['noir-2','Noir II',163.788,0.1765,192.0,'m4a'],
     ['infernum-1','Infernum I',156.352,0.2053,149.2,'m4a'],['infernum-2','Infernum II',169.536,0.2004,116.8,'m4a'],['oni-1','Oni I',69.996,0.176,126.9,'m4a'],['oni-2','Oni II',93.784,0.174,124.1,'m4a'],['jade-1','Jade I',139.307,0.1966,197.2,'m4a'],['jade-2','Jade II',160.334,0.196,198.1,'m4a'],
     ['astra-1','Astra I',169.014,0.1829,105.3,'m4a'],['astra-2','Astra II',167.247,0.1844,133.6,'m4a'],['serpent-1','Serpent I',110.871,0.1832,39.0,'m4a'],['serpent-2','Serpent II',133.31,0.1611,50.6,'m4a'],['leather-1','Leather I',144.769,0.1662,182.2,'m4a'],['leather-2','Leather II',158.743,0.1989,137.3,'m4a'],['velocity-1','Velocity I',131.058,0.1811,125.0,'m4a'],['velocity-2','Velocity II',130.501,0.1752,106.5,'m4a']],LPA=LP.concat(LP2);
@@ -1250,11 +1249,11 @@ ASC.make=fx=>ASC.load().then(()=>{const op={numberOfInputs:0,numberOfOutputs:1,o
   { n: 'fairy glass', fam: 'ascension realms', oct: 1, osc: [['sine', 1, 0, .35], ['sine', 2, 5, .12]], parts: [[1, .8, 3.4], [3, .25, 2], [4.02, .14, 1.2], [6.8, .05, .6]], beat: .6, uni: 2, spread: 6, trem: [.5, .08], a: .006, d: 3, s: .2, peak: .32, r: 3, trim: 1.87 },
   { n: 'dragon throat', fam: 'ascension realms', oct: -2, osc: [['sawtooth', 1, 0, 1], ['sawtooth', 1.5, 0, .3]], uni: 2, spread: 10, sub: .4, form: ['oo', 'oh', 6], noise: [[.5, 3, .5, -.8]], lp: [8, 3, .5, 2.5], trem: [1.3, .1], a: .5, peak: .5, r: 2.6, trim: 0.35 });
   VOX.forEach(v=>{if(v.n==='whisper')v.trim=3.1});/* whisper sat too quiet: measured at one note, as Ascension also found */
-  /* the owner prefers Ascension's sound: its two groups lead the list and the keyboard starts on Ascension's lead;
+  /* Ascension's sound leads: its two groups lead the list and the keyboard starts on Ascension's lead;
      every voice of this instrument stays, below them. Voices are chosen by name, so presets and saved sessions keep theirs. */
   {const cur=VOICES[S.voice],ORD=['ascension','ascension realms'].concat(FAMS);FAMS.unshift('ascension','ascension realms');
     VOX.sort((a,b)=>ORD.indexOf(a.fam)-ORD.indexOf(b.fam));VOICES.length=0;VOX.forEach(v=>VOICES.push(v.n));
-    /* the keyboard starts on opal keys (owner, 2026-11-27) */window.DEFVOICE=Math.max(0,VOICES.indexOf('opal keys'));
+    /* the keyboard starts on opal keys */window.DEFVOICE=Math.max(0,VOICES.indexOf('opal keys'));
     S.voice=S.voice===0?DEFVOICE:Math.max(0,VOICES.indexOf(cur));buildVox();setVoice(S.voice)}
   let keys=null,ready=null;const live={};
   const engine=()=>keys||(keys=ASC.make({space:S.space,echo:.18,shimmer:.45,root:S.fc,carrier:S.fc}).then(n=>{const g=gn(A.ctx,KTRIM*(typeof MIX==='object'&&MIX.keys!=null?MIX.keys*2:1));n.connect(g).connect(A.master);A.asc=n;A.ascOut=g;ready=n;return n}).catch(e=>{keys=null;throw e}));
@@ -1351,7 +1350,7 @@ window.ASCP=ASCP;window.VENG='asc';
     const sv0=setVoice;setVoice=function(i){const r=sv0.apply(this,arguments);if(A.ctx&&uses(VOX[S.voice]))mount().catch(()=>{});return r}}
   window.ASCV={mount,live,get node(){return node}}}
 
-/* ================= UNDINE AND LODESTONE: the keys of Wet and Magnetism (owner, 2026-12-04) =================
+/* ================= UNDINE AND LODESTONE: the keys of Wet and Magnetism =================
    Wet: 'more like water... little bloops but magical'. Each note is a drop: a soft sine that rises into its pitch the way a
    bubble does, a quiet body under it, a faint octave shimmer, and two or three smaller drops falling after it, an octave or
    a twelfth up, every one in tune. Magnetism: 'more granular'. The grain idea from Eve's GOD synth (its grain bed cuts its
@@ -1395,7 +1394,7 @@ VOX.push({n:'lodestone',fam:'ascension realms',grain:1,a:.09,r:1.4,den:46,trim:1
     else if(lode)lode.port.postMessage({t:'off',id})};
   window.WETMAG={DROP,LODE,live,get lode(){return lode}}}
 
-/* ================= HOURGLASS: the keys of Sand (owner, 2026-12-04: 'little bits of sand going through an hourglass') =================
+/* ================= HOURGLASS: the keys of Sand =================
    Each held note pours a steady stream of tiny grains, every one a soft ping at the note or one of its harmonics with a breath
    of grit, falling at random like sand through the neck of an hourglass, over a quiet tone so the pitch stays clear. The
    stream wanders a little across the ears. Let go and it thins out to the last few grains. Rounded 3 ms fronts and a gentle two-stage lowpass near 2.6 kHz,
@@ -1430,7 +1429,7 @@ window.HOURMOD=()=>window.__hourMod||(window.__hourMod=A.ctx.audioWorklet.addMod
   noteOff=(id,i)=>{const h=live[id];if(!h)return off0(id,i);delete live[id];flash(h.i,false);if(node)node.port.postMessage({t:'off',id})};
   window.HOURGLASS={HG,live,get node(){return node}}}
 
-/* ================= DUNE SITAR: the keys of Sand (owner, 2026-12-04: 'make them sound like an indian instrument... like a sitar') =================
+/* ================= DUNE SITAR: the keys of Sand =================
    A plucked string, modelled (Karplus-Strong): a soft noise pluck rings in a tuned delay line. The jawari, the sitar's curved
    bridge, is a soft limit inside the loop: while the string swings wide it brushes the bridge and buzzes, and the
    buzz fades as the note dies, the 'jiii' of a sitar. Each note scoops up into pitch, and a note played within half a second of the last slides over from it
@@ -1472,7 +1471,7 @@ VOX.push({n:'dune sitar',fam:'ascension realms',sitar:1,r:1.2,trim:1});VOICES.pu
       wake();n.port.postMessage({t:'on',id,f,f0,gl,v:.35*ST.trim*vel*soft,sus:clamp(3.2*Math.pow(220/f,.25),1.6,4.5),c:clamp(.6+f/2600,.6,.92),p:pan})};
     if(node)go(node);else mount().then(go).catch(()=>{})};
   noteOff=(id,i)=>{const h=live[id];if(!h)return off0(id,i);delete live[id];flash(h.i,false);if(node)node.port.postMessage({t:'off',id,r:h.rel});tpRest()};
-  /* the tanpura (owner, 2026-12-04): four plucked drone strings under the sitar, Pa Sa Sa and low Sa, one every 1.2 s with a heavy
+  /* the tanpura: four plucked drone strings under the sitar, Pa Sa Sa and low Sa, one every 1.2 s with a heavy
      jawari buzz. It wakes with the first note, rests 12 s after the last, and has its own switch in the keys bar while the sitar plays. */
   let tpOn=true,tpLive=false,tpT=null;try{tpOn=localStorage.getItem('bd-tanpura')!=='0'}catch(_){}
   const TPV=.7;/* measured 2026-12-04: the drone near 0.028 at the keys bus, about 6 dB under one sitar note */
@@ -1518,7 +1517,7 @@ EASE.add('e:dragon:9');EASE.add('e:dragon:10');EASE.add('e:dragon:15');['e:lust:
   const PROG={maj:[[1,5/4,3/2],[5/4,3/2,15/8],[1,5/4,5/3],[1,4/3,5/3]],min:[[1,6/5,3/2],[6/5,3/2,9/5],[1,6/5,8/5],[1,4/3,8/5]],
     open:[[1,3/2],[1,9/8,3/2],[1,4/3,3/2],[1,4/3,16/9]]};
   let MCI=-1,MCT=-1e9;const mood=()=>{const sc=STATES[S.state].scale,has=x=>sc.some(v=>Math.abs(v/x-1)<.004);return has(5/4)?'maj':has(6/5)?'min':'open'};
-  /* the chords are built from the scale the keys play (owner, 2026-12-04): a ring of triads on its degrees (I iii vi IV in a seven-note
+  /* the chords are built from the scale the keys play: a ring of triads on its degrees (I iii vi IV in a seven-note
      scale), or root with fifth and fourth in a scale of three or four notes, so magic never retunes a key away from the stone */
   const sweet=d=>{const sc=curScale(),n=sc.length,has=x=>sc.some(v=>Math.abs(v/x-1)<.004);let ch;
     if(n>=5){const R=[0,2,5,3],r0=R[((MCI%4)+4)%4];ch=[0,2,4].map(k=>{const g=r0+k;return sc[g%n]*Math.pow(2,Math.floor(g/n))})}
@@ -1604,7 +1603,7 @@ registerProcessor('bd-monad',M);`;
   let node=null,boot=null;const realm=()=>RLM[typeof ENV==='string'?ENV:(ENV&&ENV.id)]??0;
   const make=()=>boot||(boot=A.ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([MONW],{type:'application/javascript'}))).then(()=>{node=new AudioWorkletNode(A.ctx,'bd-monad',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});const g=gn(A.ctx,MONAD_TRIM);trimG=g;node.connect(g);g.connect(MB('monBus'));g.connect(A.verb);return node}));
   const MONAD_TRIM=.6,MONAD_HEAVY=.85;/* the full Monad sits at about 0.075 RMS, loud enough to be felt, under the ceiling */
-  /* heavier and grainier (owner, 2026-12-03), except while the Umbra journey drives it: Umbra plays as made */
+  /* heavier and grainier, except while the Umbra journey drives it: Umbra plays as made */
   let trimG=null;const umb=()=>!!(window.UMBRAJ&&UMBRAJ.mon);
   let iv=null;const drive=()=>{if(!node)return;const r=window.REVV||0,hv=umb()?0:1;node.port.postMessage({rev:r,root:hBase(),realm:realm(),heavy:hv});if(trimG)trimG.gain.setTargetAtTime(hv?MONAD_HEAVY:MONAD_TRIM,A.ctx.currentTime,.1);if(!r&&!REV){clearInterval(iv);iv=null}};
   const start0=revStart;revStart=function(){const was=!!REV;start0.apply(this,arguments);if(!REV||was||!A.ctx||!A.ctx.audioWorklet)return;
@@ -1636,7 +1635,7 @@ registerProcessor('bd-monad',M);`;
    ['witch','The coven',70,{kick:[0,10],sub:[[0,0],[8,0]],chant:[6,14],shk:[3,7,11,15],pad:1,prog:[0,1,0,6]}],
    ['phonk','The bloodline',140,{kick:[0,10],e808:[[0,0],[3,0],[7,4],[10,2]],bell:[[0,0],[3,2],[6,4],[8,2],[11,0],[14,1]],shk:[2,6,10,14],hatroll:1,prog:[0,0,5,4]}],
    ['step','The dragon walks',140,{kick:[0],tom:[[8,.9]],wob:1,shk:[4,12],prog:[0,0,5,6]}],
-   /* the stone grooves (owner, 2026-12-04: "every environment should have a groove... i really like the coven"). Slow and dark
+   /* the stone grooves. Slow and dark
       like the coven, each in its stone's own sound: drops for Wet, grains for Magnetism, breath for Breath, hand drums for Sand,
       Nature and Animal, a choir for Celestial. All on the board's scale and root. */
    ['sleep','The sleepwalk',72,{kick:[0,10],sub:[[0,0],[10,2]],shk:[4,12],pad:2,arp:[0,4,7,4],arpR:2,prog:[0,5,3,4]}],
@@ -1664,7 +1663,7 @@ registerProcessor('bd-monad',M);`;
   const STONEIDS=new Set(Object.values(window.STONEGR).map(x=>x.groove));
   const G={cur:null,bus:null,echo:null,lp:null,level:.5,follow:true,step:0,next:0,bar:0,iv:null};
   const ctxOK=()=>!!A.ctx;
-  const build=()=>{if(G.bus)return;const ctx=A.ctx;G.bus=gn(ctx,0);G.lp=bq(ctx,'lowpass',9000,.5);const out=gn(ctx,1);/* held at two channels: the shaker's noise is stereo and the rest mono, and a filter whose channel count changes resets and clicks (owner heard it, 2026-12-04) */[G.bus,G.lp].forEach(n=>{n.channelCount=2;n.channelCountMode='explicit'});G.bus.connect(G.lp).connect(out);out.connect(A.master);
+  const build=()=>{if(G.bus)return;const ctx=A.ctx;G.bus=gn(ctx,0);G.lp=bq(ctx,'lowpass',9000,.5);const out=gn(ctx,1);/* held at two channels: the shaker's noise is stereo and the rest mono, and a filter whose channel count changes resets and clicks */[G.bus,G.lp].forEach(n=>{n.channelCount=2;n.channelCountMode='explicit'});G.bus.connect(G.lp).connect(out);out.connect(A.master);
     /* the dub echo: a dotted eighth, darkened each time round */
     G.eIn=gn(ctx,1);G.dl=ctx.createDelay(2);G.fb=gn(ctx,.42);const dk=bq(ctx,'lowpass',1500,.6),hp=bq(ctx,'highpass',180,.6);G.eIn.connect(G.dl);G.dl.connect(dk).connect(hp).connect(G.fb).connect(G.dl);hp.connect(gn(ctx,.8)).connect(G.lp);
     G.bus.connect(A.verb);G.out=out};
@@ -1824,7 +1823,7 @@ registerProcessor('bd-monad',M);`;
 /* the Monad's glass reacts: the inverted hue turns faster with loudness, saturation and brightness rise with the sound,
    and a small throb rides the beat. Thirty updates a second on one element; paused while the page is hidden. */
 {const m=$('#monad'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let h=0,last=0,sm=0;if(m){const sw=document.createElement('div');sw.className='monSwirl';m.prepend(sw)}
-  const go=now=>{requestAnimationFrame(go);if(!m||MOBILE||document.hidden||now-last<33)return;/* phones: a still glass (owner, 2026-12-13: slimmer on the phone) */const dt=Math.min(.1,(now-last)/1000);last=now;
+  const go=now=>{requestAnimationFrame(go);if(!m||MOBILE||document.hidden||now-last<33)return;/* phones: a still glass */const dt=Math.min(.1,(now-last)/1000);last=now;
     const L=typeof lvl==='number'?lvl:0;sm+=(Math.min(.08,L)-sm)*Math.min(1,dt*5);const bt=S.beat||0,ph=bt>0&&bt<16&&!calm?Math.sin(now/1000*Math.PI*2*bt):0;
     h=(h+dt*(calm?4:9+sm*1400))%360;m.style.setProperty('--mh',h.toFixed(1)+'deg');
     m.style.setProperty('--ms',(1.5+sm*8+ph*.15).toFixed(2));m.style.setProperty('--mb',(.3+sm*1.4+ph*.025).toFixed(3));m.style.setProperty('--mr',(-h*.9).toFixed(1)+'deg');m.style.setProperty('--mo',Math.min(.7,.38+sm*4).toFixed(3));m.style.setProperty('--mz',(1+ph*.035+sm*.6).toFixed(3))};
@@ -1862,20 +1861,20 @@ registerProcessor('bd-monad',M);`;
     if(k==='lvl'){lvl0=v;const c=cur();if(c>=0)setLayer(id(c),v)}else if(k==='drift'){drift=v;window.DDRIFT=Math.pow(2,(.5-v)*2)}else{DOVR[k]=v;send()}});
   const br=resetAll;resetAll=function(){window.DOVR={};window.DDRIFT=1;drift=.5;lvl0=.5;return br.apply(this,arguments)};
   window.DREAMSP={cast,SP,get cur(){return cur()},get level(){return lvl0},setLevel:v=>{lvl0=v;const c=cur();if(c>=0)setLayer(id(c),v);const i=d.querySelector('input[data-k=lvl]');if(i)i.value=v}}}
-/* the board opens on the Dragon stone, with opal keys on one note (owner, 2026-11-27); reset comes back here too.
+/* the board opens on the Dragon stone, with opal keys on one note; reset comes back here too.
    A shared link that brings its own board is left as it is. */
 {const w=setInterval(()=>{if(!A.ctx)return;clearInterval(w);setTimeout(()=>{if(!ENV&&!location.hash.startsWith('#b='))setEnv('dragon')},600)},300);
   const br=resetAll;resetAll=function(){const r=br.apply(this,arguments);if(!window.BLANKING){setEnv('dragon');say('reset · the board is back to its starting places')}return r}}
 /* menus close with a click anywhere outside them (the keys bar is left out, so the instruments can be stepped through
    with the instrument page open); vision dials let the picture show while they turn; the Sound group sits with the keys */
-/* a button that redraws its own menu is gone from the page by the time this runs: that click was inside a menu, so the menu stays (owner, 2026-12-06) */
+/* a button that redraws its own menu is gone from the page by the time this runs: that click was inside a menu, so the menu stays */
 document.addEventListener('click',e=>{if(!e.target.isConnected||e.target.closest('.drawer,.sideTab,#gate,#keysBar,#pads,.pCard,#lvPop,#live'))return;DR.forEach(d=>{const el=document.getElementById(d);if(el&&!el.hidden)el.hidden=true})});
 {const off=()=>document.body.classList.remove('peek');
   document.addEventListener('pointerdown',e=>{const k=e.target.closest('.knob');if(k&&k.dataset.b==='v')document.body.classList.add('peek')},true);
   addEventListener('pointerup',off);addEventListener('pointercancel',off);addEventListener('blur',off)}
 setTimeout(()=>{const g=document.getElementById('bgSound'),kb=document.getElementById('keysBar');if(g&&kb){kb.appendChild(g);g.classList.add('kbSound');g.textContent='soundbar';const h=document.querySelector('#gSound h3');if(h)h.textContent='Soundbar'}},120);
 
-/* ================= ONE LIGHT WARNING, ON THE DOOR (owner, 2026-11-28) =================
+/* ================= ONE LIGHT WARNING, ON THE DOOR =================
    The board flickers and floods the screen in several places (the Dreamachine, the flicker, the Ganzfeld). The warning is
    written on the door itself, read on every visit before 'enter', so there is one screen to pass, not two. */
 {const foot=document.querySelector('#gate');
@@ -1885,7 +1884,7 @@ setTimeout(()=>{const g=document.getElementById('bgSound'),kb=document.getElemen
     const c=document.createElement('style');c.textContent='#lightNote{position:absolute;z-index:2;top:22px;left:50%;transform:translateX(-50%);width:min(720px,92vw);margin:0;padding:10px 16px;border-radius:10px;background:rgba(10,6,8,.62);border:1px solid rgba(242,69,92,.4);font-size:13px;line-height:1.5;text-align:center;color:#efe6da}'
       +'@media (max-width:1000px){#lightNote{font-size:11.5px;padding:8px 12px;top:14px}#stones .stone{font-size:11px!important}}';document.head.appendChild(c)}}
 
-/* ================= THE OWNER'S LAYOUT PIECES (2026-11-27, evening) =================
+/* ================= LAYOUT PIECES (2026-11-27, evening) =================
    1 sounding now sits at the bottom of the board, under the keys (computers; phones keep it in the mix tab);
    2 the Vision panel opens on every visualizer at once, to pick from, above its other buttons;
    3 each side panel has a small x that puts it away (the tab in the gutter or a click in its space brings it back);
@@ -1982,15 +1981,15 @@ setTimeout(()=>{const g=document.getElementById('bgSound'),kb=document.getElemen
     new MutationObserver(()=>{if(!g.hidden){paintSp();ks.forEach(k=>k._paint())}}).observe(g,{attributes:true,attributeFilter:['hidden']});paintSp();return true};
   const w4=setInterval(()=>{if(sbBuild())clearInterval(w4)},250)}
 
-/* cymatics in the Proof panel, beside the test tone, sharing its row (owner, 2026-11-27) */
+/* cymatics in the Proof panel, beside the test tone, sharing its row */
 setTimeout(()=>{const b=document.getElementById('bScope'),t=document.getElementById('bTone');if(!b||!t||t.parentNode.classList.contains('ptRow'))return;
   const row=document.createElement('div');row.className='ptRow';t.before(row);row.append(b,t);
   const c=document.createElement('style');c.textContent='.ptRow{display:flex;gap:8px;margin-top:8px}.ptRow>button{flex:1 1 0;margin:0!important;min-height:30px;display:block}';document.head.appendChild(c)},700);
 
-/* the codex on the home screen, in the top row beside Session (owner, 2026-11-27) */
+/* the codex on the home screen, in the top row beside Session */
 setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElementById('bgSession');if(c&&ses&&ses.nextSibling!==c){ses.after(c);c.classList.add('grpBtn')}},400);
 
-/* ================= REALM KEYS: each stone brings its Ascension realm voice to the keys (owner, 2026-11-27) =================
+/* ================= REALM KEYS: each stone brings its Ascension realm voice to the keys =================
    Ascension's map (SOUND-SYSTEM-FOR-V2 and its REALM_VOICE): Dream opal keys, Nature moss reed, Water tide glass, Air cloud flute,
    Cosmos star pad, Electric arc lead, Blood heart strings, Underworld ash organ, Gold sun brass, Freeze frost bells, Lust velvet
    sigh, Magic fairy glass, Dragon dragon throat, Sand duduk (V2 has no 'sand keys'). V2's own stones take their realm's voice.
@@ -2002,7 +2001,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
   $('#stones').addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;setTimeout(()=>{const id=b.dataset.id,v=RKV[id];
     if(ENV!==id||!v)return;const i=VOICES.indexOf(v);if(i>=0&&i!==S.voice){setVoice(i);say(`${ENVS.find(x=>x.id===id).n.toLowerCase()} · keys: ${typeof vDisp==='function'?vDisp(v):v}`)}},0)})}
 
-/* ================= PRESS AGAIN TO SILENCE (owner, 2026-11-27) =================
+/* ================= PRESS AGAIN TO SILENCE =================
    A state pressed while it is the one playing goes quiet: its beat tone and body chord fade out and no state is lit, so with
    nothing chosen there is no drone. Pressing any state brings its drone back at the levels it had. A preset pressed again
    clears the sounds it chose. Stones and library sounds already turn off on a second press. */
@@ -2013,14 +2012,14 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
   const P=document.getElementById('presets');if(P)P.addEventListener('click',e=>{const b=e.target.closest('.pb');if(!b||!b.classList.contains('on'))return;
     e.stopImmediatePropagation();b.classList.remove('on');clearLayers();const bp=document.getElementById('bPresets');if(bp)bp.textContent='presets';say(b.textContent.toLowerCase()+' · off')},true)}
 
-/* the Monad follows the colour setting (owner, 2026-11-27): with cymatics on and 'colour · white', the oil-slick film on
+/* the Monad follows the colour setting: with cymatics on and 'colour · white', the oil-slick film on
    the glass turns white too, instead of staying a yellow-heavy rainbow; 'colour · film' keeps its colours */
 {const sync=()=>{const c=document.getElementById('cymCol'),on=document.body.classList.contains('cymIn');document.body.classList.toggle('monWhite',!!(c&&on&&/white/.test(c.textContent)))};
   const css=document.createElement('style');css.textContent='body.monWhite .monSwirl{filter:blur(2.5px) saturate(0) brightness(1.15)!important}';document.head.appendChild(css);
   const w=setInterval(()=>{const c=document.getElementById('cymCol');if(!c)return;clearInterval(w);new MutationObserver(sync).observe(c,{childList:true,characterData:true,subtree:true});
     new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});sync()},300)}
 
-/* the stone's sounds sit in the bottom-right box beside the keys (owner, 2026-11-27), where the old lower-right menu was:
+/* the stone's sounds sit in the bottom-right box beside the keys, where the old lower-right menu was:
    always in view, no scrolling inside the right panel. Computers only; phones keep them in the stones tab. */
 {const desk=()=>matchMedia('(min-width:1001px) and (pointer:fine)').matches;
   const css=document.createElement('style');css.textContent=`.deck>#pads{grid-column:4;grid-row:1;align-self:stretch;overflow-y:auto;overflow-x:hidden;height:0;min-height:100%;width:min(300px,22vw);justify-self:end;padding:8px 10px;border-radius:14px;
@@ -2030,7 +2029,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
   const place=()=>{const p=document.getElementById('pads'),dk=document.querySelector('.deck');if(!p||!dk)return;if(desk()){if(p.parentNode!==dk)dk.appendChild(p)}else if(home&&p.parentNode!==home)home.insertBefore(p,next&&next.parentNode===home?next:null)};
   setTimeout(place,500);addEventListener('resize',place)}
 
-/* ================= CYMATICS IN THE MONAD OR THE CENTRE DIAL; VISUALIZER BY THE VISION DIALS; LIVING STONES (owner, 2026-11-27) ================= */
+/* ================= CYMATICS IN THE MONAD OR THE CENTRE DIAL; VISUALIZER BY THE VISION DIALS; LIVING STONES ================= */
 {const desk=()=>matchMedia('(min-width:1001px) and (pointer:fine)').matches;
   const css=document.createElement('style');css.textContent=`
   .cymDialHost{position:absolute;border-radius:50%;overflow:hidden;z-index:3;pointer-events:none}
@@ -2051,7 +2050,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
   .stone i{width:20px!important;height:20px!important;border-radius:3px!important;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);
     background:conic-gradient(from 25deg,color-mix(in srgb,var(--c) 55%,#fff),var(--c) 12%,color-mix(in srgb,var(--c) 45%,#000) 25%,var(--c) 37%,color-mix(in srgb,var(--c) 70%,#fff) 50%,color-mix(in srgb,var(--c) 35%,#000) 62%,var(--c) 75%,color-mix(in srgb,var(--c) 60%,#fff) 87%,var(--c))!important;
     opacity:.75!important;box-shadow:none!important;filter:saturate(1.1)}
-  .stone::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.16) 50%,transparent 62%);transform:translateX(-120%);animation:stGlint 11s ease-in-out infinite}
+  .stone::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 38%,color-mix(in srgb,var(--c) 24%,transparent) 50%,transparent 62%);transform:translateX(-120%);animation:stGlint 11s ease-in-out infinite}
   .stone:nth-child(3n)::after{animation-delay:-4s}.stone:nth-child(3n+1)::after{animation-delay:-7.5s}
   @keyframes stGlint{0%,78%{transform:translateX(-120%)}92%,100%{transform:translateX(120%)}}
   .stone.on i{opacity:1!important;filter:saturate(1.3) brightness(calc(1 + var(--lv,0) * 1.6));box-shadow:none!important}
@@ -2087,20 +2086,20 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
     an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i+=2)s+=buf[i]*buf[i];const rms=Math.sqrt(s/(buf.length/2));const st=document.querySelector('.stone.on');if(st)st.style.setProperty('--lv',Math.min(1,rms*9).toFixed(3))};
   requestAnimationFrame(tick)}
 
-/* ================= EACH STONE BRINGS ITS OWN VISUALIZER (owner, 2026-11-27) =================
-   Pressing a stone plays its clip, as each realm brings a video in Ascension (REALM_FILM). The owner is making new clips
+/* ================= EACH STONE BRINGS ITS OWN VISUALIZER =================
+   Pressing a stone plays its clip, as each realm brings a video in Ascension (REALM_FILM). New clips are being made
    (blood for the Blood stone and so on): to use one, put it in media/ as name.mp4, add the name to FILMS, and set it here.
    Only a press on a stone changes the picture, so start-up and reset keep theirs. */
 {const STONEFILM={dream:'film-13-slowmoving-art-piece',nature:'film-31-behind-glowing-plants',wet:'film-26-underwater-gothic-cemetery',
     breath:'film-35-static-horror-clouds',universe:'film-39-beautiful-view-city',magnetism:'film-28-eye-cat-cat',blood:'gate-04-red-sky',
     underworld:'film-22-king-stays-shrouded',gold:'film-08-liminal',freeze:'film-37-women-braces-long',lust:'film-42-extreme-close-up',
-    /* owner, 2026-12-14: Black Magic tries the aquarium film; to go back, put 'film-12-cultist' here (it stays in the rotation) */magic:'film-46-aquarium-shark',dragon:'film-25-dragon-entering-water',sand:'gate-serpent',celestial:'film-41-slow-dreamy-mist',
-    animal:'film-28-eye-cat-cat',heat:'gate-01-red-tide',wyrm:'film-23-shadow-king-waits'};
+    /* Black Magic tries the aquarium film; to go back, put 'film-12-cultist' here (it stays in the rotation) */magic:'film-46-aquarium-shark',dragon:'film-25-dragon-entering-water',sand:'gate-serpent',celestial:'film-41-slow-dreamy-mist',
+    animal:'film-47-aquarium-alligator',heat:'gate-01-red-tide',wyrm:'film-23-shadow-king-waits'};
   window.STONEFILM=STONEFILM;
   $('#stones').addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;setTimeout(()=>{const id=b.dataset.id;if(ENV!==id)return;const own=document.getElementById('bOwn');if(own&&own.classList.contains('on'))return;
     const i=FILMS.indexOf(STONEFILM[id]);if(i>=0&&i!==film)setFilm(i)},0)})}
 
-/* ================= TAKE IT WITH YOU, AND SAND YOU CAN DRAG (owner, 2026-11-27) =================
+/* ================= TAKE IT WITH YOU, AND SAND YOU CAN DRAG =================
    Every tone on the healing table carries a small ↓: thirty seconds of that exact sine as a 24-bit WAV, the frequency in
    the file name (black-dragon-528.00Hz.wav), soft in and out, ready for anyone's own track. The beat bank has no ↓: a
    beat is not a tone on its own. And the cymatics plate can be dragged: from the middle to the rim, the carrier tone
@@ -2125,13 +2124,13 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
     c.addEventListener('click',e=>e.stopPropagation(),true);return true};
   const w=setInterval(()=>{if(hook())clearInterval(w)},400)}
 
-/* the cymatics readout and settings sit under the cymatics button, in the right panel (owner, 2026-11-27): the plate's own
+/* the cymatics readout and settings sit under the cymatics button, in the right panel: the plate's own
    code docks its bar in the first #cymDock it finds, so this one, placed in the Proof panel, comes first; the one the stone
    panel draws is left empty and hidden */
 {const css=document.createElement('style');css.textContent='#pads #cymDock{display:none!important}#proof>#cymDock{margin-top:8px}#proof>#cymDock #cymBar{position:static!important;transform:none!important;width:100%!important;max-width:none!important}#shellR{overflow-y:auto}';document.head.appendChild(css);
   setTimeout(()=>{if(MOBILE)return;const pr=document.getElementById('proof');if(!pr||pr.querySelector('#cymDock'))return;const d=document.createElement('div');d.id='cymDock';const row=pr.querySelector('.ptRow');(row||pr.lastChild).after(d)},900)}
 
-/* ================= TWO NEW VISION DIALS, POSSESS BY THE DIALS (owner, 2026-11-27) =================
+/* ================= TWO NEW VISION DIALS, POSSESS BY THE DIALS =================
    transmute (first of the vision dials): turned, it steps through off and each transmute machine in turn, with a short buzz
    on each step on devices that can (phones; computers have no buzzer). rotate: what the effect dial used to do to the
    picture; the effect dial now works the chosen machine. Possess sits with the dial tabs; the Vision button is gone. */
@@ -2157,7 +2156,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
     '@media (min-width:1001px) and (pointer:fine){#knobs[data-b=v]{grid-template-columns:repeat(7,52px)!important;gap:8px 4px!important}#knobs[data-b=v] .knob{width:50px}'+
     '.ktabs{flex-wrap:nowrap;gap:4px!important;max-width:100%}.ktabs .visRow{margin-left:0;gap:3px}.ktabs .pill,.ktabs button{padding-left:7px!important;padding-right:7px!important;font-size:10px!important}}';document.head.appendChild(css)}
 
-/* ================= THE PROOF READOUT AS LIQUID (owner, 2026-11-27) =================
+/* ================= THE PROOF READOUT AS LIQUID =================
    The live line under the Proof numbers is drawn as fluid: drops along the measured signal, run through a 'goo' filter
    (blur, then a hard edge on the alpha) so they merge like liquid, with a thin highlight on top. Everything drawn comes
    from the tone channel itself, the same signal the numbers read: wave (the waveform, slow and viscous), spectrum (molten
@@ -2167,25 +2166,27 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('width','0');svg.setAttribute('height','0');svg.style.position='absolute';
   svg.innerHTML='<filter id="lqGoo"><feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter>';document.body.appendChild(svg);
   const wrap=sp.parentNode;if(getComputedStyle(wrap).position==='static')wrap.style.position='relative';
-  const lq=document.createElement('canvas'),hi=document.createElement('canvas');[lq,hi].forEach(c=>{c.style.cssText='position:absolute;pointer-events:none;border-radius:14px';wrap.insertBefore(c,sp.nextSibling)});lq.style.filter='url(#lqGoo)';
+  const bk=document.createElement('canvas'),lq=document.createElement('canvas'),hi=document.createElement('canvas');[hi,lq,bk].forEach(c=>{c.style.cssText='position:absolute;pointer-events:none;border-radius:14px';wrap.insertBefore(c,sp.nextSibling)});lq.style.filter='url(#lqGoo)';
   const css=document.createElement('style');css.textContent='#spec.lqOn{opacity:0}';document.head.appendChild(css);sp.classList.add('lqOn');
-  const lx=lq.getContext('2d'),hx=hi.getContext('2d');const VIEWS=['wave','spectrum','two ears','pulse','seal'];let view=0;
+  const lx=lq.getContext('2d'),hx=hi.getContext('2d'),bx=bk.getContext('2d');const VIEWS=['wave','spectrum','two ears','pulse','seal'];let view=1;/* opens on the spectrum */
   sp.addEventListener('click',e=>{e.stopImmediatePropagation();do{view=(view+1)%VIEWS.length}while(view===4&&!window.FORGED);say('proof · '+VIEWS[view])},true);
   sp.title='Press to change the view: wave, spectrum, two ears, pulse'+(window.FORGED?', seal':'');
   let bl=null,br=null,fq=null,sm=null,env=0;const col=()=>getComputedStyle(document.documentElement).getPropertyValue('--b').trim()||'#f2455c';
-  const place=()=>{const r0=sp.getBoundingClientRect(),pr=wrap.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),k=(wrap.offsetWidth&&pr.width/wrap.offsetWidth)||1,r={left:pr.left+(r0.left-pr.left)/k,top:pr.top+(r0.top-pr.top)/k,width:r0.width/k,height:r0.height/k};/* the panel may be scaled (Proof at 90%) */[lq,hi].forEach(c=>{c.style.left=(r.left-pr.left)+'px';c.style.top=(r.top-pr.top)+'px';c.style.width=r.width+'px';c.style.height=r.height+'px';
+  const place=()=>{const r0=sp.getBoundingClientRect(),pr=wrap.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),k=(wrap.offsetWidth&&pr.width/wrap.offsetWidth)||1,r={left:pr.left+(r0.left-pr.left)/k,top:pr.top+(r0.top-pr.top)/k,width:r0.width/k,height:r0.height/k};/* the panel may be scaled (Proof at 90%) */[bk,lq,hi].forEach(c=>{c.style.left=(r.left-pr.left)+'px';c.style.top=(r.top-pr.top)+'px';c.style.width=r.width+'px';c.style.height=r.height+'px';
     const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}});return d};
   let sgF=0;const loop=()=>{requestAnimationFrame(loop);if(document.hidden||!sp.offsetParent||!A.ctx||(MOBILE&&(sgF++&1)))return;/* phones: thirty a second */const t=sigilTap();if(!t)return;const d=place(),W=lq.width,H=lq.height;
     if(!bl){bl=new Float32Array(t.l.fftSize);br=new Float32Array(t.r.fftSize);fq=new Float32Array(t.l.frequencyBinCount);sm=new Float32Array(96)}
     t.l.getFloatTimeDomainData(bl);t.r.getFloatTimeDomainData(br);
-    /* owner, 2026-12-14 ('the graphic shaped like the dragon is flat now'): a gem song turns the beat tone off, so the tone bus is silent;
+    /* a gem song turns the beat tone off, so the tone bus is silent;
        then the picture follows what you hear (the output, left and right) and says so. The numbers above still read only the tone bus. */
     let heard=false;{let q=0;for(let i=0;i<bl.length;i+=8)q=Math.max(q,Math.abs(bl[i]),Math.abs(br[i]));
       if(q<.002){if(!window.PROOFOUT&&A.out){const sl=A.ctx.createChannelSplitter(2),l=A.ctx.createAnalyser(),r=A.ctx.createAnalyser();l.fftSize=r.fftSize=t.l.fftSize;A.out.connect(sl);sl.connect(l,0);sl.connect(r,1);window.PROOFOUT={l,r}}
         if(window.PROOFOUT){PROOFOUT.l.getFloatTimeDomainData(bl);PROOFOUT.r.getFloatTimeDomainData(br);heard=true}}}
-    lx.clearRect(0,0,W,H);hx.clearRect(0,0,W,H);const c=col();lx.fillStyle=c;lx.strokeStyle=c;
+    lx.clearRect(0,0,W,H);hx.clearRect(0,0,W,H);bx.clearRect(0,0,W,H);const c=col();lx.fillStyle=c;lx.strokeStyle=c;
     /* black glass: each drop dark and clear at its heart with an oil-slick rim whose hue drifts across the strip and in time */
-    const tt=performance.now()/1000;const drop=(x,y,r)=>{if(r<.5)return;const SH=window.STONEHUE&&STONEHUE(),hu=SH==null?(x/W*220+tt*14)%360:(SH+Math.sin(x/W*4+tt*.7)*18+360)%360,g=lx.createRadialGradient(x-r*.35,y-r*.35,r*.05,x,y,r);
+    const tt=performance.now()/1000;const drop2=(x,y,r,hu,up)=>{if(r<.5)return;const g=lx.createRadialGradient(x-r*.35,y-r*.35,r*.05,x,y,r);
+      g.addColorStop(0,`hsla(${hu},${70+20*up}%,${18+30*up}%,.95)`);g.addColorStop(.55,`hsla(${hu},80%,${10+16*up}%,.95)`);g.addColorStop(.84,`hsla(${(hu+10)%360},85%,${48+18*up}%,.85)`);g.addColorStop(1,`hsla(${(hu+28)%360},90%,${66+14*up}%,.95)`);
+      lx.fillStyle=g;lx.beginPath();lx.arc(x,y,r,0,7);lx.fill()};const drop=(x,y,r)=>{if(r<.5)return;const SH=window.STONEHUE&&STONEHUE(),hu=SH==null?(x/W*220+tt*14)%360:(SH+Math.sin(x/W*4+tt*.7)*18+360)%360,g=lx.createRadialGradient(x-r*.35,y-r*.35,r*.05,x,y,r);
       g.addColorStop(0,'rgba(16,14,24,.88)');g.addColorStop(.62,'rgba(6,6,12,.9)');g.addColorStop(.86,`hsla(${hu},70%,62%,.75)`);g.addColorStop(1,`hsla(${(hu+(SH==null?70:24))%360},80%,72%,.9)`);
       lx.fillStyle=g;lx.beginPath();lx.arc(x,y,r,0,7);lx.fill()};let m=.02;for(let i=0;i<bl.length;i++)m=Math.max(m,Math.abs(bl[i]),Math.abs(br[i]));
     const path=[];
@@ -2195,7 +2196,11 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
     else if(view===1){/* the spectrum from 30 Hz to 3 kHz on a log scale, as molten columns rising out of a pool */
       (heard?PROOFOUT.l:t.l).getFloatFrequencyData(fq);const n=40,sr=A.ctx.sampleRate,bin=sr/t.l.fftSize;{const g=lx.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(8,8,14,.9)');g.addColorStop(.5,`hsla(${window.STONEHUE&&STONEHUE()!=null?STONEHUE():(tt*14)%360},60%,55%,.55)`);g.addColorStop(1,'rgba(8,8,14,.9)');lx.fillStyle=g;lx.fillRect(0,H-5*d,W,5*d)}
       for(let k=0;k<n;k++){const f=30*Math.pow(100,k/(n-1)),i=Math.min(fq.length-1,Math.round(f/bin));const db=Math.max(fq[i],fq[Math.max(0,i-1)],fq[Math.min(fq.length-1,i+1)]);
-        const v=Math.max(0,Math.min(1,(db+95)/70));sm[k]+=(v-sm[k])*.2;const x=(k+.5)*W/n,top=H-5*d-sm[k]*(H-12*d);for(let y=H-5*d;y>top;y-=4*d)drop(x,y,2.4*d);if(sm[k]>.04){drop(x,top,3.4*d);path.push([x,top])}}}
+        const v=Math.max(0,Math.min(1,(db+95)/70));sm[k]+=(v-sm[k])*.2;const x=(k+.5)*W/n,base=H-5*d,top=base-sm[k]*(H-12*d),SH=window.STONEHUE&&STONEHUE(),hu=SH==null?(k/n*200+tt*14)%360:(SH+(k/n-.5)*40+360)%360;
+        /* behind: a soft glow up each column and its reflection in the pool */
+        if(sm[k]>.04){const cw=W/n*.9,g=bx.createLinearGradient(0,base,0,top-6*d);g.addColorStop(0,`hsla(${hu},85%,40%,.5)`);g.addColorStop(.7,`hsla(${(hu+18)%360},90%,55%,.28)`);g.addColorStop(1,`hsla(${(hu+28)%360},90%,65%,0)`);bx.fillStyle=g;bx.fillRect(x-cw/2,top-6*d,cw,base-top+6*d);
+          const rg=bx.createLinearGradient(0,base,0,H);rg.addColorStop(0,`hsla(${hu},85%,55%,${(.35*sm[k]).toFixed(3)})`);rg.addColorStop(1,`hsla(${hu},85%,55%,0)`);bx.fillStyle=rg;bx.fillRect(x-cw/2,base,cw,H-base)}
+        for(let y=base;y>top;y-=4*d)drop2(x,y,2.4*d,hu,(base-y)/(H-12*d));if(sm[k]>.04){drop2(x,top,3.4*d,hu,1);path.push([x,top])}}}
     else if(view===2){/* left ear across, right ear up: the figure the two tones draw together */
       const k=H*.42/m;for(let i=0;i<1024;i+=6){const x=W/2+bl[i]*k,y=H/2-br[i]*k;path.push([x,y]);drop(x,y,2.4*d)}}
     else if(view===3){/* the pair summed: two tones a beat apart rise and fall together at exactly the beat rate */
@@ -2211,17 +2216,17 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
     hx.fillStyle='rgba(255,255,255,.4)';hx.font=(8.5*d)+'px Michroma';hx.textAlign='left';hx.fillText(VIEWS[view]+(heard?' · the music':''),8*d,12*d)};
   requestAnimationFrame(loop)}}
 
-/* ================= BLACK ALTAR: the Black Magic stone's own voice (owner, 2026-11-27) =================
+/* ================= BLACK ALTAR: the Black Magic stone's own voice =================
    Thick and low: two saws a tritone apart (the devil's interval) over a square an octave down and a sub, through a dark
    'oo' to 'oh' vowel, a slow throb and a little breath. Built in this instrument's own recipe format, levelled by measurement. */
-{/* rebuilt as a dark hoover (owner, 2026-11-27: 'do you know the dominator noise?'): the 1991 rave sound, a thick stack of
+{/* rebuilt as a dark hoover: the 1991 rave sound, a thick stack of
      detuned saws chorused wide over a saw an octave down, each note swooping up into pitch; the top rolled off so it menaces
      rather than screams */
   VOX.push({n:'black altar',fam:'ascension realms',oct:-1,osc:[['sawtooth',1,0,.7],['sawtooth',1,14,.5],['sawtooth',1,-14,.5],['sawtooth',.5,0,.5]],uni:4,spread:22,sub:.5,
     lp:[4,1.1,.8,1.2],vib:[5.5,.006,.4],a:.02,peak:.5,r:.9,trim:.666,swoop:[-520,.18]});
   VOICES.push('black altar')}
 
-/* ================= BLACK MASS: the Black Magic stone's keys (owner, 2026-12-03: 'you can barely hear the keys') =================
+/* ================= BLACK MASS: the Black Magic stone's keys =================
    The hoover sat at 115 to 230 Hz, under the stone's own drones and rumble, so a note added only 1 to 2 dB and was lost.
    This follows GOD's rule for keys (docs/knowledge/sound-recipes/signature-keys.md): the melody plays from middle C up,
    above the low sounds. A black-mass church organ, as in GOD: drawbar ranks (16', 8', 5 1/3', 4', 2 2/3', 2', 1 3/5', 1')
@@ -2230,34 +2235,34 @@ VOX.push({n:'black mass',fam:'ascension realms',osc:[['sine',.5,-3,.32],['sine',
   uni:2,spread:7,noise:[[3,2.2,.05,.14]],vib:[5.2,.0022,.7],a:.16,peak:.42,r:2.2,trim:.45});
 VOICES.push('black mass');
 
-/* ================= REALM KEYS ABOVE THEIR STONES (owner, 2026-12-03: 'some of the keys are very quiet or hidden when the realms are activated') =================
+/* ================= REALM KEYS ABOVE THEIR STONES =================
    Each stone was measured with its own realm keys, band by band (40 Hz to 5 kHz), the stone alone against a held triad alone.
    Opal keys over Dream clear the stone by about 17 dB in their best band; these cleared it by 0 to 10. The low ones move up
    into the open middle, as GOD's keys rule says (melody from middle C up); the airy ones come up 3 to 6 dB, so each now clears
    its stone by 12 dB or more. Dragon throat sat two octaves down (63 to 72 Hz), inside the Dragon and Heat drones. */
 {const V=n=>VOX.find(v=>v.n===n);
   Object.assign(V('dragon throat')||{},{oct:-1,trim:.5});
-  /* Heat's own throat (owner, 2026-12-04: 'heat also gets overpowered'): Heat is the loudest stone (0.100 RMS at the output against Dragon's 0.068),
+  /* Heat's own throat: Heat is the loudest stone (0.100 RMS at the output against Dragon's 0.068),
      so its keys are the dragon throat 3.5 dB up, and stones are never turned down */
   {const dt=V('dragon throat');if(dt){VOX.push(Object.assign({},dt,{n:'ember throat',trim:(dt.trim||1)*1.5}));VOICES.push('ember throat')}}
-  /* Blood's own heart strings, 3 dB up (owner, 2026-12-04: the Blood sounds drowned the keys): settled, the Blood stone sits near 0.10 RMS and
+  /* Blood's own heart strings, 3 dB up: settled, the Blood stone sits near 0.10 RMS and
      heart strings cleared it by only 10.8 dB in their best band; Animal keeps the original */
   {const hs=V('heart strings');if(hs){VOX.push(Object.assign({},hs,{n:'blood strings',trim:(hs.trim||1)*1.41}));VOICES.push('blood strings')}}
   Object.assign(V('star pad')||{},{a:1.1,trim:1.9});
-  /* Breath's keys an octave lower (owner, 2026-12-04: 'piercing'): on Breath's tetractys scale the top key reached 4.4 kHz; now 272 Hz to 2.2 kHz, 1% above 3.5 kHz in a triad (was 3.3%), still 18 dB clear of the stone */
+  /* Breath's keys an octave lower: on Breath's tetractys scale the top key reached 4.4 kHz; now 272 Hz to 2.2 kHz, 1% above 3.5 kHz in a triad (was 3.3%), still 18 dB clear of the stone */
   Object.assign(V('cloud flute')||{},{trim:.82,oct:0});
   Object.assign(V('velvet sigh')||{},{trim:.8});
   Object.assign(V('ash organ')||{},{oct:0,trim:.6});
   Object.assign(V('sun brass')||{},{trim:.8})}
 
-/* ================= SERAPH: Celestial's keys (owner, 2026-12-03: 'celestial is a hot mess... we are looking for a bit of the music') =================
+/* ================= SERAPH: Celestial's keys =================
    Star pad swelled in over two seconds and never spoke as a note. Seraph is plucked like a harp and rings on as a soft sung tone,
    with a slow shimmer of two strings a breath apart, so a melody reads over the choirs. Levelled by measurement. */
 VOX.push({n:'seraph',fam:'ascension realms',osc:[['triangle',1,0,.8],['sine',2,3,.3],['sawtooth',1,-5,.1],['sine',3,0,.05]],uni:2,spread:6,
   lp:[4,.6,2.2,.6],parts:[[1,.35,4],[2,.12,2.5]],beat:.35,vib:[5,.003,1.1],a:.008,d:2.4,s:.38,peak:.42,r:3,trim:.9});
 VOICES.push('seraph');
 
-/* ================= POSSESS, DARKER AND MODERN (owner, 2026-11-27: "more vibey... like animuscult") =================
+/* ================= POSSESS, DARKER AND MODERN =================
    Instead of wandering at random, the machine plays like a dark track: a short motif in the low register, repeated with
    small changes, locked to a slow tempo taken from the beat (folded into 68 to 96 a minute), with rests, long held notes
    and now and then a low two-note chord. It plays whatever voice is on the keys. */
@@ -2277,7 +2282,7 @@ VOICES.push('seraph');
 {const on0=noteOn;noteOn=function(id,i,vel){const r=on0.apply(this,arguments);try{const V=VOX[S.voice],h=held[id];if(V&&V.swoop&&h&&h.os&&A.ctx){const t=A.ctx.currentTime,[c,d]=V.swoop;
     h.os.forEach(o=>{if(o&&o.detune){const v=o.detune.value;o.detune.cancelScheduledValues(t);o.detune.setValueAtTime(v+c,t);o.detune.linearRampToValueAtTime(v,t+d)}})}}catch(_){}return r}}
 
-/* ================= REALMS, PART ONE: Black Magic, Blood, Dragon (owner, 2026-11-27; notes/2026-11-27 realms plan.md) =================
+/* ================= REALMS, PART ONE: Black Magic, Blood, Dragon =================
    Pressing one of these stones sets the board to its realm: the carrier moves to the realm's own tone, the keys to its mode,
    the screen's two accent colours to its colours, and its groove waits on a button at the top of the stone panel. A switch
    in the soundbar ('realms') turns this off, so a stone then only plays its sounds. Choosing a state brings its own colours back.
@@ -2285,7 +2290,7 @@ VOICES.push('seraph');
 {const RLM={magic:{fc:66,tun:'phrygian',a:'#1a1418',b:'#b0303f',groove:'witch',gn:'the coven'},
     blood:{fc:144.72,tun:'phrygian',a:'#3a0008',b:'#e01b3c',groove:'phonk',gn:'the bloodline'},
     dragon:{fc:126.22,tun:'minor pentatonic',a:'#3a1606',b:'#ff8a2a',groove:'step',gn:'the dragon walks'}};
-  let on=false,touch=true;try{on=localStorage.getItem('bd-realms')==='1';touch=localStorage.getItem('bd-touch')!=='0'}catch(_){}/* realms start off (owner, 2026-11-27): each state keeps its own tone until someone turns realms on */
+  let on=false,touch=true;try{on=localStorage.getItem('bd-realms')==='1';touch=localStorage.getItem('bd-touch')!=='0'}catch(_){}/* realms start off: each state keeps its own tone until someone turns realms on */
   window.REALMS={get on(){return on},data:RLM};
   const root=document.documentElement,stateCols=()=>{const c=STATES[S.state].cols;root.style.setProperty('--a',c[0]);root.style.setProperty('--b',c[2])};
   const enter=id=>{const R=RLM[id];if(!R||!on)return;S.fc=R.fc;const ti=TUN.findIndex(t=>t[0]===R.tun);if(ti>=0)tun=ti;applyAll();paintKnobs();if(typeof paintDial==='function')paintDial();
@@ -2338,7 +2343,7 @@ VOICES.push('seraph');
   /* buttons: a very soft touch of the realm on every press */
   document.addEventListener('click',e=>{const r=realm();if(r&&e.target.closest('button'))TICK[r](A.ctx.currentTime)},true)}
 
-/* ================= THE DIALS, TIDIED (owner, 2026-11-27) =================
+/* ================= THE DIALS, TIDIED =================
    Readouts in real units while a dial turns: the carrier in hertz, attack and release as how much longer or shorter than the
    voice's own (×0.25 to ×4), everything else out of a hundred. The effect dial works the transmute machine, so it dims when
    no machine is running and says so if turned. The dial tab buttons are slimmer, so the dial area keeps its old height. */
@@ -2351,7 +2356,7 @@ VOICES.push('seraph');
   kn.addEventListener('pointermove',e=>{if(e.buttons)read(e)});kn.addEventListener('keydown',read);
   setInterval(()=>{const el=knobEls&&knobEls.vision;if(el){const off=!(window.TRANS&&TRANS.on);el.classList.toggle('kDim',off);el.title=off?'Works the transmute machine: turn the transmute dial to choose one':''}},500)}
 
-/* ================= A SMALL DREAM BUTTON BY THE DIALS (owner, 2026-11-27) =================
+/* ================= A SMALL DREAM BUTTON BY THE DIALS =================
    The Dream spells left the soundbar (its Dream tab and the 'dream spells' button in More). One small button in the empty
    space beside the sound dials opens the full Dream page: spell, level and drift, its sound, and whether it sets the board.
    It is lit while a spell plays. */
@@ -2367,10 +2372,10 @@ VOICES.push('seraph');
 /* the Proof's waiting line goes once the sound is running */
 {const w=setInterval(()=>{if(!A.ctx||A.ctx.state!=='running')return;const e=document.getElementById('proofWait');if(e)e.remove();clearInterval(w)},400)}
 
-/* ================= EACH STONE ITS OWN SCALE AND ROOM (owner, 2026-11-28) =================
+/* ================= EACH STONE ITS OWN SCALE AND ROOM =================
    Pressing a stone sets the keys' scale and the reverb room to that stone's own, as pressing it already sets its keys voice.
    Never at start-up, reset or presets; with realms on, a realm's own scale wins. Both can still be changed by hand after. */
-{const SST={dream:['just major','hall'],/* was overtones: its 11th and 13th harmonics made chords and Dream's own pads sound wrong (owner, 2026-12-04) */nature:['just major','hall'],blood:['phrygian','chamber'],breath:['tetractys','chamber'],magnetism:['siamese 7','hall'],
+{const SST={dream:['just major','hall'],/* was overtones: its 11th and 13th harmonics made chords and Dream's own pads sound wrong */nature:['just major','hall'],blood:['phrygian','chamber'],breath:['tetractys','chamber'],magnetism:['siamese 7','hall'],
     heat:['minor pentatonic','hall'],wet:['hirajoshi','cave'],universe:['timaeus','hall'],lust:['miyako-bushi','chamber'],celestial:['pythagorean','cathedral'],
     animal:['dorian','chamber'],underworld:['locrian','cave'],dragon:['pythagorean','cave'],gold:['lydian','cathedral'],freeze:['phi spiral','hall'],
     magic:['phrygian','cathedral'],wyrm:['phrygian','cave'],sand:['double harmonic','hall']};
@@ -2384,7 +2389,7 @@ VOICES.push('seraph');
     if(said.length)setTimeout(()=>say(ENVS.find(x=>x.id===id).n.toLowerCase()+' · '+said.join(' · ')),900)},30)})}
 
 
-/* ================= KEY MAP (owner, 2026-11-28) =================
+/* ================= KEY MAP =================
    The whole typing keyboard shown in one place: the home row plays, the top row an octave up, the bottom row an octave down,
    - and = move the octave, 9 and 0 the touch. Keys light as they sound. A small 'key map' pill under the 'dream' pill, beside the sound dials, opens it (the keys bar has no room left on one line). */
 {const bar=$('#knobs');if(bar&&!$('#bKmap')){
@@ -2414,7 +2419,7 @@ VOICES.push('seraph');
   @media (max-width:640px){#kmap .kmLab{flex-basis:auto;text-align:left;width:100%}#kmap .kmRow{flex-wrap:wrap;gap:6px}#kmap kbd{min-width:26px;height:30px}#kmap .kmCtl .kmLab:first-child{flex:0 0 100%}}`;
   document.head.appendChild(css)}}
 
-/* the keys bar on narrow phones (owner, 2026-11-28): it ran off the right edge, so 'one note' and 'soundbar' sat out of reach.
+/* the keys bar on narrow phones: it ran off the right edge, so 'one note' and 'soundbar' sat out of reach.
    Under 560 px it takes two rows: the voice and its arrows, then the chord mode and the soundbar side by side; the keys give up
    the 50 px it takes (still 60 px a row to touch), so they stay clear of the tab bar. */
 {const css=document.createElement('style');css.textContent=`@media (max-width:560px){
@@ -2423,7 +2428,7 @@ VOICES.push('seraph');
   #keysBar .kmode,#keysBar .kbSound{flex:1 1 calc(50% - 3px)!important;min-width:0!important;margin-left:0!important}
   #keys{height:122px!important}}`;document.head.appendChild(css)}
 
-/* ================= THE TIMER (owner, 2026-11-28) =================
+/* ================= THE TIMER =================
    A session length on the main row: off, 10, 20, 30 or 60 minutes. Choosing one brings the sound up slowly from silence
    over 40 s; in the last 90 s it sinks away, and at the end the board is paused (press pause or space to carry on).
    Pressing again steps to the next length; past 60 it turns off and the sound comes back to full at once.
@@ -2446,7 +2451,7 @@ VOICES.push('seraph');
   {const c=document.createElement('style');c.textContent='#bTimer.on{min-width:112px}#bTimer b{font-family:var(--tech);font-weight:400;font-variant-numeric:tabular-nums;display:inline-block;min-width:3.6em;text-align:left}';document.head.appendChild(c)}
   label();window.TIMER={get on(){return !!OPT[k]},left:()=>OPT[k]?(end-performance.now())/1000:0}}
 
-/* ================= THE ? BUTTON (owner, 2026-11-28) =================
+/* ================= THE ? BUTTON =================
    One press lays a plain note over each part of the screen, written for someone who knows nothing about music or sound.
    Any tap, click or Escape puts the notes away. Only the parts on screen get a note, so on a phone each tab explains itself. */
 {const NOTES=[
@@ -2503,7 +2508,7 @@ VOICES.push('seraph');
   @media (max-width:560px){#helpOv .hNote{width:min(200px,70vw)}#helpOv .hNote p{font-size:12.5px}#helpOv .hHead{font-size:13px;top:auto;bottom:84px;transform:translateX(-50%)}#bHelp{min-width:30px;padding:3px 8px}}`;
   document.head.appendChild(css)}
 
-/* ================= RITUALS DROP YOU IN (owner, 2026-11-29) =================
+/* ================= RITUALS DROP YOU IN =================
    Starting a body program, an extasis induction or a rite fades out everything else that plays: the stone and its
    sounds, every chosen sound, the Dream spell, the groove and the loop. The ritual then plays alone, with only its own
    tones and sounds. When it ends, or is stopped, the board comes back as it was (each sound restarts from its top).
@@ -2512,11 +2517,11 @@ VOICES.push('seraph');
    alone. Silence or reset during a ritual forgets the saved board. */
 {const H={snap:null,switching:false};
   /* who holds the hush: 'ritual' (programs, rites, the Dreamachine), 'possess', 'umbra', or 'music' (a groove or a loop,
-     which keeps playing while the rest fades: owner, 2026-12-04). A ritual, Possess or Umbra started over music stops the
+     which keeps playing while the rest fades). A ritual, Possess or Umbra started over music stops the
      music too, and when it ends the music comes back alone. bed: the body chord and the tide rest as well. */
   const busyM=()=>(window.GROOVE&&GROOVE.G.cur)||(window.LOOPS&&LOOPS.cur);
   const take=(o={})=>{const by=o.by||'ritual';
-    /* a groove started while another groove already holds the board (owner, 2026-12-04: a new stone's sounds kept playing under its groove):
+    /* a groove started while another groove already holds the board:
        the stone chosen since then is hushed too, and that stone is what comes back when the music stops */
     if(H.snap&&H.snap.by==='music'&&by==='music'&&!H.snap.music){if(Object.keys(S.layers).length){H.snap.env=ENV;H.snap.layers=Object.assign({},S.layers);clearLayers();paintLive()}return}
     if(H.snap){if(H.snap.by!=='music'||by==='music')return;
@@ -2544,7 +2549,7 @@ VOICES.push('seraph');
   window.MUSICOFF=()=>{if(!H.quiet&&H.snap&&H.snap.by==='music'&&!H.snap.music&&!busyM())give()};
   /* body programs and extasis inductions; rites */
   const wrap=fn=>function(x,btn){const same=RUN&&RUN.name===(x.n||x.name);if(!A.ctx||same)return fn.apply(this,arguments);
-    /* the body chord and the tide rest too (owner, 2026-12-06: 'why are the sounds not stopping when the body sessions start'), as they do for Possess and the grooves */
+    /* the body chord and the tide rest too, as they do for Possess and the grooves */
     if(RUN)H.switching=true;try{take({bed:true});return fn.apply(this,arguments)}finally{H.switching=false}};
   runProg=wrap(runProg);runRite=wrap(runRite);
   const bs=stopRun;stopRun=function(){const had=!!RUN;const r=bs.apply(this,arguments);if(had&&!H.switching&&!window.BLANKING&&!H.resetting&&!(window.POSSESS&&POSSESS.on)&&H.snap&&H.snap.by==='ritual')give();/* Possess, Umbra and music keep the hush they hold */return r};

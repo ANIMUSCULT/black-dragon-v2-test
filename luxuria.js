@@ -170,14 +170,14 @@ setInterval(()=>{if(!A.ctx||!BC.on())return;const v=BC.now();document.querySelec
 window.__lux={BC,AE,tideAt,aeStart,aeStop};
 }
 
-/* ================= FORNAX AT THE DOOR (owner, 2026-11-28; whole furnace in the card 2026-11-29) =================
+/* ================= FORNAX AT THE DOOR =================
    Just after you enter, the card holds all of Fornax: write what you want and its seal draws itself live on the chosen
    planet's magic square (repeated letters struck out, the rest folded onto the square, as in the forge drawer). Seven
    planets as glowing glass spheres with their old glyphs; forge is a fire bowl, sound it a glass orb, charge it a ball
    of light that swells and carries you into the synth. 'take me to the synth' puts it away. Not on shared links. */
 {const EX=['see clearly','prosper','sleep deep','be unseen','return to me','open the way'];
   const PL=[['Saturn','♄','#5d5a7a','#1c1a2c'],['Jupiter','♃','#4f7fd6','#132447'],['Mars','♂','#e0452e','#3d0d08'],['Sun','☉','#ffcf5a','#5a3600'],['Venus','♀','#5fd1a0','#0b3a2a'],['Mercury','☿','#d8dde6','#3a3f4a'],['Moon','☽','#e9e6ff','#2a2a44']];
-  /* each planet is a gem like the song's (owner, 2026-12-13): a film still behind glass, tinted in the planet's colour */
+  /* each planet is a gem like the song's: a film still behind glass, tinted in the planet's colour */
   const PIM=['film-23-shadow-king-waits','film-26-underwater-gothic-cemetery','gate-04-red-sky','film-08-liminal','film-31-behind-glowing-plants','film-37-women-braces-long','film-41-slow-dreamy-mist'];
   const seal=txt=>{const all=String(txt).toUpperCase().normalize('NFD').replace(/[^A-Z]/g,'');if(!all)return null;const L=[];for(const ch of all)if(!L.includes(ch))L.push(ch);
     const [,n]=KAMEA[MON.i],max=n*n;const nums=L.map(c=>{let v=c.charCodeAt(0)-64;while(v>max)v=dsum(v);return v});
@@ -221,7 +221,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   const close=()=>{card.hidden=true;card.classList.remove('charging','gone');clearTimeout(exT)};
   ltB.onclick=e=>{e.stopPropagation();if(!forged||card.classList.contains('charging'))return;card.classList.add('charging');revStart();
     setTimeout(()=>card.classList.add('gone'),5200);setTimeout(()=>{close();say('the seal is charged · the synth is yours')},7000);setTimeout(revStop,9500)};
-  /* two doors out of the furnace (owner, 2026-12-04): the full instrument or the vigil; the last one chosen is lit */
+  /* two doors out of the furnace: the full instrument or the vigil; the last one chosen is lit */
   card.querySelectorAll('.fxSkip').forEach(b=>b.onclick=e=>{e.stopPropagation();close();const v=b.dataset.m==='vigil';if(window.VIGIL)VIGIL.set(v);else say('the synth is yours')});
   card.addEventListener('click',e=>{if(e.target===card&&!card.classList.contains('charging'))close()});
   card.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target===inp)doForge();else if(e.key==='Escape')close()});
@@ -309,7 +309,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
     #fxCard .fxAct{gap:14px}#fxCard .fxSkip{min-height:46px}}`;
   document.head.appendChild(css)}
 
-/* ================= A SECOND PRESS PUTS IT AWAY (owner, 2026-11-29) =================
+/* ================= A SECOND PRESS PUTS IT AWAY =================
    Every menu button already closes its menu on a second press; on phones the tabs at the bottom did not. Pressing the
    tab you are already on (states, stones, mix, more) now takes you back to play. Dice and rituals are actions; play is home (there is no play tab now). */
 {const tabs=document.getElementById('tabs'),hud=document.getElementById('hud');
@@ -328,7 +328,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   document.head.appendChild(css)}
 
 
-/* ================= THE FURNACE ON PHONES (owner's iPhone 13, Safari, 2026-11-29) =================
+/* ================= THE FURNACE ON PHONES =================
    On the iPhone the Fornax card made the sound crackle, then the whole app stutter. Three causes, fixed for phones only:
    its text box was 15 px, so Safari zoomed the page when it was tapped (a resize that rebuilds the visualizer, and the
    page stayed zoomed); a frosted blur behind the card re-blurred the moving picture every frame; and the flames and glows
@@ -350,7 +350,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   @keyframes fxChargeM{0%{transform:scale(1)}70%{transform:scale(2.2)}100%{transform:scale(3.2)}}
   @keyframes fxGoneM{to{opacity:0}}}`;document.head.appendChild(css)}
 
-/* ================= MIDI (owner, 2026-11-30) =================
+/* ================= MIDI =================
    Everything Black Dragon 01 did with MIDI, and more. Notes with velocity, the sustain pedal, pitch bend (two semitones,
    on every engine: V2's own voices bend their oscillators, the two Ascension engines take a glide), the mod wheel swirls
    the picture, all notes off, program change picks a stone. Keys land on the scale (each key snaps to the nearest note
@@ -459,8 +459,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   #mlBar[hidden]{display:none}`;
   document.head.appendChild(css)})();
 
-/* ================= POSSESS, THE SOUNDSCAPE (owner, 2026-12-03: "deep and beautiful soundscapes... that change and expand
-   and become beautiful and then swell and oscillate and tinkle") =================
+/* ================= POSSESS, THE SOUNDSCAPE =================
    Possess no longer plays the keys. It grows its own soundscape on one Ascension engine (pads, choir, bass, its reverb and
    octave shimmer, its Monad drones), steered by a slow arc of about five minutes that starts again, never the same:
    deep (a low beating drone and an open fifth), then it opens (more notes, the filter opens, the room widens, the drones
@@ -501,7 +500,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
     const cv=new Float32Array(64),g0=.11*TRIM.br*(.6+.4*o);for(let i=0;i<64;i++){const x=i/63;cv[i]=g0*Math.pow(Math.sin(Math.PI*x),2)}g.gain.value=0;g.gain.setValueCurveAtTime(cv,t,d);
     pn.pan.setValueAtTime(-.7*s,t);pn.pan.linearRampToValueAtTime(.7*s,t+d);src.connect(f).connect(g).connect(pn).connect(P.out);src.stop(t+d+.1)};
   const tick=()=>{if(!P.on||!A.ctx||A.ctx.state!=='running'||!P.eng)return;const t=A.ctx.currentTime;
-    /* Possess plays alone (owner, 2026-12-04): it holds the board's hush while it plays; a ritual that starts on top still quiets it */
+    /* Possess plays alone: it holds the board's hush while it plays; a ritual that starts on top still quiets it */
     if(window.HUSH&&!RUN){if(!HUSH.on)HUSH.take({by:'possess'});P.took=true}
     if(window.HUSH&&HUSH.on&&(!P.took||RUN)){if(!P.hushed){P.hushed=true;P.out.gain.setTargetAtTime(0,t,.7);setTimeout(()=>{if(P.hushed){send({t:'allOff'});P.sl={}}},3000)}return}
     if(P.hushed){P.hushed=false;P.out.gain.setTargetAtTime(1,t,1.2);P.next=0}
@@ -545,7 +544,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   {const on0=noteOn;noteOn=function(id,i){const r=on0.apply(this,arguments);if(P.on&&typeof i==='number'){P.steer=i;P.moved=true}return r}}
   window.POSSESS=P}
 
-/* ================= DIALS LET GO (owner, 2026-12-04: 'a blue square... sticking... the dial is doing ghost movements') =================
+/* ================= DIALS LET GO =================
    A dial stopped dragging only on its own pointerup; when that was missed (released off the dial, a window switch) it kept following
    the mouse. Now any mouse move with the button up, or a lost capture, ends the drag before the dial's own handler sees it, and a
    dial gives up focus when the mouse lets go, so the musical keys and the arrows never land on it by surprise. */
@@ -555,7 +554,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   document.addEventListener('lostpointercapture',e=>{const k=dl(e);if(k)end(k,e.pointerId)},true);
   document.addEventListener('pointerup',e=>{if(!e.isTrusted||e.pointerType!=='mouse')return;const k=dl(e);if(k&&k.blur)setTimeout(()=>k.blur(),0)},true)}
 
-/* ================= THE DECK FITS THE WINDOW (owner, 2026-12-04: 'the keyboard is going out on the right hand side') =================
+/* ================= THE DECK FITS THE WINDOW =================
    The bottom row (dials, Monad, keys, stone sounds) needs about 1430 px; on a narrower window the keys and the stone panel ran
    off the right edge. Now the whole row scales down evenly until it fits, so nothing moves or changes shape. Desktop only. */
 {const d=document.querySelector('.deck');
@@ -569,7 +568,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   const se=setEnv;setEnv=function(){const r=se.apply(this,arguments);soon();return r};
   window.DECKFIT=fit}
 
-/* ================= VIGIL: SET IT AND LET IT PLAY (owner, 2026-12-04; mockup notes/mockups/two-modes.html) =================
+/* ================= VIGIL: SET IT AND LET IT PLAY =================
    The second way in, chosen on the Fornax card ('take me to the vigil'), remembered for the next visit, switched any time
    from the pill in the top row. Same engine, same sounds, less on screen: the states with the measured tones under them,
    the Monad, the eighteen stones, the chosen stone's sounds and groove, and five sliders with the Dream spell, the tide,
@@ -651,7 +650,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
     body.vigil .hud[data-tab=mix] #vgMix{display:block}
   }`;document.head.appendChild(css)}
 
-/* ================= EACH BODY PROGRAM ITS OWN PICTURE (owner, 2026-12-06) =================
+/* ================= EACH BODY PROGRAM ITS OWN PICTURE =================
    A body program brings its own film into the visualizer while it runs, and the film you had comes back when it ends.
    Chosen to fit: cool and distant for pain, the red mist for sleep (deep red is the light that least holds back sleep),
    still water and flowers for calm, one ring of light to fix the eyes on for focus. No blood, no horror, no writing. */
@@ -665,7 +664,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
     return r};
   const sr=stopRun;stopRun=function(){const was=RUN;const r=sr.apply(this,arguments);if(was&&!RUN&&!switching&&saved!=null){if(saved!==film)setFilm(saved);saved=null}return r}}
 
-/* ================= THE ONE MIXER (owner, 2026-12-12: 'does every single thing that makes noise have volume control when active?') =================
+/* ================= THE ONE MIXER =================
    "Sounding now" is the mixer: press any name for its level, × turns it off. Beside the parts each block lists itself,
    the keys are always there (the keys fader), and the tanpura, a running rite and the Dreamachine's sound appear while they play. */
 {const mx=k=>[()=>MIX[k],v=>{MIX[k]=v;applyMix();const m=document.querySelector(`#mixer input[data-k=${k}]`);if(m)m.value=v}];
@@ -678,7 +677,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   /* reset puts the drum, the tide and the breath back as made */
   const rs=resetAll;resetAll=function(){window.DRUMLV=window.TIDELV=window.BRLV=null;if(window.SITAR&&SITAR.tanpura.setLevel)SITAR.tanpura.setLevel(.5);if(window.POSSESS&&POSSESS.setLevel)POSSESS.setLevel(.5);if(typeof lvPopClose==='function')lvPopClose();return rs.apply(this,arguments)}}
 
-/* ================= THE LAYOUT CLEANUP (owner, 2026-12-12; mockup notes/mockups/layout-cleanup.html) =================
+/* ================= THE LAYOUT CLEANUP =================
    Everything in one place, nothing twice. The top row has four equal menus: Sound, Vision, Rituals, Session. The state's
    dials lose the doubled volume (the top slider stays) and the keys' attack and release, which move to the keys' own corner
    with the keys' level and an octave control. Close is 'whisper', carrier 'root', tone 'beat' (labels only). Possess joins
@@ -711,15 +710,15 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   .ktabs .visRow,.ktabs #bDice,.ktabs #bPossess{display:none!important}
   @media (min-width:1001px){
     .deck>#keyCtl{grid-column:3;grid-row:1;align-self:start;justify-self:stretch;margin-top:36px;z-index:2}
-    /* owner, 2026-12-12 (1129zzd): sounding now stacks into rows just above the keys instead of scrolling sideways */
+    /* sounding now stacks into rows just above the keys instead of scrolling sideways */
     .deck>#live{align-self:end!important;margin:0 0 114px!important;flex-wrap:wrap!important;overflow-x:hidden;overflow-y:auto;justify-content:center!important;justify-self:stretch!important;align-content:flex-end;row-gap:2px!important;scrollbar-width:none;max-height:80px}
     .deck>#live .lv button{padding-top:2px;padding-bottom:2px}
     .deck>#live::-webkit-scrollbar{display:none}
     .deck>#keys{height:96px!important}
     #monad{width:146px!important;height:146px!important}#monad b{font-size:32px!important}
-    /* owner, 2026-12-12: the dials 10% smaller too */
+    /* the dials 10% smaller too */
     #knobs{zoom:.9}
-    /* owner, 2026-12-12 (1129zzd): the state buttons on the left need not be so long */
+    /* the state buttons on the left need not be so long */
     .hud{grid-template-columns:175px 1fr 297px!important}
     #proof{zoom:.9}
     /* the wave in the Proof had 36 px and looked squashed */
@@ -756,12 +755,12 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
       ['pointerup','pointercancel','lostpointercapture'].forEach(t=>lv.addEventListener(t,()=>{y0=null}));
       lv.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight')lset(MIX.keys+.04);if(e.key==='ArrowDown'||e.key==='ArrowLeft')lset(MIX.keys-.04)});
       lv.style.setProperty('--v',MIX.keys);setInterval(()=>{if(y0==null)lv.style.setProperty('--v',MIX.keys)},700);
-      /* owner, 2026-12-12 (1129zzc): the dials go back among the sound dials, before root: keys level, attack, release */
+      /* the dials go back among the sound dials, before root: keys level, attack, release */
       {const kn=$i('knobs');if(kn&&knobEls.car&&knobEls.car.parentNode===kn){kn.insertBefore(lv,knobEls.car);kn.insertBefore(knobEls.att,knobEls.car);kn.insertBefore(knobEls.rel,knobEls.car)}else c.append(lv,knobEls.att,knobEls.rel)}
       const oc=document.createElement('span');oc.className='kcOct';oc.innerHTML='<span class="kcL">octave</span><button class="pill" aria-label="Octave down">−</button><b></b><button class="pill" aria-label="Octave up">+</button>';
       const op=()=>{oc.querySelector('b').textContent=(kOct>0?'+':'')+kOct};op();setInterval(op,500);
       oc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();kOct=clamp(kOct+(b.getAttribute('aria-label')==='Octave up'?1:-1),-2,2);op();say('keys · octave '+(kOct>0?'+':'')+kOct)});
-      c.appendChild(oc);/* owner, 2026-12-12 (1129zzd): the octave sits under 'key map' in the sound dials */{const kn=$i('knobs');if(kn)kn.appendChild(c);else kb.after(c)}done.keys=true}
+      c.appendChild(oc);/* the octave sits under 'key map' in the sound dials */{const kn=$i('knobs');if(kn)kn.appendChild(c);else kb.after(c)}done.keys=true}
     /* 4. Possess to the Rituals; dice and your video to the Vision menu */
     /* older code moves Possess and dice into the dial tabs once the sound starts, so this holds them in their menus */
     {const rg=document.querySelector('#gRituals .grpGrid'),vg=(()=>{const st=document.querySelector('#gVision .vzStep');if(!st)return document.querySelector('#gVision .grpGrid')||$i('gVision');let m=document.querySelector('#gVision .vzMore');if(!m){m=document.createElement('div');m.className='vzMore';st.after(m)}return m})(),pos=$i('bPossess'),dice=$i('bDice'),own=$i('bOwn');
@@ -787,7 +786,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   body:not(.vigil) .hud[data-tab=play] #monad{align-self:flex-end;margin:calc((min(52vw,210px) + 124px) / -2 - 8px) 10px calc((min(52vw,210px) - 124px) / 2) auto}}`;
   document.head.appendChild(css)}
 
-/* ================= CYMATICS IN THE PROOF'S PLACE (owner, 2026-12-12, 1129zzd) =================
+/* ================= CYMATICS IN THE PROOF'S PLACE =================
    On computers, pressing 'cymatics' turns the Proof panel into a Cymatics page: the same window, titled Cymatics, holding the
    plate's controls, with a 'proof' button that goes back to the Proof page. Going back leaves the sand playing in the Monad;
    'cymatics' (lit while the sand plays) brings the page back, and 'close' on the page stops the sand and shows the Proof.
@@ -812,13 +811,13 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
     const want=on&&page==='cym'&&desk();if(document.body.classList.contains('pgCym')!==want)document.body.classList.toggle('pgCym',want)};
   const build=()=>{const p=$i('proof'),b=$i('bScope');if(!p||!b){setTimeout(build,500);return}
     const h=document.createElement('div');h.id='cymHead';h.innerHTML='<h2>Cymatics</h2><button class="pill" id="bBackProof" title="Back to the Proof page; the sand keeps playing in the Monad">proof</button>';
-    p.prepend(h);/* owner, 2026-12-13: 'proof' sits next to 'close' in the plate's buttons */{const bp=$i('bBackProof'),bar=$i('cymBar');bp.classList.remove('pill');if(bar)bar.appendChild(bp)}$i('bBackProof').onclick=e=>{e.stopPropagation();page='proof';paint()};
+    p.prepend(h);/* 'proof' sits next to 'close' in the plate's buttons */{const bp=$i('bBackProof'),bar=$i('cymBar');bp.classList.remove('pill');if(bar)bar.appendChild(bp)}$i('bBackProof').onclick=e=>{e.stopPropagation();page='proof';paint()};
     /* while the sand plays and the Proof page shows, 'cymatics' brings the Cymatics page back instead of stopping the sand */
     b.addEventListener('click',e=>{if(desk()&&document.body.classList.contains('cymIn')&&page==='proof'){e.stopImmediatePropagation();e.preventDefault();page='cym';paint()}},true);
     new MutationObserver(paint).observe(document.body,{attributes:true,attributeFilter:['class']});addEventListener('resize',paint);paint()};
   build()}
 
-/* ================= THE STONE SOUNDS UNDER THE PROOF; THE DIAL ROW TIDIED (owner, 2026-12-12, 1129zzd) =================
+/* ================= THE STONE SOUNDS UNDER THE PROOF; THE DIAL ROW TIDIED =================
    Computers only. The stone's sounds (#pads) leave the bottom row and sit in the right column, directly under the Proof (or
    Cymatics) window, reaching down beside the stones; the stones take the two left columns. The keys take the room the
    panel left. 'dream' and 'key map' join the 'sound dials / vision dials' row; the octave sits on the second dial row as a
@@ -832,13 +831,13 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
     body:not(.vigil) #stones{grid-column:1/3!important;grid-row:4}
     body:not(.vigil) .deck{grid-row:5}
     .ktabs>.dreamBtn,.ktabs>.kmapBtn{min-height:26px!important;padding:5px 12px!important;font-size:10px!important;margin:0!important;flex:none}
-    /* the four tab-row buttons side by side, edge to edge with the dial rows under them (owner, 2026-12-12) */
+    /* the four tab-row buttons side by side, edge to edge with the dial rows under them */
     .knobwrap>.ktabs{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px;padding:0!important;margin-left:14.3px;width:382.5px}
     .knobwrap>.ktabs>.pill{width:100%!important;min-width:0!important;margin:0!important;padding:5px 4px!important;text-align:center;white-space:nowrap}
     .top>#bCodex.cxTop,.top>#bKmap.kmTop{flex:none;width:auto!important;min-width:0!important;height:auto;align-self:stretch;padding:0 16px!important;font-size:12px;margin:0!important;grid-column:auto!important;grid-row:auto!important;justify-self:auto!important;letter-spacing:inherit}
-    /* owner, 2026-12-13: key map sits in the top row beside codex; Vigil has no keys, so no key map */
+    /* key map sits in the top row beside codex; Vigil has no keys, so no key map */
     body.vigil .top>#bKmap.kmTop{display:none!important}
-    /* owner, 2026-12-12: the four tab-row buttons 12% smaller so nothing touches */
+    /* the four tab-row buttons 12% smaller so nothing touches */
     .knobwrap>.ktabs{zoom:.88}
     #knobs>#keyCtl{grid-column:5/7;grid-row:2;align-self:stretch;justify-self:center;display:grid!important;grid-template-rows:1fr auto;justify-items:center;padding:0;margin:0}
     #knobs>#keyCtl .kcOct{display:contents}
@@ -851,11 +850,11 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   const desk=()=>matchMedia('(min-width:1001px)').matches&&!MOBILE;
   const go=()=>{const hud=document.querySelector('.hud'),dk=document.querySelector('.deck'),p=$i('pads'),kt=document.querySelector('.ktabs'),kn=$i('knobs');
     if(!hud||!dk||!p||!kt||!kn)return;const d=kn.querySelector('.dreamBtn')||kt.querySelector('.dreamBtn')||document.querySelector('#keysBar .dreamBtn'),m=$i('bKmap');
-    /* owner, 2026-12-12: codex sits next to the '?' in the top row (computers); phones keep it where it was */
+    /* codex sits next to the '?' in the top row (computers); phones keep it where it was */
     {const cx=$i('bCodex'),hp=$i('bHelp'),gr=document.querySelector('#row2 .grpRow');if(cx&&hp&&gr){if(desk()){if(cx.nextElementSibling!==hp)hp.before(cx);cx.classList.add('cxTop')}else if(cx.parentNode!==gr){gr.appendChild(cx);cx.classList.remove('cxTop')}}}
     const jw=window.JEWEL&&JEWEL.on(),jh=jw&&$i('jwPads');
     if(jh){if(p.parentNode!==jh)jh.appendChild(p)}
-    if(desk()){if(!jh&&p.parentNode!==hud)hud.insertBefore(p,dk);/* owner, 2026-12-13: 'dream' sits in the keys bar beside 'one note' */{const cm=$i('bChordM');if(d&&cm&&d.previousElementSibling!==cm)cm.after(d)}if(m){const cx2=$i('bCodex');if(cx2&&cx2.parentNode&&cx2.parentNode.classList.contains('top')){if(m.nextElementSibling!==cx2)cx2.before(m);m.classList.add('kmTop')}}}
+    if(desk()){if(!jh&&p.parentNode!==hud)hud.insertBefore(p,dk);/* 'dream' sits in the keys bar beside 'one note' */{const cm=$i('bChordM');if(d&&cm&&d.previousElementSibling!==cm)cm.after(d)}if(m){const cx2=$i('bCodex');if(cx2&&cx2.parentNode&&cx2.parentNode.classList.contains('top')){if(m.nextElementSibling!==cx2)cx2.before(m);m.classList.add('kmTop')}}}
     else{if(p.parentNode===hud||p.parentNode===$i('jwPads'))dk.appendChild(p);if(d&&(d.parentNode===kt||d.parentNode===$i('keysBar')))kn.appendChild(d);if(m&&(m.parentNode===kt||m.classList.contains('kmTop'))){kn.appendChild(m);m.classList.remove('kmTop')}}
     /* the panel never covers the Proof: on short windows it stops 10 px under it and scrolls (Umbra stays first) */
     if(desk()&&!document.body.classList.contains('vigil')&&p.parentNode===hud){const pr=$i('proof'),sh=$i('shellR'),st=$i('stones');
@@ -865,7 +864,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   /* table.js puts the panel back in the bottom row half a second in and on every resize; this runs after it */
   addEventListener('resize',()=>setTimeout(go,0));setInterval(go,500);setTimeout(go,700);document.addEventListener('click',()=>setTimeout(go,60),true)}
 
-/* ================= THE STONES AS GEMS (owner, 2026-12-12, 1129zzd) =================
+/* ================= THE STONES AS GEMS =================
    'they don't need to be as long... little gems, each with a light pulsating inside; when you click one it pops up and makes
    the sound that spreads you out into the synth.' Each stone is now a cut gem in its own colour with a slow light breathing in
    its heart (each at its own pace), set beside its name with no panel behind it. Pressing one makes the gem jump, throws a ring
@@ -920,7 +919,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
     s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');setTimeout(()=>s.classList.remove('pop'),1150);
     if(!s.classList.contains('on'))setTimeout(()=>{if(s.classList.contains('on'))bloom()},30)},true)}
 
-/* ================= THE PROOF'S WAVE TAKES THE STONE'S COLOUR (owner, 2026-12-12, 1129zzd) =================
+/* ================= THE PROOF'S WAVE TAKES THE STONE'S COLOUR =================
    The liquid wave and spectrum in the Proof (table.js, #spec) drifted through the whole rainbow; now their hue sits on the
    chosen stone's colour, swaying a little either side. With no stone chosen they keep the rainbow. */
 {let key='',hue=null;window.STONEHUE=()=>{const s=document.querySelector('#stones .stone.on');if(!s)return null;const c=s.style.getPropertyValue('--c').trim();
@@ -928,7 +927,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
     let h=0;if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}hue=h}return hue}}
 
 
-/* ================= THE STONE JEWEL (owner, 2026-12-13, 1129zzd; mockup notes/mockups/stone-jewel.html) =================
+/* ================= THE STONE JEWEL =================
    Made after HEY GOD's sun in The Pearl: round glass cut into glittering cells, a faceted triangle inside, the stone's film in
    a round window. On computers it takes the place of the stone row and the stone sounds panel: it sits under the Proof, and
    pressing it pops, throws sparks and opens the stones page (all 18 stones as small jewels, the chosen stone large, its sounds
@@ -1000,7 +999,7 @@ function jewel(g,cx,cy,R,id,src,T,o={}){
   g.globalCompositeOperation='lighter';{const q=g.createRadialGradient(cx,cy,R*.8,cx,cy,R*(1.3+br*.45+pop*.4));q.addColorStop(0,rgba(P.c,.12+br*.42+pop*.3));q.addColorStop(1,rgba(P.c,0));g.fillStyle=q;g.beginPath();g.arc(cx,cy,R*1.9,0,6.283);g.fill()}
   g.globalCompositeOperation='source-over';
   g.save();g.beginPath();g.arc(cx,cy,R,0,6.283);g.clip();
-  /* Dragon's face in the dial is black glass you can see through (owner, 2026-12-13) */
+  /* Dragon's face in the dial is black glass you can see through */
   const blk=cut==='dragon'&&!!o.ring;
   if(blk)g.clearRect(cx-R,cy-R,R*2,R*2);/* inside the face only (the clip): the glow painted under it would tint it */
   g.fillStyle=blk?'rgba(4,2,6,.62)':'#07040a';g.fillRect(cx-R,cy-R,R*2,R*2);
@@ -1018,22 +1017,23 @@ function jewel(g,cx,cy,R,id,src,T,o={}){
       if(cut==='wet'){fx+=Math.sin(fy/R*9+ck*2)*hx*.12;fy+=Math.cos(fx/R*9+ck*1.7)*hx*.12}
       const fd=Math.hypot(fx,fy);if(fd>rOut||fd<rIn)continue;
       let lit=Math.sin(rx*12.9898+ry*78.233+Math.floor(tw+((rx*7+ry*13)&7)/8)*3.7)>(.86-kick*.13-lvl*.03);
-      let col=P.lit,amp=1;
+      let col=P.c,amp=1;
       if(cut==='heat'){const f=hash(rx+Math.floor(ck*5+hash(rx,ry)*9),ry);lit=f>.83-kick*.1;const r=hash(rx,ry);col=r<.4?[255,70,24]:r<.8?[255,150,40]:[255,226,130];amp=.6+.4*f}
       if(cut==='wet'){const w=.5+.5*Math.sin(fd/R*14-ck*3);lit=lit||w>.94;amp=.5+.5*w}
       if(cut==='nature'){lit=Math.sin(fx/R*5+ck*.7)*Math.sin(fy/R*4-ck*.5)>.62-kick*.1||lit&&hash(rx,ry)<.3}
-      if(cut==='freeze'){col=[226,244,255]}
+      if(cut==='freeze'){col=[140,196,236]}
       if(cut==='blood'&&hb<1){const d=Math.abs(fd-hbR);if(d<hx*1.4){lit=true;amp=1-d/(hx*1.4)}}
       const gl=Math.max(0,Math.cos(Math.atan2(fy,fx)-sw)-gw)/(1-gw)*(fd/R),gl2=Math.max(0,1-Math.abs(fx*.7+fy*.7-(((ck*.13)%1.6)-.8)*R*1.5)/(R*.13))*.5;
       let la=0;for(const l of L){const d=Math.hypot(fx-l.x,fy-l.y);if(d<hx*2.2)la=Math.max(la,(1-d/(hx*2.2))*(.35+.65*l.a))}
       if(sleep){lit=lit&&hash(rx,ry)<.25;amp*=.4}
       if(cut==='universe'){
-        if(lit||la>.05){star(g,cx+fx,cy+fy,hx*(.5+.6*Math.max(amp*(lit?1:0),la)+kick*.3),ck*.2+rx,(lit?.7*amp:0)+la,rgba(P.hi,1))}
+        /* soft points of the stone's own blue, no twinkling stars */
+        if(lit||la>.05){g.fillStyle=rgba(P.c,Math.min(.8,(lit?.45*amp:0)+la*.7));g.beginPath();g.arc(cx+fx,cy+fy,hx*(.28+.18*Math.max(amp*(lit?1:0),la)),0,6.283);g.fill()}
         if(gl>.05){g.fillStyle=rgba(P.hi,gl*.2);g.beginPath();g.arc(cx+fx,cy+fy,hx*.5,0,6.283);g.fill()}
         continue}
       g.beginPath();for(let k=0;k<6;k++){const a=k/6*6.283+.5236,px=cx+fx+Math.cos(a)*hx,py=cy+fy+Math.sin(a)*hx;k?g.lineTo(px,py):g.moveTo(px,py)}g.closePath();
-      if(la>.03){g.fillStyle=rgba(P.lit,Math.min(.9,la*(.8+kick*.3)));g.fill();g.globalCompositeOperation='lighter';g.fillStyle=rgba([255,250,236],la*.35+kick*la*.3);g.fill();g.globalCompositeOperation='source-over'}
-      if(lit||gl>.02||gl2>.03){g.fillStyle=rgba(col,Math.min(.92,((lit?.8:0)+gl*.6+gl2*.6)*amp));g.fill();g.globalCompositeOperation='lighter';g.fillStyle=rgba([255,252,240],Math.min(.8,((lit?.1+br*.32+pop*.4:0)+gl*.3+gl2*.3)*amp));g.fill();g.globalCompositeOperation='source-over'}
+      if(la>.03){g.fillStyle=rgba(P.c,Math.min(.9,la*(.8+kick*.3)));g.fill();g.globalCompositeOperation='lighter';g.fillStyle=rgba(P.c,la*.22+kick*la*.18);g.fill();g.globalCompositeOperation='source-over'}
+      if(lit||gl>.02||gl2>.03){g.fillStyle=rgba(col,Math.min(.92,((lit?.8:0)+gl*.6+gl2*.6)*amp));g.fill();g.globalCompositeOperation='lighter';g.fillStyle=rgba(P.c,Math.min(.45,((lit?.06+br*.18+pop*.22:0)+gl*.18+gl2*.18)*amp));g.fill();g.globalCompositeOperation='source-over'}/* the glitter stays in the stone's colour: no white flash */
       g.strokeStyle=rgba(P.m3,.4);g.stroke();
       g.strokeStyle='rgba(255,255,255,.22)';g.beginPath();g.moveTo(cx+fx+Math.cos(3.665)*hx,cy+fy+Math.sin(3.665)*hx);g.lineTo(cx+fx+Math.cos(4.712)*hx,cy+fy+Math.sin(4.712)*hx);g.lineTo(cx+fx+Math.cos(5.76)*hx,cy+fy+Math.sin(5.76)*hx);g.stroke()}};
   if(!o.ring)cellsF(0,R*1.04);
@@ -1078,8 +1078,8 @@ function jewel(g,cx,cy,R,id,src,T,o={}){
   g.globalCompositeOperation='lighter';g.strokeStyle=rgba(P.c,.2+br*.45+pop*.3);g.lineWidth=R*.02;g.stroke();
   if(o.ring){g.save();g.globalCompositeOperation='source-over';g.beginPath();g.arc(cx,cy,R*o.ring[1],0,6.283);g.arc(cx,cy,R*o.ring[0],0,6.283,true);g.clip();cellsF(R*o.ring[0]-R*.1,R*o.ring[1]+R*.1);g.restore()}
   /* glitter stars that come and go on its face, more of them on the beat */
-  /* none on the stone in the dial (owner, 2026-12-13: 'remove the lens flare sparkle') */
-  /* owner, 2026-12-14: no white sparkle flares on any circle, the stones page included */
+  /* none on the stone in the dial */
+  /* no white sparkle flares on any circle, the stones page included */
   if(false)for(let j=0;j<9;j++){const a=j*2.4+Math.floor(T*.5+j*.37)*1.7,d=R*(.2+.7*((j*37%10)/10)),tw=Math.pow(Math.abs(Math.sin(T*(1.3+j*.4)+j*2.1)),10)*(.6+kick*.6);star(g,cx+Math.cos(a)*d,cy+Math.sin(a)*d,R*(.06+.12*tw),T*.3+j,tw,'#fff')}
   g.restore();
 }
@@ -1087,7 +1087,7 @@ function jewel(g,cx,cy,R,id,src,T,o={}){
 function burst(g,cx,cy,R,id){const P=pal(id),sp=g._sp||(g._sp=[]);for(let i=0;i<46;i++){const a=Math.random()*6.283,v=R*(1.2+Math.random()*2.6);sp.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,l:.6+Math.random()*.9,s:R*(.03+Math.random()*.07),c:Math.random()<.5?'#fff':rgba(P.hi,1)})}sp.push({ring:1,x:cx,y:cy,t:0,l:.9,R,c:rgba(P.c,1)})}
 function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=0;i--){const s=sp[i];s.t+=dt;const f=1-s.t/s.l;if(f<=0){sp.splice(i,1);continue}
   if(s.ring){g.save();g.globalCompositeOperation='lighter';g.strokeStyle=s.c;g.globalAlpha=f*.8;g.lineWidth=s.R*.03*f+1;g.beginPath();g.arc(s.x,s.y,s.R*(1+(1-f)*1.1),0,6.283);g.stroke();g.restore();continue}
-  /* the flying star sparks are gone (owner, 2026-12-14); the soft ring wave stays */
+  /* the flying star sparks are gone; the soft ring wave stays */
   sp.splice(i,1)}}
 
 
@@ -1165,7 +1165,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
 }}
 
 
-/* ================= THE SAND IN GLASS (owner, 2026-12-13, 1129zzd: "cymatics also looking more fantastical") =================
+/* ================= THE SAND IN GLASS =================
    The sand plate itself is untouched (table.js, the WebGL grains and their fifteen visions). Around it and over it, on a
    canvas of its own laid on the plate: a ring of glass cells in the stone's colour that glitter with the sound, as on the
    stone jewel; a faint point-down triangle of light inscribed in the plate that brightens on peaks; sparkles that catch on the
@@ -1205,14 +1205,14 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     /* a faint triangle of light, point down, inscribed in the plate; it brightens on peaks */
     {const a0=-Math.PI/2+Math.PI,pts=[0,1,2].map(k=>[cx+Math.cos(a0+k*2.094)*R*.97,cy+Math.sin(a0+k*2.094)*R*.97]);g.beginPath();g.moveTo(...pts[0]);g.lineTo(...pts[1]);g.lineTo(...pts[2]);g.closePath();
       g.strokeStyle=rgba(hi,(sleep?.05:.09+lv*.08)+kk*.35);g.lineWidth=Math.max(.7,R*.008);g.shadowColor=rgba(hi,.9);g.shadowBlur=R*.04*(1+kk*2);g.stroke();g.shadowBlur=0;
-      /* no white stars on its corners (owner, 2026-12-14) */}
+      /* no white stars on its corners */}
     /* sparkles catch on the grains where the sand lies thickest */
     if(++fr%5===0){try{sg.clearRect(0,0,40,40);sg.drawImage(c,0,0,40,40);const px=sg.getImageData(0,0,40,40).data;bright=[];
       for(let i=0;i<1600;i++){const l=px[i*4]*.3+px[i*4+1]*.59+px[i*4+2]*.11;if(px[i*4+3]>60&&l>150)bright.push(i)}}catch(e){bright=[]}}
     if(false&&bright.length&&!sleep){const want=Math.min(70,6+bright.length*.05+kk*25);const spawn=Math.min(6,Math.ceil((want-glint.length)*dt*6));
       for(let k=0;k<spawn;k++){const i=bright[Math.floor(Math.random()*bright.length)],x=(i%40+Math.random())/40,y=(Math.floor(i/40)+Math.random())/40;
         glint.push({x:cx-R+x*R*2,y:cy-R+y*R*2,t:0,l:.35+Math.random()*.6,s:R*(.03+Math.random()*.05),r:Math.random()*3,c:Math.random()<.6?'#fff':rgba(hi,1)})}}
-    for(let i=glint.length-1;i>=0;i--){const o=glint[i];o.t+=dt;const f=o.t/o.l;if(f>=1){glint.splice(i,1);continue}/* sparkles off (owner, 2026-12-14) */}
+    for(let i=glint.length-1;i>=0;i--){const o=glint[i];o.t+=dt;const f=o.t/o.l;if(f>=1){glint.splice(i,1);continue}/* sparkles off */}
     /* a strong peak throws a ring of motes out from the plate */
     if(false&&kk>.55&&T-lastK>.35){lastK=T;for(let k=0;k<22;k++){const a=Math.random()*6.283,v=R*(.5+Math.random()*1.1);motes.push({x:cx+Math.cos(a)*R*.9,y:cy+Math.sin(a)*R*.9,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,l:.5+Math.random()*.6,s:R*(.02+Math.random()*.035)})}}
     for(let i=motes.length-1;i>=0;i--){const o=motes[i];o.t+=dt;const f=1-o.t/o.l;if(f<=0){motes.splice(i,1);continue}o.x+=o.vx*dt;o.y+=o.vy*dt;o.vx*=.95;o.vy*=.95;star(o.x,o.y,o.s*(.5+f),o.t*3,f,Math.random()<.5?'#fff':rgba(hi,1))}
@@ -1220,7 +1220,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   setTimeout(loop,800);
 }}
 
-/* ================= GLITTER IN THE KEYS (owner, 2026-12-13, 1129zzd: "the keys glittering slightly, like they have glitter inside them that moves as we play") =================
+/* ================= GLITTER IN THE KEYS =================
    Computers only. A canvas laid over the keys (a sibling of #keys, so the keys' own children and their order stay untouched)
    draws a little glitter inside each key: flecks that drift and twinkle faintly at rest; when a key sounds its glitter stirs
    up, swirls and brightens, then settles again. The flecks take the stone's colour, mixed toward white. */
@@ -1255,7 +1255,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
         /* it shines like the stone's facets, but softer: a face catches the light as it turns */
         const face=Math.abs(Math.cos(f.rot*1.3+f.ph)),moving=Math.min(1,Math.hypot(f.vx,f.vy)*3+Math.abs(f.sp)*.05),flash=Math.pow(face,10)*moving;
         const a=rest?.07+.05*face:.1+.14*face+flash*.4,px=x0+f.x*kw,py=y0+f.y*kh,S=f.s;
-        /* Black Magic's keys (owner, 2026-12-14: 'blue red and black glitter pieces, more sinister and eviler'): long sharp slivers in
+        /* Black Magic's keys: long sharp slivers in
            blood red, cold blue and black; the black ones are drawn dark over the key, and nothing flashes white */
         if(evil){if(f.m==null)f.m=Math.random();const k=f.m<.36?0:f.m<.68?1:2,col=k===0?[176,8,22]:k===1?[28,64,214]:null;
           g.save();g.translate(px,py);g.rotate(f.rot);g.beginPath();g.moveTo(0,-S*1.15);g.lineTo(S*.32,S*.55);g.lineTo(-S*.22,S*.3);g.closePath();
@@ -1271,8 +1271,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   setTimeout(loop,900);
 }}
 
-/* ================= THE BOARD TAKES THE STONE'S COLOUR (owner, 2026-12-13, 1129zzd: "the monad's colours more in tune with each
-   environment", "all the buttons more in tune with the environments") =================
+/* ================= THE BOARD TAKES THE STONE'S COLOUR =================
    When a stone is chosen, the accent that was always red follows its colour: lit buttons, the lit state, the keys bar and the
    pills' glow (--amber, --ruby, --gold, --b and a theme set --th, --thL, --thD, --thInk), and the oil-slick film on the Monad
    turns in the stone's own family of hues instead of the full rainbow. A near-black stone (Black Magic) uses violet; a pale
@@ -1297,19 +1296,18 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     for(const k in set)R.style.setProperty(k,set[k]);document.body.classList.add('thOn')};
   setInterval(paint,300);setTimeout(paint,800)}
 
-/* ================= HEY GOD: DRAGON'S SONG, IN TEN STEMS (owner, 2026-12-13, 1129zzd: "add this song as a groove to dragon as the
-   music"; she chose to replace 'the dragon walks' on Dragon, and stems with a slider each) =================
-   The song is Eve's own (Suno stems, allowed). Each stem is cut into 10 s pieces, each piece carrying 0.2 s of the pieces either
+/* ================= HEY GOD: DRAGON'S SONG, IN TEN STEMS =================
+   Each stem is cut into 10 s pieces, each piece carrying 0.2 s of the pieces either
    side (gem-songs/heygod/<stem>-<n>.mp3; bass, drums and percussion mono; pieces where a stem is silent are not stored). The
    pieces are fetched and decoded a few seconds ahead and started on the audio clock, crossfaded over 60 ms in the overlap, so
    ten stems stay sample-locked while only about two pieces per stem sit in memory (the whole song decoded would be over a
    gigabyte). Every piece is encoded the same way, so any decoder delay shifts all of them alike. The song repeats from the top.
    Dragon's groove button plays it; it holds the board as a loop does (HUSH sees it through window.LOOPS: a ritual stops it and
    gives it back where it was). 'sounding now' has its level; the stems' sliders sit in Dragon's sound panel while it plays.
-   Level: the ten stems summed measure -13.2 LUFS, RMS .2015 (louder than Suno's own master, -15.5); at level .5 the song sits
+   Level: the ten stems summed measure -13.2 LUFS, RMS .2015; at level .5 the song sits
    where a loop does (.072). */
 {const SG={on:false,T0:0,dur:299.12,L:10,P:.2,X:.03,level:.85,prev:null,lv:{},g:null,busy:0,srcs:new Set(),next:null,iv:null,pos:0};
-  /* every gem song, and the stone whose groove button plays it (owner, 2026-12-13: Mirror is the song for the black mass page, Black Magic) */
+  /* every gem song, and the stone whose groove button plays it */
   const SONGS={heygod:{name:'hey god',dur:299.12,rms:.2015,stems:[['drums','drums','100001100001111111111111111101'],['perc','percussion','100001100001111111111111111101'],['bass','bass','111111111111111111111111111111'],
     ['synth','synth','111111111111111111111111111111'],['keys','keyboard','111111111111111111111111111111'],['strings','strings','001111111111111111111111111111'],
     ['guitar','guitar','000011111111111111111111111111'],['brass','brass','000011100011110001111111001101'],['bvox','voices','110000000000011000111111011111'],['fx','fx','101111100101011011111111111111']]},
@@ -1317,28 +1315,32 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     mirror:{name:'mirror',dur:289.96,rms:.1726,stems:[['vocals','vocals','01000000000011110000000000111'],['bvox','voices','00000000000011110000000000001'],['bass','bass','11111111111111111111111111111'],
       ['perc','percussion','11100110000000011111101110011'],['synth','synth','11111111111111111111111111111'],['keys','keyboard','11111111111111111111111111111'],['strings','strings','00000000000011100001000011111'],
       ['brass','brass','00100000000011100001000011111'],['winds','woodwinds','00000000000011100000000010111'],['fx','fx','11111111111111111111101111111']]},
-    /* HEY MOON (HEY MOON CINEMATICS), Universe's song (owner, 2026-12-14): eleven stems summed measure -14.2 LUFS, RMS .1867 */
+    /* HEY MOON (HEY MOON CINEMATICS), Universe's song: eleven stems summed measure -14.2 LUFS, RMS .1867 */
     heymoon:{name:'hey moon',dur:334.4,rms:.1867,stems:[['vocals','vocals','0010000000000000000010000000000001'],['drums','drums','1000001111001111111011111111111111'],
       ['perc','percussion','0000001001100101111011111111111101'],['bass','bass','1111111111111111111111111111111111'],['synth','synth','1111111111111111111111111111111111'],
       ['keys','keyboard','1111111111111111111111111111111111'],['guitar','guitar','0111111111111111111110110000011001'],['strings','strings','1111111111111111111111111110001111'],
       ['brass','brass','1100011101111000010000001110001111'],['winds','woodwinds','0111111111111000011000000100001001'],['fx','fx','1110111111111111111111111111111111']]},
-    /* BLOOD MOON (file: blood moon cinema), Blood's song (owner, 2026-12-14): nine stems summed measure -14.6 LUFS, RMS .1577 */
+    /* BLOOD MOON (file: blood moon cinema), Blood's song: nine stems summed measure -14.6 LUFS, RMS .1577 */
     bloodmoon:{name:'blood moon',dur:289.92,rms:.1577,stems:[['vocals','vocals','00111111111111111111101100111'],['bvox','voices','00111111111111111111111111111'],
       ['bass','bass','11111111111111111111111111111'],['synth','synth','11111111111111111111111111111'],['keys','keyboard','11111111111111111111111111111'],
       ['guitar','guitar','01111111111111111111100111111'],['strings','strings','00111111111111111111111111111'],['brass','brass','00110111111110000111011100011'],
       ['winds','woodwinds','00111111111110111111111111111']]},
-    /* BLEED BETWEEN THE LINES (file: bleed betweenthe lines), Luxuria's song (owner, 2026-12-14): twelve stems summed measure -14.6 LUFS, RMS .1577 */
+    /* BLEED BETWEEN THE LINES (file: bleed betweenthe lines), Luxuria's song: twelve stems summed measure -14.6 LUFS, RMS .1577 */
     bleed:{name:'bleed between the lines',dur:289.72,rms:.1577,stems:[['vocals','vocals','00001111111011111111101111111'],['bvox','voices','00001111101011111111000000001'],
       ['drums','drums','00000001001111111111101111001'],['perc','percussion','00001001111111111111111111101'],['bass','bass','11111111111111111111111111111'],
       ['synth','synth','11111111111111111111111111111'],['keys','keyboard','11111111111111111111111111111'],['guitar','guitar','01111111111111111111111111111'],
       ['strings','strings','11111111111111111111111111111'],['brass','brass','01101111111011111111011111101'],['winds','woodwinds','00110111111011111111111111101'],
       ['fx','fx','10111111111111111111111111111']]},
-    /* DOCTOR DOOM (file: Doctor Doom Cinema), Wyrm's song (owner, 2026-12-14): nine stems summed measure -14.5 LUFS, RMS .1549 */
+    /* DOCTOR DOOM (file: Doctor Doom Cinema), Wyrm's song: nine stems summed measure -14.5 LUFS, RMS .1549 */
     doom:{name:'doctor doom',dur:289.96,rms:.1549,stems:[['vocals','vocals','11111110111111111111111111101'],['bvox','voices','00111110111111111111111111111'],
       ['bass','bass','11111111111111111111111111111'],['synth','synth','11111111111111111111111111111'],['keys','keyboard','11111111111111111111111111111'],
       ['guitar','guitar','11111111011111111111111110001'],['strings','strings','11111111111111111111111111111'],['brass','brass','11111111111111111111111111011'],
-      ['winds','woodwinds','00111110111111111111101111101']]}};
-  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',lust:'bleed',wyrm:'doom'};
+      ['winds','woodwinds','00111110111111111111101111101']]},
+    /* THE DUST OF WHAT IS LEFT OF US, shown as 'the dust', Sand's song: eight stems summed measure -14.7 LUFS, RMS .1503 */
+    dust:{name:'the dust',dur:334.4,rms:.1503,stems:[['vocals','vocals','0000001111111111111011100110100001'],['bass','bass','1111111111111111111111111111111111'],
+      ['synth','synth','1111111111111111111111111111111111'],['keys','keyboard','1111111111111111111111111111111111'],['guitar','guitar','0000001111110111111111011110100001'],
+      ['strings','strings','1111111111111111111111111111111111'],['brass','brass','0111111111100111111101111111111111'],['winds','woodwinds','0000000111110111111000000000000001']]}};
+  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',lust:'bleed',wyrm:'doom',sand:'dust'};
   let CUR='heygod',STEMS=SONGS.heygod.stems,TRIM=.072/.2015,NAME='hey god';
   const LVS={};Object.keys(SONGS).forEach(id=>{const o={};try{Object.assign(o,JSON.parse(localStorage.getItem('bd-'+id)||'{}'))}catch(_){}SONGS[id].stems.forEach(([st])=>{if(typeof o[st]!=='number')o[st]=.5});LVS[id]=o});
   SG.lv=LVS.heygod;
@@ -1356,7 +1358,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   /* cancel first: a song stopped just before (another song taking its place) leaves a fade to 0 scheduled that would win */
   const setLevel=()=>{if(!SG.g)return;const p=SG.g.bus.gain,t=A.ctx.currentTime;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.setTargetAtTime(SG.on?SG.level*2*TRIM:0,t,.12)};
   const setStem=id=>{if(SG.g)SG.g.st[id].gain.setTargetAtTime(SG.lv[id]*2,A.ctx.currentTime,.06)};
-  /* the stems live in their own public repo (black-dragon-v2-songs, 2026-12-13); locally, or if that host fails, media/audio/gem-songs/heygod/. Every gem song has its own folder under gem-songs/ (owner, 2026-12-13: hey god and the songs to come are the GEM SONGS) */
+  /* the stems live in their own public repo (black-dragon-v2-songs, 2026-12-13); locally, or if that host fails, media/audio/gem-songs/heygod/. Every gem song has its own folder under gem-songs/ */
   const SONGBASE='https://animuscult.github.io/black-dragon-v2-songs/';
   const songFetch=p=>fetch(SONGBASE+p).then(r=>{if(!r.ok)throw new Error(r.status);return r}).catch(()=>fetch('media/audio/'+p));
   const load=(id,k)=>songFetch('gem-songs/'+CUR+'/'+id+'-'+k+'.mp3').then(r=>r.arrayBuffer()).then(a=>A.ctx.decodeAudioData(a));
@@ -1375,7 +1377,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   const tick=()=>{if(!SG.on||!SG.next)return;const ctx=A.ctx;let n=SG.next;
     while(SG.T0+n.it*SG.dur+n.k*SG.L-ctx.currentTime<7){if(SG.queue&&n.it>=1)break;place(n.k,n.it,SG.busy);n=n.k>=lastK?{k:0,it:n.it+1}:{k:n.k+1,it:n.it}}SG.next=n;
     SG.pos=((ctx.currentTime-SG.T0)%SG.dur+SG.dur)%SG.dur;
-    /* the queue (owner, 2026-12-14): at the end of a song the next one plays, round and round; its opening is fetched a few seconds early */
+    /* the queue: at the end of a song the next one plays, round and round; its opening is fetched a few seconds early */
     if(SG.queue){const left=SG.T0+SG.dur-ctx.currentTime;if(left<8&&!SG.pre){SG.pre=true;const nx=SONGS[nextOf(CUR)];nx.stems.forEach(([id,,live])=>{if(live[0]==='1')songFetch('gem-songs/'+nextOf(CUR)+'/'+id+'-0.mp3').catch(()=>{})})}
       if(left<.15)swap(nextOf(CUR))}};
   const QUEUE=Object.keys(SONGS),nextOf=id=>QUEUE[(QUEUE.indexOf(id)+1)%QUEUE.length];
@@ -1383,7 +1385,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   const swap=id=>{SG.busy++;clearInterval(SG.iv);SG.iv=null;SG.on=false;const t=A.ctx.currentTime,old=[...SG.srcs];SG.srcs.clear();
     old.forEach(s=>{try{if(s._f){s._f.gain.cancelScheduledValues(t);s._f.gain.setValueAtTime(s._f.gain.value,t);s._f.gain.linearRampToValueAtTime(0,t+.5)}s.stop(t+.55)}catch(_){}});
     const q=SG.queue;play(0,id);SG.queue=q;paint()};
-  /* the song button (owner, 2026-12-14): off, a press plays the stone's song; playing, a press starts the queue with the next song;
+  /* the song button: off, a press plays the stone's song; playing, a press starts the queue with the next song;
      in the queue, a press turns it off */
   const press=()=>{if(!A.ctx)return say('enter first, then play the song');
     if(!SG.on){SG.queue=false;play(0,SONGFOR[ENV]||CUR);return}
@@ -1394,7 +1396,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   const paint=()=>{document.querySelectorAll('#pads .rlmG').forEach(fixBtn);paintMix();if(typeof paintLive==='function')paintLive()};
   const play=(from,id)=>{if(!A.ctx)return say('enter first, then play the song');if(SG.on)return;use(id||SONGFOR[ENV]||CUR);
     SG.on=true;SG.pre=false;const my=++SG.busy;/* on before the groove or loop stops, so the board is not handed back in between */
-    /* every other sound stops while the song plays (owner, 2026-12-13): a ritual and Possess end, the board rests (stone, chosen sounds,
+    /* every other sound stops while the song plays: a ritual and Possess end, the board rests (stone, chosen sounds,
        Dream spell, body chord, tide), the beat tone, air and whisper go to zero, and anything else still listed in 'sounding now' is put
        away. The keys stay playable. When the song stops, the board, the beat tone, air and whisper come back. */
     SG.starting=true;try{if(window.GROOVE&&GROOVE.G.cur)GROOVE.stop();if(OL.cur)OL.stop();
@@ -1449,8 +1451,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     /* the song the gem would play now: the chosen stone's, else the last one */
     nameFor:()=>SG.on?NAME:SONGS[SONGFOR[ENV]||CUR].name,stoneFor:()=>{const id=SG.on?CUR:(SONGFOR[ENV]||CUR);return Object.keys(SONGFOR).find(k=>SONGFOR[k]===id)||'dragon'}}}
 
-/* ================= THE SONG'S GEM BESIDE THE DRAGON STONE (owner, 2026-12-13, 1129zzd: "the song button should also be on the front
-   page... a smaller companion button close to the dragon stone... make it look like the stone inside the dragon stone") =================
+/* ================= THE SONG'S GEM BESIDE THE DRAGON STONE =================
    A small round window like the one in the middle of the Dragon jewel: Dragon's film still behind glass, a dark rim and a pale ring,
    a glint. Pressing it plays or stops the song from anywhere, whatever stone is chosen. Playing, the ring glows and the picture turns
    slowly with the sound. On computers it sits at the lower right of the stone jewel; where the stones show as buttons (phones,
@@ -1488,8 +1489,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     {const q=g.createRadialGradient(c,c,r*.8,c,c,w*.5);q.addColorStop(0,`rgba(${C},${p?.35+lv*.35:.14})`);q.addColorStop(1,`rgba(${C},0)`);g.fillStyle=q;g.fillRect(0,0,w,w)}
     /* the window */
     g.save();g.beginPath();g.arc(c,c,r,0,6.283);g.clip();g.fillStyle='#040205';g.fillRect(0,0,w,w);
-    /* the song's gem beside the dial shows what the Monad shows (owner, 2026-12-14: 'have all the inner circles match... rotating in tandem...
-       do that for every stone'): the film on screen, square-cropped, on the Monad's own sway and clock, on every stone */
+    /* the song's gem beside the dial shows what the Monad shows: the film on screen, square-cropped, on the Monad's own sway and clock, on every stone */
     const vl=tw&&document.getElementById('veil');
     if(vl&&vl.readyState>=2){const vw=vl.videoWidth||1,vh=vl.videoHeight||1,s=Math.min(vw,vh),z=r*2.3;g.save();g.translate(c,c);g.rotate(Math.sin(T*.17)*.22);try{g.drawImage(vl,(vw-s)/2,(vh-s)/2,s,s,-z/2,-z/2,z,z)}catch(e){}g.restore()}
     else if(img.complete&&img.naturalWidth){const s=Math.min(img.naturalWidth,img.naturalHeight),z=r*2.3;g.save();g.translate(c,c);g.rotate(Math.sin(ang)*.4+ang*.2+(tw?Math.sin(T*.17)*.22:0));if(tw){const k=1+.05*Math.sin(T*.4);g.scale(k,k)}g.globalAlpha=p||tw?1:.62;
@@ -1499,7 +1499,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     g.strokeStyle=`rgba(255,248,238,${p?.75+lv*.25:.5})`;g.lineWidth=Math.max(1,r*.07);g.beginPath();g.arc(c,c,r,0,6.283);g.stroke();
     g.strokeStyle=`rgba(${HI},${p?.55+lv*.4:.22})`;g.lineWidth=Math.max(.8,r*.05);g.beginPath();g.arc(c,c,r*1.14,0,6.283);g.stroke();
     g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(c-r*.4,c-r*.36,r*.1,0,6.283);g.fill()}
-  /* 2026-12-13 (owner: "move it... by the keys so that it has a symmetry with the board"): on computers, outside Vigil, the gem sits
+  /* 2026-12-13: on computers, outside Vigil, the gem sits
      to the right of the keys, level with the Monad on their left; the keys, the keys bar and sounding now make room for it */
   const dk=()=>!MOBILE&&!document.body.classList.contains('vigil')&&innerWidth>1000&&document.querySelector('.deck');
   const place=()=>{const TH=window.GEMHOME&&GEMHOME();if(TH){document.body.classList.remove('gemDeck');if(el.parentNode!==TH)TH.appendChild(el);el.style.left=el.style.top='';label();return}
@@ -1515,7 +1515,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     const due=on()||(el.parentNode&&el.parentNode.id==='core');if((due&&!(MOBILE&&(gF++&1)))||T-last>1){last=T;draw(T)}};/* phones: thirty a second */
   setInterval(place,600);setTimeout(()=>{place();loop()},1200)}
 
-/* ================= SEE-THROUGH STATES (owner, 2026-12-13: "make the abyss, sleep, hypnagogia etc buttons slightly transparent") =================
+/* ================= SEE-THROUGH STATES =================
    Computers only: the state buttons keep a third of their glass and the panel behind them lets the picture through; the lit state stays
    solid. Phones keep theirs (no backdrop blur there, the iPhone rule). */
 {const css=document.createElement('style');css.textContent=`@media (min-width:1001px) and (pointer:fine){
@@ -1523,7 +1523,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   .st:not(.on)>*{text-shadow:0 1px 3px rgba(0,0,0,.85)}
   #states{background:rgba(9,9,11,.22)!important;backdrop-filter:blur(6px) saturate(1.1)!important;-webkit-backdrop-filter:blur(6px) saturate(1.1)!important}}`;document.head.appendChild(css)}
 
-/* ================= THE PROOF, RESTYLED (owner, 2026-12-13: "redesign the proof box to be more aesthetic") =================
+/* ================= THE PROOF, RESTYLED =================
    Computers only, look only: nothing it reads or measures changes. A dark glass panel with a faint wash of the stone's colour
    (--th), the three ears as a ruled table with the difference lit in that colour, the strip in a recessed band, the wave in a
    recessed well, the three modes as one segmented capsule, and the two buttons as slim ghost pills. */
@@ -1552,8 +1552,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
 #proof .ptRow .pill:hover,#proof>#bTone:hover{border-color:color-mix(in srgb,var(--th,#f2455c) 70%,#fff)!important}
 }`;document.head.appendChild(css)}
 
-/* ================= THE MONAD IN THE STONE'S COLOURS (owner, 2026-12-13: "the monad's colour palette doesn't match the stone or
-   background") =================
+/* ================= THE MONAD IN THE STONE'S COLOURS =================
    With a stone chosen, the oil-slick film turns only through that stone's own shades (--thD, --th, --thL, no neighbouring hues:
    the spread of five hues blended by 'screen' came out olive over the red board), and the ring, the engraved circles and the
    lettering take the same colour in place of silver. Colours only: nothing new animates. */
@@ -1566,7 +1565,7 @@ body.thOn #monad .monOrn .o1,body.thOn #monad .monOrn .o2{stroke:color-mix(in sr
 body.thOn #monad .monOrn text{fill:color-mix(in srgb,var(--thL) 55%,rgba(255,240,230,.62))!important}
 body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,#fff4ea)!important}`;document.head.appendChild(css)}
 
-/* ================= THE STONE IN THE DIAL (owner, 2026-12-13, redesign step 1: "merge the dragon stone and main circle") =================
+/* ================= THE STONE IN THE DIAL =================
    Computers outside Vigil, while the stone jewel is on: the jewel sits inside the beat dial's glass (pressing it opens the stones
    page as before), and the dial's words (band, beat in Hz, what the band feels like, the Monad line) move to a panel on the right
    where the jewel was. The dial's ring, arc and handle still set the beat. The two hooks JWHOME and JWFIT in the jewel block move
@@ -1610,9 +1609,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     const jn=$i('jwName');q('.rdS').textContent=jn&&jn.textContent?'stone · '+jn.textContent:''};
   setInterval(tick,250);setTimeout(tick,1300);addEventListener('resize',tick)}}
 
-/* ================= THE TWINS BESIDE THE DIAL (owner, 2026-12-13, redesign step 2: "put the hey god button and the monad on the
-   screen with the center dials... the same size... float slightly underneath and to the side... both have glittering panels and a
-   pretty center like hey god and both have the rotating dial around them like the monad... different colors... the same palette") =================
+/* ================= THE TWINS BESIDE THE DIAL =================
    Computers outside Vigil, while the stone sits in the dial: the Monad floats below the dial on the left, the song's gem below it on
    the right, both 150 px. Each has the same build: a centre (the Monad's number over a dim window of the film on screen; the gem's
    film still), a ring of glass cells that glitter with the sound (window.HEAR), and the Monad's engraved ring turning round it (the
@@ -1656,7 +1653,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   const toRgb=([h,s,l])=>{h=((h%360)+360)%360/360;const f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;return[f(h+1/3),f(h),f(h-1/3)].map(v=>Math.round(v*255))};
   const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
   let colKey='';const paintCols=()=>{const th=getComputedStyle(document.documentElement).getPropertyValue('--th').trim()||getComputedStyle(body).getPropertyValue('--th').trim();
-    /* Black Magic (owner, 2026-12-14): the Mirror gem takes the Monad's own colours, not the turned ones */
+    /* Black Magic: the Mirror gem takes the Monad's own colours, not the turned ones */
     const same=typeof ENV!=='undefined'&&ENV==='magic',key=th+(same?'|same':'');if(key===colKey)return;colKey=key;const a=rgbOf(th);let [h,sa,l]=toHsl(a);if(sa<.12){sa=.42;h=268}const b=same?a.slice():toRgb([h-35,Math.min(1,sa*1.05),Math.min(.62,Math.max(.45,l))]);
     window.TWINC=[a,b,mix(a,[255,255,255],.55),mix(b,[255,255,255],.55)];document.documentElement.style.setProperty('--tc2',`rgb(${b})`)};
 
@@ -1696,7 +1693,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       if(gem&&gem.parentNode===core&&!gem.querySelector(':scope>.monOrn')){const r=ringFor();if(r)gem.appendChild(r)}
       let cm=$i('twCapM'),cg=$i('twCapG');if(!cm){cm=document.createElement('div');cm.id='twCapM';cm.className='twCap';cg=document.createElement('div');cg.id='twCapG';cg.className='twCap';cg.textContent='hey god'}
       if(cm.parentNode!==core){core.appendChild(cm);core.appendChild(cg)}
-      const snm=window.SONG&&SONG.nameFor?SONG.nameFor():'hey god',gt=window.SONG&&SONG.on?'now playing: '+snm:'music off';/* owner, 2026-12-14: with the songs off the player says Music Off */if(cg.textContent!==gt)cg.textContent=gt;
+      const snm=window.SONG&&SONG.nameFor?SONG.nameFor():'hey god',gt=window.SONG&&SONG.on?'now playing: '+snm:'music off';/* with the songs off the player says Music Off */if(cg.textContent!==gt)cg.textContent=gt;
       if(gem){const tp=gem.querySelector(':scope>.monOrn textPath'),rt=ringTxt();if(tp&&tp.textContent!==rt)tp.textContent=rt}
       const pl=($i('monP')||{}).textContent||'',nm=($i('monN')||{}).textContent||'',k=pl+'|'+nm;if(cm.dataset.k!==k){cm.dataset.k=k;cm.innerHTML='';cm.append(pl+' · ');const b=document.createElement('b');b.textContent=nm;cm.append(b,' · monad')}}
     else if(m.parentNode===core&&home){home.insertBefore(m,next&&next.parentNode===home?next:null)}};
@@ -1708,16 +1705,13 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     if(gem){const k=mk(gem);paint(k,gem.offsetWidth,C[1],C[3],T,3.1,false)}};
   setTimeout(loop,1400)}}
 
-/* ================= SLEEP SHOWS ONLY THE SPHERE (owner, 2026-12-13: "remove the ghost of the interface on top of the video but leave
-   the clear sphere the way it looks, removing the triangle and just having the pure shaded sphere") =================
+/* ================= SLEEP SHOWS ONLY THE SPHERE =================
    When the screen sleeps (four minutes untouched, or 'hide panels') the panels used to stay at 7%, a ghost over the film, with the
    stone's triangle showing through. Now everything of the interface goes: the panels and the side tabs fade right out, and only the
    visualizer's own shaded sphere and the film are left. A touch or a key wakes it as before. Opacity only, so phones are safe. */
 {const css=document.createElement('style');css.textContent='body.idle .hud,body.idle .sideTab{opacity:0!important;transition:opacity 2.5s}';document.head.appendChild(css)}
 
-/* ================= THE DIAL'S RING, ITS LEVER AND THE SONG AT THE DOOR (owner, 2026-12-13: "the same sort of text effect for the
-   center dragon stone... that rotates", "make the little lever stone pretty... match the hey god stone", "set it to 12 o'clock as
-   default along with hey god playing") =================
+/* ================= THE DIAL'S RING, ITS LEVER AND THE SONG AT THE DOOR =================
    Computers outside Vigil, while the stone sits in the dial:
    - an engraved ring just outside the dial's chrome, like the Monad's: the stone's name and its line, turning slowly, in its colour;
    - the dial's handle becomes a small HEY god stone (the song's film still in a round window, a pale rim, a glint);
@@ -1759,13 +1753,13 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     if(on()){const k=filmOf();if(lvK!==k){if(keep===null)keep=h.innerHTML;h.innerHTML=lever();lvK=k}}
     else if(keep!==null){h.innerHTML=keep;keep=null;lvK=''}};
 
-  /* the lever's centre (owner, 2026-12-14: 'change that stone to the same as all the other centers... but invert the colors'): the film on screen,
+  /* the lever's centre: the film on screen,
      square-cropped, on the Monad's sway and clock like every other centre, darker and see-through; the still stays under it until the film is ready */
   {const loop=()=>{requestAnimationFrame(loop);const c=document.getElementById('lvFilm'),vl=document.getElementById('veil');if(!c||document.hidden||!vl||vl.readyState<2)return;
     const g=c.getContext('2d'),W=c.width,T=performance.now()/1000,vw=vl.videoWidth||1,vh=vl.videoHeight||1,sq=Math.min(vw,vh),zz=W*1.15;
     g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,W,W);g.save();g.translate(W/2,W/2);g.rotate(Math.sin(T*.17)*.22);
     try{g.drawImage(vl,(vw-sq)/2,(vh-sq)/2,sq,sq,-zz/2,-zz/2,zz,zz)}catch(e){}g.restore();
-    /* darker and see-through (owner, 2026-12-14, after trying inverted): the film dimmed, at part strength, with the dial showing through */
+    /* darker and see-through: the film dimmed, at part strength, with the dial showing through */
     g.globalCompositeOperation='source-atop';g.fillStyle='rgba(0,0,0,.38)';g.fillRect(0,0,W,W);g.globalCompositeOperation='source-over';
     c.style.opacity='.62';const im=document.getElementById('lvImg'),bg=document.getElementById('lvBg');if(im)im.style.opacity='0';if(bg)bg.style.opacity='.25'};requestAnimationFrame(loop)}
 
@@ -1784,7 +1778,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     const gt=$i('gate');if(!door&&gt&&gt.classList.contains('gone')&&typeof A!=='undefined'&&A.ctx&&A.ctx.state==='running'&&window.SONG){if(!inAt)inAt=performance.now();else if(performance.now()-inAt>1800&&on()){door=true;if(!SONG.on)SONG.play(0)}}};
   setInterval(tick,250);setTimeout(tick,1300)}}
 
-/* ================= HEY GOD, CLEAR OR WARM (owner, 2026-12-13: "is there a way for us to increase the sound clarity in hey god") =================
+/* ================= HEY GOD, CLEAR OR WARM =================
    The song is a finished master, and in the board's chain it also passes the +2 dB low shelf, the glue compressor and the tape warmth,
    which thicken a mix that is already dark (its stems hold almost nothing above 5 kHz). 'clear' sends it past those three, straight
    into the limiter, at the same loudness (CLEARK, measured with the song alone); 'warm' is the board's chain as before. A crossfade of
@@ -1793,7 +1787,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
 {if(!MOBILE){
   const $i=id=>document.getElementById(id),KEY='bd-songclear';
   const CLEARK=.59;/* measured 2026-12-13: RMS out of the warm chain (A.mast) over RMS into it, 24 s of the song alone = .591 (-4.6 dB); the clear route gets the same gain so both play equally loud */
-  /* owner, 2026-12-14: the switch is gone from the screen; the songs always play clear */
+  /* the switch is gone from the screen; the songs always play clear */
   let mode='clear';
   let R=null;
   const wire=()=>{const S=window.SONG&&SONG.SG,g=S&&S.g;if(!g||typeof A==='undefined'||!A.ctx||!A.limC)return null;
@@ -1814,7 +1808,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   setInterval(()=>{const core=$i('core');if(core&&b.parentNode!==core)core.appendChild(b);const r=wire();if(r&&!r._set){r._set=1;apply()}},400);
   window.SONGAB={get mode(){return mode},set:m=>{mode=m;paint();apply()},R:()=>R}}}
 
-/* ================= THE KEY DIALS (owner, 2026-12-13) =================
+/* ================= THE KEY DIALS =================
    'sound dials' become 'ambiance dials' (the sound around the keys: beat, body, air, whisper, space, echo, root), and a third
    tab, 'key dials', holds the keys' own: keys (level, MIX.keys), attack, length (S.rel), notes (one note, chords, magic:
    CHORDS.mode, the same as the bar's pill), oscillation (a slow swell at the beat, halved until it is 8 Hz or less), space and
@@ -1822,7 +1816,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
    (the dial-row placer above). Space and echo sit at .5 = as made: on V2's voice bus (A.vOut, every recipe voice, Ascension's
    voice copy, undine, lodestone, sitar, hourglass) the sends are 2x the dial; on the Ascension key engine (A.ascOut) above .5
    adds a send and below .5 turns its own space and echo down. Oscillation starts at 0 (as made). Reset puts all three back;
-   they are kept in localStorage 'bd-keydials'. More key controls are to be chosen with the owner one at a time. */
+   they are kept in localStorage 'bd-keydials'. */
 {const $i=id=>document.getElementById(id),KEY='bd-keydials',DEF={space:.5,echo:.5,osc:0};
   const KD=Object.assign({},DEF);try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');['space','echo','osc'].forEach(k=>{if(typeof o[k]==='number')KD[k]=clamp(o[k],0,1)})}catch(_){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(KD))}catch(_){}};
@@ -1877,8 +1871,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   {const rr=resetAll;resetAll=function(){const r=rr.apply(this,arguments);Object.assign(KD,DEF);save();apply();dials.forEach(d=>d._paint());return r}}
   window.KEYDIALS={KD,apply,N:()=>N}}
 
-/* ================= THE PHONE, SLIMMED (owner, 2026-12-13: "slim down some of the visual effects and get this running smoother...
-   just for the phone app"; "we can get rid of the possesses") =================
+/* ================= THE PHONE, SLIMMED =================
    Phones only (MOBILE, set once; body.slim). On iPhone the picture and the sound share one process, so a heavy picture makes the
    sound crackle. Here:
    - nothing blurs what is behind it (no backdrop-filter anywhere): the Monad and the keys get a dark see-through fill instead;
@@ -1901,21 +1894,20 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   body.slim #bPossess,body.slim #vgMix .vgSw button[title^="A deep soundscape"]{display:none!important}`;document.head.appendChild(css);
   const off=()=>{if(window.POSSESS&&POSSESS.on){const b=document.getElementById('bPossess');if(b)b.click()}};setTimeout(off,1500);setInterval(off,4000)}}
 
-/* ================= THE DREAM BUTTON HIDDEN (owner, 2026-12-14: "hide the dream button on all pages but dont delete it") =================
+/* ================= THE DREAM BUTTON HIDDEN =================
    The small 'dream' button (keys bar on computers, the dial rows on phones) is hidden, not removed; delete this block to bring it back.
    The Dream spells still open from Vigil's mix panel. */
 {const css=document.createElement('style');css.textContent='.dreamBtn{display:none!important}';document.head.appendChild(css)}
 
-/* ================= THE PROOF AND THETA 10% SMALLER (owner, 2026-12-14: "reduce the width and the proof ui boxes by about 10%") =================
+/* ================= THE PROOF AND THETA 10% SMALLER =================
    Computers outside Vigil. A transform, so nothing else on the board moves; the Proof's liquid line corrects for the scale. */
 {const css=document.createElement('style');css.textContent='@media (min-width:1001px){body:not(.vigil) #proof{transform:scale(.9);transform-origin:top center}body:not(.vigil) #rdBox{transform:scale(.9);transform-origin:bottom center}}';document.head.appendChild(css)}
 
-/* ================= THE KEY MAP BUTTON HIDDEN (owner, 2026-12-14: "hide the keymap button, we might bring it back") =================
+/* ================= THE KEY MAP BUTTON HIDDEN =================
    CSS only; delete this block to bring it back. */
 {const css=document.createElement('style');css.textContent='#bKmap,.kmapBtn{display:none!important}';document.head.appendChild(css)}
 
-/* ================= THE UNIVERSE ZIPPER (owner, 2026-12-14: "in my game the pearl i have the volume control laid out like zippers... a galaxy
-   setting with a little sun and moon that zip up into a universe... try doing that on the universe page to our volume control") =================
+/* ================= THE UNIVERSE ZIPPER =================
    Computers, on the Universe stone only. A port of THE PEARL's HEY GOD zipper (src/levels/04-hey-god/draw.js, eclZip and eclZipPull): a little
    solar system in a dark window. The pull is a silver moon with one sleepy eye; seven planets sleep in a row on the line, and each one the pull passes
    wakes and orbits it. Opened past half, the moon turns into a small gold sun with the triangle eye and the orbits wind into a galaxy, the planets
@@ -1958,7 +1950,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       z.globalAlpha=1}
     const ha=(1-s*.8)*(1-bk);z.globalAlpha=ha;z.save();z.translate(-pr*.34,-pr*.4);z.rotate(-.6);z.fillStyle='rgba(255,255,255,.95)';z.beginPath();z.ellipse(0,0,pr*.3,pr*.15,0,0,6.283);z.fill();z.restore();z.globalAlpha=1}
   function draw(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,x0=pad,x1=w-pad,px=clamp(Z.x,x0,x1),NP=7,slow=(RM.matches?.3:1)*.5/* half speed (owner, 2026-12-14: 'slow down the animation') */,want=clamp((vol-.5)/.35,0,1),shut=vol<.02?1:0;
+    const tt=performance.now()/1000,x0=pad,x1=w-pad,px=clamp(Z.x,x0,x1),NP=7,slow=(RM.matches?.3:1)*.5/* half speed */,want=clamp((vol-.5)/.35,0,1),shut=vol<.02?1:0;
     E.zs=E.zs==null?want:E.zs+(want-E.zs)*Math.min(1,dt*1.4);const s=E.zs,sm=s*s*(3-2*s);
     E.zq=(E.zq||0)+(shut-(E.zq||0))*Math.min(1,dt*3);E.zf=(E.zf||0)*Math.pow(.03,dt);
     E.za=((E.za||0)+dt*slow*(1.1+P.kick*1.2))%6283.2;const za=E.za,K=3.3,Amax=Math.max(px-x0,1),pmax=Math.max(2,x1+3-px),va=sm*clamp((Amax-6)/24,0,1);
@@ -1994,7 +1986,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     for(const f of front)body(f[0],f[1],f[2],f[3],f[4],f[5]);
     /* the sparks a swallowed planet spits stay inside the window here */
     z.save();cap();z.clip();z.globalCompositeOperation='lighter';for(let i=sp.length-1;i>=0;i--){const q=sp[i];q.t+=dt;if(q.t>=q.life){sp.splice(i,1);continue}q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-dt*1.8;q.vy*=1-dt*1.8;const a=1-q.t/q.life;z.fillStyle=`rgba(${q.c},${(a*a).toFixed(3)})`;z.beginPath();z.arc(q.x,q.y,.6+a*1.1,0,6.283);z.fill()}z.restore()}
-  /* BLACK MAGIC'S ZIPPER (owner, 2026-12-14: 'the black mass one in the same vein but make it 6 black candles that go out when you turn the song off'):
+  /* BLACK MAGIC'S ZIPPER:
      six black candles on an altar in a dark window. Each candle the pull passes is lit, its flame swaying with its own band of the sound;
      zipped shut they go out one after another, each with a curl of smoke. The pull is an obsidian orb with a red triangle. */
   const CN={L:[0,0,0,0,0,0],smoke:[],H:[11,8.5,13,9.5,12,10]};
@@ -2037,7 +2029,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     z.strokeStyle=`rgba(${Math.round(170+80*lit)},${Math.round(20+40*lit)},30,.95)`;z.lineWidth=.9;z.lineJoin='round';z.beginPath();z.moveTo(-pr*.55,-pr*.32);z.lineTo(pr*.55,-pr*.32);z.lineTo(0,pr*.6);z.closePath();z.stroke();
     z.fillStyle=`rgba(255,${Math.round(60+120*lit)},60,${(.5+.5*lit).toFixed(2)})`;z.beginPath();z.arc(0,-pr*.05,pr*.11,0,6.283);z.fill();
     z.save();z.translate(-pr*.36,-pr*.42);z.rotate(-.6);z.fillStyle='rgba(255,255,255,.35)';z.beginPath();z.ellipse(0,0,pr*.26,pr*.11,0,0,6.283);z.fill();z.restore();z.restore()}
-  /* BLOOD'S ZIPPER (owner, 2026-12-14: 'a moon that as you drag it through a twinkling night sky to be loud it turns red and bleeds'):
+  /* BLOOD'S ZIPPER:
      the pull is the moon, crossing a night sky full of twinkling stars. Turned up, it warms from silver to blood red, the sky and the stars near it
      redden, and it bleeds: drops swell on its lower edge, let go and run down, more of them the louder it is. Zipped shut it goes dark, eclipsed. */
   const BM={drops:[],red:0,dark:0};
@@ -2074,7 +2066,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     z.strokeStyle=`rgba(${mix([255,255,255],[255,120,110]).join(',')},${(.8*(1-dk*.6)).toFixed(2)})`;z.lineWidth=.9;z.beginPath();z.arc(0,0,pr,0,6.283);z.stroke();
     z.globalAlpha=1-dk*.8;z.save();z.translate(-pr*.34,-pr*.4);z.rotate(-.6);z.fillStyle='rgba(255,255,255,.8)';z.beginPath();z.ellipse(0,0,pr*.28,pr*.13,0,0,6.283);z.fill();z.restore();z.globalAlpha=1;
     z.restore()}
-  /* LUXURIA'S ZIPPER (owner, 2026-12-14: 'dragging your nails across someone's skin and leave lines that disappear, its sexy'):
+  /* LUXURIA'S ZIPPER:
      the track is skin by candlelight, warmer and flushed the louder it is; the pull is four lacquered nails on their fingertips. Where they pass
      they leave four scratches: pale first, then rising pink-red like a real mark, then fading back into the skin over about four seconds. */
   const NL={pts:[],dir:1,last:null,flush:0};
@@ -2117,18 +2109,17 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       z.fillStyle='rgba(255,236,236,.75)';z.beginPath();z.ellipse(-1.4,-.95,1.8,.38,-.12,0,6.283);z.fill();
       z.restore()}
     z.restore()}
-  /* WYRM'S ZIPPER (owner, 2026-12-14: 'a chinese green dragon with red sparkling eyes, when you make it loud it breathes fire'):
+  /* WYRM'S ZIPPER:
      a long jade dragon swims along the track with its head at the pull: green scales, a gold belly, red fins and mane, gold horns and whiskers,
      red eyes that glint. Past half way its jaw opens and it breathes fire ahead of it, harder the louder, pulsing with the low end.
      Shut, it sleeps: eyes closed, a thread of smoke from the nose. */
   const DG={fire:[],open:0};
   function dragon(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,slow=RM.matches?.3:1,hx=w-Z.x+1,tail=Math.min(4,hx-96),L=Math.max(8,hx-6-tail),fire=clamp((vol-.5)/.4,0,1),sleep=vol<.02,low=P.b[0]||0;
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,hx=pad+2+(w*.6-pad-2)*vol,tail=Math.min(4,hx-96),L=Math.max(8,hx-6-tail),fire=clamp((vol-.5)/.4,0,1),sleep=vol<.02,low=P.b[0]||0;
     DG.open+=((fire>0?.22+.3*fire:0)-DG.open)*Math.min(1,dt*6);
     const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
     z.save();cap();{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#0a1f1a');g.addColorStop(1,'#020806');z.fillStyle=g}z.fill();z.clip();
-    /* it faces back down the track, so the fire has the quiet end to fill: drawn mirrored */
-    z.save();z.translate(w,0);z.scale(-1,1);
+    /* it faces the loud end; its head travels six tenths of the way, so the fire has the rest of the track to fill */
     /* faint auspicious clouds behind it */
     z.strokeStyle='rgba(70,140,110,.16)';z.lineWidth=.8;for(let i=0;i<6;i++){const cx=((i*41.3+tt*2*slow)%(w+30))-15,cyy=cy-9+(i%3)*8;z.beginPath();z.arc(cx,cyy,3,Math.PI*.9,Math.PI*2.1);z.arc(cx+5,cyy,2.2,Math.PI,Math.PI*2.2);z.stroke()}
     /* the fire's light on the track ahead */
@@ -2192,9 +2183,9 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       const f=e.t/e.life,r=.8+f*5.5,c=f<.2?[255,240,170]:f<.5?[255,150,40]:f<.8?[230,60,20]:[120,30,20],a=(1-f)*(f<.1?f/.1:1)*.55;
       const g=z.createRadialGradient(e.x,e.y,0,e.x,e.y,r);g.addColorStop(0,`rgba(${c},${a.toFixed(3)})`);g.addColorStop(1,`rgba(${c},0)`);z.fillStyle=g;z.fillRect(e.x-r,e.y-r,r*2,r*2)}
     z.globalCompositeOperation='source-over';
-    z.restore();z.restore();cap();z.strokeStyle=fire>.01?`rgba(${Math.round(60+180*fire)},${Math.round(150-60*fire)},${Math.round(90-60*fire)},.8)`:'rgba(60,150,90,.7)';z.lineWidth=1;z.stroke()}
+    z.restore();cap();z.strokeStyle=fire>.01?`rgba(${Math.round(60+180*fire)},${Math.round(150-60*fire)},${Math.round(90-60*fire)},.8)`:'rgba(60,150,90,.7)';z.lineWidth=1;z.stroke()}
 
-  /* CELESTIAL'S ZIPPER (owner, 2026-12-14: 'a vapor wave zipper, pink outer space and clouds that do lightning when you drag it across'):
+  /* CELESTIAL'S ZIPPER:
      a pink and violet sky full of stars over a neon grid running to the horizon, a striped sunset sun, pastel clouds drifting.
      The pull is a storm cloud: dragging it throws lightning down to the grid, the faster the more, and lights the clouds it passes.
      Louder, the grid runs faster and the sky glows hotter. */
@@ -2239,8 +2230,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     {const g=z.createLinearGradient(0,-6,0,5);g.addColorStop(0,`rgb(${Math.round(230+25*CL.lit)},${Math.round(200+40*CL.lit)},255)`);g.addColorStop(1,'#6a3a96');z.fillStyle=g}
     for(const [ox,oy,r] of [[-5,1.5,3.4],[-1.5,-1.6,4.4],[3.4,-.4,3.8],[6.6,1.8,2.8],[.5,2.2,3.8]]){z.beginPath();z.arc(ox,oy,r,0,6.283);z.fill()}z.shadowBlur=0;
     z.fillStyle='rgba(60,20,90,.55)';z.beginPath();z.ellipse(.6,4.6,7.6,1.4,0,0,6.283);z.fill();z.restore()}
-  /* DRAGON'S ZIPPER (owner, 2026-12-14: 'a black dragon when it's quiet that turns glittering gold as you drag the zipper across his body to make
-     him loud, a chinese dragon made of precious metal, with green eyes'): he lies the whole length of the track, head at the loud end; the pull is
+  /* DRAGON'S ZIPPER: he lies the whole length of the track, head at the loud end; the pull is
      the pearl he chases. Everything the pearl has passed is gold, glittering; the rest is black metal. His eyes are green and glow brighter when loud. */
   const GD={gl:[]};
   const GDPAL={black:{b:['#5a5a64','#1a1a20','#040405'],sc:'rgba(0,0,0,.65)',hi:'rgba(210,214,235,.22)',be:'#34343c',bt:'rgba(0,0,0,.5)',f0:'#4a4a54',f1:'#0c0c10',ho:'#8a8a96',wh:'rgba(150,150,165,.7)',ma:['rgba(40,40,48,.95)','rgba(70,70,80,.9)'],ck:'#6a6a76'},
@@ -2294,7 +2284,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       const g=z.createRadialGradient(-1.6,-1.8,.3,0,0,5);g.addColorStop(0,'#fffaf0');g.addColorStop(.55,'#efe4d4');g.addColorStop(.85,'#c8b49a');g.addColorStop(1,'#8a7458');z.fillStyle=g;z.beginPath();z.arc(0,0,5,0,6.283);z.fill();z.shadowBlur=0;
       const g2=z.createLinearGradient(-5,-5,5,5);g2.addColorStop(0,'rgba(255,190,220,.0)');g2.addColorStop(.5,'rgba(190,230,255,.28)');g2.addColorStop(1,'rgba(255,220,170,.0)');z.fillStyle=g2;z.beginPath();z.arc(0,0,5,0,6.283);z.fill();
       z.strokeStyle='rgba(230,180,70,.9)';z.lineWidth=.7;z.beginPath();z.arc(0,0,5,0,6.283);z.stroke();z.restore()}}
-  /* NATURE'S ZIPPER (owner, 2026-12-14: 'thorns and ivy that grow roses and drip rose petals as you turn it up'):
+  /* NATURE'S ZIPPER:
      a thorned stem with ivy grows along the track up to the pull (ahead of it, only a dry bare stem). Roses along it bud, then open, more and
      fuller the louder; open roses let petals fall, drifting and turning, more the louder. The pull is a full rose. */
   const RS={pet:[]};
@@ -2336,7 +2326,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     /* the pull: a full rose with two leaves */
     {const y=Y(px);z.save();for(const s3 of [-1,1]){z.fillStyle='#2f6a24';z.beginPath();z.ellipse(px+s3*4.4,y+2.4,3,1.3,s3*.5,0,6.283);z.fill()}
       z.shadowColor='rgba(220,20,50,.7)';z.shadowBlur=4+5*vol;rose(px,y,5.2,1);z.shadowBlur=0;z.restore()}}
-  /* SAND'S ZIPPER (owner, 2026-12-14: 'a pile of sand that turns into a pyramid when you turn it up'): in the middle of the desert a soft pile of
+  /* SAND'S ZIPPER: in the middle of the desert a soft pile of
      sand rises as the volume goes up, its sides sharpening until it stands as a pyramid; stone courses show near the top of the range and a gold
      capstone crowns it at full. Grains slide off its sides and blow away. The pull is the sun crossing the sky. */
   const SD={m:0,gr:[]};
@@ -2371,48 +2361,58 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     /* the pull: the sun */
     {const sy=cy-8;z.save();z.shadowColor='rgba(255,190,90,.9)';z.shadowBlur=7+5*vol;const g=z.createRadialGradient(px-1,sy-1,0,px,sy,4.6);g.addColorStop(0,'#fff6d0');g.addColorStop(.5,'#ffc860');g.addColorStop(1,'#e07a28');
       z.fillStyle=g;z.beginPath();z.arc(px,sy,4.6,0,6.283);z.fill();z.restore()}}
-  /* WET'S ZIPPER (owner, 2026-12-14: 'an ocean that turns into a big wave with foam as you turn it up'): a night sea with gentle swells; the crest
-     rides at the pull and grows with the volume, its front steepening until, near the top, it curls over and breaks. Foam sprays off the lip and
-     trails behind the wave on the water. */
+  /* WET'S ZIPPER: a night sea. Far swells roll in layers under a low moon; at the pull one swell rises, its back long and
+     gentle, its face steepening and going glassy green where the light comes through; near the top the lip throws forward
+     and curls into a dark barrel, fringed with foam that hangs in claws off the lip, spray flying and whitewater at its foot. */
   const WV={sp:[],fm:[],v:0};
+  const qb=(a,b,c,t)=>[(1-t)*(1-t)*a[0]+2*(1-t)*t*b[0]+t*t*c[0],(1-t)*(1-t)*a[1]+2*(1-t)*t*b[1]+t*t*c[1]];
   function wave(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;WV.v+=(vol-WV.v)*Math.min(1,dt*2.5);const v=WV.v,CX=pad+(w*.6-pad)*v,sea=cy+7,H=2+21*v,curl=clamp((v-.4)/.5,0,1);
-    const Y=x=>{const d=x-CX,hump=d<0?Math.exp(-Math.pow(d/(12+16*v),2)):Math.exp(-Math.pow(d/(3.5+5*(1-v)),2));return sea+Math.sin(x*.16-tt*1.4*slow)*.9+Math.sin(x*.06+tt*.7*slow)*.7-H*hump};
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;WV.v+=(vol-WV.v)*Math.min(1,dt*2.5);const v=WV.v,S=cy+9,H=1.5+22*v,curl=clamp((v-.35)/.55,0,1),CX=pad+6+(w*.52-pad-6)*v;
     const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
-    z.save();cap();{const g=z.createLinearGradient(0,cy-17,0,sea);g.addColorStop(0,'#030a16');g.addColorStop(1,'#0c2a44');z.fillStyle=g}z.fill();z.clip();
-    /* a low moon's light on the sea */
-    {const g=z.createRadialGradient(px,cy-10,0,px,cy-10,40);g.addColorStop(0,'rgba(170,210,240,.14)');g.addColorStop(1,'rgba(170,210,240,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
-    /* the water */
-    const surf=()=>{z.beginPath();z.moveTo(0,Y(0));for(let x=0;x<=w;x+=.8)z.lineTo(x,Y(x))};
-    surf();z.lineTo(w,cy+17);z.lineTo(0,cy+17);z.closePath();{const g=z.createLinearGradient(0,sea-H,0,cy+17);g.addColorStop(0,'#2a9ab4');g.addColorStop(.35,'#0e5a7a');g.addColorStop(1,'#021a2c');z.fillStyle=g}z.fill();
-    /* the wave's face, lit green-blue where light passes through it */
-    if(v>.08){const g=z.createRadialGradient(CX+2,sea-H*.45,0,CX+2,sea-H*.45,8+H*.7);g.addColorStop(0,`rgba(90,220,210,${(.45*v).toFixed(3)})`);g.addColorStop(1,'rgba(90,220,210,0)');z.save();surf();z.lineTo(w,cy+17);z.lineTo(0,cy+17);z.closePath();z.clip();z.fillStyle=g;z.fillRect(0,cy-17,w,34);z.restore()}
-    surf();z.strokeStyle='rgba(190,235,245,.55)';z.lineWidth=.6;z.stroke();
-    /* the curl: past the middle the crest throws a lip forward and down, with the dark barrel inside */
-    const cx2=CX,cyv=Y(CX);
-    if(curl>.01){const L=4+10*curl,tipx=cx2+L,tipy=cyv+L*.55+H*.18*curl;
-      z.fillStyle='rgba(2,24,40,.7)';z.beginPath();z.moveTo(cx2-1,cyv+2);z.quadraticCurveTo(tipx,cyv+H*.25,tipx-1,Math.min(sea,tipy+H*.3));z.lineTo(cx2+1,sea);z.fill();
-      const g=z.createLinearGradient(cx2,cyv,tipx,tipy);g.addColorStop(0,'#3ab0c4');g.addColorStop(1,'#1a7090');z.fillStyle=g;
-      z.beginPath();z.moveTo(cx2-3,cyv+1.2);z.quadraticCurveTo(cx2+L*.6,cyv-3*curl,tipx,tipy);z.quadraticCurveTo(cx2+L*.5,cyv+1.5,cx2-1,cyv+3.4);z.closePath();z.fill();
-      z.strokeStyle=`rgba(236,246,250,${(.85*curl).toFixed(3)})`;z.lineWidth=1.4;z.lineCap='round';z.beginPath();z.moveTo(cx2-4,cyv+.6);z.quadraticCurveTo(cx2+L*.6,cyv-3*curl,tipx,tipy);z.stroke()}
-    /* foam: spray thrown from the crest, and streaks left behind on the water */
-    if(v>.3&&!document.hidden){let n=dt*(v-.3)*90;while(n>0){if(Math.random()<n){const tip=curl>.01?[cx2+4+10*curl,cyv+(4+10*curl)*.55]:[cx2,cyv];WV.sp.push({x:tip[0]+rand(-2,1),y:tip[1]+rand(-1,1),vx:rand(-4,12),vy:rand(-14,-4)*(.5+v),t:0,life:rand(.4,.9),r:rand(.4,1.1)})}n-=1}}
-    if(Math.random()<dt*(2+30*v))WV.fm.push({x:CX-rand(2,8+30*v),t:0,life:rand(1.2,2.6),l:rand(1.5,4),o:rand(0,6)});
-    z.fillStyle='rgba(232,244,250,.9)';
+    z.save();cap();{const g=z.createLinearGradient(0,cy-17,0,S);g.addColorStop(0,'#020814');g.addColorStop(1,'#0b2640');z.fillStyle=g}z.fill();z.clip();
+    {const g=z.createRadialGradient(px,cy-10,0,px,cy-10,46);g.addColorStop(0,'rgba(170,210,240,.16)');g.addColorStop(1,'rgba(170,210,240,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
+    /* far swells, three layers rolling at their own pace */
+    for(const [yo,a,sp,c] of [[-3,1.1,.5,'#0a2a44'],[-1,1.4,.8,'#0d3654'],[1.2,1.6,1.1,'#10405f']]){z.beginPath();z.moveTo(0,cy+17);for(let x=0;x<=w;x+=2)z.lineTo(x,S+yo+Math.sin(x*.09-tt*sp*slow)*a+Math.sin(x*.031+tt*sp*.6*slow+yo)*a*.8);z.lineTo(w,cy+17);z.closePath();z.fillStyle=c;z.fill()}
+    /* the moon's path on the water */
+    for(let k=0;k<7;k++){const yy=S+1+k*1.1,ww=6-k*.5+Math.sin(tt*2+k)*1.4;z.fillStyle=`rgba(210,230,250,${(.22-k*.025).toFixed(3)})`;z.fillRect(px-ww/2+Math.sin(tt*1.3+k*2)*1.2,yy,ww,.45)}
+    /* the wave: back, crest, lip, tip, the hollow under it and the face down to the sea */
+    const L=2.5+H*.85*curl,C=[CX,S-H],T=[CX+L,S-H*(1-.5*curl)],lipC=[CX+L*.95,S-H*(1+.08*curl)],inn=[CX+L*.4,S-H*(.62-.12*curl)],innC=[CX+L*.95,S-H*.36],
+      foot=[CX+L*1.15+3+2*(1-curl),S],faceC=[CX+L*.15,S-H*.05],back0=Math.max(0,CX-12-H*2.4);
+    const body=()=>{z.beginPath();z.moveTo(0,cy+17);z.lineTo(0,S);z.lineTo(back0,S);z.bezierCurveTo(back0+(CX-back0)*.55,S,CX-H*.45,S-H*.92,C[0],C[1]);
+      z.quadraticCurveTo(lipC[0],lipC[1],T[0],T[1]);z.quadraticCurveTo(innC[0],innC[1],inn[0],inn[1]);z.quadraticCurveTo(faceC[0],faceC[1],foot[0],foot[1]);z.lineTo(w,S);z.lineTo(w,cy+17);z.closePath()};
+    if(curl>.02){/* the barrel: dark water seen inside the curl */z.beginPath();z.moveTo(T[0],T[1]);z.quadraticCurveTo(T[0]+1.5,S-H*.25,foot[0]-1,S);z.lineTo(inn[0],S);z.lineTo(inn[0],inn[1]);z.closePath();z.fillStyle='#04182a';z.fill()}
+    body();{const g=z.createLinearGradient(0,S-H,0,cy+17);g.addColorStop(0,'#3fb6c8');g.addColorStop(.3,'#13708e');g.addColorStop(.7,'#08405e');g.addColorStop(1,'#021626');z.fillStyle=g}z.fill();
+    /* light through the thin face, glassy green */
+    if(v>.06){z.save();body();z.clip();const g=z.createRadialGradient(CX+L*.35,S-H*.5,0,CX+L*.35,S-H*.5,4+H*.75);g.addColorStop(0,`rgba(120,240,210,${(.55*v).toFixed(3)})`);g.addColorStop(.6,`rgba(60,190,190,${(.25*v).toFixed(3)})`);g.addColorStop(1,'rgba(60,190,190,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34);
+      /* lines of water drawn up the face */
+      z.strokeStyle='rgba(200,245,250,.18)';z.lineWidth=.4;for(let k=1;k<5;k++){const f=k/5;z.beginPath();z.moveTo(back0+(CX-back0)*f,S-H*f*f*.6);z.quadraticCurveTo(CX+L*.1,S-H*(.35+f*.5),inn[0]+L*.2*f,inn[1]+(S-inn[1])*(1-f)*.7);z.stroke()}z.restore()}
+    /* the crest line */
+    z.beginPath();z.moveTo(back0,S);z.bezierCurveTo(back0+(CX-back0)*.55,S,CX-H*.45,S-H*.92,C[0],C[1]);z.quadraticCurveTo(lipC[0],lipC[1],T[0],T[1]);z.strokeStyle='rgba(225,245,250,.75)';z.lineWidth=.7;z.stroke();
+    /* foam along the lip, and claws hanging from it */
+    if(v>.25){const fa=clamp((v-.25)/.4,0,1);z.fillStyle='rgba(238,248,252,.92)';
+      for(let i=0;i<=14;i++){const t=i/14,p=qb(C,lipC,T,t),r=(.5+.9*t)*fa*(.8+.3*Math.sin(tt*6+i*1.9));z.globalAlpha=.55+.4*t;z.beginPath();z.arc(p[0]-.3,p[1]-.2,r,0,6.283);z.fill()}
+      if(curl>.3){for(let k=0;k<5;k++){const t=.55+k*.1,p=qb(C,lipC,T,t),len=(1.2+k*.5)*curl*(.8+.3*Math.sin(tt*4+k));z.globalAlpha=.75;z.beginPath();z.arc(p[0]+.4,p[1]+len*.5,.55+.12*k,0,6.283);z.fill();z.beginPath();z.arc(p[0]+.9,p[1]+len,.4+.1*k,0,6.283);z.fill()}}
+      z.globalAlpha=1}
+    /* spray off the lip, whitewater at the foot */
+    if(curl>.2&&!document.hidden){let n=dt*curl*70;while(n>0){if(Math.random()<n)WV.sp.push({x:T[0]+rand(-1.5,1),y:T[1]+rand(-1,1),vx:rand(2,14),vy:rand(-12,-3),t:0,life:rand(.4,.9),r:rand(.35,.9)});n-=1}}
+    if(v>.8&&Math.random()<dt*40*(v-.8)*5)WV.fm.push({x:foot[0]+rand(-3,4),y:S+rand(-1.5,.5),t:0,life:rand(.5,1.1),r:rand(.8,1.8)});
+    if(Math.random()<dt*(2+14*v))WV.fm.push({x:back0+rand(0,Math.max(1,CX-back0)),y:0,t:0,life:rand(1.2,2.4),r:0,l:rand(1.5,4)});
+    z.fillStyle='rgba(238,248,252,.9)';
     for(let i=WV.sp.length-1;i>=0;i--){const q=WV.sp[i];q.t+=dt;if(q.t>q.life){WV.sp.splice(i,1);continue}q.x+=q.vx*dt*slow;q.y+=q.vy*dt*slow;q.vy+=dt*30;z.globalAlpha=1-q.t/q.life;z.beginPath();z.arc(q.x,q.y,q.r*(1+q.t),0,6.283);z.fill()}
-    for(let i=WV.fm.length-1;i>=0;i--){const q=WV.fm[i];q.t+=dt;if(q.t>q.life){WV.fm.splice(i,1);continue}q.x-=dt*4*slow;const y=Y(q.x)+.6+Math.sin(q.o+tt)*.4;z.globalAlpha=.6*Math.sin(Math.PI*q.t/q.life);z.fillRect(q.x,y,q.l,.5)}
-    z.globalAlpha=1;if(WV.sp.length>160)WV.sp.splice(0,WV.sp.length-160);if(WV.fm.length>60)WV.fm.splice(0,WV.fm.length-60);
-    /* a ball of foam marks the crest: the pull */
-    if(v>.05){z.fillStyle=`rgba(236,246,250,${(.5+.4*v).toFixed(3)})`;for(const [ox,oy,r] of [[-1.5,.4,1.4],[0,-.4,1.7],[1.6,.3,1.3]]){z.beginPath();z.arc(cx2+ox,cyv+oy,r*(.6+.6*v),0,6.283);z.fill()}}
+    for(let i=WV.fm.length-1;i>=0;i--){const q=WV.fm[i];q.t+=dt;if(q.t>q.life){WV.fm.splice(i,1);continue}const f=q.t/q.life;z.globalAlpha=.7*Math.sin(Math.PI*f);
+      if(q.r){z.beginPath();z.arc(q.x+f*4,q.y-f*1.5,q.r*(1+f),0,6.283);z.fill()}else{const yy=S-1-H*Math.pow(clamp((q.x-back0)/Math.max(1,CX-back0),0,1),2)*.85;z.fillRect(q.x-f*3,yy+.4,q.l,.45)}}
+    z.globalAlpha=1;if(WV.sp.length>160)WV.sp.splice(0,WV.sp.length-160);if(WV.fm.length>80)WV.fm.splice(0,WV.fm.length-80);
     z.restore();cap();z.strokeStyle=`rgba(${Math.round(80+80*vol)},${Math.round(150+60*vol)},${Math.round(190+40*vol)},.75)`;z.lineWidth=1;z.stroke();
-    /* the pull: a low moon over the sea; the wave grows under it */
+    /* the pull: a low moon over the sea */
     z.save();z.shadowColor='rgba(190,225,250,.8)';z.shadowBlur=6;const mg=z.createRadialGradient(px-1,cy-11,0,px,cy-10,3.8);mg.addColorStop(0,'#ffffff');mg.addColorStop(.6,'#dfeaf4');mg.addColorStop(1,'#9ab4c8');z.fillStyle=mg;z.beginPath();z.arc(px,cy-10,3.8,0,6.283);z.fill();z.restore()}
-  /* HEAT'S ZIPPER (owner, 2026-12-14: 'a glowing coal ember that ignites into a flame as you turn it up'): the pull is a coal in the dark,
+  /* HEAT'S ZIPPER: the pull is a coal in the dark,
      its cracks glowing and breathing. Turned up, the glow grows, then a flame catches on it and rises to a full fire, flickering and throwing
      orange sparks. A bed of embers behind it glows with it. Shut, the coal is nearly dark. */
-  const HT={sp:[],v:0};
+  const HT={sp:[],tr:[],v:0,last:null};
   function ember(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;HT.v+=(vol-HT.v)*Math.min(1,dt*3);const v=HT.v,fl=clamp((v-.15)/.75,0,1),cby=cy+9,low=P.b[0]||0;
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;HT.v+=(vol-HT.v)*Math.min(1,dt*3);const v=HT.v,fl=clamp((v-.12)/.7,0,1),cby=cy+9,low=P.b[0]||0;if(HT.last==null)HT.last=px;const mv=px-HT.last;HT.last=px;
+    /* dragging leaves sparks and embers along the way */
+    if(Math.abs(mv)>.05&&!document.hidden){const n=Math.min(30,Math.abs(mv)*(1.2+2*v));for(let i=0;i<n;i++){const x=px-mv*Math.random();if(Math.random()<.55)HT.tr.push({x,y:cby+rand(-1,3),vx:rand(-2,2),vy:rand(-1.5,.5),t:0,life:rand(1.4,3.2),r:rand(.5,1.2),k:0});else HT.sp.push({x,y:cby-rand(0,4),vx:-mv*rand(2,6)+rand(-8,8),vy:-rand(8,30),t:0,life:rand(.4,1.1)})}}
     const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
     z.save();cap();z.fillStyle='#070302';z.fill();z.clip();
     /* the fire's light on everything */
@@ -2422,17 +2422,22 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       const br=v*(.4+.6*Math.pow(Math.abs(Math.sin(tt*(.6+(i%5)*.2)*slow+i)),2))*clamp(x/(px+1)+.3,0,1);
       z.fillStyle='#1a0c06';z.beginPath();z.arc(x,y,r,0,6.283);z.fill();if(br>.03){z.fillStyle=`rgba(255,${Math.round(70+90*br)},20,${(.75*br).toFixed(3)})`;z.beginPath();z.arc(x,y,r*.55,0,6.283);z.fill()}}
     /* the flame: tongues of fire that flicker, red outside, gold within, pale at the heart */
-    if(fl>.01){const Hf=4+30*fl*(.9+.15*low);z.globalCompositeOperation='lighter';
-      for(let k=0;k<5;k++){const ox=(k-2)*1.8*(1+fl*.6),hh=Hf*(k===2?1:.55+.12*k%3)*(.85+.25*Math.sin(tt*(7+k*1.7)+k*2)),wd=2.4+2.8*fl-(Math.abs(k-2))*.4,sway=Math.sin(tt*(3.4+k)+k)*1.6*fl;
+    if(fl>.01){const Hf=5+38*fl*(.9+.2*low);z.globalCompositeOperation='lighter';
+      {const g=z.createRadialGradient(px,cby-Hf*.4,0,px,cby-Hf*.4,6+Hf*.9);g.addColorStop(0,`rgba(255,120,30,${(.35*fl).toFixed(3)})`);g.addColorStop(1,'rgba(255,40,0,0)');z.fillStyle=g;z.fillRect(px-60,cy-17,120,34)}
+      for(let k=0;k<7;k++){const ox=(k-3)*1.7*(1+fl*.7),hh=Hf*(k===3?1:.5+.14*((k*5)%4))*(.82+.3*Math.sin(tt*(7+k*1.7)+k*2)),wd=2.6+3.2*fl-(Math.abs(k-3))*.35,sway=Math.sin(tt*(3.4+k)+k)*1.6*fl;
         const bx=px+ox,top=cby-2-hh;const tg=[[255,60,10,.55],[255,140,30,.6],[255,214,120,.65]];
         tg.forEach(([r,g2,b2,a],j)=>{const sc=1-j*.3,ww=wd*sc,hgt=hh*(1-j*.22);z.fillStyle=`rgba(${r},${g2},${b2},${(a*Math.min(1,fl*2)).toFixed(3)})`;
           z.beginPath();z.moveTo(bx-ww,cby-1);z.quadraticCurveTo(bx-ww*1.1,cby-1-hgt*.45,bx+sway*(1-j*.2),cby-1-hgt);z.quadraticCurveTo(bx+ww*1.1,cby-1-hgt*.45,bx+ww,cby-1);z.closePath();z.fill()})}
       z.globalCompositeOperation='source-over';
       /* sparks rise from it */
-      if(!document.hidden&&Math.random()<dt*(6+30*fl)){HT.sp.push({x:px+rand(-3,3),y:cby-4-rand(0,Hf*.6),vx:rand(-6,6),vy:-rand(10,26),t:0,life:rand(.5,1.2)})}}
+      if(!document.hidden)for(let q=0;q<2;q++)if(Math.random()<dt*(6+46*fl)){HT.sp.push({x:px+rand(-3,3),y:cby-4-rand(0,Hf*.6),vx:rand(-6,6),vy:-rand(10,26),t:0,life:rand(.5,1.2)})}}
     for(let i=HT.sp.length-1;i>=0;i--){const q=HT.sp[i];q.t+=dt;if(q.t>q.life){HT.sp.splice(i,1);continue}q.x+=(q.vx+Math.sin(q.t*9+i)*6)*dt*slow;q.y+=q.vy*dt*slow;const f=1-q.t/q.life;
-      z.fillStyle=`rgba(255,${Math.round(120+100*f)},40,${f.toFixed(3)})`;z.fillRect(q.x,q.y,.8,.8)}
-    if(HT.sp.length>90)HT.sp.splice(0,HT.sp.length-90);
+      q.vy+=dt*14;z.fillStyle=`rgba(255,${Math.round(120+100*f)},40,${f.toFixed(3)})`;z.fillRect(q.x,q.y,.9,.9)}
+    if(HT.sp.length>160)HT.sp.splice(0,HT.sp.length-160);
+    /* the trail: embers that glow on the ground, cool through orange to dark red and go out */
+    z.globalCompositeOperation='lighter';for(let i=HT.tr.length-1;i>=0;i--){const q=HT.tr[i];q.t+=dt;if(q.t>q.life){HT.tr.splice(i,1);continue}const f=1-q.t/q.life,fl2=.75+.25*Math.sin(tt*9+i);q.x+=q.vx*dt*slow;q.y+=q.vy*dt*slow;q.vy+=dt*1.2;q.vx*=.98;
+      const g=z.createRadialGradient(q.x,q.y,0,q.x,q.y,q.r*3.2);g.addColorStop(0,`rgba(255,${Math.round(90+130*f*f)},${Math.round(30+60*f*f)},${(f*fl2).toFixed(3)})`);g.addColorStop(.35,`rgba(255,70,10,${(.45*f*fl2).toFixed(3)})`);g.addColorStop(1,'rgba(255,30,0,0)');z.fillStyle=g;z.fillRect(q.x-q.r*3.2,q.y-q.r*3.2,q.r*6.4,q.r*6.4)}
+    z.globalCompositeOperation='source-over';if(HT.tr.length>220)HT.tr.splice(0,HT.tr.length-220);
     z.restore();cap();z.strokeStyle=`rgba(${Math.round(90+150*v)},${Math.round(40+60*v)},20,.8)`;z.lineWidth=1;z.stroke();
     /* the coal itself: a rough dark lump whose cracks glow and breathe */
     {z.save();z.translate(px,cby);const br=.15+.85*v,pulse=.75+.25*Math.sin(tt*2.2*slow);
@@ -2442,7 +2447,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       for(const cr of [[[-4,-1],[-1.6,0],[.6,-1.6],[3.4,-1]],[[-1.6,0],[-.6,2.4],[2,2.8]],[[.6,-1.6],[1.2,-3.4]]]){
         for(const [wd,c] of [[1.6,[255,70,10,.45]],[.6,[255,180,70,.9]]]){z.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${(c[3]*br*pulse).toFixed(3)})`;z.lineWidth=wd;z.beginPath();cr.forEach(([x,y],i)=>i?z.lineTo(x,y):z.moveTo(x,y));z.stroke()}}
       z.globalCompositeOperation='source-over';z.restore()}}
-  /* BREATH'S ZIPPER (owner, 2026-12-14: 'mist that turns into swirls like japanese paintings'): soft mist drifts along a night sky; turned up,
+  /* BREATH'S ZIPPER: soft mist drifts along a night sky; turned up,
      it gathers into the curling cloud spirals of Japanese painting, brushed in pale silver with gold edges, more and fuller the louder, each
      turning slowly with a tail of mist behind it. The pull is a small gold spiral crest. */
   const BR={v:0};
@@ -2469,42 +2474,40 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       z.strokeStyle='#e0c070';z.lineWidth=.9;z.beginPath();z.arc(0,0,5.2,0,6.283);z.stroke();z.lineWidth=.8;z.lineCap='round';z.beginPath();
       for(let k=0;k<=36;k++){const f=k/36,th=-tt*.8*slow+f*2.2*6.283,r=4.2*(1-f*.9);k?z.lineTo(Math.cos(th)*r,Math.sin(th)*r):z.moveTo(Math.cos(th)*r,Math.sin(th)*r)}z.stroke();z.restore()}}
   const capP=(w,cy)=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
-  /* FREEZE'S ZIPPER (owner, 2026-12-14: 'a little sleeping deer that as you drag the slider across becomes covered in snow, and it's snowing'):
-     a fawn sleeps curled on the ground at night, breathing; turned up, snow falls harder, settles on its back and head and deepens on the ground.
-     The pull is a snowflake. */
-  const FZ={sn:[],v:0,mist:0};
+  /* FREEZE'S ZIPPER: a snowfall at night. Fine distant flakes, mid flakes with a few turning crystals, and big soft flakes close by, each depth
+     at its own speed; dragging blows a wind through them; turned up, the snow thickens and the drifts deepen under a soft moon and snowy pines.
+     The pull is a large glowing crystal. */
+  const FZ={fl:[],v:0,gust:0,last:null};
+  const crystal=(r,lw)=>{z.lineWidth=lw;z.lineCap='round';for(let k=0;k<6;k++){z.rotate(Math.PI/3);z.beginPath();z.moveTo(0,0);z.lineTo(0,-r);z.moveTo(0,-r*.55);z.lineTo(-r*.28,-r*.78);z.moveTo(0,-r*.55);z.lineTo(r*.28,-r*.78);z.moveTo(0,-r*.3);z.lineTo(-r*.18,-r*.42);z.moveTo(0,-r*.3);z.lineTo(r*.18,-r*.42);z.stroke()}};
   function snowDeer(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;FZ.v+=(vol-FZ.v)*Math.min(1,dt*1.5);const v=FZ.v,gy=cy+13-4*v,dx=w*.5,b=1+.035*Math.sin(tt*1.5);
-    z.save();capP(w,cy);{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#0a1630');g.addColorStop(1,'#03060e');z.fillStyle=g}z.fill();z.clip();
-    for(let i=0;i<26;i++){const h1=Math.sin(i*91.7)*43758.5,h2=Math.sin(i*27.1)*43758.5;z.fillStyle=`rgba(220,230,255,${(.25+.4*Math.abs(Math.sin(tt*.5+i))).toFixed(3)})`;z.fillRect(3+(h1-Math.floor(h1))*(w-6),cy-16+(h2-Math.floor(h2))*14,.8,.8)}
-    /* the fawn: body, folded leg, tucked head, ear */
-    const shape=()=>{z.beginPath();z.ellipse(dx+2,gy-4.2,9*b,4.6*b,0,0,6.283);z.moveTo(dx-2,gy-6);z.ellipse(dx-5,gy-6.2,3,3.2,0,0,6.283);z.moveTo(dx-4,gy-6.6);z.ellipse(dx-7.6,gy-6.6,3.6,2.6,-.3,0,6.283);z.moveTo(dx-8,gy-5.6);z.ellipse(dx-10.6,gy-5.6,1.9,1.4,-.2,0,6.283)};
-    z.fillStyle='#7a5234';z.beginPath();z.ellipse(dx+10.6,gy-5.6,1.4,1,-.5,0,6.283);z.fill();
-    {const g=z.createLinearGradient(0,gy-10,0,gy);g.addColorStop(0,'#a8744a');g.addColorStop(1,'#5a3820');z.fillStyle=g}shape();z.fill();
-    z.fillStyle='#d8b894';z.beginPath();z.ellipse(dx+2,gy-1.4,7.6,1.4,0,0,6.283);z.fill();
-    z.fillStyle='#62402a';z.beginPath();z.ellipse(dx-5.6,gy-.9,3.2,1.2,0,0,6.283);z.fill();z.fillStyle='#1a0e08';z.beginPath();z.ellipse(dx-8.6,gy-.9,.8,.7,0,0,6.283);z.fill();
-    z.fillStyle='rgba(250,240,225,.75)';for(const [ox,oy] of [[-1,-6.6],[2,-7.4],[5,-6.8],[7.6,-5.8],[.5,-4.6],[4,-4.4]]){z.beginPath();z.arc(dx+ox,gy+oy,.55,0,6.283);z.fill()}
-    z.fillStyle='#6a4428';z.save();z.translate(dx-5.2,gy-9.4);z.rotate(.95);z.beginPath();z.ellipse(0,0,1.1,2.5,0,0,6.283);z.fill();z.fillStyle='#d89a8a';z.beginPath();z.ellipse(0,.2,.5,1.6,0,0,6.283);z.fill();z.restore();
-    z.strokeStyle='#1a0e08';z.lineWidth=.45;z.beginPath();z.arc(dx-7.6,gy-7.3,.9,.3,Math.PI-.3);z.stroke();z.fillStyle='#120804';z.beginPath();z.arc(dx-12.2,gy-5.7,.6,0,6.283);z.fill();
-    /* snow settling on it */
-    if(v>.03){z.save();shape();z.clip();z.fillStyle=`rgba(242,248,255,${Math.min(.96,v*1.6).toFixed(3)})`;const top=gy-11,d2=1.5+8.5*v;z.beginPath();z.moveTo(dx-15,top);z.lineTo(dx+14,top);
-      for(let x=dx+14;x>=dx-15;x-=1)z.lineTo(x,top+d2+Math.sin(x*1.3)*.6+(Math.abs(x-dx)>8?1.4:0));z.closePath();z.fill();z.restore();
-      if(v>.3){z.fillStyle=`rgba(244,249,255,${((v-.3)*1.4).toFixed(3)})`;for(let k=0;k<7;k++){z.beginPath();z.arc(dx-6+k*2.6,gy-8.4-Math.sin(k*.9)*.8+(k===0?1:0),1.2+.9*v,Math.PI,0);z.fill()}}}
-    /* its breath in the cold */
-    FZ.mist=(FZ.mist+dt*.4)%1;{const m=FZ.mist,a=Math.sin(Math.PI*m)*.25;z.fillStyle=`rgba(220,230,245,${a.toFixed(3)})`;z.beginPath();z.arc(dx-13.4-m*3,gy-6.2-m*2,.8+m*2,0,6.283);z.fill()}
-    /* the ground, deepening */
-    {const g=z.createLinearGradient(0,gy-1,0,cy+17);g.addColorStop(0,'#eef4ff');g.addColorStop(1,'#9ab0cc');z.fillStyle=g}z.beginPath();z.moveTo(0,gy);for(let x=0;x<=w;x+=2)z.lineTo(x,gy+Math.sin(x*.09)*.8);z.lineTo(w,cy+17);z.lineTo(0,cy+17);z.fill();
-    /* the snowfall */
-    let n=dt*(3+110*v*v);while(n>0){if(Math.random()<n)FZ.sn.push({x:rand(-4,w),y:cy-18,vy:rand(5,10),ph:rand(0,6.3),r:rand(.35,.9)});n-=1}
-    z.fillStyle='rgba(248,250,255,.9)';for(let i=FZ.sn.length-1;i>=0;i--){const q=FZ.sn[i];q.y+=q.vy*dt*slow;q.x+=Math.sin(tt*1.4+q.ph)*.12-dt*1.5;if(q.y>gy+1){FZ.sn.splice(i,1);continue}z.beginPath();z.arc(q.x,q.y,q.r,0,6.283);z.fill()}
-    if(FZ.sn.length>260)FZ.sn.splice(0,FZ.sn.length-260);
-    z.restore();capP(w,cy);z.strokeStyle='rgba(170,200,235,.8)';z.lineWidth=1;z.stroke();
-    /* the pull: a snowflake */
-    z.save();z.translate(px,cy-8);z.rotate(tt*.3*slow);z.shadowColor='rgba(180,220,255,.9)';z.shadowBlur=5;z.strokeStyle='#e8f4ff';z.lineWidth=.8;z.lineCap='round';
-    for(let k=0;k<6;k++){z.rotate(Math.PI/3);z.beginPath();z.moveTo(0,0);z.lineTo(0,-4.6);z.moveTo(0,-2.6);z.lineTo(-1.2,-3.6);z.moveTo(0,-2.6);z.lineTo(1.2,-3.6);z.stroke()}z.restore()}
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;FZ.v+=(vol-FZ.v)*Math.min(1,dt*1.5);const v=FZ.v;
+    if(FZ.last==null)FZ.last=px;const mv=px-FZ.last;FZ.last=px;FZ.gust+=(clamp(mv/Math.max(dt,.008)*.12,-14,14)-FZ.gust)*Math.min(1,dt*1.6);
+    z.save();capP(w,cy);{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#0a1636');g.addColorStop(.6,'#13244a');g.addColorStop(1,'#1c3058');z.fillStyle=g}z.fill();z.clip();
+    /* the moon behind the snow, and its halo */
+    {const mx=w*.8,my=cy-8,g=z.createRadialGradient(mx,my,0,mx,my,34);g.addColorStop(0,`rgba(214,228,255,${(.28+.1*v).toFixed(3)})`);g.addColorStop(.12,'rgba(200,218,255,.16)');g.addColorStop(1,'rgba(200,218,255,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34);
+      z.fillStyle='rgba(236,242,255,.85)';z.beginPath();z.arc(mx,my,3.4,0,6.283);z.fill()}
+    /* far pines, snow on their shoulders */
+    for(let i=0;i<14;i++){const h1=Math.sin(i*41.7)*43758.5,x=(h1-Math.floor(h1))*w,hgt=7+(i%4)*2.4,b2=cy+12;z.fillStyle='rgba(12,26,50,.85)';z.beginPath();z.moveTo(x,b2-hgt);z.lineTo(x-3.4,b2);z.lineTo(x+3.4,b2);z.fill();
+      z.fillStyle=`rgba(220,232,250,${(.35+.4*v).toFixed(3)})`;z.beginPath();z.moveTo(x,b2-hgt);z.lineTo(x-1.1,b2-hgt+3);z.lineTo(x+1.1,b2-hgt+3);z.fill()}
+    /* the falling snow: three depths */
+    if(!FZ.fl.length)for(let k=0;k<50;k++)FZ.fl.push({L:k%3?0:1,x:rand(0,w),y:rand(cy-17,cy+12),r:k%3?rand(.3,.55):rand(.65,1.05),vy:k%3?rand(2.6,4.2):rand(5,7.5),ph:rand(0,6.28),rot:0,vr:0});
+    let n=dt*(8+150*Math.pow(v,1.3));while(n>0){if(Math.random()<n){const r0=Math.random(),L=r0<.5?0:r0<.85?1:r0<.95?2:3;
+      FZ.fl.push({L,x:rand(-10,w+10),y:cy-19-rand(0,4),r:[rand(.3,.55),rand(.65,1.05),rand(1.6,2.7),rand(1.4,2.1)][L],vy:[rand(2.6,4.2),rand(5,7.5),rand(9,13),rand(4,6)][L],ph:rand(0,6.28),rot:rand(0,6.28),vr:rand(-.8,.8)})}n-=1}
+    const ground=x=>cy+13.6-2.6*v+Math.sin(x*.07+1)*1.1+Math.sin(x*.19)*.4;
+    for(let i=FZ.fl.length-1;i>=0;i--){const q=FZ.fl[i],par=[.35,.7,1.3,.8][q.L];q.y+=q.vy*dt*slow;q.x+=(FZ.gust*par+Math.sin(tt*.9+q.ph)*(1.4+q.L))*dt*slow;q.rot+=q.vr*dt;
+      if(q.y>(q.L===2?cy+19:ground(q.x)+.5)||q.x<-14||q.x>w+14){FZ.fl.splice(i,1);continue}
+      if(q.L===2){const g=z.createRadialGradient(q.x,q.y,0,q.x,q.y,q.r);g.addColorStop(0,'rgba(240,246,255,.42)');g.addColorStop(1,'rgba(240,246,255,0)');z.fillStyle=g;z.fillRect(q.x-q.r,q.y-q.r,q.r*2,q.r*2)}
+      else if(q.L===3){z.save();z.translate(q.x,q.y);z.rotate(q.rot);z.strokeStyle='rgba(236,244,255,.85)';crystal(q.r,.3);z.restore()}
+      else{z.fillStyle=`rgba(244,248,255,${q.L?.88:.55})`;z.beginPath();z.arc(q.x,q.y,q.r,0,6.283);z.fill()}}
+    if(FZ.fl.length>520)FZ.fl.splice(0,FZ.fl.length-520);
+    /* the drifts, deepening */
+    {const g=z.createLinearGradient(0,cy+6,0,cy+17);g.addColorStop(0,'#f2f6ff');g.addColorStop(1,'#9eb4d4');z.fillStyle=g}z.beginPath();z.moveTo(0,ground(0));for(let x=0;x<=w;x+=2)z.lineTo(x,ground(x));z.lineTo(w,cy+17);z.lineTo(0,cy+17);z.fill();
+    z.strokeStyle='rgba(255,255,255,.5)';z.lineWidth=.4;z.beginPath();for(let x=0;x<=w;x+=2)x?z.lineTo(x,ground(x)):z.moveTo(x,ground(x));z.stroke();
+    z.restore();capP(w,cy);z.strokeStyle='rgba(180,206,240,.85)';z.lineWidth=1;z.stroke();
+    /* the pull: a large crystal */
+    z.save();z.translate(px,cy-3);z.rotate(tt*.25*slow);z.shadowColor='rgba(190,224,255,.95)';z.shadowBlur=6+4*v;z.strokeStyle='#eef6ff';crystal(6.4,.9);z.shadowBlur=0;z.fillStyle='#eef6ff';z.beginPath();z.arc(0,0,1,0,6.283);z.fill();z.restore()}
 
-  /* AVERNUS'S ZIPPER (owner, 2026-12-14: 'a green caterpillar that as you drag it across becomes a butterfly with blue iridescent wings, and then
-     the zipper has little butterflies flying around in it'): a caterpillar inches along a branch with the pull; past a third it wraps itself in a
+  /* AVERNUS'S ZIPPER: a caterpillar inches along a branch with the pull; past a third it wraps itself in a
      jade chrysalis; past six tenths a butterfly with shifting blue wings opens out of it and hovers. The louder, the more small blue butterflies fly. */
   const MB={v:0};
   function butterfly(w,cy,pad,dt,vol){
@@ -2525,73 +2528,120 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     /* the little butterflies, more the louder */
     const N=Math.round(Math.pow(m,1.2)*12);for(let i=0;i<N;i++){const x=((i*53.7+tt*(5+(i%4)*3)*slow)%(w+20))-10,y=cy-4+Math.sin(tt*(1.1+i*.17)*slow+i)*9;wing(x,y,.26+(i%3)*.05,tt*(9+i%3)+i,i,Math.min(1,m*3))}
     /* the caterpillar */
-    const ca=1-clamp((m-.3)/.12,0,1);if(ca>.01){z.globalAlpha=ca;for(let i=8;i>=0;i--){const ph=tt*3*slow-i*.6,x=px-i*2.3*(1-.12*Math.sin(ph)),y=by(x)-1.8-Math.max(0,Math.sin(ph))*1.3;
+    const ca=0;if(ca>.01){z.globalAlpha=ca;for(let i=8;i>=0;i--){const ph=tt*3*slow-i*.6,x=px-i*2.3*(1-.12*Math.sin(ph)),y=by(x)-1.8-Math.max(0,Math.sin(ph))*1.3;
       const g=z.createRadialGradient(x-.5,y-.6,0,x,y,1.9);g.addColorStop(0,'#c8f070');g.addColorStop(1,'#3a8a18');z.fillStyle=g;z.beginPath();z.arc(x,y,i===0?2.1:1.75,0,6.283);z.fill();
       if(i>0){z.fillStyle='#1a2a08';z.beginPath();z.arc(x,y-1,.35,0,6.283);z.fill();z.fillStyle='#f0d040';z.beginPath();z.arc(x+.5,y-.9,.25,0,6.283);z.fill()}}
       const hx=px,hy=by(px)-2;z.fillStyle='#000';z.beginPath();z.arc(hx+1,hy-.5,.45,0,6.283);z.fill();z.strokeStyle='#2a4a10';z.lineWidth=.35;z.beginPath();z.moveTo(hx+.4,hy-1.6);z.lineTo(hx+1.6,hy-3.4);z.stroke();z.globalAlpha=1}
     /* the chrysalis */
-    const cr=clamp((m-.3)/.1,0,1)*(1-clamp((m-.62)/.1,0,1));if(cr>.01){z.globalAlpha=cr;const x=px+Math.sin(tt*5)*.3,y0=by(px);z.strokeStyle='#4a3020';z.lineWidth=.5;z.beginPath();z.moveTo(px,y0);z.lineTo(x,y0-1.5);z.stroke();
-      const g=z.createLinearGradient(x-3,0,x+3,0);g.addColorStop(0,'#2a8a4a');g.addColorStop(.5,'#7ae098');g.addColorStop(1,'#1a6a34');z.fillStyle=g;z.beginPath();z.moveTo(x,y0-1.5);z.bezierCurveTo(x+4.4,y0-3,x+3.4,y0-11,x,y0-12.6);z.bezierCurveTo(x-3.4,y0-11,x-4.4,y0-3,x,y0-1.5);z.fill();
-      z.fillStyle='#f0c850';for(const [ox,oy] of [[-1.6,-8],[0,-8.6],[1.6,-8],[-.8,-4],[.8,-4]]){z.beginPath();z.arc(x+ox,y0+oy,.35,0,6.283);z.fill()}z.globalAlpha=1}
+    const cr=1-clamp((m-.6)/.12,0,1);if(cr>.01){z.globalAlpha=cr;const tr=clamp((m-.35)/.25,0,1),x=px+Math.sin(tt*(5+14*tr))*(.2+.9*tr),y0=by(px);z.strokeStyle='#4a3020';z.lineWidth=.5;z.beginPath();z.moveTo(px,y0);z.lineTo(x,y0-1.5);z.stroke();
+      z.save();/* it stands on the branch (there is no room below it) */
+      const sh=.5+.5*Math.sin(tt*1.4),g=z.createLinearGradient(x-3.6,0,x+3.6,0);g.addColorStop(0,'#5a5e6a');g.addColorStop(.3+.25*sh,'#f6f8fc');g.addColorStop(.75,'#a4aab6');g.addColorStop(1,'#3e424c');z.fillStyle=g;
+      z.shadowColor='rgba(200,215,255,.6)';z.shadowBlur=3;z.beginPath();z.moveTo(x,y0-1.5);z.bezierCurveTo(x+4.6,y0-3,x+3.6,y0-11,x,y0-12.6);z.bezierCurveTo(x-3.6,y0-11,x-4.6,y0-3,x,y0-1.5);z.fill();z.shadowBlur=0;
+      z.strokeStyle='rgba(60,64,76,.5)';z.lineWidth=.3;for(let k=1;k<6;k++){const yy=y0-1.5-k*1.9;z.beginPath();z.moveTo(x-3.2+Math.abs(k-3)*.4,yy);z.quadraticCurveTo(x,yy+.7,x+3.2-Math.abs(k-3)*.4,yy);z.stroke()}
+      if(tr>.5){z.strokeStyle=`rgba(150,200,255,${((tr-.5)*2).toFixed(3)})`;z.lineWidth=.5;z.beginPath();z.moveTo(x-.2,y0-12.4);z.lineTo(x+.6,y0-10.6);z.lineTo(x-.4,y0-9.2);z.lineTo(x+.4,y0-7.8);z.stroke()}
+      z.restore();z.globalAlpha=1}
     /* the butterfly */
     const bu=clamp((m-.6)/.15,0,1);if(bu>.01){const sc=.55+.55*clamp((m-.6)/.4,0,1);wing(Math.min(px,w-15),cy-4+Math.sin(tt*2*slow)*1.5,sc,tt*5.5,0,bu)}
     z.restore();capP(w,cy);z.strokeStyle=`rgba(${Math.round(110+40*m)},${Math.round(80+100*m)},${Math.round(200+50*m)},.8)`;z.lineWidth=1;z.stroke()}
 
-  /* ANIMAL ATTRACTION'S ZIPPER (owner, 2026-12-14: 'two leopards kissing'): two leopards come toward each other from the two ends as the volume
-     goes up; near the top they meet in the middle, close their eyes and touch noses, and little hearts rise. */
+  /* ANIMAL ATTRACTION'S ZIPPER, painted like an Aztec codex: two jaguars in flat ochre with black ring spots and heavy
+     black outlines, turquoise and red collars, walk toward each other between bands of stepped temples as the volume
+     goes up; near the top they meet in the middle, close their eyes and touch noses, and little codex flowers rise. */
   const LP={ht:[],v:0};
-  const leopard=(kiss,tt,sid)=>{/* drawn facing right, the nose tip at (8,-2) */
-    z.strokeStyle='#c07a2a';z.lineWidth=1.4;z.lineCap='round';z.beginPath();z.moveTo(-23,3);z.quadraticCurveTo(-30,0+Math.sin(tt*1.6+sid)*1.5,-28,-6+Math.sin(tt*1.2+sid)*2);z.stroke();
-    z.strokeStyle='#2a1406';z.lineWidth=1.5;z.beginPath();z.moveTo(-28.2,-5.4+Math.sin(tt*1.2+sid)*2);z.lineTo(-27.8,-6.8+Math.sin(tt*1.2+sid)*2);z.stroke();
-    for(const lx of [-19,-8]){z.fillStyle='#c88a3a';z.beginPath();z.roundRect(lx,6,2.6,6,1.2);z.fill();z.fillStyle='#e8c890';z.beginPath();z.ellipse(lx+1.4,12,1.7,.8,0,0,6.283);z.fill()}
-    {const g=z.createLinearGradient(0,-3,0,10);g.addColorStop(0,'#f0b85a');g.addColorStop(.6,'#c8822e');g.addColorStop(1,'#f2dcae');z.fillStyle=g}z.beginPath();z.ellipse(-13,3.4,11,5.6,-.05,0,6.283);z.fill();
-    z.beginPath();z.ellipse(-3,-.4,4,4.6,.5,0,6.283);z.fill();
-    for(const [x,y,r] of [[-19,1,1.2],[-15,-.4,1.3],[-11,1.4,1.2],[-7,0,1.1],[-17,4.4,1.1],[-13,4.6,1.2],[-9,4,1],[-21,3.6,1],[-5,3,.9]]){z.fillStyle='rgba(205,140,60,.9)';z.beginPath();z.arc(x,y,r,0,6.283);z.fill();z.strokeStyle='#2a1406';z.lineWidth=.45;z.beginPath();z.arc(x,y,r,.3,5.6);z.stroke()}
-    z.save();z.translate(2,-3);z.rotate(kiss*.18);
-    {const g=z.createRadialGradient(-.6,-1.4,0,0,0,5.4);g.addColorStop(0,'#f6c46a');g.addColorStop(1,'#c07a2a');z.fillStyle=g}z.beginPath();z.ellipse(0,0,5,4.4,0,0,6.283);z.fill();
-    for(const [ex,ey,rt] of [[-2.2,-3.6,-.3],[1.4,-4,.2]]){z.fillStyle='#c07a2a';z.beginPath();z.ellipse(ex,ey,1.5,1.8,rt,0,6.283);z.fill();z.fillStyle='#2a1406';z.beginPath();z.ellipse(ex,ey-.2,.8,1,rt,0,6.283);z.fill()}
-    z.fillStyle='#f4e0b8';z.beginPath();z.ellipse(4,1,2.8,2.2,0,0,6.283);z.fill();
-    z.fillStyle='#b05a5a';z.beginPath();z.moveTo(5.4,-.6);z.lineTo(6.9,-.2);z.lineTo(5.9,.8);z.fill();
-    z.strokeStyle='#2a1406';z.lineWidth=.35;z.beginPath();z.moveTo(5.9,.8);z.lineTo(5.6,2);z.quadraticCurveTo(4.6,2.6,3.8,2.2);z.stroke();
-    z.fillStyle='#2a1406';for(const [x,y] of [[-2,-1.6],[-3.4,.4],[-1,1.6],[.6,-2.6],[-3,2.4]]){z.beginPath();z.arc(x,y,.4,0,6.283);z.fill()}
-    if(kiss>.5){z.strokeStyle='#2a1406';z.lineWidth=.5;z.beginPath();z.arc(1.6,-1.3,.9,.2,Math.PI-.2);z.stroke()}
-    else{z.fillStyle='#d8c040';z.beginPath();z.ellipse(1.8,-1.4,1.1,.7,-.1,0,6.283);z.fill();z.fillStyle='#120802';z.beginPath();z.ellipse(1.9,-1.4,.3,.65,0,0,6.283);z.fill();z.strokeStyle='#2a1406';z.lineWidth=.4;z.beginPath();z.moveTo(2.8,-1);z.lineTo(4.2,.2);z.stroke()}
+  const AZ={ink:'#140a04',och:'#e3a32c',cre:'#f1e2b8',tq:'#2fa59a',red:'#b8321e',dk:'#3a120a'};
+  const azf=(fill,lw)=>{z.fillStyle=fill;z.fill();z.strokeStyle=AZ.ink;z.lineWidth=lw||.8;z.stroke()};
+  const leopard=(kiss,tt,sid,step)=>{/* drawn facing right, the nose tip near (9,-3) */
+    z.lineJoin='round';z.lineCap='round';
+    /* tail: a thick curl, outlined, with rings */
+    const tw=Math.sin(tt*1.4+sid)*1.2;
+    const tail=()=>{z.beginPath();z.moveTo(-23,0);z.bezierCurveTo(-30,-1,-31,-8+tw,-27,-10+tw);z.bezierCurveTo(-24.5,-11+tw,-23.5,-8+tw,-25.5,-7.5+tw)};
+    tail();z.strokeStyle=AZ.ink;z.lineWidth=3.4;z.stroke();tail();z.strokeStyle=AZ.och;z.lineWidth=1.9;z.stroke();
+    z.strokeStyle=AZ.ink;z.lineWidth=.6;for(const [x,y] of [[-27.4,-2.2],[-29.4,-5.6],[-27.6,-9.6+tw]]){z.beginPath();z.arc(x,y,.55,0,6.283);z.stroke()}
+    /* legs: blocky, with claws */
+    const lg=[[-21.5,step],[-17.5,-step],[-6.5,-step],[-2.5,step]];
+    for(const [lx,o] of lg){z.beginPath();z.rect(lx,4.5,3.2,6.4+o*.4);azf(AZ.och,.7);z.beginPath();z.rect(lx-.4,10.4+o*.4,4,1.3);azf(AZ.cre,.6);
+      z.strokeStyle=AZ.ink;z.lineWidth=.4;for(let k=1;k<3;k++){z.beginPath();z.moveTo(lx-.4+k*1.33,10.4+o*.4);z.lineTo(lx-.4+k*1.33,11.7+o*.4);z.stroke()}}
+    /* body: a long flat-backed block, cream belly band */
+    z.beginPath();z.roundRect(-24,-3.6,26,10,[4,2,3,4]);azf(AZ.och,.9);
+    z.save();z.beginPath();z.roundRect(-24,-3.6,26,10,[4,2,3,4]);z.clip();z.fillStyle=AZ.cre;z.fillRect(-24,4.2,26,3);z.strokeStyle=AZ.ink;z.lineWidth=.5;z.beginPath();z.moveTo(-24,4.2);z.lineTo(2,4.2);z.stroke();z.restore();
+    /* ring spots, each with a dot */
+    z.strokeStyle=AZ.ink;z.fillStyle=AZ.ink;z.lineWidth=.55;
+    for(const [x,y] of [[-20.5,-.8],[-16,0],[-11.5,-1],[-7,.2],[-18.2,2.6],[-13.6,2.6],[-9.2,2.8],[-4.8,2.4],[-22.4,2]]){z.beginPath();z.arc(x,y,1.25,0,6.283);z.stroke();z.beginPath();z.arc(x,y,.35,0,6.283);z.fill()}
+    /* collar: turquoise beads on red */
+    z.beginPath();z.rect(-1.4,-4.6,2.8,10);azf(AZ.red,.6);for(let k=0;k<4;k++){z.beginPath();z.arc(0,-3.4+k*2.5,.8,0,6.283);azf(AZ.tq,.4)}
+    /* head: squared, turned a little into the kiss */
+    z.save();z.translate(4,-3.6);z.rotate(kiss*.12);
+    z.beginPath();z.moveTo(-3.4,-4);z.lineTo(1.6,-5.4);z.lineTo(5.4,-3.4);z.lineTo(5.6,-1);z.lineTo(4.2,1.8);z.lineTo(-3.4,3.2);z.closePath();azf(AZ.och,.9);
+    /* ear with a red plug */
+    z.beginPath();z.arc(-1.4,-4.6,1.7,Math.PI,0);z.closePath();azf(AZ.och,.7);z.beginPath();z.arc(-1.4,-4.7,.6,0,6.283);azf(AZ.red,.4);
+    /* muzzle and nose */
+    z.beginPath();z.moveTo(2.4,-.6);z.lineTo(5.6,-1);z.lineTo(4.2,1.8);z.lineTo(1.4,2.2);z.closePath();azf(AZ.cre,.6);
+    z.beginPath();z.arc(5.4,-1.6,.75,0,6.283);azf(AZ.ink,.3);
+    /* mouth: a red line with a white fang, closed in the kiss */
+    if(kiss<.5){z.beginPath();z.moveTo(1.8,1.2);z.lineTo(4.4,.7);z.strokeStyle=AZ.red;z.lineWidth=.8;z.stroke();z.beginPath();z.moveTo(3.2,.8);z.lineTo(3.6,2);z.lineTo(4,.8);z.closePath();azf('#fff8e8',.3)}
+    /* the codex eye: a white almond with a black dot, or a closed line */
+    if(kiss>.5){z.strokeStyle=AZ.ink;z.lineWidth=.7;z.beginPath();z.arc(1.6,-2.6,1.2,.2,Math.PI-.2);z.stroke()}
+    else{z.beginPath();z.ellipse(1.6,-2.4,1.6,1.1,-.1,0,6.283);azf('#fff8e8',.6);z.beginPath();z.arc(2.3,-2.4,.6,0,6.283);z.fillStyle=AZ.ink;z.fill()}
+    /* spots on the head and a black brow stroke */
+    z.strokeStyle=AZ.ink;z.lineWidth=.45;for(const [x,y] of [[-2,-1.6],[-1.8,1],[.4,-3.9]]){z.beginPath();z.arc(x,y,.6,0,6.283);z.stroke()}
     z.restore()};
+  /* a band of stepped temples, flat red on cream, outlined */
+  const azBand=(w,y,h,up)=>{z.fillStyle=AZ.cre;z.fillRect(0,y,w,h);z.fillStyle=AZ.red;z.strokeStyle=AZ.ink;z.lineWidth=.45;
+    for(let x=-2;x<w+8;x+=9){const b=up?y+h:y,d=up?-1:1,s=h/3;z.beginPath();z.moveTo(x,b);z.lineTo(x,b+d*s);z.lineTo(x+1.5,b+d*s);z.lineTo(x+1.5,b+d*s*2);z.lineTo(x+3,b+d*s*2);z.lineTo(x+3,b+d*h);z.lineTo(x+4,b+d*h);z.lineTo(x+4,b+d*s*2);z.lineTo(x+5.5,b+d*s*2);z.lineTo(x+5.5,b+d*s);z.lineTo(x+7,b+d*s);z.lineTo(x+7,b);z.closePath();z.fill();z.stroke()}
+    z.fillStyle=AZ.tq;for(let x=2.5;x<w;x+=9){z.fillRect(x+5.6,up?y+h-1.3:y+.3,1.8,1)}
+    z.strokeStyle=AZ.ink;z.lineWidth=.7;z.beginPath();z.moveTo(0,up?y:y+h);z.lineTo(w,up?y:y+h);z.stroke()};
+  const azFlower=(x,y,s,a,col)=>{z.save();z.translate(x,y);z.scale(s,s);z.globalAlpha=a;for(let k=0;k<4;k++){z.rotate(Math.PI/2);z.beginPath();z.ellipse(0,-1.5,1,1.4,0,0,6.283);azf(col,.45)}z.beginPath();z.arc(0,0,.8,0,6.283);azf(AZ.och,.4);z.restore()};
   function leopards(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,slow=RM.matches?.3:1;LP.v+=(vol-LP.v)*Math.min(1,dt*2.5);const v=LP.v,kiss=clamp((v-.9)/.08,0,1),g0=(1-v)*(w*.5-36),hl=w*.5-1.4-g0,hr=w*.5+1.4+g0;
-    z.save();capP(w,cy);{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#1e0e08');g.addColorStop(1,'#060302');z.fillStyle=g}z.fill();z.clip();
-    {const g=z.createRadialGradient(w*.5,cy-2,0,w*.5,cy-2,30+40*v);g.addColorStop(0,`rgba(230,70,90,${(.06+.24*v).toFixed(3)})`);g.addColorStop(1,'rgba(230,70,90,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
-    z.fillStyle='rgba(60,34,14,.6)';z.fillRect(0,cy+13,w,4);
-    const walk=v<.88?Math.sin(tt*5*slow)*.5:0;
-    z.save();z.translate(hl-8,cy+1+walk);leopard(kiss,tt,0);z.restore();
-    z.save();z.translate(hr+8,cy+1-walk);z.scale(-1,1);leopard(kiss,tt,2);z.restore();
-    if(kiss>.5&&Math.random()<dt*2.2)LP.ht.push({x:w*.5+rand(-2,2),y:cy-6,t:0,life:rand(1.4,2.2),s:rand(.7,1.2)});
-    for(let i=LP.ht.length-1;i>=0;i--){const q=LP.ht[i];q.t+=dt;if(q.t>q.life){LP.ht.splice(i,1);continue}const f=q.t/q.life,x=q.x+Math.sin(q.t*3)*1.5,y=q.y-q.t*7,s2=q.s*(1+f*.6);
-      z.fillStyle=`rgba(255,${Math.round(90+40*f)},130,${(Math.sin(Math.PI*f)*.9).toFixed(3)})`;z.beginPath();z.moveTo(x,y+1.4*s2);z.bezierCurveTo(x-2.6*s2,y-.6*s2,x-1.2*s2,y-2.6*s2,x,y-1*s2);z.bezierCurveTo(x+1.2*s2,y-2.6*s2,x+2.6*s2,y-.6*s2,x,y+1.4*s2);z.fill()}
-    z.restore();capP(w,cy);z.strokeStyle=`rgba(${Math.round(170+70*v)},${Math.round(120-40*v)},${Math.round(60+20*v)},.8)`;z.lineWidth=1;z.stroke()}
+    const tt=performance.now()/1000,slow=RM.matches?.3:1;LP.v+=(vol-LP.v)*Math.min(1,dt*2.5);const v=LP.v,kiss=clamp((v-.9)/.08,0,1),g0=(1-v)*(w*.5-38),hl=w*.5-1.2-g0,hr=w*.5+1.2+g0;
+    z.save();capP(w,cy);{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#5a1c0e');g.addColorStop(1,AZ.dk);z.fillStyle=g}z.fill();z.clip();
+    {const g=z.createRadialGradient(w*.5,cy,0,w*.5,cy,26+40*v);g.addColorStop(0,`rgba(240,170,60,${(.05+.2*v).toFixed(3)})`);g.addColorStop(1,'rgba(240,170,60,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
+    azBand(w,cy-17,4.2,false);azBand(w,cy+12.4,4.6,true);
+    const walking=v<.88,step=walking?Math.sin(tt*5*slow):0,bob=walking?Math.abs(Math.sin(tt*5*slow))*.5:0;
+    z.save();z.translate(hl-9,cy+.4-bob);leopard(kiss,tt,0,step);z.restore();
+    z.save();z.translate(hr+9,cy+.4-bob);z.scale(-1,1);leopard(kiss,tt,2,-step);z.restore();
+    if(kiss>.5&&Math.random()<dt*2)LP.ht.push({x:w*.5+rand(-2,2),y:cy-8,t:0,life:rand(1.4,2.2),s:rand(.7,1.1),c:Math.random()<.5?AZ.red:AZ.tq});
+    for(let i=LP.ht.length-1;i>=0;i--){const q=LP.ht[i];q.t+=dt;if(q.t>q.life){LP.ht.splice(i,1);continue}const f=q.t/q.life;azFlower(q.x+Math.sin(q.t*3)*1.5,q.y-q.t*3,q.s*(1+f*.4),Math.sin(Math.PI*f),q.c)}
+    z.restore();capP(w,cy);z.strokeStyle=`rgba(${Math.round(200+40*v)},${Math.round(150-30*v)},60,.85)`;z.lineWidth=1;z.stroke()}
 
-  /* GOLD'S ZIPPER (owner, 2026-12-14: 'the zipper fills up with liquid gold'): molten gold fills the track up to the pull; its front bulges and
-     ripples, light runs along its surface, and it glows into the empty glass ahead. */
-  const LG={v:0};
+  /* GOLD'S ZIPPER: a glass vial of liquid gold glitter. Translucent amber fills the vial up to the pull; thousands of
+     gold flakes hang in it and turn slowly, each catching the light as it faces you; dragging stirs them into a swirl
+     that settles again. The vial has a gold cap at the quiet end and light on its glass. */
+  const LG={fl:null,stir:0,last:null};
   function liquidGold(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;
-    z.save();capP(w,cy);{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#1a1408');g.addColorStop(1,'#050402');z.fillStyle=g}z.fill();z.clip();
-    z.strokeStyle='rgba(255,240,200,.12)';z.lineWidth=1;z.beginPath();z.moveTo(10,cy-12);z.lineTo(w-10,cy-12);z.stroke();
-    {const g=z.createRadialGradient(px,cy,0,px,cy,30);g.addColorStop(0,'rgba(255,190,60,.3)');g.addColorStop(1,'rgba(255,190,60,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
-    const fx=y=>px+Math.sin(y*.45+tt*3.2*slow)*1.1+Math.sin(y*.2-tt*1.7*slow)*.8+2.6*(1-Math.pow((y-cy)/17,2));
-    const body=()=>{z.beginPath();z.moveTo(0,cy-17);for(let y=cy-17;y<=cy+17;y+=1)z.lineTo(fx(y),y);z.lineTo(0,cy+17);z.closePath()};
-    body();{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#fff2a8');g.addColorStop(.3,'#f0c040');g.addColorStop(.7,'#b07818');g.addColorStop(1,'#5a3a06');z.fillStyle=g}z.fill();
-    z.save();body();z.clip();
-    /* slow molten swells under the surface */
-    for(let k=0;k<4;k++){const yy=cy-8+k*5+Math.sin(tt*.8*slow+k)*2;z.strokeStyle=`rgba(${k%2?120:255},${k%2?70:220},${k%2?10:120},.22)`;z.lineWidth=2.2;z.beginPath();for(let x=0;x<=px+4;x+=3)z.lineTo(x,yy+Math.sin(x*.08+tt*(1+k*.3)*slow+k)*1.6);z.stroke()}
-    /* light running along the top */
-    for(let k=0;k<3;k++){const x=((tt*(26+k*9)*slow+k*70)%(px+40))-20;const g=z.createLinearGradient(x-14,0,x+14,0);g.addColorStop(0,'rgba(255,252,220,0)');g.addColorStop(.5,'rgba(255,252,220,.7)');g.addColorStop(1,'rgba(255,252,220,0)');z.fillStyle=g;z.fillRect(x-14,cy-12.6-k*.6,28,1.6)}
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x,top=cy-12.5,bot=cy+12.5,x0=13;
+    if(LG.last==null)LG.last=px;const mv=px-LG.last;LG.last=px;LG.stir=Math.min(6,LG.stir*Math.pow(.35,dt)+Math.abs(mv)*.06);
+    if(!LG.fl){LG.fl=[];for(let i=0;i<420;i++)LG.fl.push({u:Math.random(),y:Math.random(),a:rand(0,6.28),va:rand(.6,2.2)*(Math.random()<.5?-1:1),s:rand(.45,1.25),h:rand(0,1),ph:rand(0,6.28)})}
+    z.save();capP(w,cy);z.fillStyle='#07060a';z.fill();z.clip();
+    /* the vial: glass tube, rounded at the far end */
+    const tube=()=>{z.beginPath();z.moveTo(x0,top);z.lineTo(w-14,top);z.arc(w-14,cy,12.5,-Math.PI/2,Math.PI/2);z.lineTo(x0,bot);z.closePath()};
+    tube();{const g=z.createLinearGradient(0,top,0,bot);g.addColorStop(0,'rgba(200,210,230,.14)');g.addColorStop(.5,'rgba(120,130,150,.05)');g.addColorStop(1,'rgba(200,210,230,.12)');z.fillStyle=g}z.fill();
+    /* the liquid up to the pull, its meniscus bowed */
+    const fx=y=>px+Math.sin(y*.5+tt*2.4*slow)*(.5+.25*LG.stir)-2.4*Math.pow((y-cy)/12.5,2);
+    const liq=()=>{z.beginPath();z.moveTo(x0,top);for(let y=top;y<=bot;y+=1)z.lineTo(Math.min(fx(y),w-14+Math.sqrt(Math.max(0,156-(y-cy)*(y-cy)))),y);z.lineTo(x0,bot);z.closePath()};
+    z.save();tube();z.clip();liq();{const g=z.createLinearGradient(0,top,0,bot);g.addColorStop(0,'rgba(255,214,110,.78)');g.addColorStop(.45,'rgba(214,150,36,.82)');g.addColorStop(1,'rgba(110,62,8,.9)');z.fillStyle=g}z.fill();
+    z.save();liq();z.clip();
+    /* the glitter: flakes that turn and catch the light, swirling when stirred */
+    const L=Math.max(1,px-x0),sw=.25+LG.stir;
+    for(const f of LG.fl){f.a+=f.va*dt*slow*(1+LG.stir*.8);f.ph+=dt*slow*(.4+.5*sw);
+      const x=x0+((f.u+Math.sin(f.ph*.7+f.y*6)*.012*sw)%1+1)%1*L,y=top+1+(((f.y+Math.sin(f.ph+f.u*9)*.03*sw)%1+1)%1)*(bot-top-2);
+      const c=Math.abs(Math.cos(f.a)),b=Math.pow(c,6);if(c<.08)continue;
+      z.save();z.translate(x,y);z.rotate(f.a*.5);z.fillStyle=`rgba(${Math.round(190+65*b)},${Math.round(130+110*b*(f.h<.7?1:.85))},${Math.round(30+120*b*(f.h<.3?1:.5))},${(.35+.65*c).toFixed(3)})`;z.fillRect(-f.s*.5,-f.s*c*.5,f.s,Math.max(.25,f.s*c));z.restore();
+      if(b>.9){z.fillStyle=`rgba(255,240,190,${((b-.9)*6).toFixed(3)})`;z.beginPath();z.arc(x,y,f.s*.9,0,6.283);z.fill()}}
+    /* a soft glow from the deep and the light along the surface */
+    {const g=z.createLinearGradient(0,top,0,bot);g.addColorStop(0,'rgba(255,240,180,.18)');g.addColorStop(.3,'rgba(255,240,180,0)');z.fillStyle=g;z.fillRect(x0,top,L+4,bot-top)}
     z.restore();
-    body();z.strokeStyle='rgba(255,236,170,.0)';
-    z.beginPath();for(let y=cy-17;y<=cy+17;y+=1)y===cy-17?z.moveTo(fx(y),y):z.lineTo(fx(y),y);z.strokeStyle='rgba(255,246,200,.8)';z.lineWidth=.8;z.stroke();
+    z.beginPath();for(let y=top;y<=bot;y+=1)y===top?z.moveTo(fx(y),y):z.lineTo(fx(y),y);z.strokeStyle='rgba(255,236,170,.7)';z.lineWidth=.7;z.stroke();
+    z.restore();
+    /* light on the glass */
+    z.save();tube();z.clip();{const g=z.createLinearGradient(0,top,0,top+5);g.addColorStop(0,'rgba(255,255,255,.32)');g.addColorStop(1,'rgba(255,255,255,0)');z.fillStyle=g;z.fillRect(x0,top+1,w,4)}
+    z.strokeStyle='rgba(255,255,255,.1)';z.lineWidth=.8;z.beginPath();z.moveTo(x0+3,bot-2.5);z.lineTo(w-18,bot-2.5);z.stroke();z.restore();
+    tube();z.strokeStyle='rgba(210,220,240,.42)';z.lineWidth=.8;z.stroke();
+    /* the gold cap at the quiet end */
+    {const g=z.createLinearGradient(0,top-2,0,bot+2);g.addColorStop(0,'#fff0b0');g.addColorStop(.35,'#d8a030');g.addColorStop(.7,'#8a5a10');g.addColorStop(1,'#4a3006');z.fillStyle=g;z.beginPath();z.moveTo(3,top+1);z.lineTo(x0+1,top-1.5);z.lineTo(x0+1,bot+1.5);z.lineTo(3,bot-1);z.closePath();z.fill();
+      z.strokeStyle='rgba(60,36,4,.6)';z.lineWidth=.4;for(let k=1;k<4;k++){z.beginPath();z.moveTo(3+k*2.6,top+.8-k*.6);z.lineTo(3+k*2.6,bot-.8+k*.6);z.stroke()}}
     z.restore();capP(w,cy);z.strokeStyle='rgba(230,180,70,.85)';z.lineWidth=1;z.stroke()}
 
-  /* MAGNETISM'S ZIPPER (owner, 2026-12-14: 'two planets collide and make a spark'): a blue ringed planet and a red one drift toward each other
+  /* MAGNETISM'S ZIPPER: a blue ringed planet and a red one drift toward each other
      from the ends as the volume goes up, with field lines between them; near the top they meet and strike: a burst of sparks, then sparks and
      little arcs while they touch. */
   const MG={sp:[],hit:false};
@@ -2619,15 +2669,17 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     z.globalCompositeOperation='source-over';if(MG.sp.length>200)MG.sp.splice(0,MG.sp.length-200);
     z.restore();capP(w,cy);z.strokeStyle=`rgba(${Math.round(120+100*vol)},${Math.round(140+40*vol)},230,.8)`;z.lineWidth=1;z.stroke()}
 
-  /* DREAM'S ZIPPER (owner, 2026-12-14: 'a kitten that falls asleep as you turn it down; when he's awake he is smoking weed in a cloud'): a kitten
+  /* DREAM'S ZIPPER: a kitten
      rides a cloud at the pull through a dusk sky. Turned down he curls up asleep, with Zs drifting up; turned up he sits, half-lidded, a joint in
      his paw, its tip glowing as he draws, smoke curling off it and puffed out in rings. */
   const KT={sm:[],zz:[],v:0,dr:0};
   function kitten(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;KT.v+=(vol-KT.v)*Math.min(1,dt*2);const v=KT.v,aw=clamp((v-.15)/.3,0,1),bob=Math.sin(tt*1.2*slow)*.8,cx=Math.min(px,w-17),ky=cy+4+bob;
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;KT.v+=(vol-KT.v)*Math.min(1,dt*2);const v=KT.v,aw=clamp((v-.15)/.3,0,1),bob=Math.sin(tt*1.2*slow)*.8,KS=1.55,cx=clamp(px,18,w-22),ky=cy+4+bob;
     z.save();capP(w,cy);{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#160c30');g.addColorStop(1,'#3a1a4a');z.fillStyle=g}z.fill();z.clip();
     for(let i=0;i<28;i++){const h1=Math.sin(i*91.7)*43758.5,h2=Math.sin(i*27.1)*43758.5;z.fillStyle=`rgba(255,230,250,${(.2+.45*Math.abs(Math.sin(tt*.5+i))).toFixed(3)})`;z.fillRect(3+(h1-Math.floor(h1))*(w-6),cy-16+(h2-Math.floor(h2))*22,.8,.8)}
     for(let i=0;i<4;i++){const x=((i*61+tt*2.4*slow)%(w+40))-20,y=cy+9+(i%2)*3;z.fillStyle='rgba(200,170,230,.14)';for(const [ox,r] of [[-5,3],[0,4],[5,3]]){z.beginPath();z.arc(x+ox,y,r,0,6.283);z.fill()}}
+    /* the cat and his cloud, drawn large: everything below is in his own scale */
+    z.save();z.translate(cx,cy+.6);z.scale(KS,KS);z.translate(-cx,-cy);
     /* smoke from the joint and his mouth */
     for(let i=KT.sm.length-1;i>=0;i--){const q=KT.sm[i];q.t+=dt;if(q.t>q.life){KT.sm.splice(i,1);continue}const f=q.t/q.life;q.x+=(q.vx+Math.sin(q.t*2+q.ph)*2)*dt*slow;q.y+=q.vy*dt*slow;
       z.strokeStyle=z.fillStyle=`rgba(214,206,226,${(.4*(1-f)).toFixed(3)})`;if(q.ring){z.lineWidth=.7;z.beginPath();z.ellipse(q.x,q.y,1.4+f*4,.9+f*2.4,0,0,6.283);z.stroke()}else{z.beginPath();z.arc(q.x,q.y,.7+f*3.6,0,6.283);z.fill()}}
@@ -2660,7 +2712,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       if(Math.random()<dt*(5+10*v))KT.sm.push({x:cx+8.4,y:y-4.2,vx:rand(-1,2),vy:-rand(3,6),t:0,life:rand(1.4,2.4),ph:rand(0,6)});
       if(KT.dr>.32&&KT.dr<.34&&!KT.pu){KT.pu=1;for(let k=0;k<5;k++)KT.sm.push({x:cx+2,y:y-3,vx:rand(4,9),vy:-rand(1,3),t:0,life:rand(1.2,2),ph:rand(0,6),ring:k===4})}if(KT.dr>.5)KT.pu=0;
       z.globalAlpha=1}
-    z.restore();capP(w,cy);z.strokeStyle=`rgba(${Math.round(170+40*v)},${Math.round(130+40*v)},230,.8)`;z.lineWidth=1;z.stroke()}
+    z.restore();z.restore();capP(w,cy);z.strokeStyle=`rgba(${Math.round(170+40*v)},${Math.round(130+40*v)},230,.8)`;z.lineWidth=1;z.stroke()}
   const ZIPS={universe:draw,magic:candles,blood:bloodMoon,lust:nails,wyrm:dragon,celestial:vapor,dragon:goldDragon,nature:roses,sand:sandPyr,wet:wave,heat:ember,breath:mistSwirl,
     freeze:snowDeer,underworld:butterfly,animal:leopards,gold:liquidGold,magnetism:planets,dream:kitten};
   let tl=performance.now();
@@ -2679,7 +2731,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   requestAnimationFrame(loop);
 }}
 
-/* ================= BLACK MAGIC IN BLACK (owner, 2026-12-14: "change all the dials to black and the interface darker for this level to set the mood") =================
+/* ================= BLACK MAGIC IN BLACK =================
    While Black Magic is the stone (`body.bmDark`): the beat dial's chrome and its film rings, every small dial, and the Monad's and the song gem's bezels
    turn black glass; the panels (top rows, states, Proof, Theta, the bottom deck) are dimmed on computers (a still filter; phones skip it, the iPhone rule).
    The film and the visualizer are not touched. Delete this block to undo. */
@@ -2691,7 +2743,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   @media (min-width:1001px){body.bmDark .hud>.top,body.bmDark #row2,body.bmDark #shellL,body.bmDark #shellR,body.bmDark .hud>.deck,body.bmDark #rdBox{filter:brightness(.7) saturate(.85)}}`;document.head.appendChild(css);
   let was=null;setInterval(()=>{const on=typeof ENV!=='undefined'&&ENV==='magic';if(on!==was){was=on;document.body.classList.toggle('bmDark',on)}},400)}
 
-/* ================= THE VISION DIALS GET ROOM (owner, 2026-12-14: "look how you have squished the vision dials again") =================
+/* ================= THE VISION DIALS GET ROOM =================
    Thirteen dials share two rows of seven in a 374 px panel, so full-size faces (46 px, a 60 px ring) touched. On computers the vision tab's dials
    are 38 px with a 50 px ring, a shorter pointer and 9 px labels on one line; ambiance and key dials are unchanged. */
 {const css=document.createElement('style');css.textContent=`@media (min-width:1001px){
