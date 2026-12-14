@@ -1720,7 +1720,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   let keep=null,lvK='';
   const lever=()=>`<defs><clipPath id="lvClip"><circle r="15"/></clipPath><radialGradient id="lvVig"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#3c1204" stop-opacity=".45"/><stop offset="1" stop-color="#040205" stop-opacity=".95"/></radialGradient></defs>
     <circle r="21" fill="var(--th,#f2455c)" opacity=".28" style="filter:blur(4px)"/>
-    <g clip-path="url(#lvClip)"><rect x="-15" y="-15" width="30" height="30" fill="#040205"/><image href="media/jewel/${filmOf()}.jpg" x="-17.5" y="-17.5" width="35" height="35" preserveAspectRatio="xMidYMid slice"/><foreignObject x="-15" y="-15" width="30" height="30"><canvas xmlns="http://www.w3.org/1999/xhtml" id="lvFilm" width="72" height="72" style="width:30px;height:30px;display:block"></canvas></foreignObject><circle r="15" fill="url(#lvVig)"/><rect width="0" height="0"/></g>
+    <g clip-path="url(#lvClip)"><rect id="lvBg" x="-15" y="-15" width="30" height="30" fill="#040205"/><image id="lvImg" href="media/jewel/${filmOf()}.jpg" x="-17.5" y="-17.5" width="35" height="35" preserveAspectRatio="xMidYMid slice"/><foreignObject x="-15" y="-15" width="30" height="30"><canvas xmlns="http://www.w3.org/1999/xhtml" id="lvFilm" width="72" height="72" style="width:30px;height:30px;display:block"></canvas></foreignObject><circle r="15" fill="url(#lvVig)"/><rect width="0" height="0"/></g>
     <circle r="15" fill="none" stroke="rgba(255,248,238,.8)" stroke-width="1.4"/><circle r="17.3" fill="none" stroke="color-mix(in srgb,var(--thL,#ffd696) 70%,#fff)" stroke-opacity=".6" stroke-width="1"/>
     <ellipse cx="-6" cy="-5.4" rx="1.6" ry="1.4" fill="rgba(255,255,255,.85)"/>`;
   const paintLever=()=>{const h=$i('handle');if(!h)return;
@@ -1728,12 +1728,14 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     else if(keep!==null){h.innerHTML=keep;keep=null;lvK=''}};
 
   /* the lever's centre (owner, 2026-12-14: 'change that stone to the same as all the other centers... but invert the colors'): the film on screen,
-     square-cropped, on the Monad's sway and clock like every other centre, with its colours inverted; the still stays under it until the film is ready */
+     square-cropped, on the Monad's sway and clock like every other centre, darker and see-through; the still stays under it until the film is ready */
   {const loop=()=>{requestAnimationFrame(loop);const c=document.getElementById('lvFilm'),vl=document.getElementById('veil');if(!c||document.hidden||!vl||vl.readyState<2)return;
     const g=c.getContext('2d'),W=c.width,T=performance.now()/1000,vw=vl.videoWidth||1,vh=vl.videoHeight||1,sq=Math.min(vw,vh),zz=W*1.15;
     g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,W,W);g.save();g.translate(W/2,W/2);g.rotate(Math.sin(T*.17)*.22);
     try{g.drawImage(vl,(vw-sq)/2,(vh-sq)/2,sq,sq,-zz/2,-zz/2,zz,zz)}catch(e){}g.restore();
-    g.globalCompositeOperation='difference';g.fillStyle='#fff';g.fillRect(0,0,W,W);g.globalCompositeOperation='source-over'};requestAnimationFrame(loop)}
+    /* darker and see-through (owner, 2026-12-14, after trying inverted): the film dimmed, at part strength, with the dial showing through */
+    g.globalCompositeOperation='source-atop';g.fillStyle='rgba(0,0,0,.38)';g.fillRect(0,0,W,W);g.globalCompositeOperation='source-over';
+    c.style.opacity='.62';const im=document.getElementById('lvImg'),bg=document.getElementById('lvBg');if(im)im.style.opacity='0';if(bg)bg.style.opacity='.25'};requestAnimationFrame(loop)}
 
   /* the lever rests at 12 o'clock while the song plays */
   const songOn=()=>!!(window.SONG&&SONG.on);
@@ -2028,3 +2030,13 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   body.bmDark.twinOn #core>.monad,body.bmDark.twinOn #core>.songGem{box-shadow:0 0 0 1px #000,0 0 0 4px #050407,0 0 0 5px rgba(110,100,130,.32),0 10px 30px rgba(0,0,0,.85)!important}
   @media (min-width:1001px){body.bmDark .hud>.top,body.bmDark #row2,body.bmDark #shellL,body.bmDark #shellR,body.bmDark .hud>.deck,body.bmDark #rdBox{filter:brightness(.7) saturate(.85)}}`;document.head.appendChild(css);
   let was=null;setInterval(()=>{const on=typeof ENV!=='undefined'&&ENV==='magic';if(on!==was){was=on;document.body.classList.toggle('bmDark',on)}},400)}
+
+/* ================= THE VISION DIALS GET ROOM (owner, 2026-12-14: "look how you have squished the vision dials again") =================
+   Thirteen dials share two rows of seven in a 374 px panel, so full-size faces (46 px, a 60 px ring) touched. On computers the vision tab's dials
+   are 38 px with a 50 px ring, a shorter pointer and 9 px labels on one line; ambiance and key dials are unchanged. */
+{const css=document.createElement('style');css.textContent=`@media (min-width:1001px){
+  #knobs[data-b=v]{grid-template-columns:repeat(7,50px)!important;gap:10px 3px!important}#knobs[data-b=v] .knob{width:50px}
+  #knobs[data-b=v] .knob i{width:38px!important;height:38px!important;margin:0 auto 5px!important}
+  #knobs[data-b=v] .knob::before{width:50px!important;height:50px!important;left:calc(50% - 25px)!important;top:-6px!important}
+  #knobs[data-b=v] .knob i::after{height:11px!important}
+  #knobs[data-b=v] .knob span{font-size:9px!important;letter-spacing:.02em;white-space:nowrap}}`;document.head.appendChild(css)}
