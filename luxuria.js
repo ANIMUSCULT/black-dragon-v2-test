@@ -1739,8 +1739,11 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   let dots='';for(let k=0;k<9;k++){const a=k/9*6.283-1.5708;dots+=`<circle class="gem" cx="${(220+Math.cos(a)*216).toFixed(1)}" cy="${(220+Math.sin(a)*216).toFixed(1)}" r="1.9"/>`}
   orn.innerHTML=`<defs><path id="dlArc" d="M220,220 m-205,0 a205,205 0 1,1 410,0 a205,205 0 1,1 -410,0"/></defs><circle class="o3" cx="220" cy="220" r="200"/><circle class="o2" cx="220" cy="220" r="216"/><circle class="o1" cx="220" cy="220" r="219.5"/><g class="spin"><text><textPath href="#dlArc" textLength="1270" lengthAdjust="spacing"></textPath></text></g>${dots}`;
   const tp=orn.querySelector('textPath');let tpK='';
+  const RINGW={universe:'ITS ONLY LIFE WITH YOU'};
   const words=()=>{const st=document.querySelector('#stones .stone.on'),id=st&&st.dataset.id,E=id&&typeof ENVS!=='undefined'&&ENVS.find(x=>x.id===id);
     if(!E)return 'BLACK DRAGON · AN ANIMUSCULT INSTRUMENT · BLACK DRAGON · AN ANIMUSCULT INSTRUMENT ·';
+    /* a stone may have its own words on the ring, repeated to go all the way round */
+    if(RINGW[id])return (RINGW[id]+' · ').repeat(4);
     const nm=(st.querySelector('span')||{}).textContent||E.n,one=(nm+' · '+E.line.replace(/\.$/,'')+' · ').toUpperCase();return one+one};
 
   /* the lever: a small HEY god stone */

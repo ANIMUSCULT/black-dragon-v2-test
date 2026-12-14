@@ -1869,8 +1869,8 @@ registerProcessor('bd-monad',M);`;
    with the instrument page open); vision dials let the picture show while they turn; the Sound group sits with the keys */
 /* a button that redraws its own menu is gone from the page by the time this runs: that click was inside a menu, so the menu stays */
 document.addEventListener('click',e=>{if(!e.target.isConnected||e.target.closest('.drawer,.sideTab,#gate,#keysBar,#pads,.pCard,#lvPop,#live'))return;DR.forEach(d=>{const el=document.getElementById(d);if(el&&!el.hidden)el.hidden=true})});
-{const off=()=>document.body.classList.remove('peek');
-  document.addEventListener('pointerdown',e=>{const k=e.target.closest('.knob');if(k&&k.dataset.b==='v')document.body.classList.add('peek')},true);
+{/* the clear screen holds a second after the dial is let go, so the picture can be seen as it is */let pT=0;const off=()=>{clearTimeout(pT);pT=setTimeout(()=>document.body.classList.remove('peek'),1000)};
+  document.addEventListener('pointerdown',e=>{const k=e.target.closest('.knob');if(k&&k.dataset.b==='v'&&!k.classList.contains('kHide')){clearTimeout(pT);document.body.classList.add('peek')}},true);
   addEventListener('pointerup',off);addEventListener('pointercancel',off);addEventListener('blur',off)}
 setTimeout(()=>{const g=document.getElementById('bgSound'),kb=document.getElementById('keysBar');if(g&&kb){kb.appendChild(g);g.classList.add('kbSound');g.textContent='soundbar';const h=document.querySelector('#gSound h3');if(h)h.textContent='Soundbar'}},120);
 
@@ -2153,6 +2153,13 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
     setInterval(()=>kf._paint(),700);
     kf.addEventListener('keydown',e=>{const u=e.key==='ArrowUp'||e.key==='ArrowRight',dn=e.key==='ArrowDown'||e.key==='ArrowLeft';if(u||dn){e.preventDefault();e.stopImmediatePropagation();setFilm(film+(u?1:-1));kf._paint()}},true);/* the arrows step one film */
     first.before(kf,kt,kr);
+    /* hide panels, in the spare place at the end of the vision dials: leaves you with the picture */
+    {const h=document.createElement('div');h.className='knob kHide';h.dataset.b='v';h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-label','hide panels');h.title='Hide the panels and leave the picture. Touch anywhere to bring them back.';
+      h.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></i><span>hide panels</span>';
+      const go=e=>{e.preventDefault();e.stopPropagation();document.body.classList.remove('peek');const b=document.getElementById('bHide');if(b)b.click()};
+      h.addEventListener('click',go);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e)});
+      const kn=document.getElementById('knobs'),vs=[...kn.querySelectorAll('.knob[data-b=v]')];(vs[vs.length-1]||kn.lastChild).after(h);
+      const c2=document.createElement('style');c2.textContent='.knob.kHide{cursor:pointer}.knob.kHide i{display:grid;place-items:center;color:rgba(255,240,226,.85);background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.14),rgba(0,0,0,.55) 70%)!important;border:1px solid rgba(255,240,226,.28)!important;box-shadow:none!important;transform:none!important}.knob.kHide:hover i{border-color:rgba(255,240,226,.6)!important}.knob.kHide i::before,.knob.kHide i::after{display:none!important}.knob.kHide svg{width:56%;height:56%}.knob.kHide span{white-space:nowrap;font-size:8px}';document.head.appendChild(c2)}
     /* the effect dial is gone from the row: the transmute machines run at their own strength */
     if(knobEls&&knobEls.vision)knobEls.vision.style.setProperty('display','none','important');
     /* the knob panel shows the right set when its tab is chosen: copy the parent's own filter for data-b */
