@@ -1228,6 +1228,11 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   const cv=document.createElement('canvas');cv.id='keyGlit';cv.style.cssText='position:absolute;pointer-events:none;z-index:3';const g=cv.getContext('2d');
   const hex=h=>{h=(h||'#e8c27a').trim();if(h.length===4)h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]};
   const P=[],stir=[],was=[];const FL=26;
+  /* Breath's keys hold mist, not glitter: a low haze lies in each key; a press fills it with fog that rolls up and churns while
+     held; let go, a wind blows it out sideways in thinning wisps */
+  const FOG=[],fogSp=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),q=x.createRadialGradient(32,32,0,32,32,32);
+    q.addColorStop(0,'rgba(226,234,248,.95)');q.addColorStop(.4,'rgba(214,224,242,.5)');q.addColorStop(1,'rgba(200,212,236,0)');x.fillStyle=q;x.fillRect(0,0,64,64);return c})();
+  const puff=(y,up)=>({x:Math.random(),y,r:.32+Math.random()*.3,vx:(Math.random()-.5)*.06,vy:up?-(.25+Math.random()*.35):-(Math.random()*.02),t:0,life:up?2.5+Math.random()*2:4+Math.random()*3,blow:0,ph:Math.random()*6.283});
   /* a flake rests on the floor of its key; it has a facet tone, a size, a spin */
   const mk=()=>({x:Math.random(),y:.86+Math.random()*.12,vx:0,vy:0,rot:Math.random()*6.283,sp:0,s:1.6+Math.random()*1.8,t:Math.random()<.5,ph:Math.random()*6.283});
   let tP=performance.now()/1000;
@@ -1247,6 +1252,20 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
       if(!on)stir[i]=0;const st=on?.25:0;
       const x0=k.offsetLeft-ks.offsetLeft+3,y0=k.offsetTop-ks.offsetTop+3,kw=k.offsetWidth-6,kh=k.offsetHeight-6;if(kw<4||kh<4)return;
       g.save();g.beginPath();g.rect(x0,y0,kw,kh);g.clip();
+      if(typeof ENV!=='undefined'&&ENV==='breath'){const F=FOG[i]||(FOG[i]={p:[],on:false});
+        if(on&&!F.on)for(let k=0;k<9;k++)F.p.push(puff(.85+Math.random()*.15,true));
+        if(!on&&F.on){const gust=.9+Math.random()*.6;for(const q of F.p){q.blow=gust*(.7+Math.random()*.6);q.vx+=q.blow*.8;q.vy-=.1+Math.random()*.15;q.life=Math.min(q.life,q.t+1.1+Math.random()*.6)}}F.on=on;
+        if(on&&Math.random()<dt*7)F.p.push(puff(.8+Math.random()*.2,true));
+        if(!on&&F.p.filter(q=>!q.blow).length<3&&Math.random()<dt*1.2)F.p.push(puff(.78+Math.random()*.2,false));
+        g.globalCompositeOperation='source-over';
+        for(let j=F.p.length-1;j>=0;j--){const q=F.p[j];q.t+=dt;
+          if(q.blow){q.vx+=q.blow*dt*2.6;q.vy*=Math.exp(-dt*2);q.r+=dt*.12}else{q.vy+=(on?-.02:.01)*dt;q.vy*=Math.exp(-dt*.9);q.vx=q.vx*Math.exp(-dt*.6)+Math.sin(T*.8+q.ph)*.05*dt;q.r+=dt*.05}
+          q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.y<.12){q.y=.12;q.vy=Math.abs(q.vy)*.2}
+          if(q.t>q.life||q.x>1.6){F.p.splice(j,1);continue}
+          const f=q.t/q.life,a=Math.min(1,q.t*3)*(1-f)*(q.blow?.16:on?.2:.09),rr=q.r*kw,px=x0+q.x*kw,py=y0+q.y*kh,st2=1+Math.min(.8,Math.abs(q.vx)*.35);
+          g.save();g.globalAlpha=a;g.translate(px,py);g.scale(st2,1/Math.sqrt(st2));g.drawImage(fogSp,-rr,-rr,rr*2,rr*2);g.restore();
+          if(q.blow&&a>.04&&q.ph<2.1){g.globalAlpha=a*1.4;g.strokeStyle='rgba(232,240,252,1)';g.lineWidth=.5;g.beginPath();g.moveTo(px-rr*st2*.9,py+Math.sin(q.ph)*rr*.3);g.quadraticCurveTo(px,py-rr*.2,px+rr*st2*.6,py+Math.cos(q.ph)*rr*.25);g.stroke()}}
+        if(F.p.length>40)F.p.splice(0,F.p.length-40);g.globalAlpha=1;g.globalCompositeOperation='lighter';g.restore();return}
       for(const f of P[i]){/* thick liquid: strong drag, slow sinking, the spin dies away; on the floor they lie still */
         const rest=f.y>=.86&&Math.abs(f.vy)<.02&&Math.abs(f.vx)<.02&&!st;
         if(!rest){f.vy+=(.16-st*.3)*dt;const dr=Math.exp(-dt*2.6);f.vx*=dr;f.vy*=dr;f.sp*=Math.exp(-dt*1.4);f.x+=f.vx*dt;f.y+=f.vy*dt;f.rot+=f.sp*dt;
@@ -1343,8 +1362,12 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     /* BREATHE (file: brainworm breathe cinema), Breath's song: eleven stems summed measure -14.9 LUFS, RMS .1549 */
     breathe:{name:'breathe',dur:260.68,rms:.1549,stems:[['vocals','vocals','111111111111101111110111111'],['bvox','voices','011111111111111111111100010'],['drums','drums','000100000110101111111000000'],
       ['perc','percussion','000011111111111111111100000'],['bass','bass','111111111111111111111111110'],['synth','synth','111111111111111111111111110'],['keys','keyboard','000011000111111111111111100'],
-      ['guitar','guitar','000000000000000000000010000'],['strings','strings','000000111101110111111000000'],['winds','woodwinds','000011111000000001110000000'],['fx','fx','000100100000111000111110000']]}};
-  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',lust:'bleed',wyrm:'doom',sand:'dust',breath:'breathe'};
+      ['guitar','guitar','000000000000000000000010000'],['strings','strings','000000111101110111111000000'],['winds','woodwinds','000011111000000001110000000'],['fx','fx','000100100000111000111110000']]},
+    /* GO DOWN (file: hey god go down), Ocean's song: nine stems summed measure -14.6 LUFS, RMS .1625 */
+    godown:{name:'go down',dur:261.52,rms:.1625,stems:[['vocals','vocals','011111111111111111111111100'],['bvox','voices','011111111111111111111111111'],['perc','percussion','001010001000000000000111110'],
+      ['bass','bass','111111111111110111111111110'],['synth','synth','111111111111111111111111111'],['keys','keyboard','011000111111110111111111000'],['strings','strings','111001111111111000000000110'],
+      ['winds','woodwinds','001000000000000000000000000'],['fx','fx','111000001100011100000000011']]}};
+  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',lust:'bleed',wyrm:'doom',sand:'dust',breath:'breathe',wet:'godown'};
   let CUR='heygod',STEMS=SONGS.heygod.stems,TRIM=.072/.2015,NAME='hey god';
   const LVS={};Object.keys(SONGS).forEach(id=>{const o={};try{Object.assign(o,JSON.parse(localStorage.getItem('bd-'+id)||'{}'))}catch(_){}SONGS[id].stems.forEach(([st])=>{if(typeof o[st]!=='number')o[st]=.5});LVS[id]=o});
   SG.lv=LVS.heygod;
@@ -1397,6 +1420,13 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     stop();SG.pos=0;say('music off')};
   const toggle=()=>{if(!A.ctx)return say('enter first, then play the song');if(SG.on){stop();SG.pos=0;say('music off')}else play(0,SONGFOR[ENV]||CUR)};
   const step=dir=>{if(!A.ctx)return say('enter first, then play the song');const base=SG.on?CUR:(SONGFOR[ENV]||CUR),id=dir>0?nextOf(base):prevOf(base);if(SG.on)swap(id);else play(0,id);say((dir>0?'next':'previous')+' · '+NAME)};
+  /* choosing a stone plays its song: the song takes over from whatever was playing and the board rests under it. A stone
+     without a song leaves the music playing, and its own sounds rest under the song too. Only a stone chosen by hand or on the
+     stones page; never at start-up, reset or presets. */
+  const forStone=id=>{if(!A.ctx||A.ctx.state!=='running')return;const mine=SONGFOR[id];
+    if(mine){if(SG.on&&CUR===mine)return;if(SG.on){swap(mine);say('the song · '+NAME)}else play(0,mine);return}
+    if(SG.on)try{liveList().forEach(e=>{if(e[1]&&!/^keys|^song/.test(e[0]))try{e[1]()}catch(_){}})}catch(_){}};
+  {const st=document.getElementById('stones');if(st)st.addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;const id=b.dataset.id;setTimeout(()=>{if(ENV===id)forStone(id)},80)})}
   const paint=()=>{document.querySelectorAll('#pads .rlmG').forEach(fixBtn);paintMix();if(typeof paintLive==='function')paintLive()};
   const play=(from,id)=>{if(!A.ctx)return say('enter first, then play the song');if(SG.on)return;use(id||SONGFOR[ENV]||CUR);
     SG.on=true;SG.queue=true;SG.pre=false;const my=++SG.busy;/* on before the groove or loop stops, so the board is not handed back in between */
@@ -1924,7 +1954,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
    what you hear. The real slider stays on top, invisible, so it works as before. No tooth clicks (nothing sharp). */
 {if(!MOBILE){
   const cv=document.createElement('canvas');cv.id='uniZip';cv.setAttribute('aria-hidden','true');const z=cv.getContext('2d');
-  const css=document.createElement('style');css.textContent='@media (min-width:1001px){body.uniZip #volBox{position:relative}body.uniZip #vol{width:180px!important;height:34px!important;opacity:0!important;position:relative;z-index:2;cursor:ew-resize}'+
+  const css=document.createElement('style');css.textContent='@media (min-width:1001px){body.uniZip #volBox{position:relative}body.uniZip #vol{width:216px!important;height:34px!important;opacity:0!important;position:relative;z-index:2;cursor:ew-resize}'+
     '#uniZip{position:absolute;pointer-events:none;z-index:1;display:none}body.uniZip #uniZip{display:block}}';document.head.appendChild(css);
   const clamp=(v,a,b)=>v<a?a:v>b?b:v,rand=(a,b)=>a+Math.random()*(b-a),RM=matchMedia('(prefers-reduced-motion: reduce)');
   const ECLR=[['#ffd2c4','#d0121f','#33030b'],['#fffaf0','#d8c6ae','#4f403c'],['#fff0b8','#e0aa3e','#4e2c06'],['#c4f1f0','#1c7f8e','#051f27'],['#f3c1e6','#7a2a66','#1c061e'],['#e6eef2','#8097a4','#18232a'],['#ffb08a','#b0421c','#1d0502']]
@@ -2808,43 +2838,42 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
    so the faces grow in the same panel: ambiance and key dials sit four to a row at 58 px, the vision dials seven to a row at
    43 px (their scale shows while one is turned). Each face is machined metal with a knurled grip, a brushed cap and an engraved pointer; the light on it stays still
    while the face turns, a scale of ticks sits round it, and the dial eases to its value like a weighted knob. The dial being
-   turned swells to nearly twice its size and settles back when let go. */
+   turned lights its name (and the vision dials show their scale); dials keep their size. */
 {if(window.CSS&&CSS.registerProperty){try{CSS.registerProperty({name:'--v',syntax:'<number>',inherits:true,initialValue:'0.5'})}catch(_){}}
   const css=document.createElement('style');css.textContent=`@media (min-width:1001px) and (pointer:fine){
   body:not(.vigil) #knobs{--kf:58px;--kr:68px}
   body:not(.vigil) #knobs[data-b=v]{--kf:43px;--kr:50px}
   body:not(.vigil) #knobs[data-b=s],body:not(.vigil) #knobs[data-b=k]{grid-template-columns:repeat(4,1fr)!important;gap:4px 0!important;justify-items:center}
   body:not(.vigil) #knobs[data-b=v]{grid-template-columns:repeat(7,52px)!important;gap:6px 0!important;justify-items:center}
-  body:not(.vigil) #knobs .knob{width:var(--kr)!important;height:calc(var(--kf)/2 + var(--kr)*.7)!important;margin-top:calc((var(--kr) - var(--kf))/2);
-    transition:--v .16s cubic-bezier(.2,.75,.3,1),transform .2s cubic-bezier(.3,1.4,.5,1);transform-origin:50% 62%;z-index:1}
-  body:not(.vigil) #knobs .knob>span{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap}
-  body:not(.vigil) #knobs .knob::before{width:var(--kr)!important;height:var(--kr)!important;left:calc(50% - var(--kr)/2)!important;top:calc((var(--kf) - var(--kr))/2)!important;
+  body:not(.vigil) :is(#knobs,#visDock) .knob{width:var(--kr)!important;height:calc(var(--kf)/2 + var(--kr)*.7)!important;margin-top:calc((var(--kr) - var(--kf))/2);
+    transition:--v .16s cubic-bezier(.2,.75,.3,1);z-index:1}
+  body:not(.vigil) :is(#knobs,#visDock) .knob>span{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap}
+  body:not(.vigil) :is(#knobs,#visDock) .knob::before{width:var(--kr)!important;height:var(--kr)!important;left:calc(50% - var(--kr)/2)!important;top:calc((var(--kf) - var(--kr))/2)!important;
     -webkit-mask:radial-gradient(circle closest-side,transparent 0 calc(100% - 4px),#000 calc(100% - 3.5px) calc(100% - .5px),transparent 100%)!important;
     mask:radial-gradient(circle closest-side,transparent 0 calc(100% - 4px),#000 calc(100% - 3.5px) calc(100% - .5px),transparent 100%)!important}
-  body:not(.vigil) #knobs .knob:not(.kHide) i{width:var(--kf)!important;height:var(--kf)!important;margin:0 auto!important;
+  body:not(.vigil) :is(#knobs,#visDock) .knob:not(.kHide) i{width:var(--kf)!important;height:var(--kf)!important;margin:0 auto!important;
     background:radial-gradient(circle,transparent 0 63%,rgba(0,0,0,.7) 64% 66%,rgba(255,255,255,.12) 67%,transparent 68%),
       repeating-radial-gradient(circle,rgba(255,255,255,.055) 0 .6px,rgba(0,0,0,.07) .9px 1.6px),
       radial-gradient(circle,#55585f 0,#3b3e44 45%,#26282c 64.5%,transparent 65%),
       repeating-conic-gradient(#121315 0 3.5deg,#4e5259 4.5deg 6.5deg,#121315 7.5deg 10deg)!important;
     box-shadow:0 6px 10px rgba(0,0,0,.8),0 2px 3px rgba(0,0,0,.9),0 0 0 1px #000!important}
-  body:not(.vigil) #knobs .knob:not(.kHide) i::after{left:50%!important;top:9%!important;width:2px!important;height:30%!important;margin:0 0 0 -1px!important;border-radius:1px!important;
+  body:not(.vigil) :is(#knobs,#visDock) .knob:not(.kHide) i::after{left:50%!important;top:9%!important;width:2px!important;height:30%!important;margin:0 0 0 -1px!important;border-radius:1px!important;
     background:linear-gradient(#fff6ea,rgba(255,240,226,.55))!important;box-shadow:0 0 3px rgba(255,220,190,.55),0 1px 0 rgba(0,0,0,.8)!important}
-  body:not(.vigil) #knobs .knob .kGl{position:absolute;left:calc(50% - var(--kf)/2);top:0;width:var(--kf);height:var(--kf);border-radius:50%;pointer-events:none;
+  body:not(.vigil) :is(#knobs,#visDock) .knob .kGl{position:absolute;left:calc(50% - var(--kf)/2);top:0;width:var(--kf);height:var(--kf);border-radius:50%;pointer-events:none;
     background:radial-gradient(ellipse 46% 30% at 38% 24%,rgba(255,255,255,.34),transparent 70%),radial-gradient(circle at 50% 120%,rgba(0,0,0,.45),transparent 55%),
       conic-gradient(from 200deg,transparent,rgba(255,255,255,.1) 40deg,transparent 80deg,transparent 200deg,rgba(255,255,255,.06) 240deg,transparent 280deg)}
-  body:not(.vigil) #knobs .knob.kHide .kGl{display:none}
-  body:not(.vigil) #knobs .knob .kSv{position:absolute;width:calc(var(--kr)*1.36);height:calc(var(--kr)*1.36);left:calc(50% - var(--kr)*.68);top:calc(var(--kf)/2 - var(--kr)*.68);
+  body:not(.vigil) :is(#knobs,#visDock) .knob.kHide .kGl{display:none}
+  body:not(.vigil) :is(#knobs,#visDock) .knob .kSv{position:absolute;width:calc(var(--kr)*1.36);height:calc(var(--kr)*1.36);left:calc(50% - var(--kr)*.68);top:calc(var(--kf)/2 - var(--kr)*.68);
     pointer-events:none;overflow:visible}
-  body:not(.vigil) #knobs .knob .kSv text{font-family:'Texturina',serif;font-size:var(--kt,15px);letter-spacing:.06em;fill:rgba(255,240,226,.78);paint-order:stroke;stroke:rgba(0,0,0,.75);stroke-width:2.5px}
-  body:not(.vigil) #knobs[data-b=v] .knob .kSv text{--kt:16px}
-  body:not(.vigil) #knobs .knob .kSv line{stroke:rgba(255,240,226,.38);stroke-width:1.3;stroke-linecap:round}
-  body:not(.vigil) #knobs .knob .kSv line.mj{stroke:rgba(255,240,226,.6);stroke-width:1.8}
-  body:not(.vigil) #knobs .knob.kHeld{transform:scale(1.85);z-index:40}
-  body:not(.vigil) #knobs .knob.kHeld .kSv text{fill:#fff6ea}
-  body:not(.vigil) #knobs .knob.kHide i{width:var(--kf)!important;height:var(--kf)!important;margin:0 auto!important}
-  body:not(.vigil) #knobs .knob.kHide .kSv line{display:none}
-  body:not(.vigil) #knobs .knob.kHide::before{display:none!important}
-  body:not(.vigil) #knobs[data-b=v] .knob:not(.kHeld) .kSv line{display:none}
+  body:not(.vigil) :is(#knobs,#visDock) .knob .kSv text{font-family:'Texturina',serif;font-size:var(--kt,15px);letter-spacing:.06em;fill:rgba(255,240,226,.78);paint-order:stroke;stroke:rgba(0,0,0,.75);stroke-width:2.5px}
+  body:not(.vigil) :is(#knobs[data-b=v],#visDock) .knob .kSv text{--kt:16px}
+  body:not(.vigil) :is(#knobs,#visDock) .knob .kSv line{stroke:rgba(255,240,226,.38);stroke-width:1.3;stroke-linecap:round}
+  body:not(.vigil) :is(#knobs,#visDock) .knob .kSv line.mj{stroke:rgba(255,240,226,.6);stroke-width:1.8}
+  body:not(.vigil) :is(#knobs,#visDock) .knob.kHeld .kSv text{fill:#fff6ea}
+  body:not(.vigil) :is(#knobs,#visDock) .knob.kHide i{width:var(--kf)!important;height:var(--kf)!important;margin:0 auto!important}
+  body:not(.vigil) :is(#knobs,#visDock) .knob.kHide .kSv line{display:none}
+  body:not(.vigil) :is(#knobs,#visDock) .knob.kHide::before{display:none!important}
+  body:not(.vigil) :is(#knobs[data-b=v],#visDock) .knob:not(.kHeld) .kSv line{display:none}
   }`;document.head.appendChild(css);
   const NS='http://www.w3.org/2000/svg',C=68;
   /* the scale (270 degrees from lower left over the top to lower right) and the name along the foot */
@@ -2858,10 +2887,55 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
         `<text text-anchor="middle"><textPath href="#${id}" startOffset="50%"></textPath></text>`;
       sv.innerHTML=h;k.appendChild(sv)}
     const tp=sv.querySelector('textPath'),w=sp.textContent.trim();if(tp.textContent!==w)tp.textContent=w};
-  const run=()=>{if(MOBILE)return;document.querySelectorAll('#knobs .knob').forEach(deco)};run();setInterval(run,1000);
-  /* the dial in hand swells */
+  const run=()=>{if(MOBILE)return;document.querySelectorAll('#knobs .knob,#visDock .knob').forEach(deco)};run();setInterval(run,1000);
+  /* the dial in hand is marked */
   let held=null,tm=0;const let_go=()=>{if(!held)return;const k=held;held=null;clearTimeout(tm);tm=setTimeout(()=>k.classList.remove('kHeld'),120)};
-  document.addEventListener('pointerdown',e=>{if(MOBILE||e.pointerType==='touch')return;const k=e.target.closest&&e.target.closest('#knobs .knob');if(!k||k.classList.contains('kHide'))return;
+  document.addEventListener('pointerdown',e=>{if(MOBILE||e.pointerType==='touch')return;const k=e.target.closest&&e.target.closest('#knobs .knob,#visDock .knob');if(!k||k.classList.contains('kHide'))return;
     if(held&&held!==k)held.classList.remove('kHeld');clearTimeout(tm);held=k;k.classList.add('kHeld')},true);
   addEventListener('pointerup',let_go,true);addEventListener('pointercancel',let_go,true);addEventListener('blur',let_go);
   document.addEventListener('pointermove',e=>{if(held&&!e.buttons&&e.pointerType==='mouse')let_go()},true)}
+
+/* ================= THETA UNDER THE PROOF =================
+   Computers, outside Vigil. The Proof's three readings (left ear, right ear, difference) sit closer, and the band panel
+   (Theta, Delta...) is held directly under the Proof, however tall the Proof is. */
+{const css=document.createElement('style');css.textContent=`@media (min-width:1001px) and (pointer:fine){
+  body:not(.vigil) #proof dl.read{margin:4px 0 4px!important}
+  body:not(.vigil) #proof dl.read>*{padding-top:1px!important;padding-bottom:1px!important}
+  body:not(.vigil) #proof dl.read dd{font-size:15px!important;line-height:1.2!important}}`;document.head.appendChild(css);
+  const fit=()=>{const rd=document.getElementById('rdBox'),pr=document.getElementById('proof');if(!rd||!pr)return;
+    if(MOBILE||innerWidth<=1000||document.body.classList.contains('vigil')||!pr.offsetParent||!rd.offsetParent){if(rd.style.marginBottom)rd.style.removeProperty('margin-bottom');return}
+    const d=rd.getBoundingClientRect().top-(pr.getBoundingClientRect().bottom+8);if(Math.abs(d)<1.5)return;
+    rd.style.setProperty('margin-bottom',Math.max(0,parseFloat(getComputedStyle(rd).marginBottom)+d)+'px','important')};
+  setInterval(fit,500);addEventListener('resize',()=>setTimeout(fit,50))}
+
+/* ================= THE VISION DIALS UNDER THETA =================
+   Computers, outside Vigil. The vision dials leave the dial panel (its 'vision dials' tab goes) and sit in the right column
+   under the band panel, five to a row at 47 px. They keep every behaviour: the screen clears while one turns, the readout names
+   it, the eye hides the panels. Below 1001 px they go back to the dial panel. */
+{const dock=document.createElement('div');dock.id='visDock';dock.className='jelly';dock.setAttribute('role','group');dock.setAttribute('aria-label','Vision dials');
+  const css=document.createElement('style');css.textContent=`#visDock{display:none}
+  @media (min-width:1001px) and (pointer:fine){
+  body:not(.vigil) #visDock.on{display:grid;position:absolute;z-index:4;grid-template-columns:repeat(5,1fr);justify-items:center;gap:2px 0;padding:6px 4px 2px;box-sizing:border-box;
+    --kf:47px;--kr:56px;background:none;border:0;box-shadow:none}
+  body.vgDock .ktabs .pill[data-b=v]{display:none!important}
+  body.peek .hud>#visDock{opacity:1!important}}`;document.head.appendChild(css);
+  const hud=document.querySelector('.hud')||document.body;hud.appendChild(dock);
+  const kn=()=>document.getElementById('knobs'),wide=()=>!MOBILE&&innerWidth>1000&&!document.body.classList.contains('vigil');
+  /* the readout names the dial being turned, as in the panel */
+  const read=e=>{const k=e.target.closest&&e.target.closest('.knob');if(!k)return;const ent=Object.entries(knobEls).find(([,el])=>el===k);if(!ent)return;
+    const it=KN.find(x=>x[0]===ent[0]);if(it)requestAnimationFrame(()=>say(it[1]+' · '+Math.round((S[ent[0]]||0)*100)))};
+  dock.addEventListener('pointermove',e=>{if(e.buttons)read(e)});dock.addEventListener('keydown',read);
+  let ready=false;
+  const move=()=>{const K=kn();if(!K)return;
+    if(!ready){if(!K.querySelector('.knob.kHide'))return;ready=true}
+    if(wide()){const vs=[...K.querySelectorAll(':scope>.knob[data-b=v]')];if(vs.length){vs.forEach(k=>dock.appendChild(k));
+        if(K.dataset.b==='v'){const sb=document.querySelector('.ktabs .pill[data-b=s]');if(sb)sb.click()}}
+      dock.classList.add('on');document.body.classList.add('vgDock')}
+    else if(dock.children.length){const hide=K.querySelector(':scope>.knob.kHide');[...dock.children].forEach(k=>K.appendChild(k));dock.classList.remove('on');document.body.classList.remove('vgDock')}
+    else{dock.classList.remove('on');document.body.classList.remove('vgDock')}};
+  /* held under the band panel, at the right column's left edge and width */
+  const place=()=>{move();if(!dock.classList.contains('on'))return;const rd=document.getElementById('rdBox'),sr=document.getElementById('shellR');if(!sr)return;
+    const R=sr.getBoundingClientRect(),top=rd&&rd.offsetParent?rd.getBoundingClientRect().bottom+8:R.top;
+    dock.style.width=R.width+'px';const D=dock.getBoundingClientRect(),dl=R.left-D.left,dt=top-D.top;
+    if(Math.abs(dl)>1)dock.style.left=(parseFloat(dock.style.left)||0)+dl+'px';if(Math.abs(dt)>1)dock.style.top=(parseFloat(dock.style.top)||0)+dt+'px'};
+  setInterval(place,500);addEventListener('resize',()=>setTimeout(place,60))}

@@ -1636,7 +1636,7 @@ registerProcessor('bd-monad',M);`;
    ['phonk','The bloodline',140,{kick:[0,10],e808:[[0,0],[3,0],[7,4],[10,2]],bell:[[0,0],[3,2],[6,4],[8,2],[11,0],[14,1]],shk:[2,6,10,14],hatroll:1,prog:[0,0,5,4]}],
    ['step','The dragon walks',140,{kick:[0],tom:[[8,.9]],wob:1,shk:[4,12],prog:[0,0,5,6]}],
    /* the stone grooves. Slow and dark
-      like the coven, each in its stone's own sound: drops for Wet, grains for Magnetism, breath for Breath, hand drums for Sand,
+      like the coven, each in its stone's own sound: drops for Ocean, grains for Magnetism, breath for Breath, hand drums for Sand,
       Nature and Animal, a choir for Celestial. All on the board's scale and root. */
    ['sleep','The sleepwalk',72,{kick:[0,10],sub:[[0,0],[10,2]],shk:[4,12],pad:2,arp:[0,4,7,4],arpR:2,prog:[0,5,3,4]}],
    ['grove','The grove',96,{tom:[[0,1],[7,.6],[10,.8]],tek:[[3,.7],[6,.5],[11,.8],[14,.5]],sub:[[0,0],[7,4],[10,0]],shk:[2,6,10,14],pad:2,prog:[0,3,4,0]}],
@@ -2478,7 +2478,8 @@ VOICES.push('seraph');
    ['#live','Sounding now','Everything playing right now. Tap the × to stop one.'],
    ['#monad','The Monad','Tap for the next magic square. Hold it to hear the square traced.'],
    ['#keys','The keys','Tap them, or type on your computer keyboard, to play notes. The bar above picks the instrument, and single notes or chords.'],
-   ['#knobs','Dials','<b>ambiance dials</b>: the sound around the keys (beat, body, air, whisper, space, echo, and root, the pitch it all sits on). <b>vision dials</b>: the picture (film picks the film, transmute runs it through an image machine). <b>key dials</b>: how the keys sound.'],
+   ['#knobs','Dials','<b>ambiance dials</b>: the sound around the keys (beat, body, air, whisper, space, echo, and root, the pitch it all sits on). <b>vision dials</b> (on computers they sit under the band panel): the picture. <b>key dials</b>: how the keys sound.'],
+   ['#visDock','Vision dials','They change the picture, not the sound. Film picks the film, transmute runs it through an image machine, the rest turn, smear, colour and bend it. The screen clears while you turn one. The eye hides the panels.'],
    ['#keyCtl','Key dials','How loud the keys play, how softly a note starts, how long it rings, one note or chords, a slow swell, the keys\' own room and echo, and which octave they sit in.'],
    ['#midiDr','MIDI','Play from a MIDI keyboard. Turn its knobs to move the dials.'],
    ['#bMode','Two ways in','<b>vigil</b>: set it and let it play, with less on screen. <b>instrument</b>: everything, with the keys and dials.','below'],

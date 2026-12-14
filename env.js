@@ -183,7 +183,7 @@ const ENVS=[
  ['sauna',[SW([7,12],[4000,7000,5000],.6,{n:'white',ft:'highpass',duty:.25,rise:.05}),PI(.35,[900,1800],.09,.3,{drop:1.6}),B('brown',160,.2)]],
  ['kiln',[D([73,73.4,146],.6,{w:'triangle',trem:[.3,.3]}),B('brown',500,.3)]],['noon blaze',[D([126.22,252.44],.5,{trem:[.11,.4]}),B('pink',5000,.06,{ft:'highpass',lfo:[.3,.7]})]],
  ['fever',[D([311,317,466],.3,{vib:[.17,7],trem:[.4,.5]}),HB(96,.4)]],['molten',[D([41.2,41.45,82.4],.6,{w:'sawtooth',lp:220,trem:[.07,.5]})]],['ember drone',[D([110,165,165.4],.3,{w:'triangle',lp:700,trem:[.2,.3]})]],['forge hum',[DRN([.5,.75,1],.35,{w:'sawtooth',lp:600,vib:[.3,1.5]})]]]},
-{id:'wet',n:'Wet',col:'#19c8cf',line:'Everything water does.',sig:[1,16,10],snd:[
+{id:'wet',n:'Ocean',col:'#19c8cf',line:'Everything water does.',sig:[1,16,10],snd:[
  ['drizzle',[B('white',5000,.18,{ft:'highpass'}),BU(8,[4000,9000],[.003,.008],.4,{q:6})]],['rain',[B('white',1400,.45,{ft:'highpass',lfo:[.07,.2]}),BU(26,[3000,9000],[.004,.014],.6,{q:6})]],
  ['downpour',[B('white',700,.9,{ft:'highpass'}),B('brown',300,.4),BU(40,[2000,8000],[.004,.016],.7,{q:5})]],['rain on glass',[PI(7,[1800,4200],.05,.3,{drop:.8,att:.002}),B('white',3000,.12,{ft:'highpass'})]],
  ['sea cave',[SW([5,9],[160,420,140],1.6,{n:'brown',ft:'lowpass',q:.8,rise:.55}),PI(.22,[70,130],2.2,.3,{drop:.75,att:.03})]],['cistern drips',[PI(.9,[600,1200],.9,.11,{drop:.55,att:.012}),B('brown',240,.24,{lfo:[.05,.4]})]],
