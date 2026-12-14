@@ -1425,6 +1425,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     body.gemDeck #keysBar,body.gemDeck #live,body.gemDeck #keys{margin-right:104px!important}}`;document.head.appendChild(css);
   const el=document.createElement('span');el.className='songGem';el.setAttribute('role','button');el.tabIndex=0;
   const cv=document.createElement('canvas');el.appendChild(cv);const g=cv.getContext('2d');
+  const gv=document.createElement('video');gv.muted=true;gv.loop=true;gv.playsInline=true;gv.setAttribute('playsinline','');gv.preload='auto';
   const img=new Image();const film=()=>(window.STONEFILM&&STONEFILM[window.SONG&&SONG.stoneFor?SONG.stoneFor():'dragon'])||'';let imgFor='';
   const on=()=>!!(window.SONG&&SONG.on);
   const label=()=>{const nm=window.SONG&&SONG.nameFor?SONG.nameFor():'hey god',t=(on()?'stop':'play')+' the song · '+nm;el.title=t;el.setAttribute('aria-label',t);el.dataset.nm=nm};
@@ -1442,7 +1443,12 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     {const q=g.createRadialGradient(c,c,r*.8,c,c,w*.5);q.addColorStop(0,`rgba(${C},${p?.35+lv*.35:.14})`);q.addColorStop(1,`rgba(${C},0)`);g.fillStyle=q;g.fillRect(0,0,w,w)}
     /* the window */
     g.save();g.beginPath();g.arc(c,c,r,0,6.283);g.clip();g.fillStyle='#040205';g.fillRect(0,0,w,w);
-    if(img.complete&&img.naturalWidth){const s=Math.min(img.naturalWidth,img.naturalHeight),z=r*2.3;g.save();g.translate(c,c);g.rotate(Math.sin(ang)*.4+ang*.2+(tw?Math.sin(T*.17)*.22:0));if(tw){const k=1+.05*Math.sin(T*.4);g.scale(k,k)}g.globalAlpha=p||tw?1:.62;
+    /* the Mirror gem beside the dial moves like the Monad (owner, 2026-12-14): its centre plays Black Magic's own film, square-cropped,
+       swaying as the Monad's does; the other songs keep the still */
+    const mv=tw&&window.SONG&&SONG.stoneFor&&SONG.stoneFor()==='magic'&&!!film();
+    if(mv){const fs='media/phone/'+film()+'.mp4';if(gv.dataset.f!==fs){gv.dataset.f=fs;gv.src=fs;gv.play().catch(()=>{})}else if(gv.paused)gv.play().catch(()=>{})}else if(!gv.paused)gv.pause();
+    if(mv&&gv.readyState>=2){const vw=gv.videoWidth||1,vh=gv.videoHeight||1,s=Math.min(vw,vh),z=r*2.3;g.save();g.translate(c,c);g.rotate(Math.sin(T*.17)*.22);try{g.drawImage(gv,(vw-s)/2,(vh-s)/2,s,s,-z/2,-z/2,z,z)}catch(e){}g.restore()}
+    else if(img.complete&&img.naturalWidth){const s=Math.min(img.naturalWidth,img.naturalHeight),z=r*2.3;g.save();g.translate(c,c);g.rotate(Math.sin(ang)*.4+ang*.2+(tw?Math.sin(T*.17)*.22:0));if(tw){const k=1+.05*Math.sin(T*.4);g.scale(k,k)}g.globalAlpha=p||tw?1:.62;
       g.drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,-z/2,-z/2,z,z);g.restore()}
     {const q=g.createRadialGradient(c,c,r*.5,c,c,r);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.8,'rgba(60,18,4,.45)');q.addColorStop(1,'rgba(4,2,5,.95)');g.fillStyle=q;g.fillRect(0,0,w,w)}
     g.restore();
