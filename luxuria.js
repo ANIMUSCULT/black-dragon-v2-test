@@ -1489,7 +1489,9 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
       m.addEventListener('dblclick',e=>{const i=e.target.closest('input');if(!i||i.dataset.st==='master')return;i.value=.5;SG.lv[i.dataset.st]=.5;setStem(i.dataset.st);save()});}
     const g=p.querySelector('.rlmG');if(g){if(g.nextSibling!==m)g.after(m)}else if(m.parentNode!==p)p.prepend(m)};
   watch();setInterval(()=>{paintMix();document.querySelectorAll('#pads .rlmG').forEach(fixBtn)},700);
-  window.SONG={play,stop,press,toggle,next:()=>step(1),prev:()=>step(-1),SG,SONGS,SONGFOR,QUEUE,get queue(){return !!SG.queue},get STEMS(){return STEMS},get on(){return SG.on},get cur(){return CUR},get name(){return NAME},
+  /* the song's master level, nudged from the gem: up or down by d, kept in step with the mixer and the stems panel */
+  const vol=d=>{SG.level=Math.max(0,Math.min(1,Math.round((SG.level+d)*100)/100));setLevel();const mi=document.querySelector('#pads .songMix input[data-st=master]');if(mi)mi.value=SG.level;say('the song · volume '+Math.round(SG.level*100));if(typeof paintLive==='function')try{paintLive()}catch(_){}return SG.level};
+  window.SONG={play,stop,press,toggle,vol,next:()=>step(1),prev:()=>step(-1),SG,SONGS,SONGFOR,QUEUE,get queue(){return !!SG.queue},get STEMS(){return STEMS},get on(){return SG.on},get cur(){return CUR},get name(){return NAME},
     /* the song the gem would play now: the chosen stone's, else the last one */
     nameFor:()=>SG.on?NAME:SONGS[SONGFOR[ENV]||CUR].name,stoneFor:()=>{const id=SG.on?CUR:(SONGFOR[ENV]||CUR);return Object.keys(SONGFOR).find(k=>SONGFOR[k]===id)||'dragon'}}}
 
@@ -1516,13 +1518,15 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   const cv=document.createElement('canvas');el.appendChild(cv);const g=cv.getContext('2d');
   const img=new Image();const film=()=>(window.STONEFILM&&STONEFILM[window.SONG&&SONG.stoneFor?SONG.stoneFor():'dragon'])||'';let imgFor='';
   const on=()=>!!(window.SONG&&SONG.on);
-  const label=()=>{const nm=window.SONG&&SONG.nameFor?SONG.nameFor():'hey god',t=nm+' · left: previous song, centre: '+(on()?'music off':'music on')+', right: next song';el.title=t;el.setAttribute('aria-label',t);el.dataset.nm=nm};
-  const act=k=>{if(!window.SONG)return;if(k<0)SONG.prev();else if(k>0)SONG.next();else SONG.toggle();label();draw(performance.now()/1000,true)};
-  /* where the press lands: the left part of the gem steps back, the right part steps on, the middle turns the music on and off */
-  const zone=e=>{const r=el.getBoundingClientRect(),tw=el.parentNode&&el.parentNode.id==='core',rad=r.width*(tw?.25:.36),dx=e.clientX-(r.left+r.width/2);return dx<-rad*.38?-1:dx>rad*.38?1:0};
+  const label=()=>{const nm=window.SONG&&SONG.nameFor?SONG.nameFor():'hey god',t=nm+' · left: previous song, right: next song, top: louder, bottom: quieter, centre: '+(on()?'music off':'music on');el.title=t;el.setAttribute('aria-label',t);el.dataset.nm=nm};
+  const act=k=>{if(!window.SONG)return;if(k==='up'||k==='down'){SONG.vol(k==='up'?.08:-.08);draw(performance.now()/1000,true);return}if(k<0)SONG.prev();else if(k>0)SONG.next();else SONG.toggle();label();draw(performance.now()/1000,true)};
+  /* where the press lands: the left part of the gem steps back, the right part steps on, the top turns the song up, the bottom
+     turns it down, the middle turns the music on and off */
+  const zone=e=>{const r=el.getBoundingClientRect(),tw=el.parentNode&&el.parentNode.id==='core',rad=r.width*(tw?.25:.36),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),c=rad*.38;
+    if(Math.abs(dy)>c&&Math.abs(dy)>Math.abs(dx))return dy<0?'up':'down';return dx<-c?-1:dx>c?1:0};
   ['pointerdown','mousedown','touchstart'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation()));
   el.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();act(e.detail===0?0:zone(e))});
-  el.addEventListener('keydown',e=>{const k={Enter:0,' ':0,ArrowLeft:-1,ArrowRight:1}[e.key];if(k!==undefined){e.preventDefault();e.stopPropagation();act(k)}});
+  el.addEventListener('keydown',e=>{const k={Enter:0,' ':0,ArrowLeft:-1,ArrowRight:1,ArrowUp:'up',ArrowDown:'down'}[e.key];if(k!==undefined){e.preventDefault();e.stopPropagation();act(k)}});
   /* the gem's own listener stops the press there, so the stone button around it never hears it */
   let ang=0,tL=0;
   function draw(T,force){const w=el.offsetWidth;if(!w)return;const d=Math.min(2,devicePixelRatio||1),px=Math.round(w*d);if(cv.width!==px||cv.height!==px){cv.width=px;cv.height=px}
@@ -1703,8 +1707,10 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
 
   /* the gem gets a copy of the Monad's engraved ring, reading HEY GOD */
   const ringFor=()=>{const src=document.querySelector('#monad .monOrn');if(!src)return null;const r=src.cloneNode(true);
-    r.querySelectorAll('[id]').forEach(e=>e.id=e.id+'G');r.querySelectorAll('textPath').forEach(t=>{t.setAttribute('href','#monArcG');t.textContent=ringTxt()});return r};
-  const ringTxt=()=>{const n=(window.SONG&&SONG.nameFor?SONG.nameFor():'hey god').toUpperCase();return (n+' · GEM SONGS · ').repeat(3).trim()};
+    r.querySelectorAll('[id]').forEach(e=>e.id=e.id+'G');r.querySelectorAll('textPath').forEach(t=>{t.setAttribute('href','#monArcG');t.textContent=ringTxt()});
+    /* four red points only, at the top, right, bottom and left: the places to press (louder, next, quieter, previous) */
+    r.querySelectorAll('circle.gem').forEach(c=>c.remove());[[100,11.5],[188.5,100],[100,188.5],[11.5,100]].forEach(([x,y])=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('class','gem');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r','2.6');r.appendChild(c)});return r};
+  const ringTxt=()=>{const n=(window.SONG&&SONG.nameFor?SONG.nameFor():'hey god').toUpperCase();return (n+'\u2003\u2002GEM SONGS\u2003\u2002').repeat(3)};
 
   /* the glitter: a ring of glass cells, the same on both */
   const hash=(a,b)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)};
