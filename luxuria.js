@@ -1300,26 +1300,37 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
    Level: the ten stems summed measure -13.2 LUFS, RMS .2015 (louder than Suno's own master, -15.5); at level .5 the song sits
    where a loop does (.072). */
 {const SG={on:false,T0:0,dur:299.12,L:10,P:.2,X:.03,level:.85,prev:null,lv:{},g:null,busy:0,srcs:new Set(),next:null,iv:null,pos:0};
-  const STEMS=[['drums','drums','100001100001111111111111111101'],['perc','percussion','100001100001111111111111111101'],['bass','bass','111111111111111111111111111111'],
+  /* every gem song, and the stone whose groove button plays it (owner, 2026-12-13: Mirror is the song for the black mass page, Black Magic) */
+  const SONGS={heygod:{name:'hey god',dur:299.12,rms:.2015,stems:[['drums','drums','100001100001111111111111111101'],['perc','percussion','100001100001111111111111111101'],['bass','bass','111111111111111111111111111111'],
     ['synth','synth','111111111111111111111111111111'],['keys','keyboard','111111111111111111111111111111'],['strings','strings','001111111111111111111111111111'],
-    ['guitar','guitar','000011111111111111111111111111'],['brass','brass','000011100011110001111111001101'],['bvox','voices','110000000000011000111111011111'],['fx','fx','101111100101011011111111111111']];
-  const TRIM=.072/.2015,NAME='hey god';
-  try{Object.assign(SG.lv,JSON.parse(localStorage.getItem('bd-heygod')||'{}'))}catch(_){}
-  STEMS.forEach(([id])=>{if(typeof SG.lv[id]!=='number')SG.lv[id]=.5});
-  const save=()=>{try{localStorage.setItem('bd-heygod',JSON.stringify(SG.lv))}catch(_){}};
+    ['guitar','guitar','000011111111111111111111111111'],['brass','brass','000011100011110001111111001101'],['bvox','voices','110000000000011000111111011111'],['fx','fx','101111100101011011111111111111']]},
+    /* Mirror (mirror cinematics): ten stems summed measure -15.1 LUFS, RMS .1726 */
+    mirror:{name:'mirror',dur:289.96,rms:.1726,stems:[['vocals','vocals','01000000000011110000000000111'],['bvox','voices','00000000000011110000000000001'],['bass','bass','11111111111111111111111111111'],
+      ['perc','percussion','11100110000000011111101110011'],['synth','synth','11111111111111111111111111111'],['keys','keyboard','11111111111111111111111111111'],['strings','strings','00000000000011100001000011111'],
+      ['brass','brass','00100000000011100001000011111'],['winds','woodwinds','00000000000011100000000010111'],['fx','fx','11111111111111111111101111111']]}};
+  const SONGFOR={dragon:'heygod',magic:'mirror'};
+  let CUR='heygod',STEMS=SONGS.heygod.stems,TRIM=.072/.2015,NAME='hey god';
+  const LVS={};Object.keys(SONGS).forEach(id=>{const o={};try{Object.assign(o,JSON.parse(localStorage.getItem('bd-'+id)||'{}'))}catch(_){}SONGS[id].stems.forEach(([st])=>{if(typeof o[st]!=='number')o[st]=.5});LVS[id]=o});
+  SG.lv=LVS.heygod;
+  const ALLST=[...new Set(Object.values(SONGS).flatMap(x=>x.stems.map(t=>t[0])))];
+  const save=()=>{try{localStorage.setItem('bd-'+CUR,JSON.stringify(SG.lv))}catch(_){}};
+  /* choose the song to play (only while none plays): its stems, length, level and sliders */
+  const use=id=>{if(!SONGS[id]||id===CUR||SG.on)return;const x=SONGS[id];CUR=id;STEMS=x.stems;TRIM=.072/x.rms;NAME=x.name;SG.dur=x.dur;SG.lv=LVS[id];SG.pos=0;lastK=Math.ceil(SG.dur/SG.L)-1;
+    if(SG.g)ALLST.forEach(st=>SG.g.st[st].gain.setValueAtTime(STEMS.some(t=>t[0]===st)?SG.lv[st]*2:0,A.ctx.currentTime))};
   const build=()=>{if(SG.g)return SG.g;const ctx=A.ctx,g={st:{}};
     g.bus=gn(ctx,0);g.hp=bq(ctx,'highpass',25,.7);
     /* mono and stereo stems meet here: hold the filter and the bus at two channels, or a channel change resets the biquad and clicks */
     [g.bus,g.hp].forEach(n=>{n.channelCount=2;n.channelCountMode='explicit'});
     g.hp.connect(g.bus);g.bus.connect(A.master);
-    STEMS.forEach(([id])=>{const s=gn(ctx,SG.lv[id]*2);s.channelCount=2;s.channelCountMode='explicit';s.connect(g.hp);g.st[id]=s});return SG.g=g};
-  const setLevel=()=>{if(!SG.g)return;SG.g.bus.gain.setTargetAtTime(SG.on?SG.level*2*TRIM:0,A.ctx.currentTime,.12)};
+    ALLST.forEach(id=>{const s=gn(ctx,STEMS.some(t=>t[0]===id)?SG.lv[id]*2:0);s.channelCount=2;s.channelCountMode='explicit';s.connect(g.hp);g.st[id]=s});return SG.g=g};
+  /* cancel first: a song stopped just before (another song taking its place) leaves a fade to 0 scheduled that would win */
+  const setLevel=()=>{if(!SG.g)return;const p=SG.g.bus.gain,t=A.ctx.currentTime;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.setTargetAtTime(SG.on?SG.level*2*TRIM:0,t,.12)};
   const setStem=id=>{if(SG.g)SG.g.st[id].gain.setTargetAtTime(SG.lv[id]*2,A.ctx.currentTime,.06)};
   /* the stems live in their own public repo (black-dragon-v2-songs, 2026-12-13); locally, or if that host fails, media/audio/gem-songs/heygod/. Every gem song has its own folder under gem-songs/ (owner, 2026-12-13: hey god and the songs to come are the GEM SONGS) */
   const SONGBASE='https://animuscult.github.io/black-dragon-v2-songs/';
   const songFetch=p=>fetch(SONGBASE+p).then(r=>{if(!r.ok)throw new Error(r.status);return r}).catch(()=>fetch('media/audio/'+p));
-  const load=(id,k)=>songFetch('gem-songs/heygod/'+id+'-'+k+'.mp3').then(r=>r.arrayBuffer()).then(a=>A.ctx.decodeAudioData(a));
-  const lastK=Math.ceil(SG.dur/SG.L)-1;
+  const load=(id,k)=>songFetch('gem-songs/'+CUR+'/'+id+'-'+k+'.mp3').then(r=>r.arrayBuffer()).then(a=>A.ctx.decodeAudioData(a));
+  let lastK=Math.ceil(SG.dur/SG.L)-1;
   /* one piece of every stem, to start on the clock at song time k*L of pass `it` */
   const place=(k,it,my)=>{const ctx=A.ctx,when=SG.T0+it*SG.dur+k*SG.L,len=Math.min(SG.L,SG.dur-k*SG.L),end=when+len,X=SG.X;
     return Promise.all(STEMS.map(([id,,live])=>live[k]==='1'?load(id,k).then(b=>{if(my!==SG.busy||!SG.on)return;
@@ -1335,7 +1346,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     while(SG.T0+n.it*SG.dur+n.k*SG.L-ctx.currentTime<7){place(n.k,n.it,SG.busy);n=n.k>=lastK?{k:0,it:n.it+1}:{k:n.k+1,it:n.it}}SG.next=n;
     SG.pos=((ctx.currentTime-SG.T0)%SG.dur+SG.dur)%SG.dur};
   const paint=()=>{document.querySelectorAll('#pads .rlmG').forEach(fixBtn);paintMix();if(typeof paintLive==='function')paintLive()};
-  const play=(from)=>{if(!A.ctx)return say('enter first, then play the song');if(SG.on)return;
+  const play=(from,id)=>{if(!A.ctx)return say('enter first, then play the song');if(SG.on)return;use(id||SONGFOR[ENV]||CUR);
     SG.on=true;const my=++SG.busy;/* on before the groove or loop stops, so the board is not handed back in between */
     /* every other sound stops while the song plays (owner, 2026-12-13): a ritual and Possess end, the board rests (stone, chosen sounds,
        Dream spell, body chord, tide), the beat tone, air and whisper go to zero, and anything else still listed in 'sounding now' is put
@@ -1354,17 +1365,18 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     if(SG.prev){const v=SG.prev;SG.prev=null;['tone','air','close'].forEach(k=>{if(!S[k])S[k]=v[k]});paintKnobs();applyAll()}
     paint();if(!quiet&&window.MUSICOFF)MUSICOFF()};
   /* the board's music hooks: the song counts as the loop that is playing */
-  const OL=window.LOOPS;window.LOOPS={play:id=>id==='heygod'?play(SG.pos):OL.play(id),stop:()=>{if(SG.on)stop();if(OL.cur)OL.stop()},get cur(){return SG.on?'heygod':OL.cur}};
+  const OL=window.LOOPS;window.LOOPS={play:id=>SONGS[id]?play(id===CUR?SG.pos:0,id):OL.play(id),stop:()=>{if(SG.on)stop();if(OL.cur)OL.stop()},get cur(){return SG.on?CUR:OL.cur}};
   /* any groove or loop that starts takes the song's place */
   const OM=window.MUSICON;window.MUSICON=function(){if(SG.on&&!SG.starting)stop(true);return OM.apply(this,arguments)};
   const br=resetAll;resetAll=function(){SG.prev=null;if(SG.on){stop(true);SG.pos=0}SG.level=.85;const mi=document.querySelector('#pads .songMix input[data-st=master]');if(mi)mi.value=SG.level;return br.apply(this,arguments)};
   const bl=liveList;liveList=function(){const R=bl();if(SG.on)R.push(['song · '+NAME,()=>{stop();SG.pos=0},[()=>SG.level,v=>{SG.level=v;setLevel();const mi=document.querySelector('#pads .songMix input[data-st=master]');if(mi)mi.value=v}]]);return R};
   /* Dragon's groove button plays the song in place of 'the dragon walks' */
-  const isDr=()=>ENV==='dragon';
-  try{if(window.REALMS&&REALMS.data.dragon)REALMS.data.dragon.gn=NAME}catch(_){}
-  const fixBtn=b=>{if(!isDr())return;const tx=(SG.on?'stop':'play')+' · '+NAME;if(b.textContent!==tx)b.textContent=tx;if(b.classList.contains('on')!==SG.on)b.classList.toggle('on',SG.on)};
+  /* the groove button of a stone with a song (Dragon: hey god, Black Magic: mirror) plays that song */
+  const isDr=()=>!!SONGFOR[ENV],mine=()=>SG.on&&CUR===SONGFOR[ENV];
+  try{Object.keys(SONGFOR).forEach(k=>{if(window.REALMS&&REALMS.data[k])REALMS.data[k].gn=SONGS[SONGFOR[k]].name})}catch(_){}
+  const fixBtn=b=>{if(!isDr())return;const on=mine(),tx=(on?'stop':'play')+' · '+SONGS[SONGFOR[ENV]].name;if(b.textContent!==tx)b.textContent=tx;if(b.classList.contains('on')!==on)b.classList.toggle('on',on)};
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rlmG');if(!b||!isDr())return;e.stopImmediatePropagation();e.preventDefault();
-    if(SG.on){stop();SG.pos=0;say('the song · off')}else play(0)},true);
+    if(mine()){stop();SG.pos=0;say('the song · off')}else{if(SG.on){stop(true);SG.pos=0}play(0,SONGFOR[ENV])}},true);
   const mo=new MutationObserver(ms=>{for(const m of ms){const b=m.target.closest?m.target.closest('.rlmG'):m.target.parentNode&&m.target.parentNode.closest&&m.target.parentNode.closest('.rlmG');if(b)fixBtn(b)}});
   const watch=()=>{const p=$i2('pads');if(!p){setTimeout(watch,500);return}mo.observe(p,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
     new MutationObserver(()=>paintMix()).observe(p,{childList:true})};
@@ -1378,7 +1390,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   #pads .songMix label span{flex:0 0 66px;text-align:right;opacity:.85}
   #pads .songMix input{flex:1;min-width:0;accent-color:var(--th,#f2455c);height:16px}
   @media (max-width:1000px){#pads .songMix label{font-size:13px}#pads .songMix input{height:24px}}`;document.head.appendChild(css);
-  const paintMix=()=>{const p=$i2('pads');if(!p)return;let m=p.querySelector('.songMix');const want=isDr()&&SG.on;
+  const paintMix=()=>{const p=$i2('pads');if(!p)return;let m=p.querySelector('.songMix');const want=isDr()&&mine();
     if(!want){if(m)m.remove();return}
     if(!m){m=document.createElement('div');m.className='songMix';
       m.innerHTML='<h4>the stems</h4><label class="sgMaster" title="the whole song"><span>master</span><input type="range" min="0" max="1" step=".01" value="'+SG.level+'" data-st="master" aria-label="song master level"></label>'+STEMS.map(([id,n])=>`<label title="${n} · the middle is the song as made"><span>${n}</span><input type="range" min="0" max="1" step=".01" value="${SG.lv[id]}" data-st="${id}" aria-label="${n} level"></label>`).join('');
@@ -1387,7 +1399,9 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
       m.addEventListener('dblclick',e=>{const i=e.target.closest('input');if(!i||i.dataset.st==='master')return;i.value=.5;SG.lv[i.dataset.st]=.5;setStem(i.dataset.st);save()});}
     const g=p.querySelector('.rlmG');if(g){if(g.nextSibling!==m)g.after(m)}else if(m.parentNode!==p)p.prepend(m)};
   watch();setInterval(()=>{paintMix();document.querySelectorAll('#pads .rlmG').forEach(fixBtn)},700);
-  window.SONG={play,stop,SG,STEMS,get on(){return SG.on}}}
+  window.SONG={play,stop,SG,SONGS,SONGFOR,get STEMS(){return STEMS},get on(){return SG.on},get cur(){return CUR},get name(){return NAME},
+    /* the song the gem would play now: the chosen stone's, else the last one */
+    nameFor:()=>SG.on?NAME:SONGS[SONGFOR[ENV]||CUR].name,stoneFor:()=>{const id=SG.on?CUR:(SONGFOR[ENV]||CUR);return Object.keys(SONGFOR).find(k=>SONGFOR[k]===id)||'dragon'}}}
 
 /* ================= THE SONG'S GEM BESIDE THE DRAGON STONE (owner, 2026-12-13, 1129zzd: "the song button should also be on the front
    page... a smaller companion button close to the dragon stone... make it look like the stone inside the dragon stone") =================
@@ -1407,13 +1421,13 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   @media (max-width:1000px){.stone[data-id=dragon]>.songGem{width:34px;height:34px;margin-top:-17px}}
   @media (min-width:1001px){
     .deck>.songGem{width:96px;height:96px;right:-4px}
-    .deck>.songGem::after{content:'hey god';position:absolute;left:0;right:0;bottom:-6px;text-align:center;font:12px/1 "Grenze Gotisch",serif;letter-spacing:.06em;color:rgba(255,236,214,.8);text-shadow:0 1px 3px #000;pointer-events:none}
+    .deck>.songGem::after{content:attr(data-nm);position:absolute;left:0;right:0;bottom:-6px;text-align:center;font:12px/1 "Grenze Gotisch",serif;letter-spacing:.06em;color:rgba(255,236,214,.8);text-shadow:0 1px 3px #000;pointer-events:none}
     body.gemDeck #keysBar,body.gemDeck #live,body.gemDeck #keys{margin-right:104px!important}}`;document.head.appendChild(css);
   const el=document.createElement('span');el.className='songGem';el.setAttribute('role','button');el.tabIndex=0;
   const cv=document.createElement('canvas');el.appendChild(cv);const g=cv.getContext('2d');
-  const img=new Image();const film=()=>(window.STONEFILM&&STONEFILM.dragon)||'';let imgFor='';
+  const img=new Image();const film=()=>(window.STONEFILM&&STONEFILM[window.SONG&&SONG.stoneFor?SONG.stoneFor():'dragon'])||'';let imgFor='';
   const on=()=>!!(window.SONG&&SONG.on);
-  const label=()=>{const t=(on()?'stop':'play')+' the song · hey god';el.title=t;el.setAttribute('aria-label',t)};
+  const label=()=>{const nm=window.SONG&&SONG.nameFor?SONG.nameFor():'hey god',t=(on()?'stop':'play')+' the song · '+nm;el.title=t;el.setAttribute('aria-label',t);el.dataset.nm=nm};
   const toggle=()=>{if(!window.SONG)return;if(SONG.on){SONG.stop();SONG.SG.pos=0;say('the song · off')}else SONG.play(0);label();draw(performance.now()/1000,true)};
   ['pointerdown','mousedown','touchstart'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation()));
   el.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();toggle()});
@@ -1597,7 +1611,8 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
 
   /* the gem gets a copy of the Monad's engraved ring, reading HEY GOD */
   const ringFor=()=>{const src=document.querySelector('#monad .monOrn');if(!src)return null;const r=src.cloneNode(true);
-    r.querySelectorAll('[id]').forEach(e=>e.id=e.id+'G');r.querySelectorAll('textPath').forEach(t=>{t.setAttribute('href','#monArcG');t.textContent='HEY GOD · GEM SONGS · HEY GOD · GEM SONGS · HEY GOD · GEM SONGS ·'});return r};
+    r.querySelectorAll('[id]').forEach(e=>e.id=e.id+'G');r.querySelectorAll('textPath').forEach(t=>{t.setAttribute('href','#monArcG');t.textContent=ringTxt()});return r};
+  const ringTxt=()=>{const n=(window.SONG&&SONG.nameFor?SONG.nameFor():'hey god').toUpperCase();return (n+' · GEM SONGS · ').repeat(3).trim()};
 
   /* the glitter: a ring of glass cells, the same on both */
   const hash=(a,b)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)};
@@ -1630,7 +1645,8 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       if(gem&&gem.parentNode===core&&!gem.querySelector(':scope>.monOrn')){const r=ringFor();if(r)gem.appendChild(r)}
       let cm=$i('twCapM'),cg=$i('twCapG');if(!cm){cm=document.createElement('div');cm.id='twCapM';cm.className='twCap';cg=document.createElement('div');cg.id='twCapG';cg.className='twCap';cg.textContent='hey god'}
       if(cm.parentNode!==core){core.appendChild(cm);core.appendChild(cg)}
-      const gt=window.SONG&&SONG.on?'now playing: hey god':'hey god';if(cg.textContent!==gt)cg.textContent=gt;
+      const snm=window.SONG&&SONG.nameFor?SONG.nameFor():'hey god',gt=window.SONG&&SONG.on?'now playing: '+snm:snm;if(cg.textContent!==gt)cg.textContent=gt;
+      if(gem){const tp=gem.querySelector(':scope>.monOrn textPath'),rt=ringTxt();if(tp&&tp.textContent!==rt)tp.textContent=rt}
       const pl=($i('monP')||{}).textContent||'',nm=($i('monN')||{}).textContent||'',k=pl+'|'+nm;if(cm.dataset.k!==k){cm.dataset.k=k;cm.innerHTML='';cm.append(pl+' · ');const b=document.createElement('b');b.textContent=nm;cm.append(b,' · monad')}}
     else if(m.parentNode===core&&home){home.insertBefore(m,next&&next.parentNode===home?next:null)}};
   window.GEMHOME=()=>on()?$i('core'):null;
@@ -1731,7 +1747,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   #sgAB:hover{background:rgba(30,14,22,.7)}`;document.head.appendChild(css);
   const b=document.createElement('button');b.id='sgAB';b.type='button';
   const paint=()=>{b.textContent='sound · '+mode;b.title=mode==='clear'?'HEY god plays straight to the limiter. Press for the board\'s warm chain.':'HEY god plays through the board\'s warm chain. Press for clear.'};
-  b.onclick=e=>{e.stopPropagation();mode=mode==='clear'?'warm':'clear';try{localStorage.setItem(KEY,mode)}catch(_){}paint();apply();if(typeof say==='function')say('hey god · '+mode)};
+  b.onclick=e=>{e.stopPropagation();mode=mode==='clear'?'warm':'clear';try{localStorage.setItem(KEY,mode)}catch(_){}paint();apply();if(typeof say==='function')say((window.SONG?SONG.name:'the song')+' · '+mode)};
   paint();
   setInterval(()=>{const core=$i('core');if(core&&b.parentNode!==core)core.appendChild(b);const r=wire();if(r&&!r._set){r._set=1;apply()}},400);
   window.SONGAB={get mode(){return mode},set:m=>{mode=m;paint();apply()},R:()=>R}}}
