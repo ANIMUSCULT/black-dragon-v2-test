@@ -850,13 +850,13 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   }`;document.head.appendChild(css);
   const desk=()=>matchMedia('(min-width:1001px)').matches&&!MOBILE;
   const go=()=>{const hud=document.querySelector('.hud'),dk=document.querySelector('.deck'),p=$i('pads'),kt=document.querySelector('.ktabs'),kn=$i('knobs');
-    if(!hud||!dk||!p||!kt||!kn)return;const d=kn.querySelector('.dreamBtn')||kt.querySelector('.dreamBtn'),m=$i('bKmap');
+    if(!hud||!dk||!p||!kt||!kn)return;const d=kn.querySelector('.dreamBtn')||kt.querySelector('.dreamBtn')||document.querySelector('#keysBar .dreamBtn'),m=$i('bKmap');
     /* owner, 2026-12-12: codex sits next to the '?' in the top row (computers); phones keep it where it was */
     {const cx=$i('bCodex'),hp=$i('bHelp'),gr=document.querySelector('#row2 .grpRow');if(cx&&hp&&gr){if(desk()){if(cx.nextElementSibling!==hp)hp.before(cx);cx.classList.add('cxTop')}else if(cx.parentNode!==gr){gr.appendChild(cx);cx.classList.remove('cxTop')}}}
     const jw=window.JEWEL&&JEWEL.on(),jh=jw&&$i('jwPads');
     if(jh){if(p.parentNode!==jh)jh.appendChild(p)}
-    if(desk()){if(!jh&&p.parentNode!==hud)hud.insertBefore(p,dk);if(d&&d.parentNode!==kt)kt.appendChild(d);if(m){const cx2=$i('bCodex');if(cx2&&cx2.parentNode&&cx2.parentNode.classList.contains('top')){if(m.nextElementSibling!==cx2)cx2.before(m);m.classList.add('kmTop')}}}
-    else{if(p.parentNode===hud||p.parentNode===$i('jwPads'))dk.appendChild(p);if(d&&d.parentNode===kt)kn.appendChild(d);if(m&&(m.parentNode===kt||m.classList.contains('kmTop'))){kn.appendChild(m);m.classList.remove('kmTop')}}
+    if(desk()){if(!jh&&p.parentNode!==hud)hud.insertBefore(p,dk);/* owner, 2026-12-13: 'dream' sits in the keys bar beside 'one note' */{const cm=$i('bChordM');if(d&&cm&&d.previousElementSibling!==cm)cm.after(d)}if(m){const cx2=$i('bCodex');if(cx2&&cx2.parentNode&&cx2.parentNode.classList.contains('top')){if(m.nextElementSibling!==cx2)cx2.before(m);m.classList.add('kmTop')}}}
+    else{if(p.parentNode===hud||p.parentNode===$i('jwPads'))dk.appendChild(p);if(d&&(d.parentNode===kt||d.parentNode===$i('keysBar')))kn.appendChild(d);if(m&&(m.parentNode===kt||m.classList.contains('kmTop'))){kn.appendChild(m);m.classList.remove('kmTop')}}
     /* the panel never covers the Proof: on short windows it stops 10 px under it and scrolls (Umbra stays first) */
     if(desk()&&!document.body.classList.contains('vigil')&&p.parentNode===hud){const pr=$i('proof'),sh=$i('shellR'),st=$i('stones');
       if(pr&&st&&sh&&pr.offsetParent){const pb=pr.getBoundingClientRect().bottom,room=st.getBoundingClientRect().bottom-pb-10;p.style.maxHeight=Math.max(120,Math.floor(room))+'px';p.style.marginTop=Math.round(pb-sh.getBoundingClientRect().top+10)+'px';p.style.alignSelf='start'}else{p.style.maxHeight='';p.style.marginTop='';p.style.alignSelf=''}}
@@ -1447,8 +1447,8 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
         el.style.left=Math.round(cx+R*1.12-s/2)+'px';el.style.top=Math.round(cy+R*.62-s/2)+'px'}}
     else if(st){if(el.parentNode!==st)st.appendChild(el);el.style.left='';el.style.top=''}
     else if(el.parentNode)el.remove();label()};
-  let last=0;const loop=()=>{requestAnimationFrame(loop);const T=performance.now()/1000;if(document.hidden||!el.isConnected)return;
-    if(on()||T-last>1||(el.parentNode&&el.parentNode.id==='core')){last=T;draw(T)}};
+  let last=0,gF=0;const loop=()=>{requestAnimationFrame(loop);const T=performance.now()/1000;if(document.hidden||!el.isConnected)return;
+    const due=on()||(el.parentNode&&el.parentNode.id==='core');if((due&&!(MOBILE&&(gF++&1)))||T-last>1){last=T;draw(T)}};/* phones: thirty a second */
   setInterval(place,600);setTimeout(()=>{place();loop()},1200)}
 
 /* ================= SEE-THROUGH STATES (owner, 2026-12-13: "make the abyss, sleep, hypnagogia etc buttons slightly transparent") =================
@@ -1519,17 +1519,17 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   body.dialStone #core>#jwBox h3,body.dialStone #core>#jwBox p{display:none}
   #rdBox{display:none}
   body.dialStone #rdBox{display:flex;flex-direction:column;align-items:center;grid-column:3;grid-row:3/5;align-self:end;justify-self:center;z-index:3;margin-bottom:4px;
-    width:min(300px,100%);box-sizing:border-box;padding:8px 18px 7px;border-radius:18px;text-align:center;
+    width:min(240px,100%);box-sizing:border-box;padding:6px 14px 5px;border-radius:15px;text-align:center;
     background:linear-gradient(180deg,color-mix(in srgb,var(--th,#f2455c) 12%,rgba(14,10,14,.62)),rgba(8,6,10,.66));
     box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--th,#f2455c) 30%,rgba(255,255,255,.1)),inset 0 1px 0 rgba(255,255,255,.12),0 14px 40px rgba(0,0,0,.5);
     -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#f2ece6}
-  #rdBox .rdN{font-family:'Grenze Gotisch',serif;font-weight:600;font-size:25px;line-height:1;color:color-mix(in srgb,var(--thL,#ff8a9a) 70%,#fff);text-shadow:0 0 18px color-mix(in srgb,var(--th,#f2455c) 45%,transparent)}
-  #rdBox .rdHz{font-family:BDNum,Michroma,sans-serif;font-size:34px;line-height:1;margin-top:5px;letter-spacing:.02em;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+  #rdBox .rdN{font-family:'Grenze Gotisch',serif;font-weight:600;font-size:19px;line-height:1;color:color-mix(in srgb,var(--thL,#ff8a9a) 70%,#fff);text-shadow:0 0 18px color-mix(in srgb,var(--th,#f2455c) 45%,transparent)}
+  #rdBox .rdHz{font-family:BDNum,Michroma,sans-serif;font-size:25px;line-height:1;margin-top:3px;letter-spacing:.02em;text-shadow:0 2px 10px rgba(0,0,0,.6)}
   #rdBox .rdHz small{font-family:'Texturina',serif;font-size:10px;letter-spacing:.3em;opacity:.6;margin-left:8px;vertical-align:middle}
-  #rdBox .rdD{font-size:12px;opacity:.8;margin-top:5px;font-style:italic}
-  #rdBox hr{width:70%;border:0;border-top:1px solid color-mix(in srgb,var(--th,#f2455c) 35%,rgba(255,255,255,.15));margin:5px 0 4px}
-  #rdBox .rdM{font-size:11px;letter-spacing:.22em;opacity:.7}
-  #rdBox .rdS{font-size:10px;opacity:.5;margin-top:3px}`;document.head.appendChild(css);
+  #rdBox .rdD{font-size:11px;opacity:.8;margin-top:3px;font-style:italic}
+  #rdBox hr{width:70%;border:0;border-top:1px solid color-mix(in srgb,var(--th,#f2455c) 35%,rgba(255,255,255,.15));margin:3px 0 3px}
+  #rdBox .rdM{font-size:10px;letter-spacing:.2em;opacity:.7}
+  #rdBox .rdS{font-size:9px;opacity:.5;margin-top:2px}`;document.head.appendChild(css);
   const rd=document.createElement('div');rd.id='rdBox';rd.setAttribute('aria-live','off');
   rd.innerHTML='<div class="rdN"></div><div class="rdHz"><b></b><small>hertz</small></div><div class="rdD"></div><hr><div class="rdM"></div><div class="rdS"></div>';
   const q=c=>rd.querySelector(c);
@@ -1735,3 +1735,90 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   paint();
   setInterval(()=>{const core=$i('core');if(core&&b.parentNode!==core)core.appendChild(b);const r=wire();if(r&&!r._set){r._set=1;apply()}},400);
   window.SONGAB={get mode(){return mode},set:m=>{mode=m;paint();apply()},R:()=>R}}}
+
+/* ================= THE KEY DIALS (owner, 2026-12-13) =================
+   'sound dials' become 'ambiance dials' (the sound around the keys: beat, body, air, whisper, space, echo, root), and a third
+   tab, 'key dials', holds the keys' own: keys (level, MIX.keys), attack, length (S.rel), notes (one note, chords, magic:
+   CHORDS.mode, the same as the bar's pill), oscillation (a slow swell at the beat, halved until it is 8 Hz or less), space and
+   echo (the keys' own sends into the board's room and echo), and the octave. 'dream' moved to the keys bar beside 'one note'
+   (the dial-row placer above). Space and echo sit at .5 = as made: on V2's voice bus (A.vOut, every recipe voice, Ascension's
+   voice copy, undine, lodestone, sitar, hourglass) the sends are 2x the dial; on the Ascension key engine (A.ascOut) above .5
+   adds a send and below .5 turns its own space and echo down. Oscillation starts at 0 (as made). Reset puts all three back;
+   they are kept in localStorage 'bd-keydials'. More key controls are to be chosen with the owner one at a time. */
+{const $i=id=>document.getElementById(id),KEY='bd-keydials',DEF={space:.5,echo:.5,osc:0};
+  const KD=Object.assign({},DEF);try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');['space','echo','osc'].forEach(k=>{if(typeof o[k]==='number')KD[k]=clamp(o[k],0,1)})}catch(_){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(KD))}catch(_){}};
+  const rate=()=>{let r=(typeof S!=='undefined'&&S.beat)||6;while(r>8)r/=2;while(r<.25)r*=2;return r};
+  let N=null;
+  const ascP=()=>{if(typeof A==='undefined'||!A.asc)return;A.asc.port.postMessage({t:'setMany',v:{space:S.space*Math.min(1,KD.space*2),echo:.18*Math.min(1,KD.echo*2)}})};
+  const apply=()=>{if(!N)return;const t=A.ctx.currentTime,at=(p,v)=>p.setTargetAtTime(v,t,.05);
+    at(N.sv.gain,KD.space*2);at(N.ev.gain,KD.echo*2);at(N.sa.gain,Math.max(0,KD.space-.5)*2);at(N.ea.gain,Math.max(0,KD.echo-.5)*2);at(N.dep.gain,KD.osc*.4);ascP()};
+  const wire=()=>{if(typeof A==='undefined'||!A.ctx||!A.vOut||!A.vSway||!A.verb||!A.echoIn)return;const c=A.ctx;
+    if(!N){N={sv:c.createGain(),ev:c.createGain(),sa:c.createGain(),ea:c.createGain(),ta:c.createGain(),dep:c.createGain(),lfo:c.createOscillator(),asc:null};
+      [N.sv,N.ev,N.sa,N.ea,N.ta].forEach(n=>{n.channelCount=2;n.channelCountMode='explicit'});
+      try{A.vOut.disconnect(A.verb)}catch(_){}try{A.vOut.disconnect(A.echoIn)}catch(_){}
+      A.vOut.connect(N.sv);N.sv.connect(A.verb);A.vOut.connect(N.ev);N.ev.connect(A.echoIn);
+      N.ta.gain.value=1;N.ta.connect(A.master);N.ta.connect(N.sa);N.sa.connect(A.verb);N.ta.connect(N.ea);N.ea.connect(A.echoIn);N.sa.gain.value=0;N.ea.gain.value=0;
+      N.lfo.frequency.value=rate();N.dep.gain.value=0;N.lfo.connect(N.dep);N.dep.connect(A.vSway.gain);N.dep.connect(N.ta.gain);N.lfo.start();apply()}
+    if(A.ascOut&&N.asc!==A.ascOut){try{A.ascOut.disconnect(A.master)}catch(_){}A.ascOut.connect(N.ta);N.asc=A.ascOut;ascP()}
+    N.lfo.frequency.setTargetAtTime(rate(),c.currentTime,.3)};
+  setInterval(wire,500);
+  /* the Ascension engine sets its own space on every note: put the keys' share back after it */
+  {const on=noteOn;noteOn=function(){const r=on.apply(this,arguments);if(KD.space<.5||KD.echo<.5)setTimeout(ascP,0);return r}}
+  const MODES=['one note','chords','magic'];
+  const mk=(label,aria,get,set)=>{const d=document.createElement('div');d.className='knob';d.dataset.b='k';d.tabIndex=0;d.setAttribute('role','slider');d.setAttribute('aria-label',aria);d.innerHTML='<i></i><span>'+label+'</span>';
+    const put=v=>{set(clamp(v,0,1));d.style.setProperty('--v',get())};
+    let y0=null,v0=0;d.addEventListener('pointerdown',e=>{d.setPointerCapture(e.pointerId);y0=e.clientY;v0=get()});d.addEventListener('pointermove',e=>{if(y0!=null&&e.buttons)put(v0+(y0-e.clientY)/160)});
+    ['pointerup','pointercancel','lostpointercapture'].forEach(t=>d.addEventListener(t,()=>{y0=null}));
+    d.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight')put(get()+.04);if(e.key==='ArrowDown'||e.key==='ArrowLeft')put(get()-.04)});
+    d._paint=()=>{if(y0==null)d.style.setProperty('--v',get())};d._paint();return d};
+  const dials=[];
+  const build=()=>{const kn=$i('knobs'),kt=document.querySelector('.ktabs'),lv=kn&&kn.querySelector('.knob[aria-label="keys level"]');
+    if(!kn||!kt||!lv||typeof knobEls==='undefined'||!knobEls.att||!window.CHORDS){setTimeout(build,400);return}
+    const sb=kt.querySelector('.pill[data-b=s]'),vb=kt.querySelector('.pill[data-b=v]');if(sb)sb.textContent='ambiance dials';
+    const kb=document.createElement('button');kb.className='pill';kb.dataset.b='k';kb.textContent='key dials';kb.title='The keys\' own dials: level, attack, length, notes, oscillation, space, echo, octave';
+    kb.onclick=()=>{kn.dataset.b='k';document.querySelectorAll('.ktabs .pill').forEach(x=>x.classList.toggle('on',x===kb));say('key dials')};
+    (vb||sb).after(kb);
+    /* the other two tabs also clear the new one */
+    [sb,vb].forEach(b=>b&&b.addEventListener('click',()=>kb.classList.remove('on')));
+    const nd=mk(MODES[CHORDS.mode],'notes: one note, chords or magic',()=>CHORDS.mode/2,v=>{const m=Math.round(v*2);if(m!==CHORDS.mode){CHORDS.mode=m;say('keys · '+MODES[m])}});
+    const od=mk('oscillation','oscillation: the keys swell slowly at the beat',()=>KD.osc,v=>{KD.osc=v;apply();save()});
+    const sd=mk('space','the keys\' own space',()=>KD.space,v=>{KD.space=v;apply();save()});
+    const ed=mk('echo','the keys\' own echo',()=>KD.echo,v=>{KD.echo=v;apply();save()});
+    dials.push(nd,od,sd,ed);
+    lv.dataset.b='k';knobEls.att.dataset.b='k';knobEls.rel.dataset.b='k';
+    {const s=knobEls.rel.querySelector('span');if(s)s.textContent='length'}
+    const ref=$i('keyCtl');[lv,knobEls.att,knobEls.rel,nd,od,sd,ed].forEach(e=>ref&&ref.parentNode===kn?kn.insertBefore(e,ref):kn.appendChild(e));
+    setInterval(()=>{dials.forEach(d=>d._paint());const s=nd.querySelector('span');if(s&&s.textContent!==MODES[CHORDS.mode])s.textContent=MODES[CHORDS.mode]},500)};
+  build();
+  const css=document.createElement('style');css.textContent=`
+  #knobs[data-b=s] .knob[data-b=k],#knobs[data-b=v] .knob[data-b=k],#knobs[data-b=k] .knob[data-b=s],#knobs[data-b=k] .knob[data-b=v]{display:none}
+  #knobs:not([data-b=k])>#keyCtl{display:none!important}
+  #knobs[data-b=k] .kmapBtn,#knobs[data-b=k] .dreamBtn{display:none}
+  @media (min-width:1001px){#knobs[data-b=k]>#keyCtl{grid-column:2/4!important}}`;document.head.appendChild(css);
+  {const rr=resetAll;resetAll=function(){const r=rr.apply(this,arguments);Object.assign(KD,DEF);save();apply();dials.forEach(d=>d._paint());return r}}
+  window.KEYDIALS={KD,apply,N:()=>N}}
+
+/* ================= THE PHONE, SLIMMED (owner, 2026-12-13: "slim down some of the visual effects and get this running smoother...
+   just for the phone app"; "we can get rid of the possesses") =================
+   Phones only (MOBILE, set once; body.slim). On iPhone the picture and the sound share one process, so a heavy picture makes the
+   sound crackle. Here:
+   - nothing blurs what is behind it (no backdrop-filter anywhere): the Monad and the keys get a dark see-through fill instead;
+   - the Monad's oil-slick film is still: no blur, no blending, no live updates (its loop in table.js skips phones); it turns
+     slowly by transform only;
+   - the hint glow pulses by opacity, not a shadow; the key sigil is drawn plainly, not blended;
+   - the films are half-size copies (media/phone/, 640 wide; setFilm in index.html); the stone glow loop is off and the Proof's
+     sigil and the song gem draw thirty times a second (table.js and the gem block);
+   - Possess is gone from the phone: its button and Vigil's switch are hidden, and if it is on it is turned off. */
+{if(MOBILE){document.body.classList.add('slim');
+  const css=document.createElement('style');css.textContent=`
+  body.slim *,body.slim *::before,body.slim *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  body.slim #monad{background:radial-gradient(circle at 50% 42%,rgba(18,12,22,.42),rgba(6,4,9,.66) 62%,rgba(0,0,0,.82) 100%)!important}
+  body.slim .monSwirl{filter:none!important;mix-blend-mode:normal!important;opacity:.2!important;animation:slimTurn 120s linear infinite!important;will-change:transform}
+  @keyframes slimTurn{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  body.slim .key:not(.on){background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03)),rgba(10,7,14,.58)!important}
+  body.slim .nudge,body.slim #tabs button.nudge{animation:slimHint 1.6s ease-in-out infinite!important}
+  @keyframes slimHint{0%,100%{opacity:1}50%{opacity:.55}}
+  body.slim #kSig{mix-blend-mode:normal!important}
+  body.slim #bPossess,body.slim #vgMix .vgSw button[title^="A deep soundscape"]{display:none!important}`;document.head.appendChild(css);
+  const off=()=>{if(window.POSSESS&&POSSESS.on){const b=document.getElementById('bPossess');if(b)b.click()}};setTimeout(off,1500);setInterval(off,4000)}}

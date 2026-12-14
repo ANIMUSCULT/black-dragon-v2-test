@@ -1824,7 +1824,7 @@ registerProcessor('bd-monad',M);`;
 /* the Monad's glass reacts: the inverted hue turns faster with loudness, saturation and brightness rise with the sound,
    and a small throb rides the beat. Thirty updates a second on one element; paused while the page is hidden. */
 {const m=$('#monad'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let h=0,last=0,sm=0;if(m){const sw=document.createElement('div');sw.className='monSwirl';m.prepend(sw)}
-  const go=now=>{requestAnimationFrame(go);if(!m||document.hidden||now-last<33)return;const dt=Math.min(.1,(now-last)/1000);last=now;
+  const go=now=>{requestAnimationFrame(go);if(!m||MOBILE||document.hidden||now-last<33)return;/* phones: a still glass (owner, 2026-12-13: slimmer on the phone) */const dt=Math.min(.1,(now-last)/1000);last=now;
     const L=typeof lvl==='number'?lvl:0;sm+=(Math.min(.08,L)-sm)*Math.min(1,dt*5);const bt=S.beat||0,ph=bt>0&&bt<16&&!calm?Math.sin(now/1000*Math.PI*2*bt):0;
     h=(h+dt*(calm?4:9+sm*1400))%360;m.style.setProperty('--mh',h.toFixed(1)+'deg');
     m.style.setProperty('--ms',(1.5+sm*8+ph*.15).toFixed(2));m.style.setProperty('--mb',(.3+sm*1.4+ph*.025).toFixed(3));m.style.setProperty('--mr',(-h*.9).toFixed(1)+'deg');m.style.setProperty('--mo',Math.min(.7,.38+sm*4).toFixed(3));m.style.setProperty('--mz',(1+ph*.035+sm*.6).toFixed(3))};
@@ -2083,7 +2083,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
     const row=document.createElement('span');row.className='visRow';[pv,f,dc].forEach(x=>{if(x)row.appendChild(x)});kt.appendChild(row)},600);
 
   /* 3 the chosen stone brightens with the level of the stone sounds (the world bus), thirty times a second */
-  let an=null,buf=null;const tick=()=>{requestAnimationFrame(tick);if(document.hidden||!A.ctx||!A.bankBus)return;if(!an){an=A.ctx.createAnalyser();an.fftSize=512;A.bankBus.connect(an);buf=new Float32Array(512)}
+  let an=null,buf=null;const tick=()=>{requestAnimationFrame(tick);if(MOBILE||document.hidden||!A.ctx||!A.bankBus)return;/* phones: no live stone glow */if(!an){an=A.ctx.createAnalyser();an.fftSize=512;A.bankBus.connect(an);buf=new Float32Array(512)}
     an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i+=2)s+=buf[i]*buf[i];const rms=Math.sqrt(s/(buf.length/2));const st=document.querySelector('.stone.on');if(st)st.style.setProperty('--lv',Math.min(1,rms*9).toFixed(3))};
   requestAnimationFrame(tick)}
 
@@ -2175,7 +2175,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
   let bl=null,br=null,fq=null,sm=null,env=0;const col=()=>getComputedStyle(document.documentElement).getPropertyValue('--b').trim()||'#f2455c';
   const place=()=>{const r=sp.getBoundingClientRect(),pr=wrap.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);[lq,hi].forEach(c=>{c.style.left=(r.left-pr.left)+'px';c.style.top=(r.top-pr.top)+'px';c.style.width=r.width+'px';c.style.height=r.height+'px';
     const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}});return d};
-  const loop=()=>{requestAnimationFrame(loop);if(document.hidden||!sp.offsetParent||!A.ctx)return;const t=sigilTap();if(!t)return;const d=place(),W=lq.width,H=lq.height;
+  let sgF=0;const loop=()=>{requestAnimationFrame(loop);if(document.hidden||!sp.offsetParent||!A.ctx||(MOBILE&&(sgF++&1)))return;/* phones: thirty a second */const t=sigilTap();if(!t)return;const d=place(),W=lq.width,H=lq.height;
     if(!bl){bl=new Float32Array(t.l.fftSize);br=new Float32Array(t.r.fftSize);fq=new Float32Array(t.l.frequencyBinCount);sm=new Float32Array(96)}
     t.l.getFloatTimeDomainData(bl);t.r.getFloatTimeDomainData(br);lx.clearRect(0,0,W,H);hx.clearRect(0,0,W,H);const c=col();lx.fillStyle=c;lx.strokeStyle=c;
     /* black glass: each drop dark and clear at its heart with an oil-slick rim whose hue drifts across the strip and in time */
@@ -2454,8 +2454,8 @@ VOICES.push('seraph');
    ['#live','Sounding now','Everything playing right now. Tap the × to stop one.'],
    ['#monad','The Monad','Tap for the next magic square. Hold it to hear the square traced.'],
    ['#keys','The keys','Tap them, or type on your computer keyboard, to play notes. The bar above picks the instrument, and single notes or chords.'],
-   ['#knobs','Dials','The state\'s sound: beat, body, air, whisper, space, echo and root (the pitch it all sits on). Vision dials change the picture.'],
-   ['#keyCtl','The keys','How loud the keys play, how softly each note starts and fades, and which octave they sit in.'],
+   ['#knobs','Dials','<b>ambiance dials</b>: the sound around the keys (beat, body, air, whisper, space, echo, and root, the pitch it all sits on). <b>vision dials</b>: the picture. <b>key dials</b>: how the keys sound.'],
+   ['#keyCtl','Key dials','How loud the keys play, how softly a note starts, how long it rings, one note or chords, a slow swell, the keys\' own room and echo, and which octave they sit in.'],
    ['#midiDr','MIDI','Play from a MIDI keyboard. Turn its knobs to move the dials.'],
    ['#bMode','Two ways in','<b>vigil</b>: set it and let it play, with less on screen. <b>instrument</b>: everything, with the keys and dials.','below'],
    ['#vgProof','Measured','The tones in each ear right now, measured live. The difference is the beat.'],

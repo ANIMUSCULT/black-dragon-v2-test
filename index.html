@@ -1071,7 +1071,7 @@ let filmWatch=null;
 /* a new clip is fetched in the background by a hidden player and only then put on the glass, so changing clips never
    shows an empty frame; the clip on screen keeps playing until the next one is ready */
 const filmPre=document.createElement('video');filmPre.muted=true;filmPre.playsInline=true;filmPre.preload='auto';
-function setFilm(i){film=(i+FILMS.length)%FILMS.length;const v=$('#veil'),url='media/'+FILMS[film]+'.mp4',want=film,go=u=>{v.src=u;v.load();const q=v.play();if(q&&q.catch)q.catch(()=>{})};
+function setFilm(i){film=(i+FILMS.length)%FILMS.length;const v=$('#veil'),url='media/'+(MOBILE?'phone/':'')+FILMS[film]+'.mp4'/* phones play half-size copies (640 wide), 2026-12-13 */,want=film,go=u=>{v.src=u;v.load();const q=v.play();if(q&&q.catch)q.catch(()=>{})};
   clearTimeout(filmWatch);v.preload='auto';let done=false;const swap=()=>{if(done||film!==want)return;done=true;filmPre.oncanplaythrough=filmPre.onerror=null;go(url)};
   /* the film playing now stays until the next can play through (2026-11-29): no black frames on a slow line; past 8 s it swaps anyway, and a quiet note says it is coming */
   filmPre.oncanplaythrough=swap;filmPre.onerror=swap;filmPre.src=url;filmPre.load();const fresh=(v.currentSrc||'').startsWith('blob:')||!v.currentSrc;setTimeout(swap,fresh?0:8000);
@@ -1687,9 +1687,9 @@ $('#gate').onclick=()=>{if(A.ctx)return;try{if(navigator.audioSession)navigator.
 window.__bd={S,A,STATES,setState};
 </script>
 <nav id="tabs" aria-label="Sections"><button data-a="rituals" title="Rituals: guided sessions">rituals</button><button data-t="states">states</button><button data-t="stones">stones</button><button data-t="mix">mix</button><button data-a="dice" title="Throw the vision dials and the picture behind them">dice</button><button data-t="more">more</button></nav>
-<script src="bank.js?v=1129zze"></script>
-<script src="env.js?v=1129zze"></script>
-<script src="table.js?v=1129zze"></script>
-<script src="luxuria.js?v=1129zze"></script>
+<script src="bank.js?v=1129zzf"></script>
+<script src="env.js?v=1129zzf"></script>
+<script src="table.js?v=1129zzf"></script>
+<script src="luxuria.js?v=1129zzf"></script>
 </body>
 </html>
