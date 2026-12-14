@@ -2093,7 +2093,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
 {const STONEFILM={dream:'film-13-slowmoving-art-piece',nature:'film-31-behind-glowing-plants',wet:'film-26-underwater-gothic-cemetery',
     breath:'film-35-static-horror-clouds',universe:'film-39-beautiful-view-city',magnetism:'film-28-eye-cat-cat',blood:'gate-04-red-sky',
     underworld:'film-22-king-stays-shrouded',gold:'film-08-liminal',freeze:'film-37-women-braces-long',lust:'film-42-extreme-close-up',
-    /* Black Magic tries the aquarium film; to go back, put 'film-12-cultist' here (it stays in the rotation) */magic:'film-46-aquarium-shark',dragon:'film-25-dragon-entering-water',sand:'gate-serpent',celestial:'film-41-slow-dreamy-mist',
+    /* Black Magic tries the aquarium film; to go back, put 'film-12-cultist' here (it stays in the rotation) */magic:'film-46-aquarium-shark',dragon:'film-25-dragon-entering-water',sand:'gate-serpent',celestial:'film-53-alligator-walk',
     animal:'film-47-aquarium-alligator',heat:'gate-01-red-tide',wyrm:'film-23-shadow-king-waits'};
   window.STONEFILM=STONEFILM;
   $('#stones').addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;setTimeout(()=>{const id=b.dataset.id;if(ENV!==id)return;const own=document.getElementById('bOwn');if(own&&own.classList.contains('on'))return;
@@ -2148,7 +2148,13 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
   const tTxt=()=>step<=0?'off':(TRANS.names[step-1]||'');
   const w=setInterval(()=>{const kn=document.getElementById('knobs'),first=kn&&kn.querySelector('.knob[data-b=v]');if(!first||!window.TRANS)return;clearInterval(w);
     const kt=mk('transmute',()=>tv,tSet,tTxt),kr=mk('rotate',()=>S.rot,v=>{S.rot=v;say('rotate · '+Math.round(v*100))},()=>String(Math.round(S.rot*100)));
-    first.before(kt,kr);
+    /* film (first of the vision dials): turned, it steps through every film in the rotation; it follows when the film changes elsewhere */
+    const fN=()=>FILMS.length,kf=mk('film',()=>fN()>1?film/(fN()-1):0,v=>{const k=Math.round(v*(fN()-1));if(k!==film){setFilm(k);say('film · '+(k+1)+' of '+fN())}},()=>(film+1)+' of '+fN());
+    setInterval(()=>kf._paint(),700);
+    kf.addEventListener('keydown',e=>{const u=e.key==='ArrowUp'||e.key==='ArrowRight',dn=e.key==='ArrowDown'||e.key==='ArrowLeft';if(u||dn){e.preventDefault();e.stopImmediatePropagation();setFilm(film+(u?1:-1));kf._paint()}},true);/* the arrows step one film */
+    first.before(kf,kt,kr);
+    /* the effect dial is gone from the row: the transmute machines run at their own strength */
+    if(knobEls&&knobEls.vision)knobEls.vision.style.setProperty('display','none','important');
     /* the knob panel shows the right set when its tab is chosen: copy the parent's own filter for data-b */
     const pos=document.getElementById('bPossess'),kts=document.querySelector('.ktabs');if(pos&&kts){pos.classList.add('mini');kts.insertBefore(pos,kts.querySelector('.visRow')||null)}
     const gv=document.getElementById('bgVision');if(gv)gv.hidden=true},400);
@@ -2354,7 +2360,7 @@ VOICES.push('seraph');
     const ent=Object.entries(knobEls).find(([,el])=>el===k);if(!ent)return;const key=ent[0],lab=KN.find(x=>x[0]===key)[1];
     requestAnimationFrame(()=>{if(key==='vision'&&!(window.TRANS&&TRANS.on))say('effect works the transmute machine · turn the transmute dial first');else say(`${lab} · ${txt(key)}`)})};
   kn.addEventListener('pointermove',e=>{if(e.buttons)read(e)});kn.addEventListener('keydown',read);
-  setInterval(()=>{const el=knobEls&&knobEls.vision;if(el){const off=!(window.TRANS&&TRANS.on);el.classList.toggle('kDim',off);el.title=off?'Works the transmute machine: turn the transmute dial to choose one':''}},500)}
+  }
 
 /* ================= A SMALL DREAM BUTTON BY THE DIALS =================
    The Dream spells left the soundbar (its Dream tab and the 'dream spells' button in More). One small button in the empty
@@ -2465,7 +2471,7 @@ VOICES.push('seraph');
    ['#live','Sounding now','Everything playing right now. Tap the × to stop one.'],
    ['#monad','The Monad','Tap for the next magic square. Hold it to hear the square traced.'],
    ['#keys','The keys','Tap them, or type on your computer keyboard, to play notes. The bar above picks the instrument, and single notes or chords.'],
-   ['#knobs','Dials','<b>ambiance dials</b>: the sound around the keys (beat, body, air, whisper, space, echo, and root, the pitch it all sits on). <b>vision dials</b>: the picture. <b>key dials</b>: how the keys sound.'],
+   ['#knobs','Dials','<b>ambiance dials</b>: the sound around the keys (beat, body, air, whisper, space, echo, and root, the pitch it all sits on). <b>vision dials</b>: the picture (film picks the film, transmute runs it through an image machine). <b>key dials</b>: how the keys sound.'],
    ['#keyCtl','Key dials','How loud the keys play, how softly a note starts, how long it rings, one note or chords, a slow swell, the keys\' own room and echo, and which octave they sit in.'],
    ['#midiDr','MIDI','Play from a MIDI keyboard. Turn its knobs to move the dials.'],
    ['#bMode','Two ways in','<b>vigil</b>: set it and let it play, with less on screen. <b>instrument</b>: everything, with the keys and dials.','below'],

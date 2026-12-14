@@ -362,7 +362,7 @@ $('#bTide').addEventListener('click',()=>{say(S.tide?'tide on · a swell that bu
 $('#bPossess').addEventListener('click',()=>say(possess?'possess on · a soundscape grows by itself. touch a key to move it':'possess off'));
 $('#bDescent').addEventListener('click',()=>say(desc?'descent · fifteen minutes down to the bottom':'descent stopped'));
 $('#bBreath').addEventListener('click',()=>say(S.breath?'breath on · follow the ring. six a minute':'breath off'));
-$('#knobs').addEventListener('pointermove',e=>{if(!e.buttons)return;const k=e.target.closest('.knob');if(k){const i=[...$('#knobs').children].indexOf(k);say(`${KN[i][1]} · ${Math.round(S[KN[i][0]]*100)}`)}});
+$('#knobs').addEventListener('pointermove',e=>{if(!e.buttons)return;const k=e.target.closest('.knob');if(k){const e2=KN.find(([key])=>knobEls[key]===k);if(e2)say(`${e2[1]} · ${Math.round(S[e2[0]]*100)}`)}});/* by the dial itself: dials added in front shift the order */
 $('#modes').addEventListener('click',()=>say('beat · '+S.mode));
 
 /* ---------- the big Monad button ---------- */

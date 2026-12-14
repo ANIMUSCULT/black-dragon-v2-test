@@ -1380,22 +1380,22 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     /* the queue: at the end of a song the next one plays, round and round; its opening is fetched a few seconds early */
     if(SG.queue){const left=SG.T0+SG.dur-ctx.currentTime;if(left<8&&!SG.pre){SG.pre=true;const nx=SONGS[nextOf(CUR)];nx.stems.forEach(([id,,live])=>{if(live[0]==='1')songFetch('gem-songs/'+nextOf(CUR)+'/'+id+'-0.mp3').catch(()=>{})})}
       if(left<.15)swap(nextOf(CUR))}};
-  const QUEUE=Object.keys(SONGS),nextOf=id=>QUEUE[(QUEUE.indexOf(id)+1)%QUEUE.length];
+  const QUEUE=Object.keys(SONGS),nextOf=id=>QUEUE[(QUEUE.indexOf(id)+1)%QUEUE.length],prevOf=id=>QUEUE[(QUEUE.indexOf(id)+QUEUE.length-1)%QUEUE.length];
   /* one song gives way to the next without handing the board back: its pieces fade out, the next one starts */
   const swap=id=>{SG.busy++;clearInterval(SG.iv);SG.iv=null;SG.on=false;const t=A.ctx.currentTime,old=[...SG.srcs];SG.srcs.clear();
     old.forEach(s=>{try{if(s._f){s._f.gain.cancelScheduledValues(t);s._f.gain.setValueAtTime(s._f.gain.value,t);s._f.gain.linearRampToValueAtTime(0,t+.5)}s.stop(t+.55)}catch(_){}});
     const q=SG.queue;play(0,id);SG.queue=q;paint()};
-  /* the song button: off, a press plays the stone's song; playing, a press starts the queue with the next song;
-     in the queue, a press turns it off */
-  const press=()=>{if(!A.ctx)return say('enter first, then play the song');
-    if(!SG.on){SG.queue=false;play(0,SONGFOR[ENV]||CUR);return}
-    /* another stone's song is playing on its own (hey god starts on entry): the press plays this stone's song first */
-    if(!SG.queue&&SONGFOR[ENV]&&CUR!==SONGFOR[ENV]){swap(SONGFOR[ENV]);say('the song · '+NAME);return}
-    if(!SG.queue){SG.queue=true;const nx=nextOf(CUR);swap(nx);say('the queue · every song, round and round');return}
+  /* the songs always play in the rotation, one after another. The stone's song button plays this stone's song (or stops it
+     when it is the one playing); the player by the dial turns the music on and off, and steps to the next or previous song */
+  const press=()=>{if(!A.ctx)return say('enter first, then play the song');const mine=SONGFOR[ENV];
+    if(!SG.on){play(0,mine||CUR);return}
+    if(mine&&CUR!==mine){swap(mine);say('the song · '+NAME);return}
     stop();SG.pos=0;say('music off')};
+  const toggle=()=>{if(!A.ctx)return say('enter first, then play the song');if(SG.on){stop();SG.pos=0;say('music off')}else play(0,SONGFOR[ENV]||CUR)};
+  const step=dir=>{if(!A.ctx)return say('enter first, then play the song');const base=SG.on?CUR:(SONGFOR[ENV]||CUR),id=dir>0?nextOf(base):prevOf(base);if(SG.on)swap(id);else play(0,id);say((dir>0?'next':'previous')+' · '+NAME)};
   const paint=()=>{document.querySelectorAll('#pads .rlmG').forEach(fixBtn);paintMix();if(typeof paintLive==='function')paintLive()};
   const play=(from,id)=>{if(!A.ctx)return say('enter first, then play the song');if(SG.on)return;use(id||SONGFOR[ENV]||CUR);
-    SG.on=true;SG.pre=false;const my=++SG.busy;/* on before the groove or loop stops, so the board is not handed back in between */
+    SG.on=true;SG.queue=true;SG.pre=false;const my=++SG.busy;/* on before the groove or loop stops, so the board is not handed back in between */
     /* every other sound stops while the song plays: a ritual and Possess end, the board rests (stone, chosen sounds,
        Dream spell, body chord, tide), the beat tone, air and whisper go to zero, and anything else still listed in 'sounding now' is put
        away. The keys stay playable. When the song stops, the board, the beat tone, air and whisper come back. */
@@ -1422,7 +1422,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   /* the groove button of a stone with a song (Dragon: hey god, Black Magic: mirror) plays that song */
   const isDr=()=>!!SONGFOR[ENV],mine=()=>SG.on&&CUR===SONGFOR[ENV];
   try{Object.keys(SONGFOR).forEach(k=>{if(window.REALMS&&REALMS.data[k])REALMS.data[k].gn=SONGS[SONGFOR[k]].name})}catch(_){}
-  const fixBtn=b=>{if(!isDr())return;const on=SG.on,tx=(!SG.on||(!SG.queue&&CUR!==SONGFOR[ENV]))?'play · '+SONGS[SONGFOR[ENV]].name:!SG.queue?'queue · every song':'stop · the queue';if(b.textContent!==tx)b.textContent=tx;if(b.classList.contains('on')!==on)b.classList.toggle('on',on)};
+  const fixBtn=b=>{if(!isDr())return;const on=SG.on,tx=(!SG.on||CUR!==SONGFOR[ENV])?'play · '+SONGS[SONGFOR[ENV]].name:'stop · '+SONGS[SONGFOR[ENV]].name;if(b.textContent!==tx)b.textContent=tx;if(b.classList.contains('on')!==on)b.classList.toggle('on',on)};
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rlmG');if(!b||!isDr())return;e.stopImmediatePropagation();e.preventDefault();
     press()},true);
   const mo=new MutationObserver(ms=>{for(const m of ms){const b=m.target.closest?m.target.closest('.rlmG'):m.target.parentNode&&m.target.parentNode.closest&&m.target.parentNode.closest('.rlmG');if(b)fixBtn(b)}});
@@ -1447,7 +1447,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
       m.addEventListener('dblclick',e=>{const i=e.target.closest('input');if(!i||i.dataset.st==='master')return;i.value=.5;SG.lv[i.dataset.st]=.5;setStem(i.dataset.st);save()});}
     const g=p.querySelector('.rlmG');if(g){if(g.nextSibling!==m)g.after(m)}else if(m.parentNode!==p)p.prepend(m)};
   watch();setInterval(()=>{paintMix();document.querySelectorAll('#pads .rlmG').forEach(fixBtn)},700);
-  window.SONG={play,stop,press,SG,SONGS,SONGFOR,QUEUE,get queue(){return !!SG.queue},get STEMS(){return STEMS},get on(){return SG.on},get cur(){return CUR},get name(){return NAME},
+  window.SONG={play,stop,press,toggle,next:()=>step(1),prev:()=>step(-1),SG,SONGS,SONGFOR,QUEUE,get queue(){return !!SG.queue},get STEMS(){return STEMS},get on(){return SG.on},get cur(){return CUR},get name(){return NAME},
     /* the song the gem would play now: the chosen stone's, else the last one */
     nameFor:()=>SG.on?NAME:SONGS[SONGFOR[ENV]||CUR].name,stoneFor:()=>{const id=SG.on?CUR:(SONGFOR[ENV]||CUR);return Object.keys(SONGFOR).find(k=>SONGFOR[k]===id)||'dragon'}}}
 
@@ -1474,11 +1474,13 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   const cv=document.createElement('canvas');el.appendChild(cv);const g=cv.getContext('2d');
   const img=new Image();const film=()=>(window.STONEFILM&&STONEFILM[window.SONG&&SONG.stoneFor?SONG.stoneFor():'dragon'])||'';let imgFor='';
   const on=()=>!!(window.SONG&&SONG.on);
-  const label=()=>{const nm=window.SONG&&SONG.nameFor?SONG.nameFor():'hey god',t=(on()?'stop':'play')+' the song · '+nm;el.title=t;el.setAttribute('aria-label',t);el.dataset.nm=nm};
-  const toggle=()=>{if(!window.SONG)return;SONG.press();label();draw(performance.now()/1000,true)};
+  const label=()=>{const nm=window.SONG&&SONG.nameFor?SONG.nameFor():'hey god',t=nm+' · left: previous song, centre: '+(on()?'music off':'music on')+', right: next song';el.title=t;el.setAttribute('aria-label',t);el.dataset.nm=nm};
+  const act=k=>{if(!window.SONG)return;if(k<0)SONG.prev();else if(k>0)SONG.next();else SONG.toggle();label();draw(performance.now()/1000,true)};
+  /* where the press lands: the left part of the gem steps back, the right part steps on, the middle turns the music on and off */
+  const zone=e=>{const r=el.getBoundingClientRect(),tw=el.parentNode&&el.parentNode.id==='core',rad=r.width*(tw?.25:.36),dx=e.clientX-(r.left+r.width/2);return dx<-rad*.38?-1:dx>rad*.38?1:0};
   ['pointerdown','mousedown','touchstart'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation()));
-  el.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();toggle()});
-  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();toggle()}});
+  el.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();act(e.detail===0?0:zone(e))});
+  el.addEventListener('keydown',e=>{const k={Enter:0,' ':0,ArrowLeft:-1,ArrowRight:1}[e.key];if(k!==undefined){e.preventDefault();e.stopPropagation();act(k)}});
   /* the gem's own listener stops the press there, so the stone button around it never hears it */
   let ang=0,tL=0;
   function draw(T,force){const w=el.offsetWidth;if(!w)return;const d=Math.min(2,devicePixelRatio||1),px=Math.round(w*d);if(cv.width!==px||cv.height!==px){cv.width=px;cv.height=px}
@@ -1763,10 +1765,10 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     g.globalCompositeOperation='source-atop';g.fillStyle='rgba(0,0,0,.38)';g.fillRect(0,0,W,W);g.globalCompositeOperation='source-over';
     c.style.opacity='.62';const im=document.getElementById('lvImg'),bg=document.getElementById('lvBg');if(im)im.style.opacity='0';if(bg)bg.style.opacity='.25'};requestAnimationFrame(loop)}
 
-  /* the lever rests at 12 o'clock while the song plays */
+  /* the lever always shows the beat */
   const songOn=()=>!!(window.SONG&&SONG.on);
   if(typeof paintDial==='function'){const orig=paintDial;paintDial=function(){orig.apply(this,arguments);
-    if(on()&&songOn()){const h=$i('handle'),a=$i('arc');if(h)h.setAttribute('transform','translate(0,-186)');if(a)a.setAttribute('d','M'+(186*Math.cos(-225*Math.PI/180)).toFixed(2)+','+(186*Math.sin(-225*Math.PI/180)).toFixed(2)+' A186,186 0 0 1 0,-186')}}}
+    /* the lever follows the beat while a song plays too */}}
   let wasSong=null;
 
   /* the song at the door: once, a moment after entering */
