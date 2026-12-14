@@ -1060,14 +1060,15 @@ function jewel(g,cx,cy,R,id,src,T,o={}){
   if(cut==='magic'){g.save();g.globalCompositeOperation='lighter';g.strokeStyle=`rgba(200,160,255,${.32+br*.22+kick*.25})`;g.lineWidth=Math.max(.7,R*.008);
     const sr=ir*1.42;g.beginPath();g.arc(ix,iy,sr,0,6.283);g.stroke();g.beginPath();for(let k=0;k<=7;k++){const a=-1.5708+k*3/7*6.283;k?g.lineTo(ix+Math.cos(a)*sr,iy+Math.sin(a)*sr):g.moveTo(ix+Math.cos(a)*sr,iy+Math.sin(a)*sr)}g.stroke();
     for(let k=0;k<7;k++){const a=-1.5708+k/7*6.283;g.beginPath();g.arc(ix+Math.cos(a)*sr,iy+Math.sin(a)*sr,R*.018,0,6.283);g.stroke()}g.restore()}
+  /* the brow's shade falls on the triangle, not on the window, so the window is as bright as the Monad's and the gem's */
+  {const q=g.createLinearGradient(0,cy-up,0,cy-R*.1);q.addColorStop(0,'rgba(0,0,0,.4)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(cx-RX,cy-R*1.3,RX*2,R*1.5)}
   /* the window: the stone's film, swaying */
   g.save();g.beginPath();g.arc(ix,iy,ir,0,6.283);g.clip();g.fillStyle='#040205';g.fillRect(ix-ir,iy-ir,ir*2,ir*2);
   if(ready){const w=src.videoWidth||src.naturalWidth||1,h=src.videoHeight||src.naturalHeight||1,s=Math.min(w,h),z=ir*2.25*(1+kick*.05+pop*.15);g.save();g.translate(ix,iy);g.rotate(Math.sin(T*.17)*.22);g.globalAlpha=sleep?.55:1;try{g.drawImage(src,(w-s)/2,(h-s)/2,s,s,-z/2,-z/2,z,z)}catch(e){}g.restore()}
-  {const q=g.createRadialGradient(ix,iy,ir*.55,ix,iy,ir);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.8,rgba(P.m3,.4));q.addColorStop(1,'rgba(4,2,5,.95)');g.fillStyle=q;g.fillRect(ix-ir,iy-ir,ir*2,ir*2)}
+  {const q=g.createRadialGradient(ix,iy,ir*.5,ix,iy,ir);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.8,rgba(P.m3,.4));q.addColorStop(1,'rgba(4,2,5,.95)');g.fillStyle=q;g.fillRect(ix-ir,iy-ir,ir*2,ir*2)}
   g.restore();
   g.strokeStyle=`rgba(255,248,238,${.55+br*.35})`;g.lineWidth=Math.max(1,ir*.025);g.shadowColor=rgba(P.hi,.9);g.shadowBlur=ir*(.08+br*.15);g.beginPath();g.arc(ix,iy,ir,0,6.283);g.stroke();g.shadowBlur=0;
   g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(ix-ir*.4,iy-ir*.35,ir*.055,0,6.283);g.fill();
-  {const q=g.createLinearGradient(0,cy-up,0,cy-R*.1);q.addColorStop(0,'rgba(0,0,0,.4)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(cx-RX,cy-R*1.3,RX*2,R*1.5)}
   g.restore();
   /* its frame: metal in the stone's colour */
   lid();g.lineJoin='miter';g.strokeStyle='#0c0608';g.lineWidth=R*.062;g.stroke();
@@ -1429,7 +1430,9 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   {const st=document.getElementById('stones');if(st)st.addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;const id=b.dataset.id;setTimeout(()=>{if(ENV===id)forStone(id)},80)})}
   const paint=()=>{document.querySelectorAll('#pads .rlmG').forEach(fixBtn);paintMix();if(typeof paintLive==='function')paintLive()};
   const play=(from,id)=>{if(!A.ctx)return say('enter first, then play the song');if(SG.on)return;use(id||SONGFOR[ENV]||CUR);
-    SG.on=true;SG.queue=true;SG.pre=false;const my=++SG.busy;/* on before the groove or loop stops, so the board is not handed back in between */
+    SG.on=true;SG.queue=true;SG.pre=false;const my=++SG.busy;
+    /* each song starts with the beat dial at 12 o'clock: 4.47 Hz, the middle of its 0.5 to 40 Hz log scale; it can be turned after */
+    try{S.beat=4.47;paintDial();applyBeat()}catch(_){}/* on before the groove or loop stops, so the board is not handed back in between */
     /* every other sound stops while the song plays: a ritual and Possess end, the board rests (stone, chosen sounds,
        Dream spell, body chord, tide), the beat tone, air and whisper go to zero, and anything else still listed in 'sounding now' is put
        away. The keys stay playable. When the song stops, the board, the beat tone, air and whisper come back. */
@@ -1793,14 +1796,13 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     else if(keep!==null){h.innerHTML=keep;keep=null;lvK=''}};
 
   /* the lever's centre: the film on screen,
-     square-cropped, on the Monad's sway and clock like every other centre, darker and see-through; the still stays under it until the film is ready */
+     square-cropped, on the Monad's sway and clock like every other centre and as bright; the still stays under it until the film is ready */
   {const loop=()=>{requestAnimationFrame(loop);const c=document.getElementById('lvFilm'),vl=document.getElementById('veil');if(!c||document.hidden||!vl||vl.readyState<2)return;
     const g=c.getContext('2d'),W=c.width,T=performance.now()/1000,vw=vl.videoWidth||1,vh=vl.videoHeight||1,sq=Math.min(vw,vh),zz=W*1.15;
     g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,W,W);g.save();g.translate(W/2,W/2);g.rotate(Math.sin(T*.17)*.22);
     try{g.drawImage(vl,(vw-sq)/2,(vh-sq)/2,sq,sq,-zz/2,-zz/2,zz,zz)}catch(e){}g.restore();
-    /* darker and see-through: the film dimmed, at part strength, with the dial showing through */
-    g.globalCompositeOperation='source-atop';g.fillStyle='rgba(0,0,0,.38)';g.fillRect(0,0,W,W);g.globalCompositeOperation='source-over';
-    c.style.opacity='.62';const im=document.getElementById('lvImg'),bg=document.getElementById('lvBg');if(im)im.style.opacity='0';if(bg)bg.style.opacity='.25'};requestAnimationFrame(loop)}
+    /* as bright as the Monad's and the gem's centres */
+    c.style.opacity='1';const im=document.getElementById('lvImg'),bg=document.getElementById('lvBg');if(im)im.style.opacity='0';if(bg)bg.style.opacity='1'};requestAnimationFrame(loop)}
 
   /* the lever always shows the beat */
   const songOn=()=>!!(window.SONG&&SONG.on);
@@ -2846,7 +2848,9 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   body:not(.vigil) #knobs[data-b=s],body:not(.vigil) #knobs[data-b=k]{grid-template-columns:repeat(4,1fr)!important;gap:4px 0!important;justify-items:center}
   body:not(.vigil) #knobs[data-b=v]{grid-template-columns:repeat(7,52px)!important;gap:6px 0!important;justify-items:center}
   body:not(.vigil) :is(#knobs,#visDock) .knob{width:var(--kr)!important;height:calc(var(--kf)/2 + var(--kr)*.7)!important;margin-top:calc((var(--kr) - var(--kf))/2);
-    transition:--v .16s cubic-bezier(.2,.75,.3,1);z-index:1}
+    transition:--v .16s cubic-bezier(.2,.75,.3,1),opacity .25s ease,filter .25s ease;z-index:1;opacity:.8;filter:brightness(.82)}
+  body:not(.vigil) :is(#knobs,#visDock) .knob:hover{opacity:.9;filter:brightness(.92)}
+  body:not(.vigil) :is(#knobs,#visDock) .knob:is(.kHeld,:focus-visible){opacity:1;filter:none}
   body:not(.vigil) :is(#knobs,#visDock) .knob>span{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap}
   body:not(.vigil) :is(#knobs,#visDock) .knob::before{width:var(--kr)!important;height:var(--kr)!important;left:calc(50% - var(--kr)/2)!important;top:calc((var(--kf) - var(--kr))/2)!important;
     -webkit-mask:radial-gradient(circle closest-side,transparent 0 calc(100% - 4px),#000 calc(100% - 3.5px) calc(100% - .5px),transparent 100%)!important;
@@ -2915,7 +2919,11 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
 {const dock=document.createElement('div');dock.id='visDock';dock.className='jelly';dock.setAttribute('role','group');dock.setAttribute('aria-label','Vision dials');
   const css=document.createElement('style');css.textContent=`#visDock{display:none}
   @media (min-width:1001px) and (pointer:fine){
-  body:not(.vigil) #visDock.on{display:grid;position:absolute;z-index:4;grid-template-columns:repeat(5,1fr);justify-items:center;gap:2px 0;padding:6px 4px 2px;box-sizing:border-box;
+  body.vgDock:not(.vigil) #bHide{display:none!important}
+  body:not(.vigil) .ktabs #bgSound.kSnd{margin-left:auto;font-family:Texturina,serif;font-size:11px;min-height:26px;padding:4px 14px!important}
+  body:not(.vigil) #visDock .vdHead{grid-column:1/-1;justify-self:stretch;display:flex;justify-content:center;margin:0 0 1px}
+  body:not(.vigil) #visDock .vdHead .grpBtn{min-width:46%;height:22px;min-height:0;padding:0 14px;font-size:13px;line-height:20px}
+  body:not(.vigil) #visDock.on{display:grid;position:absolute;z-index:4;grid-template-columns:repeat(5,1fr);justify-items:center;gap:2px 0;padding:4px 4px 0;box-sizing:border-box;
     --kf:47px;--kr:56px;background:none;border:0;box-shadow:none}
   body.vgDock .ktabs .pill[data-b=v]{display:none!important}
   body.peek .hud>#visDock{opacity:1!important}}`;document.head.appendChild(css);
@@ -2931,11 +2939,37 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     if(wide()){const vs=[...K.querySelectorAll(':scope>.knob[data-b=v]')];if(vs.length){vs.forEach(k=>dock.appendChild(k));
         if(K.dataset.b==='v'){const sb=document.querySelector('.ktabs .pill[data-b=s]');if(sb)sb.click()}}
       dock.classList.add('on');document.body.classList.add('vgDock')}
-    else if(dock.children.length){const hide=K.querySelector(':scope>.knob.kHide');[...dock.children].forEach(k=>K.appendChild(k));dock.classList.remove('on');document.body.classList.remove('vgDock')}
+    else if(dock.querySelector('.knob')){[...dock.querySelectorAll(':scope>.knob')].forEach(k=>K.appendChild(k));dock.classList.remove('on');document.body.classList.remove('vgDock')}
     else{dock.classList.remove('on');document.body.classList.remove('vgDock')}};
+  /* the Vision menu button leaves the top bar for the head of this box */
+  const head=document.createElement('div');head.className='vdHead';dock.prepend(head);
+  const vbtn=()=>{const b=document.getElementById('bgVision');if(!b)return;const want=dock.classList.contains('on');
+    if(want&&b.parentNode!==head)head.appendChild(b);
+    const r=document.querySelector('.grpRow');
+    if(!want&&b.parentNode===head&&r)r.insertBefore(b,document.getElementById('bgRituals'));
+    /* the Sound menu button leaves the top bar too: it sits after the dial tabs as 'sound bar' */
+    const sb=document.getElementById('bgSound'),kt=document.querySelector('.knobwrap .ktabs');if(!sb||!kt||!r)return;
+    if(want&&sb.parentNode!==kt){kt.appendChild(sb);sb.textContent='sound bar';sb.classList.add('kSnd')}
+    if(!want&&sb.parentNode===kt){r.insertBefore(sb,r.firstChild);sb.textContent='Sound';sb.classList.remove('kSnd')}};
+  /* the Proof and the band panel above match the dials' width */
+  /* measured on screen, since these panels are both zoomed and scaled: width and left are corrected toward the dials' column */
+  const fitTo=(e,L,W)=>{if(!e)return;const r=e.getBoundingClientRect(),cw=parseFloat(getComputedStyle(e).width)||1,f=r.width/cw;if(!f)return;
+    e.style.setProperty('box-sizing','border-box','important');e.style.setProperty('width',(W/f).toFixed(1)+'px','important');
+    const z=parseFloat(getComputedStyle(e).zoom)||1,ml=parseFloat(e.style.marginLeft)||0,dl=(L-(r.left+(r.width-W)/2))/z;if(Math.abs(dl)>.4)e.style.setProperty('margin-left',(ml+dl).toFixed(1)+'px','important')};
+  const widen=on=>{const pr=document.getElementById('proof'),rd=document.getElementById('rdBox'),sr=document.getElementById('shellR');
+    if(!on||!sr){[pr,rd].forEach(e=>{if(e){e.style.removeProperty('width');e.style.removeProperty('margin-left');e.style.removeProperty('box-sizing')}});return}
+    const b=sr.getBoundingClientRect();fitTo(pr,b.left,b.width);fitTo(rd,b.left,b.width)};
   /* held under the band panel, at the right column's left edge and width */
-  const place=()=>{move();if(!dock.classList.contains('on'))return;const rd=document.getElementById('rdBox'),sr=document.getElementById('shellR');if(!sr)return;
-    const R=sr.getBoundingClientRect(),top=rd&&rd.offsetParent?rd.getBoundingClientRect().bottom+8:R.top;
+  const place=()=>{move();vbtn();widen(dock.classList.contains('on'));if(!dock.classList.contains('on'))return;const rd=document.getElementById('rdBox'),sr=document.getElementById('shellR');if(!sr)return;
+    const R=sr.getBoundingClientRect(),top=rd&&rd.offsetParent?rd.getBoundingClientRect().bottom+5:R.top;
     dock.style.width=R.width+'px';const D=dock.getBoundingClientRect(),dl=R.left-D.left,dt=top-D.top;
     if(Math.abs(dl)>1)dock.style.left=(parseFloat(dock.style.left)||0)+dl+'px';if(Math.abs(dt)>1)dock.style.top=(parseFloat(dock.style.top)||0)+dt+'px'};
   setInterval(place,500);addEventListener('resize',()=>setTimeout(place,60))}
+
+/* ================= GLASS LETTERS ON THE STATES =================
+   Computers only: the state names and numbers are clear glass, a fine light rim around letters you see the picture through.
+   No dark shadow under them (it would fill the letters); a soft glow keeps them readable. */
+{const css=document.createElement('style');css.textContent=`@media (min-width:1001px) and (pointer:fine){
+  .st>*{color:rgba(255,250,244,.1)!important;-webkit-text-stroke:.35px rgba(255,246,236,.85);text-shadow:none!important;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.6))}
+  .st:hover>*{-webkit-text-stroke-color:#fff;color:rgba(255,250,244,.18)!important}
+  .st.on>*{-webkit-text-stroke:.45px #fff8ee}}`;document.head.appendChild(css)}
