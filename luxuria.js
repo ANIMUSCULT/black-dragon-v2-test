@@ -1332,8 +1332,13 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
       ['drums','drums','00000001001111111111101111001'],['perc','percussion','00001001111111111111111111101'],['bass','bass','11111111111111111111111111111'],
       ['synth','synth','11111111111111111111111111111'],['keys','keyboard','11111111111111111111111111111'],['guitar','guitar','01111111111111111111111111111'],
       ['strings','strings','11111111111111111111111111111'],['brass','brass','01101111111011111111011111101'],['winds','woodwinds','00110111111011111111111111101'],
-      ['fx','fx','10111111111111111111111111111']]}};
-  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',lust:'bleed'};
+      ['fx','fx','10111111111111111111111111111']]},
+    /* DOCTOR DOOM (file: Doctor Doom Cinema), Wyrm's song (owner, 2026-12-14): nine stems summed measure -14.5 LUFS, RMS .1549 */
+    doom:{name:'doctor doom',dur:289.96,rms:.1549,stems:[['vocals','vocals','11111110111111111111111111101'],['bvox','voices','00111110111111111111111111111'],
+      ['bass','bass','11111111111111111111111111111'],['synth','synth','11111111111111111111111111111'],['keys','keyboard','11111111111111111111111111111'],
+      ['guitar','guitar','11111111011111111111111110001'],['strings','strings','11111111111111111111111111111'],['brass','brass','11111111111111111111111111011'],
+      ['winds','woodwinds','00111110111111111111101111101']]}};
+  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',lust:'bleed',wyrm:'doom'};
   let CUR='heygod',STEMS=SONGS.heygod.stems,TRIM=.072/.2015,NAME='hey god';
   const LVS={};Object.keys(SONGS).forEach(id=>{const o={};try{Object.assign(o,JSON.parse(localStorage.getItem('bd-'+id)||'{}'))}catch(_){}SONGS[id].stems.forEach(([st])=>{if(typeof o[st]!=='number')o[st]=.5});LVS[id]=o});
   SG.lv=LVS.heygod;
@@ -1385,7 +1390,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     /* another stone's song is playing on its own (hey god starts on entry): the press plays this stone's song first */
     if(!SG.queue&&SONGFOR[ENV]&&CUR!==SONGFOR[ENV]){swap(SONGFOR[ENV]);say('the song · '+NAME);return}
     if(!SG.queue){SG.queue=true;const nx=nextOf(CUR);swap(nx);say('the queue · every song, round and round');return}
-    stop();SG.pos=0;say('the song · off')};
+    stop();SG.pos=0;say('music off')};
   const paint=()=>{document.querySelectorAll('#pads .rlmG').forEach(fixBtn);paintMix();if(typeof paintLive==='function')paintLive()};
   const play=(from,id)=>{if(!A.ctx)return say('enter first, then play the song');if(SG.on)return;use(id||SONGFOR[ENV]||CUR);
     SG.on=true;SG.pre=false;const my=++SG.busy;/* on before the groove or loop stops, so the board is not handed back in between */
@@ -1691,7 +1696,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       if(gem&&gem.parentNode===core&&!gem.querySelector(':scope>.monOrn')){const r=ringFor();if(r)gem.appendChild(r)}
       let cm=$i('twCapM'),cg=$i('twCapG');if(!cm){cm=document.createElement('div');cm.id='twCapM';cm.className='twCap';cg=document.createElement('div');cg.id='twCapG';cg.className='twCap';cg.textContent='hey god'}
       if(cm.parentNode!==core){core.appendChild(cm);core.appendChild(cg)}
-      const snm=window.SONG&&SONG.nameFor?SONG.nameFor():'hey god',gt=window.SONG&&SONG.on?'now playing: '+snm:snm;if(cg.textContent!==gt)cg.textContent=gt;
+      const snm=window.SONG&&SONG.nameFor?SONG.nameFor():'hey god',gt=window.SONG&&SONG.on?'now playing: '+snm:'music off';/* owner, 2026-12-14: with the songs off the player says Music Off */if(cg.textContent!==gt)cg.textContent=gt;
       if(gem){const tp=gem.querySelector(':scope>.monOrn textPath'),rt=ringTxt();if(tp&&tp.textContent!==rt)tp.textContent=rt}
       const pl=($i('monP')||{}).textContent||'',nm=($i('monN')||{}).textContent||'',k=pl+'|'+nm;if(cm.dataset.k!==k){cm.dataset.k=k;cm.innerHTML='';cm.append(pl+' · ');const b=document.createElement('b');b.textContent=nm;cm.append(b,' · monad')}}
     else if(m.parentNode===core&&home){home.insertBefore(m,next&&next.parentNode===home?next:null)}};
@@ -2069,7 +2074,595 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     z.strokeStyle=`rgba(${mix([255,255,255],[255,120,110]).join(',')},${(.8*(1-dk*.6)).toFixed(2)})`;z.lineWidth=.9;z.beginPath();z.arc(0,0,pr,0,6.283);z.stroke();
     z.globalAlpha=1-dk*.8;z.save();z.translate(-pr*.34,-pr*.4);z.rotate(-.6);z.fillStyle='rgba(255,255,255,.8)';z.beginPath();z.ellipse(0,0,pr*.28,pr*.13,0,0,6.283);z.fill();z.restore();z.globalAlpha=1;
     z.restore()}
-  const ZIPS={universe:draw,magic:candles,blood:bloodMoon};
+  /* LUXURIA'S ZIPPER (owner, 2026-12-14: 'dragging your nails across someone's skin and leave lines that disappear, its sexy'):
+     the track is skin by candlelight, warmer and flushed the louder it is; the pull is four lacquered nails on their fingertips. Where they pass
+     they leave four scratches: pale first, then rising pink-red like a real mark, then fading back into the skin over about four seconds. */
+  const NL={pts:[],dir:1,last:null,flush:0};
+  function nails(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,px=Z.x,LIFE=4.2,OY=[-7.6,-2.6,2.4,7.4],ST=[-1.6,1.4,2.2,-.8];
+    NL.flush+=(vol-NL.flush)*Math.min(1,dt*1.5);const F=NL.flush;
+    if(NL.last==null)NL.last=px;const mv=px-NL.last;if(Math.abs(mv)>.05)NL.dir+=((mv>0?1:-1)-NL.dir)*Math.min(1,dt*10);
+    if(Math.abs(mv)>.35){const n=Math.ceil(Math.abs(mv)/1.5);for(let i=1;i<=n;i++)NL.pts.push({x:NL.last+mv*i/n,t:tt,p:Math.min(1,Math.abs(mv)/3)})}NL.last=px;
+    while(NL.pts.length&&tt-NL.pts[0].t>LIFE)NL.pts.shift();if(NL.pts.length>900)NL.pts.splice(0,NL.pts.length-900);
+    const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
+    z.save();cap();
+    {const g=z.createLinearGradient(0,cy-17,0,cy+17),m=(a,b)=>Math.round(a+(b-a)*F);
+      g.addColorStop(0,`rgb(${m(150,176)},${m(98,84)},${m(88,80)})`);g.addColorStop(.45,`rgb(${m(128,156)},${m(80,64)},${m(72,62)})`);g.addColorStop(1,`rgb(${m(74,96)},${m(42,30)},${m(40,34)})`);z.fillStyle=g}z.fill();z.clip();
+    /* candlelight on the skin: a soft sheen along the top that sways a little, and a blush that gathers round the hand when it is loud */
+    {const sx=w*(.3+.15*Math.sin(tt*.35)),g=z.createRadialGradient(sx,cy-9,0,sx,cy-9,w*.55);g.addColorStop(0,'rgba(255,214,190,.16)');g.addColorStop(1,'rgba(255,214,190,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
+    {const g=z.createRadialGradient(px,cy,0,px,cy,40+30*F);g.addColorStop(0,`rgba(214,40,60,${(.08+.22*F).toFixed(3)})`);g.addColorStop(1,'rgba(214,40,60,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
+    /* the fine grain of skin */
+    z.fillStyle='rgba(60,24,22,.12)';for(let i=0;i<120;i++){const h1=Math.sin(i*12.9898)*43758.5453,h2=Math.sin(i*78.233)*43758.5453;z.fillRect(3+(h1-Math.floor(h1))*(w-6),cy-16+(h2-Math.floor(h2))*32,.6,.6)}
+    /* the scratches: drawn as runs of points of the same age, each nail its own slightly wandering line */
+    z.lineCap='round';z.lineJoin='round';
+    for(let j=0;j<4;j++){const P=NL.pts;let i=0;
+      while(i<P.length-1){const a0=tt-P[i].t,f=a0<.3?a0/.3:1-(a0-.3)/(LIFE-.3);let k2=i+1;
+        while(k2<P.length-1&&Math.abs(P[k2].t-P[i].t)<.12&&Math.abs(P[k2].x-P[k2-1].x)<4)k2++;
+        const y=x=>cy+OY[j]+Math.sin(x*.07+j*1.9)*.9+Math.sin(x*.23+j)*.35;
+        const path=()=>{z.beginPath();z.moveTo(P[i].x,y(P[i].x));for(let q=i+1;q<=k2;q++)z.lineTo(P[q].x,y(P[q].x))};
+        const fr=Math.max(0,1-a0/.35),rise=clamp(a0/.6,0,1),ff=Math.max(0,f)*(.55+.45*P[i].p);
+        if(ff>.01){path();z.strokeStyle=`rgba(232,96,104,${(.32*ff*rise).toFixed(3)})`;z.lineWidth=2.6;z.stroke();
+          path();z.strokeStyle=`rgba(${Math.round(150+60*fr)},${Math.round(22+190*fr)},${Math.round(40+180*fr)},${(.75*ff).toFixed(3)})`;z.lineWidth=.75;z.stroke()}
+        i=k2}}
+    z.restore();cap();z.strokeStyle=`rgba(${Math.round(120+60*F)},${Math.round(52-20*F)},${Math.round(58-20*F)},.8)`;z.lineWidth=1;z.stroke();
+    /* the hand: four fingertips, each with an almond nail in deep red lacquer and a wet highlight, pointing the way it moves */
+    const dr=NL.dir>=0?1:-1;z.save();z.translate(px,0);z.scale(dr,1);
+    for(let j=0;j<4;j++){const x=ST[j],y=cy+OY[j];
+      z.save();z.translate(x,y);z.rotate(.08*(j-1.5));
+      z.shadowColor='rgba(20,4,6,.55)';z.shadowBlur=3;z.shadowOffsetY=1;
+      let g=z.createLinearGradient(0,-2.6,0,2.6);g.addColorStop(0,'#e3a58f');g.addColorStop(1,'#9c5e52');z.fillStyle=g;z.beginPath();z.ellipse(-4.2,0,5.2,2.55,0,0,6.283);z.fill();z.shadowBlur=0;z.shadowOffsetY=0;
+      g=z.createLinearGradient(0,-2,0,2);g.addColorStop(0,'#c4142e');g.addColorStop(.5,'#7c0618');g.addColorStop(1,'#3a0009');z.fillStyle=g;
+      z.beginPath();z.moveTo(-4.6,-1.9);z.quadraticCurveTo(1.2,-2.1,3.6,0);z.quadraticCurveTo(1.2,2.1,-4.6,1.9);z.quadraticCurveTo(-5.4,0,-4.6,-1.9);z.fill();
+      z.strokeStyle='rgba(255,170,170,.35)';z.lineWidth=.35;z.stroke();
+      z.fillStyle='rgba(255,236,236,.75)';z.beginPath();z.ellipse(-1.4,-.95,1.8,.38,-.12,0,6.283);z.fill();
+      z.restore()}
+    z.restore()}
+  /* WYRM'S ZIPPER (owner, 2026-12-14: 'a chinese green dragon with red sparkling eyes, when you make it loud it breathes fire'):
+     a long jade dragon swims along the track with its head at the pull: green scales, a gold belly, red fins and mane, gold horns and whiskers,
+     red eyes that glint. Past half way its jaw opens and it breathes fire ahead of it, harder the louder, pulsing with the low end.
+     Shut, it sleeps: eyes closed, a thread of smoke from the nose. */
+  const DG={fire:[],open:0};
+  function dragon(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,hx=w-Z.x+1,tail=Math.min(4,hx-96),L=Math.max(8,hx-6-tail),fire=clamp((vol-.5)/.4,0,1),sleep=vol<.02,low=P.b[0]||0;
+    DG.open+=((fire>0?.22+.3*fire:0)-DG.open)*Math.min(1,dt*6);
+    const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
+    z.save();cap();{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#0a1f1a');g.addColorStop(1,'#020806');z.fillStyle=g}z.fill();z.clip();
+    /* it faces back down the track, so the fire has the quiet end to fill: drawn mirrored */
+    z.save();z.translate(w,0);z.scale(-1,1);
+    /* faint auspicious clouds behind it */
+    z.strokeStyle='rgba(70,140,110,.16)';z.lineWidth=.8;for(let i=0;i<6;i++){const cx=((i*41.3+tt*2*slow)%(w+30))-15,cyy=cy-9+(i%3)*8;z.beginPath();z.arc(cx,cyy,3,Math.PI*.9,Math.PI*2.1);z.arc(cx+5,cyy,2.2,Math.PI,Math.PI*2.2);z.stroke()}
+    /* the fire's light on the track ahead */
+    if(fire>.01){const g=z.createRadialGradient(hx+18,cy,0,hx+18,cy,50+30*fire);g.addColorStop(0,`rgba(255,120,30,${(.28*fire).toFixed(3)})`);g.addColorStop(1,'rgba(255,60,0,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
+    /* the body: a wave that stills toward the head, thick at the neck, thin at the tail */
+    const hy=cy+1.5,Y=x=>{const u=clamp((hx-6-x)/26,0,1);return hy+Math.sin(x*.12-tt*1.7*slow)*4.2*u+Math.sin(x*.05-tt*.6*slow)*1.6*u},T=x=>1+5*Math.pow(clamp((x-tail)/L,0,1),.65);
+    const xs=[];for(let x=tail;x<=hx-5;x+=1.2)xs.push(x);
+    z.beginPath();xs.forEach((x,i)=>i?z.lineTo(x,Y(x)-T(x)):z.moveTo(x,Y(x)-T(x)));for(let i=xs.length-1;i>=0;i--)z.lineTo(xs[i],Y(xs[i])+T(xs[i]));z.closePath();
+    {const g=z.createLinearGradient(0,cy-9,0,cy+10);g.addColorStop(0,'#7fe08a');g.addColorStop(.45,'#23934b');g.addColorStop(1,'#08341a');z.fillStyle=g}z.fill();
+    z.strokeStyle='rgba(4,24,12,.8)';z.lineWidth=.5;z.stroke();
+    /* scales */
+    for(let x=tail+4;x<hx-6;x+=2.4){const y=Y(x),t=T(x);if(t<1.6)continue;for(const fy of [-.45,.05]){z.strokeStyle='rgba(6,40,20,.55)';z.lineWidth=.35;z.beginPath();z.arc(x+(fy?1.2:0),y+fy*t,Math.min(1.3,t*.32),0,Math.PI);z.stroke()}
+      z.fillStyle='rgba(200,255,200,.18)';z.fillRect(x,y-t*.7,.8,.35)}
+    /* the gold belly */
+    z.beginPath();xs.forEach((x,i)=>{const y=Y(x)+T(x)*.62;i?z.lineTo(x,y):z.moveTo(x,y)});z.strokeStyle='rgba(222,196,104,.9)';z.lineWidth=1.3;z.stroke();
+    for(let x=tail+3;x<hx-6;x+=1.8){const y=Y(x)+T(x)*.62;z.strokeStyle='rgba(120,90,30,.55)';z.lineWidth=.3;z.beginPath();z.moveTo(x,y-.6);z.lineTo(x,y+.6);z.stroke()}
+    /* red fins along the spine */
+    for(let x=tail+2;x<hx-8;x+=3.4){const y=Y(x)-T(x),h=1.2+1.6*clamp((x-tail)/L,0,1)+Math.sin(x*.4+tt*3*slow)*.4;const g=z.createLinearGradient(0,y-h,0,y);g.addColorStop(0,'#ff6a2a');g.addColorStop(1,'#a8101c');z.fillStyle=g;
+      z.beginPath();z.moveTo(x,y+.3);z.quadraticCurveTo(x+.6,y-h,x+2.6,y-h*.9);z.lineTo(x+2.4,y+.3);z.fill()}
+    /* the tail's tuft */
+    {const y=Y(tail+1);z.fillStyle='rgba(220,50,30,.9)';for(let k=0;k<3;k++){z.beginPath();z.moveTo(tail+2,y);z.quadraticCurveTo(tail-2,y-3+k*3+Math.sin(tt*3+k)*1,tail-5,y-2+k*2.5);z.quadraticCurveTo(tail-1,y-1+k,tail+2,y);z.fill()}}
+    /* two legs, gold claws */
+    for(const f of [.3,.68]){const x=tail+L*f;if(x>hx-10)continue;const y=Y(x),t=T(x),sw=Math.sin(tt*2.4*slow+f*9)*1.2;z.strokeStyle='#1a7a3c';z.lineWidth=Math.max(.8,t*.45);z.lineCap='round';
+      z.beginPath();z.moveTo(x,y+t*.6);z.quadraticCurveTo(x+2+sw,y+t+2,x+3+sw,y+t+3.6);z.stroke();z.strokeStyle='#e8c86a';z.lineWidth=.4;
+      for(let c=-1;c<=1;c++){z.beginPath();z.moveTo(x+3+sw,y+t+3.6);z.lineTo(x+4.6+sw+c*.4,y+t+4.6+c*.9);z.stroke()}}
+    /* the head */
+    z.save();z.translate(hx,hy);
+    /* mane and horns behind it */
+    for(let k=0;k<5;k++){const a=Math.sin(tt*2.2*slow+k)*1.4;z.strokeStyle=k%2?'rgba(255,110,40,.85)':'rgba(196,22,30,.9)';z.lineWidth=1.1;z.beginPath();z.moveTo(-5,-3+k*1.3);z.quadraticCurveTo(-10,-5+k*1.6+a,-15,-4+k*2+a*1.4);z.stroke()}
+    z.strokeStyle='#e2be5c';z.lineWidth=.9;for(const o of [0,1.6]){z.beginPath();z.moveTo(-3+o,-4.4);z.quadraticCurveTo(-7+o,-8.5,-11+o,-8+o*.6);z.stroke();z.beginPath();z.moveTo(-7+o,-7.2);z.lineTo(-7.6+o,-9.4);z.stroke()}
+    /* lower jaw, opening with the fire */
+    z.save();z.translate(-3,1);z.rotate(DG.open);
+    if(DG.open>.03){z.fillStyle='#3a0508';z.beginPath();z.moveTo(0,-1);z.lineTo(11,-1.4);z.lineTo(11,0);z.lineTo(0,1);z.fill()}
+    {const g=z.createLinearGradient(0,0,0,4);g.addColorStop(0,'#2a9a52');g.addColorStop(1,'#0c3c1e');z.fillStyle=g}z.beginPath();z.moveTo(-3,0);z.lineTo(11.5,0);z.quadraticCurveTo(10,2.6,4,3);z.quadraticCurveTo(-1,3,-3,1.6);z.fill();
+    if(DG.open>.05){z.fillStyle='#f4efe0';for(let q=0;q<4;q++){z.beginPath();z.moveTo(3+q*2.2,0);z.lineTo(3.7+q*2.2,-1);z.lineTo(4.4+q*2.2,0);z.fill()}}
+    z.restore();
+    /* upper head and snout */
+    {const g=z.createLinearGradient(0,-6,0,2);g.addColorStop(0,'#8ee898');g.addColorStop(.5,'#2aa056');g.addColorStop(1,'#0e4422');z.fillStyle=g}
+    z.beginPath();z.moveTo(-7,-3.6);z.quadraticCurveTo(-1,-6.4,4,-4.4);z.quadraticCurveTo(8,-4.2,10.2,-2.6);z.quadraticCurveTo(12.6,-2.4,12.4,-.4);z.lineTo(12,1);z.lineTo(-3,1);z.quadraticCurveTo(-7,1.6,-7.6,-.6);z.closePath();z.fill();
+    z.strokeStyle='rgba(4,30,14,.8)';z.lineWidth=.45;z.stroke();
+    if(DG.open>.05){z.fillStyle='#f4efe0';for(let q=0;q<4;q++){z.beginPath();z.moveTo(3+q*2.2,1);z.lineTo(3.7+q*2.2,2);z.lineTo(4.4+q*2.2,1);z.fill()}}
+    z.fillStyle='#e2be5c';z.beginPath();z.arc(-1.5,-.2,1.6,0,6.283);z.fill();/* the gold cheek plate */
+    z.fillStyle='#081a10';z.beginPath();z.ellipse(10.6,-1.6,.6,.35,0,0,6.283);z.fill();
+    /* the eye: red, glowing, a glint that twinkles; shut while it sleeps */
+    if(sleep){z.strokeStyle='#0a2a14';z.lineWidth=.6;z.beginPath();z.arc(2.4,-3.2,1.2,.2,Math.PI-.2);z.stroke()}
+    else{z.shadowColor='rgba(255,30,40,.9)';z.shadowBlur=4+3*fire;const g=z.createRadialGradient(2.6,-3.3,0,2.4,-3.2,1.5);g.addColorStop(0,'#ffd0c8');g.addColorStop(.35,'#ff1a2a');g.addColorStop(1,'#5a0008');z.fillStyle=g;z.beginPath();z.ellipse(2.4,-3.2,1.55,1.05,-.15,0,6.283);z.fill();z.shadowBlur=0;
+      z.fillStyle='#160004';z.beginPath();z.ellipse(2.6,-3.2,.28,.85,0,0,6.283);z.fill();
+      const tw=.45+.55*Math.pow(Math.abs(Math.sin(tt*2.6)),3),sr=1.3+1.6*tw;z.globalAlpha=tw;z.fillStyle='#ff8a96';z.beginPath();z.moveTo(3.3-sr,-3.8);z.lineTo(3.3,-4.05);z.lineTo(3.3+sr,-3.8);z.lineTo(3.3,-3.55);z.fill();
+      z.beginPath();z.moveTo(3.3,-3.8-sr);z.lineTo(3.55,-3.8);z.lineTo(3.3,-3.8+sr);z.lineTo(3.05,-3.8);z.fill();z.globalAlpha=1}
+    /* gold whiskers flowing back */
+    for(const [sx,sy,ph] of [[11,-1.5,0],[10.5,.6,1.7]]){z.strokeStyle='rgba(232,200,106,.85)';z.lineWidth=.45;z.beginPath();z.moveTo(sx,sy);for(let i=1;i<=12;i++)z.lineTo(sx+1.5-i*2.3,sy-.8+Math.sin(i*.55-tt*3*slow+ph)*1.8+i*(sy<0?-.25:.3));z.stroke()}
+    /* asleep: a thread of smoke from the nose */
+    if(sleep){z.strokeStyle='rgba(160,170,165,.35)';z.lineWidth=.6;z.beginPath();for(let i=0;i<10;i++){const y=-2-i*1.3,x=11+Math.sin(i*.8-tt*2)*1.2*i*.3;i?z.lineTo(x,y):z.moveTo(x,y)}z.stroke()}
+    z.restore();
+    /* the fire: embers born at the mouth that rush ahead, swell, cool from white-gold through orange to red, and go to smoke */
+    const mx=hx+12,my=hy+1.2+DG.open*3;
+    if(fire>0&&!document.hidden){let n=dt*(70+160*fire)*(.7+.6*low);while(n>0){if(Math.random()<n)DG.fire.push({x:mx,y:my+rand(-.6,.6),vx:(45+95*fire)*rand(.75,1.2),vy:rand(-7,9)*(.6+fire),t:0,life:rand(.35,.6)+.35*fire});n-=1}}
+    if(DG.fire.length>420)DG.fire.splice(0,DG.fire.length-420);
+    z.globalCompositeOperation='lighter';
+    for(let i=DG.fire.length-1;i>=0;i--){const e=DG.fire[i];e.t+=dt;if(e.t>e.life){DG.fire.splice(i,1);continue}e.x+=e.vx*dt;e.y+=e.vy*dt;e.vx*=1-dt*1.2;e.vy-=dt*6;
+      const f=e.t/e.life,r=.8+f*5.5,c=f<.2?[255,240,170]:f<.5?[255,150,40]:f<.8?[230,60,20]:[120,30,20],a=(1-f)*(f<.1?f/.1:1)*.55;
+      const g=z.createRadialGradient(e.x,e.y,0,e.x,e.y,r);g.addColorStop(0,`rgba(${c},${a.toFixed(3)})`);g.addColorStop(1,`rgba(${c},0)`);z.fillStyle=g;z.fillRect(e.x-r,e.y-r,r*2,r*2)}
+    z.globalCompositeOperation='source-over';
+    z.restore();z.restore();cap();z.strokeStyle=fire>.01?`rgba(${Math.round(60+180*fire)},${Math.round(150-60*fire)},${Math.round(90-60*fire)},.8)`:'rgba(60,150,90,.7)';z.lineWidth=1;z.stroke()}
+
+  /* CELESTIAL'S ZIPPER (owner, 2026-12-14: 'a vapor wave zipper, pink outer space and clouds that do lightning when you drag it across'):
+     a pink and violet sky full of stars over a neon grid running to the horizon, a striped sunset sun, pastel clouds drifting.
+     The pull is a storm cloud: dragging it throws lightning down to the grid, the faster the more, and lights the clouds it passes.
+     Louder, the grid runs faster and the sky glows hotter. */
+  const CL={bolts:[],last:null,acc:0,lit:0,clouds:[0,1,2,3,4,5].map(i=>({x:i*34+rand(0,20),y:-10+(i%3)*2.4+rand(-1,1),s:rand(.7,1.1),v:rand(1.2,2.6),lit:0})),run:0};
+  function vapor(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x,hz=cy+4;if(CL.last==null)CL.last=px;const mv=px-CL.last;CL.last=px;
+    const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
+    z.save();cap();{const g=z.createLinearGradient(0,cy-17,0,hz);g.addColorStop(0,'#14042a');g.addColorStop(.55,'#4c0e5e');g.addColorStop(1,`rgb(255,${Math.round(96-30*vol)},${Math.round(178-20*vol)})`);z.fillStyle=g}z.fill();z.clip();
+    /* the stars */
+    for(let i=0;i<38;i++){const h1=Math.sin(i*91.7)*43758.5453,h2=Math.sin(i*27.1)*43758.5453,sx=3+(h1-Math.floor(h1))*(w-6),sy=cy-16+(h2-Math.floor(h2))*16;const tw=.25+.75*Math.pow(Math.abs(Math.sin(tt*slow*(.4+(i%5)*.15)+i)),2);
+      z.fillStyle=`rgba(255,${i%3?210:240},${i%3?245:255},${(tw*.8).toFixed(3)})`;z.fillRect(sx,sy,.9,.9)}
+    /* the sunset sun, striped, half under the horizon */
+    {const sx=w*.74,sr=11+2*vol;z.save();z.beginPath();z.rect(sx-sr-1,hz-sr-1,sr*2+2,sr+1);z.clip();z.shadowColor='rgba(255,90,170,.8)';z.shadowBlur=6+6*vol;
+      const g=z.createLinearGradient(0,hz-sr,0,hz);g.addColorStop(0,'#ffe27a');g.addColorStop(.6,'#ff7a9c');g.addColorStop(1,'#ff3fa8');z.fillStyle=g;z.beginPath();z.arc(sx,hz,sr,Math.PI,0);z.fill();z.shadowBlur=0;
+      z.fillStyle='#5a1068';for(let k=0;k<4;k++){const y=hz-sr*.55+k*sr*.15,h=.5+k*.45;z.fillRect(sx-sr,y,sr*2,h)}z.restore()}
+    /* the clouds drift; one the storm passes lights up pink */
+    for(const c of CL.clouds){c.x+=c.v*dt*slow;if(c.x>w+16)c.x=-16;c.lit=Math.max(0,c.lit-dt*3);if(Math.abs(c.x-px)<12&&Math.abs(mv)>.3)c.lit=1;
+      const cx=c.x,cyy=cy+c.y,s=c.s;z.fillStyle=`rgba(${Math.round(250)},${Math.round(176+60*c.lit)},${Math.round(230+25*c.lit)},${(.55+.35*c.lit).toFixed(3)})`;
+      for(const [ox,oy,r] of [[-4,1,2.6],[-1,-.6,3.4],[3,0,3],[6,1,2.2],[1,1.6,3]]){z.beginPath();z.arc(cx+ox*s,cyy+oy*s,r*s,0,6.283);z.fill()}
+      z.fillStyle=`rgba(120,40,150,${(.25-.15*c.lit).toFixed(3)})`;z.beginPath();z.ellipse(cx+1*s,cyy+2.6*s,7*s,1.2*s,0,0,6.283);z.fill()}
+    /* the neon grid to the horizon, running toward you */
+    {CL.run=(CL.run+dt*(.25+.9*vol)*slow)%1;const bot=cy+17,vx=w*.5;z.fillStyle='rgba(30,4,44,.92)';z.fillRect(0,hz,w,bot-hz);
+      z.strokeStyle=`rgba(255,${Math.round(80+60*vol)},230,.85)`;z.lineWidth=.55;for(let i=0;i<7;i++){const f=(i+CL.run)/7,y=hz+(bot-hz)*f*f;z.globalAlpha=.25+.75*f;z.beginPath();z.moveTo(0,y);z.lineTo(w,y);z.stroke()}z.globalAlpha=1;
+      z.strokeStyle='rgba(90,240,255,.6)';for(let i=-14;i<=14;i++){z.beginPath();z.moveTo(vx+i*4,hz);z.lineTo(vx+i*34,bot+4);z.stroke()}
+      const g=z.createLinearGradient(0,hz-1.5,0,hz+1.5);g.addColorStop(0,'rgba(255,120,220,0)');g.addColorStop(.5,'rgba(255,170,240,.95)');g.addColorStop(1,'rgba(255,120,220,0)');z.fillStyle=g;z.fillRect(0,hz-1.5,w,3)}
+    /* lightning: dragging builds charge; each spark is a jagged bolt from the storm to the grid, sometimes with a branch */
+    CL.acc+=Math.abs(mv)*(RM.matches?.16:.32);while(CL.acc>1){CL.acc-=1;if(CL.bolts.length>8)break;const x0=px+rand(-5,5),y0=cy-5,x1=x0+rand(-14,14),y1=hz+rand(1,12);
+      const pts=[[x0,y0]],n=7;for(let k=1;k<n;k++){const f=k/n;pts.push([x0+(x1-x0)*f+rand(-3,3),y0+(y1-y0)*f+rand(-.8,.8)])}pts.push([x1,y1]);
+      const br=Math.random()<.5?(()=>{const k=2+Math.floor(Math.random()*3),[bx,by]=pts[k],e=[[bx,by]];for(let q=1;q<4;q++)e.push([bx+q*rand(1,3)*(Math.random()<.5?-1:1),by+q*2.2]);return e})():null;
+      CL.bolts.push({pts,br,t:0,life:rand(.18,.32)});CL.lit=1}
+    CL.acc=Math.min(CL.acc,3);CL.lit=Math.max(0,CL.lit-dt*4);
+    if(CL.lit>.01){z.fillStyle=`rgba(255,170,240,${(.14*CL.lit).toFixed(3)})`;z.fillRect(0,cy-17,w,34)}
+    z.globalCompositeOperation='lighter';z.lineJoin='round';z.lineCap='round';
+    for(let i=CL.bolts.length-1;i>=0;i--){const b=CL.bolts[i];b.t+=dt;if(b.t>b.life){CL.bolts.splice(i,1);continue}const f=1-b.t/b.life,fl=f*(.7+.3*Math.random());
+      for(const ln of [b.pts,b.br].filter(Boolean)){const path=()=>{z.beginPath();ln.forEach(([x,y],k)=>k?z.lineTo(x,y):z.moveTo(x,y))};
+        path();z.strokeStyle=`rgba(255,90,220,${(.5*fl).toFixed(3)})`;z.lineWidth=2.6;z.stroke();path();z.strokeStyle=`rgba(120,230,255,${(.6*fl).toFixed(3)})`;z.lineWidth=1.1;z.stroke();
+        path();z.strokeStyle=`rgba(250,240,255,${(.9*fl).toFixed(3)})`;z.lineWidth=.45;z.stroke()}}
+    z.globalCompositeOperation='source-over';
+    z.restore();cap();z.strokeStyle='rgba(255,120,220,.8)';z.lineWidth=1;z.stroke();
+    /* the pull: a storm cloud, violet underneath, pink rimmed, glowing when it throws a bolt */
+    z.save();z.translate(px,cy-5);z.shadowColor=`rgba(255,120,230,${(.5+.5*CL.lit).toFixed(2)})`;z.shadowBlur=5+8*CL.lit;
+    {const g=z.createLinearGradient(0,-6,0,5);g.addColorStop(0,`rgb(${Math.round(230+25*CL.lit)},${Math.round(200+40*CL.lit)},255)`);g.addColorStop(1,'#6a3a96');z.fillStyle=g}
+    for(const [ox,oy,r] of [[-5,1.5,3.4],[-1.5,-1.6,4.4],[3.4,-.4,3.8],[6.6,1.8,2.8],[.5,2.2,3.8]]){z.beginPath();z.arc(ox,oy,r,0,6.283);z.fill()}z.shadowBlur=0;
+    z.fillStyle='rgba(60,20,90,.55)';z.beginPath();z.ellipse(.6,4.6,7.6,1.4,0,0,6.283);z.fill();z.restore()}
+  /* DRAGON'S ZIPPER (owner, 2026-12-14: 'a black dragon when it's quiet that turns glittering gold as you drag the zipper across his body to make
+     him loud, a chinese dragon made of precious metal, with green eyes'): he lies the whole length of the track, head at the loud end; the pull is
+     the pearl he chases. Everything the pearl has passed is gold, glittering; the rest is black metal. His eyes are green and glow brighter when loud. */
+  const GD={gl:[]};
+  const GDPAL={black:{b:['#5a5a64','#1a1a20','#040405'],sc:'rgba(0,0,0,.65)',hi:'rgba(210,214,235,.22)',be:'#34343c',bt:'rgba(0,0,0,.5)',f0:'#4a4a54',f1:'#0c0c10',ho:'#8a8a96',wh:'rgba(150,150,165,.7)',ma:['rgba(40,40,48,.95)','rgba(70,70,80,.9)'],ck:'#6a6a76'},
+    gold:{b:['#fff4b8','#dca838','#6e4c0c'],sc:'rgba(96,62,8,.6)',hi:'rgba(255,252,220,.55)',be:'#f8de88',bt:'rgba(140,96,20,.55)',f0:'#fff0a8',f1:'#b47c18',ho:'#fff2c0',wh:'rgba(255,232,150,.9)',ma:['rgba(214,150,40,.95)','rgba(255,214,110,.9)'],ck:'#fff0b0'}};
+  function goldDragon(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x,tail=5,hx=w-17,L=hx-6-tail,hy=cy+1.2;
+    const Y=x=>{const u=clamp((hx-6-x)/22,0,1);return hy+Math.sin(x*.075-tt*1.2*slow)*4*u+Math.sin(x*.03-tt*.5*slow)*1.6*u},T=x=>1.1+4.6*Math.pow(clamp((x-tail)/L,0,1),.6);
+    const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
+    z.save();cap();{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#141210');g.addColorStop(1,'#030303');z.fillStyle=g}z.fill();z.clip();
+    /* the gold he has taken lights the dark behind him */
+    {const g=z.createLinearGradient(0,0,px,0);g.addColorStop(0,'rgba(255,190,60,0)');g.addColorStop(1,`rgba(255,190,60,${(.1+.14*vol).toFixed(3)})`);z.fillStyle=g;z.fillRect(0,cy-17,px,34)}
+    const xs=[];for(let x=tail;x<=hx-5;x+=1.2)xs.push(x);
+    const body=c=>{
+      z.beginPath();xs.forEach((x,i)=>i?z.lineTo(x,Y(x)-T(x)):z.moveTo(x,Y(x)-T(x)));for(let i=xs.length-1;i>=0;i--)z.lineTo(xs[i],Y(xs[i])+T(xs[i]));z.closePath();
+      {const g=z.createLinearGradient(0,cy-8,0,cy+9);g.addColorStop(0,c.b[0]);g.addColorStop(.45,c.b[1]);g.addColorStop(1,c.b[2]);z.fillStyle=g}z.fill();z.strokeStyle='rgba(0,0,0,.7)';z.lineWidth=.45;z.stroke();
+      for(let x=tail+4;x<hx-6;x+=2.3){const y=Y(x),t=T(x);if(t<1.6)continue;for(const fy of [-.45,.05]){z.strokeStyle=c.sc;z.lineWidth=.35;z.beginPath();z.arc(x+(fy?1.15:0),y+fy*t,Math.min(1.25,t*.32),0,Math.PI);z.stroke()}
+        z.fillStyle=c.hi;z.fillRect(x,y-t*.72,.9,.35)}
+      z.beginPath();xs.forEach((x,i)=>{const y=Y(x)+T(x)*.62;i?z.lineTo(x,y):z.moveTo(x,y)});z.strokeStyle=c.be;z.lineWidth=1.25;z.stroke();
+      for(let x=tail+3;x<hx-6;x+=1.8){const y=Y(x)+T(x)*.62;z.strokeStyle=c.bt;z.lineWidth=.3;z.beginPath();z.moveTo(x,y-.6);z.lineTo(x,y+.6);z.stroke()}
+      for(let x=tail+2;x<hx-8;x+=3.3){const y=Y(x)-T(x),h=1.1+1.5*clamp((x-tail)/L,0,1)+Math.sin(x*.4+tt*3*slow)*.35;const g=z.createLinearGradient(0,y-h,0,y);g.addColorStop(0,c.f0);g.addColorStop(1,c.f1);z.fillStyle=g;
+        z.beginPath();z.moveTo(x,y+.3);z.quadraticCurveTo(x+.6,y-h,x+2.5,y-h*.9);z.lineTo(x+2.3,y+.3);z.fill()}
+      {const y=Y(tail+1);z.fillStyle=c.ma[0];for(let k=0;k<3;k++){z.beginPath();z.moveTo(tail+2,y);z.quadraticCurveTo(tail-2,y-3+k*3+Math.sin(tt*3+k),tail-4.5,y-2+k*2.5);z.quadraticCurveTo(tail-1,y-1+k,tail+2,y);z.fill()}}
+      for(const f of [.22,.5,.78]){const x=tail+L*f,y=Y(x),t=T(x),sw=Math.sin(tt*2.2*slow+f*9);z.strokeStyle=c.b[1];z.lineWidth=Math.max(.8,t*.45);z.lineCap='round';
+        z.beginPath();z.moveTo(x,y+t*.6);z.quadraticCurveTo(x+2+sw,y+t+2,x+3+sw,y+t+3.4);z.stroke();z.strokeStyle=c.ho;z.lineWidth=.4;for(let q=-1;q<=1;q++){z.beginPath();z.moveTo(x+3+sw,y+t+3.4);z.lineTo(x+4.5+sw+q*.4,y+t+4.4+q*.9);z.stroke()}}
+      /* the head */
+      z.save();z.translate(hx,hy);
+      for(let k=0;k<5;k++){const a=Math.sin(tt*2*slow+k)*1.3;z.strokeStyle=c.ma[k%2];z.lineWidth=1.1;z.beginPath();z.moveTo(-5,-3+k*1.3);z.quadraticCurveTo(-10,-5+k*1.6+a,-15,-4+k*2+a*1.4);z.stroke()}
+      z.strokeStyle=c.ho;z.lineWidth=.9;for(const o of [0,1.6]){z.beginPath();z.moveTo(-3+o,-4.4);z.quadraticCurveTo(-7+o,-8.5,-11+o,-8+o*.6);z.stroke();z.beginPath();z.moveTo(-7+o,-7.2);z.lineTo(-7.6+o,-9.4);z.stroke()}
+      {const g=z.createLinearGradient(0,0,0,4);g.addColorStop(0,c.b[1]);g.addColorStop(1,c.b[2]);z.fillStyle=g}z.beginPath();z.moveTo(-6,1);z.lineTo(11.5,1);z.quadraticCurveTo(10,3.4,4,3.8);z.quadraticCurveTo(-1,3.8,-6,2.4);z.fill();
+      {const g=z.createLinearGradient(0,-6,0,2);g.addColorStop(0,c.b[0]);g.addColorStop(.5,c.b[1]);g.addColorStop(1,c.b[2]);z.fillStyle=g}
+      z.beginPath();z.moveTo(-7,-3.6);z.quadraticCurveTo(-1,-6.4,4,-4.4);z.quadraticCurveTo(8,-4.2,10.2,-2.6);z.quadraticCurveTo(12.6,-2.4,12.4,-.4);z.lineTo(12,1);z.lineTo(-3,1);z.quadraticCurveTo(-7,1.6,-7.6,-.6);z.closePath();z.fill();
+      z.strokeStyle='rgba(0,0,0,.75)';z.lineWidth=.45;z.stroke();
+      z.fillStyle=c.ck;z.beginPath();z.arc(-1.5,-.2,1.6,0,6.283);z.fill();z.fillStyle='#000';z.beginPath();z.ellipse(10.6,-1.6,.6,.35,0,0,6.283);z.fill();
+      for(const [sx,sy,ph] of [[11,-1.5,0],[10.5,.6,1.7]]){z.strokeStyle=c.wh;z.lineWidth=.45;z.beginPath();z.moveTo(sx,sy);for(let i=1;i<=9;i++)z.lineTo(sx+1.5-i*2.3,sy-.8+Math.sin(i*.55-tt*3*slow+ph)*1.6+i*(sy<0?-.3:.35));z.stroke()}
+      z.restore()};
+    body(GDPAL.black);
+    z.save();z.beginPath();z.rect(0,cy-17,px,34);z.clip();body(GDPAL.gold);
+    /* the glitter on the gold: small warm glints that come and go on his scales */
+    if(Math.random()<dt*(20+40*vol)&&px>tail+4){const x=rand(tail+2,Math.min(px,hx+10)),y=x<hx-5?Y(x)+rand(-1,1)*T(x)*.8:hy+rand(-4,2);GD.gl.push({x,y,t:0,life:rand(.35,.8),r:rand(.9,1.8)})}
+    for(let i=GD.gl.length-1;i>=0;i--){const q=GD.gl[i];q.t+=dt;if(q.t>q.life){GD.gl.splice(i,1);continue}if(q.x>px)continue;const f=Math.sin(Math.PI*q.t/q.life),r=q.r*(.5+.5*f);
+      z.globalCompositeOperation='lighter';const g=z.createRadialGradient(q.x,q.y,0,q.x,q.y,r*1.6);g.addColorStop(0,`rgba(255,236,160,${(.85*f).toFixed(3)})`);g.addColorStop(1,'rgba(255,190,60,0)');z.fillStyle=g;z.fillRect(q.x-r*1.6,q.y-r*1.6,r*3.2,r*3.2);
+      z.fillStyle=`rgba(255,226,140,${(.8*f).toFixed(3)})`;z.fillRect(q.x-r,q.y-.12,r*2,.24);z.fillRect(q.x-.12,q.y-r,.24,r*2);z.globalCompositeOperation='source-over'}
+    if(GD.gl.length>60)GD.gl.splice(0,GD.gl.length-60);
+    z.restore();
+    /* his eyes: green, glowing brighter the louder */
+    {const ex=hx+2.4,ey=hy-3.2;z.shadowColor='rgba(40,255,120,.9)';z.shadowBlur=3+5*vol;const g=z.createRadialGradient(ex+.2,ey-.1,0,ex,ey,1.5);g.addColorStop(0,'#d8ffe0');g.addColorStop(.35,'#22e070');g.addColorStop(1,'#04401c');
+      z.fillStyle=g;z.beginPath();z.ellipse(ex,ey,1.55,1.05,-.15,0,6.283);z.fill();z.shadowBlur=0;z.fillStyle='#021408';z.beginPath();z.ellipse(ex+.2,ey,.28,.85,0,0,6.283);z.fill()}
+    z.restore();cap();z.strokeStyle=`rgba(${Math.round(110+120*vol)},${Math.round(100+80*vol)},${Math.round(70-20*vol)},.8)`;z.lineWidth=1;z.stroke();
+    /* the pearl he chases: the pull, on his body, with a soft gold halo */
+    {const y=px<hx-5?Y(px):hy;z.save();z.translate(px,y);z.shadowColor='rgba(255,210,120,.85)';z.shadowBlur=6+4*vol;
+      const g=z.createRadialGradient(-1.6,-1.8,.3,0,0,5);g.addColorStop(0,'#fffaf0');g.addColorStop(.55,'#efe4d4');g.addColorStop(.85,'#c8b49a');g.addColorStop(1,'#8a7458');z.fillStyle=g;z.beginPath();z.arc(0,0,5,0,6.283);z.fill();z.shadowBlur=0;
+      const g2=z.createLinearGradient(-5,-5,5,5);g2.addColorStop(0,'rgba(255,190,220,.0)');g2.addColorStop(.5,'rgba(190,230,255,.28)');g2.addColorStop(1,'rgba(255,220,170,.0)');z.fillStyle=g2;z.beginPath();z.arc(0,0,5,0,6.283);z.fill();
+      z.strokeStyle='rgba(230,180,70,.9)';z.lineWidth=.7;z.beginPath();z.arc(0,0,5,0,6.283);z.stroke();z.restore()}}
+  /* NATURE'S ZIPPER (owner, 2026-12-14: 'thorns and ivy that grow roses and drip rose petals as you turn it up'):
+     a thorned stem with ivy grows along the track up to the pull (ahead of it, only a dry bare stem). Roses along it bud, then open, more and
+     fuller the louder; open roses let petals fall, drifting and turning, more the louder. The pull is a full rose. */
+  const RS={pet:[]};
+  function roses(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x,sw=x=>Math.sin(tt*.9*slow+x*.05)*.5;
+    const Y=x=>cy+.5+Math.sin(x*.085)*3.2+Math.sin(x*.031+1)*2+sw(x);
+    const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
+    z.save();cap();{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#0c140c');g.addColorStop(1,'#030603');z.fillStyle=g}z.fill();z.clip();
+    {const g=z.createRadialGradient(px,cy,0,px,cy,60);g.addColorStop(0,`rgba(170,20,40,${(.06+.14*vol).toFixed(3)})`);g.addColorStop(1,'rgba(170,20,40,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
+    const line=(x0,x1)=>{z.beginPath();for(let x=x0;x<=x1;x+=1.2){x===x0?z.moveTo(x,Y(x)):z.lineTo(x,Y(x))}};
+    /* ahead of the pull: a dry bare stem */
+    line(px,w-4);z.strokeStyle='rgba(90,70,50,.45)';z.lineWidth=.7;z.stroke();
+    for(let x=Math.ceil(px/5)*5;x<w-6;x+=5){const y=Y(x),up=(x/5)%2?-1:1;z.fillStyle='rgba(90,70,50,.45)';z.beginPath();z.moveTo(x-.7,y);z.lineTo(x+.4,y+up*2);z.lineTo(x+.7,y);z.fill()}
+    /* the living stem and its thorns */
+    line(3,px);{const g=z.createLinearGradient(0,cy-6,0,cy+6);g.addColorStop(0,'#3e6a2a');g.addColorStop(1,'#1c3410');z.strokeStyle=g}z.lineWidth=1.5;z.lineCap='round';z.stroke();
+    for(let x=5;x<px-2;x+=5){const y=Y(x),up=(x/5)%2?-1:1;z.fillStyle='#4a1c14';z.beginPath();z.moveTo(x-.9,y);z.lineTo(x+.6,y+up*2.6);z.lineTo(x+.9,y);z.fill()}
+    /* a thin ivy tendril winding round it */
+    z.beginPath();for(let x=3;x<=px;x+=1.2){const y=Y(x)+Math.sin(x*.32)*2.2;x===3?z.moveTo(x,y):z.lineTo(x,y)}z.strokeStyle='rgba(70,120,50,.7)';z.lineWidth=.5;z.stroke();
+    /* ivy leaves: three-lobed, alternate sides, swaying */
+    for(let x=7;x<px-3;x+=6.5){const k=Math.round(x/6.5),up=k%2?-1:1,y=Y(x)+Math.sin(x*.32)*2.2,a=up*(.9+Math.sin(tt*1.3*slow+k)*.15),s2=1.5+(k%3)*.3;
+      z.save();z.translate(x,y);z.rotate(-a);const g=z.createLinearGradient(0,-s2*2,0,s2);g.addColorStop(0,'#5a9a3a');g.addColorStop(1,'#1f4a18');z.fillStyle=g;
+      z.beginPath();z.moveTo(0,0);z.lineTo(0,-1);z.quadraticCurveTo(-s2*1.6,-s2*1.2,-s2*1.2,-s2*2);z.quadraticCurveTo(-s2*.5,-s2*1.8,0,-s2*3);z.quadraticCurveTo(s2*.5,-s2*1.8,s2*1.2,-s2*2);z.quadraticCurveTo(s2*1.6,-s2*1.2,0,-1);z.fill();
+      z.strokeStyle='rgba(150,200,120,.35)';z.lineWidth=.25;z.beginPath();z.moveTo(0,-1);z.lineTo(0,-s2*2.6);z.stroke();z.restore()}
+    /* the roses: budding, then opening, more and fuller the louder */
+    const rose=(x,y,r,b)=>{if(b<.35){z.fillStyle='#2e5a20';z.beginPath();z.ellipse(x,y,r*.55,r*.8,0,0,6.283);z.fill();z.fillStyle='#9a0c22';z.beginPath();z.ellipse(x,y-r*.35,r*.38,r*.5,0,0,6.283);z.fill();return}
+      for(let k=0;k<5;k++){const a=k*1.2566+.3,ox=Math.cos(a)*r*.55,oy=Math.sin(a)*r*.55;const g=z.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,r*.75);g.addColorStop(0,'#c8182e');g.addColorStop(1,'#5a0010');z.fillStyle=g;z.beginPath();z.arc(x+ox,y+oy,r*.62,0,6.283);z.fill()}
+      const g=z.createRadialGradient(x-r*.15,y-r*.2,0,x,y,r*.6);g.addColorStop(0,'#ff4a5e');g.addColorStop(1,'#8a0418');z.fillStyle=g;z.beginPath();z.arc(x,y,r*.55,0,6.283);z.fill();
+      z.strokeStyle='rgba(60,0,10,.7)';z.lineWidth=.35;z.beginPath();for(let q=0;q<14;q++){const a=q*.62,rr=r*.08+q*r*.032;q?z.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr):z.moveTo(x,y)}z.stroke()};
+    const open=[];
+    for(let i=0;i*13+12<px-6;i++){const x=12+i*13,y=Y(x)+((i%2)?-3.2:2.8),b=clamp((px-x)/22,0,1)*clamp(vol*1.7-(i%3)*.18,0,1);
+      z.strokeStyle='#2e5a20';z.lineWidth=.5;z.beginPath();z.moveTo(x,Y(x));z.lineTo(x,y);z.stroke();rose(x,y,1.6+2.6*b,b);if(b>.5)open.push([x,y,b])}
+    /* petals fall from the open roses, drifting and turning */
+    if(open.length&&Math.random()<dt*vol*vol*(3+open.length*1.6)){const [x,y]=open[Math.floor(Math.random()*open.length)];RS.pet.push({x:x+rand(-1.5,1.5),y,vy:rand(4,7),ph:rand(0,6.28),rot:rand(0,6.28),vr:rand(-3,3),t:0})}
+    for(let i=RS.pet.length-1;i>=0;i--){const q=RS.pet[i];q.t+=dt;q.y+=q.vy*dt*slow;q.x+=Math.sin(q.t*2.2+q.ph)*.25-dt*2;q.rot+=q.vr*dt;if(q.y>cy+19){RS.pet.splice(i,1);continue}
+      const a=clamp((cy+17-q.y)/6,0,1)*Math.min(1,q.t*4);z.save();z.translate(q.x,q.y);z.rotate(q.rot);z.scale(1,.45+.55*Math.abs(Math.sin(q.t*3+q.ph)));
+      z.fillStyle=`rgba(${Math.round(190+30*Math.sin(q.ph))},14,36,${a.toFixed(3)})`;z.beginPath();z.moveTo(0,-1.5);z.quadraticCurveTo(1.6,-.8,1,1);z.quadraticCurveTo(0,1.6,-1,1);z.quadraticCurveTo(-1.6,-.8,0,-1.5);z.fill();z.restore()}
+    if(RS.pet.length>80)RS.pet.splice(0,RS.pet.length-80);
+    z.restore();cap();z.strokeStyle=`rgba(${Math.round(80+90*vol)},${Math.round(110-70*vol)},${Math.round(60-20*vol)},.75)`;z.lineWidth=1;z.stroke();
+    /* the pull: a full rose with two leaves */
+    {const y=Y(px);z.save();for(const s3 of [-1,1]){z.fillStyle='#2f6a24';z.beginPath();z.ellipse(px+s3*4.4,y+2.4,3,1.3,s3*.5,0,6.283);z.fill()}
+      z.shadowColor='rgba(220,20,50,.7)';z.shadowBlur=4+5*vol;rose(px,y,5.2,1);z.shadowBlur=0;z.restore()}}
+  /* SAND'S ZIPPER (owner, 2026-12-14: 'a pile of sand that turns into a pyramid when you turn it up'): in the middle of the desert a soft pile of
+     sand rises as the volume goes up, its sides sharpening until it stands as a pyramid; stone courses show near the top of the range and a gold
+     capstone crowns it at full. Grains slide off its sides and blow away. The pull is the sun crossing the sky. */
+  const SD={m:0,gr:[]};
+  function sandPyr(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;SD.m+=(vol-SD.m)*Math.min(1,dt*3);const m=SD.m,cx=w*.5,base=cy+12,H=5+20*m,hw=34-5*m;
+    const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
+    z.save();cap();{const g=z.createLinearGradient(0,cy-17,0,base);g.addColorStop(0,'#1a1030');g.addColorStop(.6,'#6a3048');g.addColorStop(1,`rgb(${Math.round(210+30*vol)},${Math.round(120+30*vol)},${Math.round(70)})`);z.fillStyle=g}z.fill();z.clip();
+    /* the sun and its glow */
+    {const sy=cy-8,g=z.createRadialGradient(px,sy,0,px,sy,30);g.addColorStop(0,'rgba(255,200,110,.35)');g.addColorStop(1,'rgba(255,160,80,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
+    /* far dunes and the desert floor */
+    z.fillStyle='#8a5a34';z.beginPath();z.moveTo(0,base);for(let x=0;x<=w;x+=3)z.lineTo(x,base-3-Math.sin(x*.045+1.3)*2.2-Math.sin(x*.11)*.8);z.lineTo(w,cy+17);z.lineTo(0,cy+17);z.fill();
+    {const g=z.createLinearGradient(0,base-2,0,cy+17);g.addColorStop(0,'#c8904e');g.addColorStop(1,'#6a4222');z.fillStyle=g}z.beginPath();z.moveTo(0,base);for(let x=0;x<=w;x+=3)z.lineTo(x,base+Math.sin(x*.07)*.8);z.lineTo(w,cy+17);z.lineTo(0,cy+17);z.fill();
+    /* the pile becoming a pyramid: its outline blends a soft mound into straight sides */
+    const prof=x=>{const u=Math.abs(x-cx)/hw;if(u>=1)return 0;const pile=Math.pow(1-u*u,1.5),pyr=1-u;return H*(pile+(pyr-pile)*Math.pow(m,1.3))};
+    const sh=(left)=>{z.beginPath();z.moveTo(left?cx-hw:cx,base);for(let x=left?cx-hw:cx;left?x<=cx:x<=cx+hw;x+=.8)z.lineTo(x,base-prof(x));z.lineTo(cx,base);z.closePath()};
+    {const g=z.createLinearGradient(0,base-H,0,base);g.addColorStop(0,`rgb(${Math.round(240)},${Math.round(196+20*m)},${Math.round(130+10*m)})`);g.addColorStop(1,'#b07a40');z.fillStyle=g}sh(true);z.fill();
+    {const g=z.createLinearGradient(0,base-H,0,base);g.addColorStop(0,`rgb(${Math.round(176-40*m)},${Math.round(120-40*m)},${Math.round(76-30*m)})`);g.addColorStop(1,'#6a4424');z.fillStyle=g}sh(false);z.fill();
+    /* the soft grain of a pile, fading as it turns to stone */
+    if(m<.8){z.fillStyle=`rgba(90,56,26,${(.25*(1-m/.8)).toFixed(3)})`;for(let i=0;i<70;i++){const h1=Math.sin(i*12.98)*43758.5,h2=Math.sin(i*78.2)*43758.5,x=cx-hw+(h1-Math.floor(h1))*hw*2,y=base-(h2-Math.floor(h2))*prof(x);z.fillRect(x,y,.6,.6)}}
+    /* stone courses, near the top of the range */
+    if(m>.45){const a=clamp((m-.45)/.4,0,1);z.save();sh(true);sh(false);z.clip();z.strokeStyle=`rgba(80,48,20,${(.45*a).toFixed(3)})`;z.lineWidth=.35;
+      for(let k=1;k<9;k++){const y=base-H*k/9;z.beginPath();z.moveTo(cx-hw,y);z.lineTo(cx+hw,y);z.stroke();for(let x=cx-hw+((k%2)?2:0);x<cx+hw;x+=4){z.beginPath();z.moveTo(x,y);z.lineTo(x,y+H/9);z.stroke()}}z.restore()}
+    /* the gold capstone at full */
+    if(m>.85){const a=clamp((m-.85)/.15,0,1),ty=base-H,ch=H*.12,cw=ch*(hw/H);z.globalAlpha=a;z.shadowColor='rgba(255,210,100,.9)';z.shadowBlur=5;z.fillStyle='#ffd866';z.beginPath();z.moveTo(cx,ty);z.lineTo(cx-cw,ty+ch);z.lineTo(cx,ty+ch);z.fill();
+      z.fillStyle='#c8902a';z.beginPath();z.moveTo(cx,ty);z.lineTo(cx+cw,ty+ch);z.lineTo(cx,ty+ch);z.fill();z.shadowBlur=0;z.globalAlpha=1}
+    /* grains slide off its sides and blow away on the wind */
+    if(Math.random()<dt*(10+14*(1-m))){const sd=Math.random()<.5?-1:1,x=cx+sd*rand(.15,.9)*hw;SD.gr.push({x,y:base-prof(x),vx:rand(6,14),vy:rand(-1,2),t:0,life:rand(.8,1.8)})}
+    for(let i=SD.gr.length-1;i>=0;i--){const q=SD.gr[i];q.t+=dt;if(q.t>q.life){SD.gr.splice(i,1);continue}q.x+=q.vx*dt*slow;q.y+=q.vy*dt*slow;q.vy+=dt*4;if(q.y>base+2)q.y=base+2;
+      z.fillStyle=`rgba(236,196,130,${(.8*(1-q.t/q.life)).toFixed(3)})`;z.fillRect(q.x,q.y,.7,.7)}
+    if(SD.gr.length>120)SD.gr.splice(0,SD.gr.length-120);
+    z.restore();cap();z.strokeStyle=`rgba(${Math.round(150+80*vol)},${Math.round(110+50*vol)},70,.8)`;z.lineWidth=1;z.stroke();
+    /* the pull: the sun */
+    {const sy=cy-8;z.save();z.shadowColor='rgba(255,190,90,.9)';z.shadowBlur=7+5*vol;const g=z.createRadialGradient(px-1,sy-1,0,px,sy,4.6);g.addColorStop(0,'#fff6d0');g.addColorStop(.5,'#ffc860');g.addColorStop(1,'#e07a28');
+      z.fillStyle=g;z.beginPath();z.arc(px,sy,4.6,0,6.283);z.fill();z.restore()}}
+  /* WET'S ZIPPER (owner, 2026-12-14: 'an ocean that turns into a big wave with foam as you turn it up'): a night sea with gentle swells; the crest
+     rides at the pull and grows with the volume, its front steepening until, near the top, it curls over and breaks. Foam sprays off the lip and
+     trails behind the wave on the water. */
+  const WV={sp:[],fm:[],v:0};
+  function wave(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;WV.v+=(vol-WV.v)*Math.min(1,dt*2.5);const v=WV.v,CX=pad+(w*.6-pad)*v,sea=cy+7,H=2+21*v,curl=clamp((v-.4)/.5,0,1);
+    const Y=x=>{const d=x-CX,hump=d<0?Math.exp(-Math.pow(d/(12+16*v),2)):Math.exp(-Math.pow(d/(3.5+5*(1-v)),2));return sea+Math.sin(x*.16-tt*1.4*slow)*.9+Math.sin(x*.06+tt*.7*slow)*.7-H*hump};
+    const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
+    z.save();cap();{const g=z.createLinearGradient(0,cy-17,0,sea);g.addColorStop(0,'#030a16');g.addColorStop(1,'#0c2a44');z.fillStyle=g}z.fill();z.clip();
+    /* a low moon's light on the sea */
+    {const g=z.createRadialGradient(px,cy-10,0,px,cy-10,40);g.addColorStop(0,'rgba(170,210,240,.14)');g.addColorStop(1,'rgba(170,210,240,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
+    /* the water */
+    const surf=()=>{z.beginPath();z.moveTo(0,Y(0));for(let x=0;x<=w;x+=.8)z.lineTo(x,Y(x))};
+    surf();z.lineTo(w,cy+17);z.lineTo(0,cy+17);z.closePath();{const g=z.createLinearGradient(0,sea-H,0,cy+17);g.addColorStop(0,'#2a9ab4');g.addColorStop(.35,'#0e5a7a');g.addColorStop(1,'#021a2c');z.fillStyle=g}z.fill();
+    /* the wave's face, lit green-blue where light passes through it */
+    if(v>.08){const g=z.createRadialGradient(CX+2,sea-H*.45,0,CX+2,sea-H*.45,8+H*.7);g.addColorStop(0,`rgba(90,220,210,${(.45*v).toFixed(3)})`);g.addColorStop(1,'rgba(90,220,210,0)');z.save();surf();z.lineTo(w,cy+17);z.lineTo(0,cy+17);z.closePath();z.clip();z.fillStyle=g;z.fillRect(0,cy-17,w,34);z.restore()}
+    surf();z.strokeStyle='rgba(190,235,245,.55)';z.lineWidth=.6;z.stroke();
+    /* the curl: past the middle the crest throws a lip forward and down, with the dark barrel inside */
+    const cx2=CX,cyv=Y(CX);
+    if(curl>.01){const L=4+10*curl,tipx=cx2+L,tipy=cyv+L*.55+H*.18*curl;
+      z.fillStyle='rgba(2,24,40,.7)';z.beginPath();z.moveTo(cx2-1,cyv+2);z.quadraticCurveTo(tipx,cyv+H*.25,tipx-1,Math.min(sea,tipy+H*.3));z.lineTo(cx2+1,sea);z.fill();
+      const g=z.createLinearGradient(cx2,cyv,tipx,tipy);g.addColorStop(0,'#3ab0c4');g.addColorStop(1,'#1a7090');z.fillStyle=g;
+      z.beginPath();z.moveTo(cx2-3,cyv+1.2);z.quadraticCurveTo(cx2+L*.6,cyv-3*curl,tipx,tipy);z.quadraticCurveTo(cx2+L*.5,cyv+1.5,cx2-1,cyv+3.4);z.closePath();z.fill();
+      z.strokeStyle=`rgba(236,246,250,${(.85*curl).toFixed(3)})`;z.lineWidth=1.4;z.lineCap='round';z.beginPath();z.moveTo(cx2-4,cyv+.6);z.quadraticCurveTo(cx2+L*.6,cyv-3*curl,tipx,tipy);z.stroke()}
+    /* foam: spray thrown from the crest, and streaks left behind on the water */
+    if(v>.3&&!document.hidden){let n=dt*(v-.3)*90;while(n>0){if(Math.random()<n){const tip=curl>.01?[cx2+4+10*curl,cyv+(4+10*curl)*.55]:[cx2,cyv];WV.sp.push({x:tip[0]+rand(-2,1),y:tip[1]+rand(-1,1),vx:rand(-4,12),vy:rand(-14,-4)*(.5+v),t:0,life:rand(.4,.9),r:rand(.4,1.1)})}n-=1}}
+    if(Math.random()<dt*(2+30*v))WV.fm.push({x:CX-rand(2,8+30*v),t:0,life:rand(1.2,2.6),l:rand(1.5,4),o:rand(0,6)});
+    z.fillStyle='rgba(232,244,250,.9)';
+    for(let i=WV.sp.length-1;i>=0;i--){const q=WV.sp[i];q.t+=dt;if(q.t>q.life){WV.sp.splice(i,1);continue}q.x+=q.vx*dt*slow;q.y+=q.vy*dt*slow;q.vy+=dt*30;z.globalAlpha=1-q.t/q.life;z.beginPath();z.arc(q.x,q.y,q.r*(1+q.t),0,6.283);z.fill()}
+    for(let i=WV.fm.length-1;i>=0;i--){const q=WV.fm[i];q.t+=dt;if(q.t>q.life){WV.fm.splice(i,1);continue}q.x-=dt*4*slow;const y=Y(q.x)+.6+Math.sin(q.o+tt)*.4;z.globalAlpha=.6*Math.sin(Math.PI*q.t/q.life);z.fillRect(q.x,y,q.l,.5)}
+    z.globalAlpha=1;if(WV.sp.length>160)WV.sp.splice(0,WV.sp.length-160);if(WV.fm.length>60)WV.fm.splice(0,WV.fm.length-60);
+    /* a ball of foam marks the crest: the pull */
+    if(v>.05){z.fillStyle=`rgba(236,246,250,${(.5+.4*v).toFixed(3)})`;for(const [ox,oy,r] of [[-1.5,.4,1.4],[0,-.4,1.7],[1.6,.3,1.3]]){z.beginPath();z.arc(cx2+ox,cyv+oy,r*(.6+.6*v),0,6.283);z.fill()}}
+    z.restore();cap();z.strokeStyle=`rgba(${Math.round(80+80*vol)},${Math.round(150+60*vol)},${Math.round(190+40*vol)},.75)`;z.lineWidth=1;z.stroke();
+    /* the pull: a low moon over the sea; the wave grows under it */
+    z.save();z.shadowColor='rgba(190,225,250,.8)';z.shadowBlur=6;const mg=z.createRadialGradient(px-1,cy-11,0,px,cy-10,3.8);mg.addColorStop(0,'#ffffff');mg.addColorStop(.6,'#dfeaf4');mg.addColorStop(1,'#9ab4c8');z.fillStyle=mg;z.beginPath();z.arc(px,cy-10,3.8,0,6.283);z.fill();z.restore()}
+  /* HEAT'S ZIPPER (owner, 2026-12-14: 'a glowing coal ember that ignites into a flame as you turn it up'): the pull is a coal in the dark,
+     its cracks glowing and breathing. Turned up, the glow grows, then a flame catches on it and rises to a full fire, flickering and throwing
+     orange sparks. A bed of embers behind it glows with it. Shut, the coal is nearly dark. */
+  const HT={sp:[],v:0};
+  function ember(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;HT.v+=(vol-HT.v)*Math.min(1,dt*3);const v=HT.v,fl=clamp((v-.15)/.75,0,1),cby=cy+9,low=P.b[0]||0;
+    const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
+    z.save();cap();z.fillStyle='#070302';z.fill();z.clip();
+    /* the fire's light on everything */
+    {const g=z.createRadialGradient(px,cby-4,0,px,cby-4,20+60*v);g.addColorStop(0,`rgba(255,110,30,${(.08+.42*v).toFixed(3)})`);g.addColorStop(1,'rgba(255,60,0,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
+    /* the ember bed behind the coal */
+    for(let i=0;i<40;i++){const h1=Math.sin(i*12.9898)*43758.5,h2=Math.sin(i*78.233)*43758.5,x=4+(h1-Math.floor(h1))*Math.max(0,px-8),y=cby+2+(h2-Math.floor(h2))*5,r=1+(h2-Math.floor(h2))*1.4;
+      const br=v*(.4+.6*Math.pow(Math.abs(Math.sin(tt*(.6+(i%5)*.2)*slow+i)),2))*clamp(x/(px+1)+.3,0,1);
+      z.fillStyle='#1a0c06';z.beginPath();z.arc(x,y,r,0,6.283);z.fill();if(br>.03){z.fillStyle=`rgba(255,${Math.round(70+90*br)},20,${(.75*br).toFixed(3)})`;z.beginPath();z.arc(x,y,r*.55,0,6.283);z.fill()}}
+    /* the flame: tongues of fire that flicker, red outside, gold within, pale at the heart */
+    if(fl>.01){const Hf=4+30*fl*(.9+.15*low);z.globalCompositeOperation='lighter';
+      for(let k=0;k<5;k++){const ox=(k-2)*1.8*(1+fl*.6),hh=Hf*(k===2?1:.55+.12*k%3)*(.85+.25*Math.sin(tt*(7+k*1.7)+k*2)),wd=2.4+2.8*fl-(Math.abs(k-2))*.4,sway=Math.sin(tt*(3.4+k)+k)*1.6*fl;
+        const bx=px+ox,top=cby-2-hh;const tg=[[255,60,10,.55],[255,140,30,.6],[255,214,120,.65]];
+        tg.forEach(([r,g2,b2,a],j)=>{const sc=1-j*.3,ww=wd*sc,hgt=hh*(1-j*.22);z.fillStyle=`rgba(${r},${g2},${b2},${(a*Math.min(1,fl*2)).toFixed(3)})`;
+          z.beginPath();z.moveTo(bx-ww,cby-1);z.quadraticCurveTo(bx-ww*1.1,cby-1-hgt*.45,bx+sway*(1-j*.2),cby-1-hgt);z.quadraticCurveTo(bx+ww*1.1,cby-1-hgt*.45,bx+ww,cby-1);z.closePath();z.fill()})}
+      z.globalCompositeOperation='source-over';
+      /* sparks rise from it */
+      if(!document.hidden&&Math.random()<dt*(6+30*fl)){HT.sp.push({x:px+rand(-3,3),y:cby-4-rand(0,Hf*.6),vx:rand(-6,6),vy:-rand(10,26),t:0,life:rand(.5,1.2)})}}
+    for(let i=HT.sp.length-1;i>=0;i--){const q=HT.sp[i];q.t+=dt;if(q.t>q.life){HT.sp.splice(i,1);continue}q.x+=(q.vx+Math.sin(q.t*9+i)*6)*dt*slow;q.y+=q.vy*dt*slow;const f=1-q.t/q.life;
+      z.fillStyle=`rgba(255,${Math.round(120+100*f)},40,${f.toFixed(3)})`;z.fillRect(q.x,q.y,.8,.8)}
+    if(HT.sp.length>90)HT.sp.splice(0,HT.sp.length-90);
+    z.restore();cap();z.strokeStyle=`rgba(${Math.round(90+150*v)},${Math.round(40+60*v)},20,.8)`;z.lineWidth=1;z.stroke();
+    /* the coal itself: a rough dark lump whose cracks glow and breathe */
+    {z.save();z.translate(px,cby);const br=.15+.85*v,pulse=.75+.25*Math.sin(tt*2.2*slow);
+      z.shadowColor=`rgba(255,90,20,${(.3+.6*v).toFixed(2)})`;z.shadowBlur=4+8*v;const g=z.createRadialGradient(-1.4,-1.6,0,0,0,5.6);g.addColorStop(0,'#3a2a24');g.addColorStop(1,'#0c0806');z.fillStyle=g;
+      z.beginPath();const pts=[[-5.4,.6],[-4.4,-2.6],[-1.6,-4.2],[1.8,-3.8],[4.6,-2.2],[5.6,.8],[3.8,3.4],[-.6,3.8],[-4,3]];pts.forEach(([x,y],i)=>i?z.lineTo(x,y):z.moveTo(x,y));z.closePath();z.fill();z.shadowBlur=0;
+      z.globalCompositeOperation='lighter';z.lineCap='round';
+      for(const cr of [[[-4,-1],[-1.6,0],[.6,-1.6],[3.4,-1]],[[-1.6,0],[-.6,2.4],[2,2.8]],[[.6,-1.6],[1.2,-3.4]]]){
+        for(const [wd,c] of [[1.6,[255,70,10,.45]],[.6,[255,180,70,.9]]]){z.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${(c[3]*br*pulse).toFixed(3)})`;z.lineWidth=wd;z.beginPath();cr.forEach(([x,y],i)=>i?z.lineTo(x,y):z.moveTo(x,y));z.stroke()}}
+      z.globalCompositeOperation='source-over';z.restore()}}
+  /* BREATH'S ZIPPER (owner, 2026-12-14: 'mist that turns into swirls like japanese paintings'): soft mist drifts along a night sky; turned up,
+     it gathers into the curling cloud spirals of Japanese painting, brushed in pale silver with gold edges, more and fuller the louder, each
+     turning slowly with a tail of mist behind it. The pull is a small gold spiral crest. */
+  const BR={v:0};
+  function mistSwirl(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;BR.v+=(vol-BR.v)*Math.min(1,dt*2);const v=BR.v;
+    const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
+    z.save();cap();{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#0c1224');g.addColorStop(1,'#04060e');z.fillStyle=g}z.fill();z.clip();
+    /* the mist: long soft bands drifting, thinning as it gathers into swirls */
+    for(let i=0;i<7;i++){const x=((i*37+tt*(2+i%3)*slow)%(w+60))-30,y=cy-10+(i%4)*6+Math.sin(tt*.3+i)*1.5,rw=26+(i%3)*10,a=(.12+.06*(i%2))*(1-.6*v);
+      z.save();z.translate(x,y);z.scale(1,.22);const g=z.createRadialGradient(0,0,0,0,0,rw);g.addColorStop(0,`rgba(200,214,232,${a.toFixed(3)})`);g.addColorStop(1,'rgba(200,214,232,0)');z.fillStyle=g;z.beginPath();z.arc(0,0,rw,0,6.283);z.fill();z.restore()}
+    /* a brushed stroke: drawn as short pieces, the width swelling then tapering like a brush */
+    const brush=(pts,wmax,col)=>{const n=pts.length;for(let i=1;i<n;i++){const f=i/n,wd=wmax*Math.sin(Math.PI*Math.min(1,f*1.15))+.15;z.strokeStyle=col;z.lineWidth=wd;z.beginPath();z.moveTo(pts[i-1][0],pts[i-1][1]);z.lineTo(pts[i][0],pts[i][1]);z.stroke()}};
+    z.lineCap='round';
+    /* the swirls, left of the pull, appearing in order as it is turned up */
+    for(let i=0;;i++){const x=12+i*19,yy=cy+((i%2)?3.5:-3.5);if(x>px-4||x>w-10)break;const a=clamp(v*1.9-i*.12,0,1)*clamp((px-x)/12,0,1);if(a<.03)continue;
+      const R=3.2+3.6*a,turns=1.1+1.3*a,rot=tt*.5*slow*(i%2?-1:1)+i,pts=[];
+      /* the tail of mist streaming back from the swirl */
+      for(let k=0;k<=14;k++){const f=k/14;pts.push([x-R-f*(10+8*a),yy+R*.95-Math.sin(f*3.1)*1.2*a])}pts.reverse();
+      for(let k=0;k<=40;k++){const f=k/40,th=rot+Math.PI*.5+f*turns*6.283,r=R*(1-f*.92);pts.push([x+Math.cos(th)*r,yy+Math.sin(th)*r])}
+      brush(pts,2.2*a,`rgba(214,180,96,${(.55*a).toFixed(3)})`);brush(pts,1.4*a,`rgba(226,234,246,${(.85*a).toFixed(3)})`)}
+    z.restore();cap();z.strokeStyle=`rgba(${Math.round(120+90*vol)},${Math.round(130+60*vol)},${Math.round(160-20*vol)},.75)`;z.lineWidth=1;z.stroke();
+    /* the pull: a gold spiral crest */
+    {z.save();z.translate(px,cy);z.shadowColor='rgba(230,200,120,.7)';z.shadowBlur=4+4*v;z.fillStyle='#0e1426';z.beginPath();z.arc(0,0,5.2,0,6.283);z.fill();z.shadowBlur=0;
+      z.strokeStyle='#e0c070';z.lineWidth=.9;z.beginPath();z.arc(0,0,5.2,0,6.283);z.stroke();z.lineWidth=.8;z.lineCap='round';z.beginPath();
+      for(let k=0;k<=36;k++){const f=k/36,th=-tt*.8*slow+f*2.2*6.283,r=4.2*(1-f*.9);k?z.lineTo(Math.cos(th)*r,Math.sin(th)*r):z.moveTo(Math.cos(th)*r,Math.sin(th)*r)}z.stroke();z.restore()}}
+  const capP=(w,cy)=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
+  /* FREEZE'S ZIPPER (owner, 2026-12-14: 'a little sleeping deer that as you drag the slider across becomes covered in snow, and it's snowing'):
+     a fawn sleeps curled on the ground at night, breathing; turned up, snow falls harder, settles on its back and head and deepens on the ground.
+     The pull is a snowflake. */
+  const FZ={sn:[],v:0,mist:0};
+  function snowDeer(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;FZ.v+=(vol-FZ.v)*Math.min(1,dt*1.5);const v=FZ.v,gy=cy+13-4*v,dx=w*.5,b=1+.035*Math.sin(tt*1.5);
+    z.save();capP(w,cy);{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#0a1630');g.addColorStop(1,'#03060e');z.fillStyle=g}z.fill();z.clip();
+    for(let i=0;i<26;i++){const h1=Math.sin(i*91.7)*43758.5,h2=Math.sin(i*27.1)*43758.5;z.fillStyle=`rgba(220,230,255,${(.25+.4*Math.abs(Math.sin(tt*.5+i))).toFixed(3)})`;z.fillRect(3+(h1-Math.floor(h1))*(w-6),cy-16+(h2-Math.floor(h2))*14,.8,.8)}
+    /* the fawn: body, folded leg, tucked head, ear */
+    const shape=()=>{z.beginPath();z.ellipse(dx+2,gy-4.2,9*b,4.6*b,0,0,6.283);z.moveTo(dx-2,gy-6);z.ellipse(dx-5,gy-6.2,3,3.2,0,0,6.283);z.moveTo(dx-4,gy-6.6);z.ellipse(dx-7.6,gy-6.6,3.6,2.6,-.3,0,6.283);z.moveTo(dx-8,gy-5.6);z.ellipse(dx-10.6,gy-5.6,1.9,1.4,-.2,0,6.283)};
+    z.fillStyle='#7a5234';z.beginPath();z.ellipse(dx+10.6,gy-5.6,1.4,1,-.5,0,6.283);z.fill();
+    {const g=z.createLinearGradient(0,gy-10,0,gy);g.addColorStop(0,'#a8744a');g.addColorStop(1,'#5a3820');z.fillStyle=g}shape();z.fill();
+    z.fillStyle='#d8b894';z.beginPath();z.ellipse(dx+2,gy-1.4,7.6,1.4,0,0,6.283);z.fill();
+    z.fillStyle='#62402a';z.beginPath();z.ellipse(dx-5.6,gy-.9,3.2,1.2,0,0,6.283);z.fill();z.fillStyle='#1a0e08';z.beginPath();z.ellipse(dx-8.6,gy-.9,.8,.7,0,0,6.283);z.fill();
+    z.fillStyle='rgba(250,240,225,.75)';for(const [ox,oy] of [[-1,-6.6],[2,-7.4],[5,-6.8],[7.6,-5.8],[.5,-4.6],[4,-4.4]]){z.beginPath();z.arc(dx+ox,gy+oy,.55,0,6.283);z.fill()}
+    z.fillStyle='#6a4428';z.save();z.translate(dx-5.2,gy-9.4);z.rotate(.95);z.beginPath();z.ellipse(0,0,1.1,2.5,0,0,6.283);z.fill();z.fillStyle='#d89a8a';z.beginPath();z.ellipse(0,.2,.5,1.6,0,0,6.283);z.fill();z.restore();
+    z.strokeStyle='#1a0e08';z.lineWidth=.45;z.beginPath();z.arc(dx-7.6,gy-7.3,.9,.3,Math.PI-.3);z.stroke();z.fillStyle='#120804';z.beginPath();z.arc(dx-12.2,gy-5.7,.6,0,6.283);z.fill();
+    /* snow settling on it */
+    if(v>.03){z.save();shape();z.clip();z.fillStyle=`rgba(242,248,255,${Math.min(.96,v*1.6).toFixed(3)})`;const top=gy-11,d2=1.5+8.5*v;z.beginPath();z.moveTo(dx-15,top);z.lineTo(dx+14,top);
+      for(let x=dx+14;x>=dx-15;x-=1)z.lineTo(x,top+d2+Math.sin(x*1.3)*.6+(Math.abs(x-dx)>8?1.4:0));z.closePath();z.fill();z.restore();
+      if(v>.3){z.fillStyle=`rgba(244,249,255,${((v-.3)*1.4).toFixed(3)})`;for(let k=0;k<7;k++){z.beginPath();z.arc(dx-6+k*2.6,gy-8.4-Math.sin(k*.9)*.8+(k===0?1:0),1.2+.9*v,Math.PI,0);z.fill()}}}
+    /* its breath in the cold */
+    FZ.mist=(FZ.mist+dt*.4)%1;{const m=FZ.mist,a=Math.sin(Math.PI*m)*.25;z.fillStyle=`rgba(220,230,245,${a.toFixed(3)})`;z.beginPath();z.arc(dx-13.4-m*3,gy-6.2-m*2,.8+m*2,0,6.283);z.fill()}
+    /* the ground, deepening */
+    {const g=z.createLinearGradient(0,gy-1,0,cy+17);g.addColorStop(0,'#eef4ff');g.addColorStop(1,'#9ab0cc');z.fillStyle=g}z.beginPath();z.moveTo(0,gy);for(let x=0;x<=w;x+=2)z.lineTo(x,gy+Math.sin(x*.09)*.8);z.lineTo(w,cy+17);z.lineTo(0,cy+17);z.fill();
+    /* the snowfall */
+    let n=dt*(3+110*v*v);while(n>0){if(Math.random()<n)FZ.sn.push({x:rand(-4,w),y:cy-18,vy:rand(5,10),ph:rand(0,6.3),r:rand(.35,.9)});n-=1}
+    z.fillStyle='rgba(248,250,255,.9)';for(let i=FZ.sn.length-1;i>=0;i--){const q=FZ.sn[i];q.y+=q.vy*dt*slow;q.x+=Math.sin(tt*1.4+q.ph)*.12-dt*1.5;if(q.y>gy+1){FZ.sn.splice(i,1);continue}z.beginPath();z.arc(q.x,q.y,q.r,0,6.283);z.fill()}
+    if(FZ.sn.length>260)FZ.sn.splice(0,FZ.sn.length-260);
+    z.restore();capP(w,cy);z.strokeStyle='rgba(170,200,235,.8)';z.lineWidth=1;z.stroke();
+    /* the pull: a snowflake */
+    z.save();z.translate(px,cy-8);z.rotate(tt*.3*slow);z.shadowColor='rgba(180,220,255,.9)';z.shadowBlur=5;z.strokeStyle='#e8f4ff';z.lineWidth=.8;z.lineCap='round';
+    for(let k=0;k<6;k++){z.rotate(Math.PI/3);z.beginPath();z.moveTo(0,0);z.lineTo(0,-4.6);z.moveTo(0,-2.6);z.lineTo(-1.2,-3.6);z.moveTo(0,-2.6);z.lineTo(1.2,-3.6);z.stroke()}z.restore()}
+
+  /* AVERNUS'S ZIPPER (owner, 2026-12-14: 'a green caterpillar that as you drag it across becomes a butterfly with blue iridescent wings, and then
+     the zipper has little butterflies flying around in it'): a caterpillar inches along a branch with the pull; past a third it wraps itself in a
+     jade chrysalis; past six tenths a butterfly with shifting blue wings opens out of it and hovers. The louder, the more small blue butterflies fly. */
+  const MB={v:0};
+  function butterfly(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;MB.v+=(vol-MB.v)*Math.min(1,dt*3);const m=MB.v,by=x=>cy+8+Math.sin(x*.06)*1.6;
+    z.save();capP(w,cy);{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#1c0c34');g.addColorStop(1,'#06020c');z.fillStyle=g}z.fill();z.clip();
+    {const g=z.createRadialGradient(px,cy,0,px,cy,40);g.addColorStop(0,`rgba(80,140,255,${(.05+.18*m).toFixed(3)})`);g.addColorStop(1,'rgba(80,140,255,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
+    /* the branch and its leaves */
+    z.beginPath();for(let x=0;x<=w;x+=1.5)x?z.lineTo(x,by(x)):z.moveTo(x,by(x));z.strokeStyle='#4a3020';z.lineWidth=1.6;z.stroke();
+    for(let x=8;x<w;x+=17){const up=(x/17|0)%2?-1:1;z.save();z.translate(x,by(x));z.rotate(up*.6+Math.sin(tt+x)*.08);const g=z.createLinearGradient(0,0,6,0);g.addColorStop(0,'#3a7a2a');g.addColorStop(1,'#1c4a14');z.fillStyle=g;
+      z.beginPath();z.moveTo(0,0);z.quadraticCurveTo(3,-2.4*up,6.5,0);z.quadraticCurveTo(3,1.2*up,0,0);z.fill();z.restore()}
+    const wing=(x,y,sc,flap,ph,al)=>{const op=.18+.82*Math.abs(Math.cos(flap));z.save();z.translate(x,y);z.scale(sc,sc);z.globalAlpha=al;
+      for(const sd of [-1,1]){z.save();z.scale(sd*op,1);const h=208+26*Math.sin(tt*1.3+ph+sd),g=z.createRadialGradient(2,-1,0,4,0,11);g.addColorStop(0,`hsl(${h},100%,62%)`);g.addColorStop(.55,`hsl(${h+28},92%,42%)`);g.addColorStop(1,'#04040c');z.fillStyle=g;
+        z.beginPath();z.moveTo(.3,-.6);z.bezierCurveTo(4,-8,10,-9.5,11,-4.6);z.bezierCurveTo(11.4,-2,6,-.6,.4,.2);z.fill();
+        z.beginPath();z.moveTo(.3,.4);z.bezierCurveTo(6,1.2,9,4.6,6.4,7.6);z.bezierCurveTo(4,9,1.2,5,.3,1.4);z.fill();
+        z.strokeStyle='rgba(0,0,0,.85)';z.lineWidth=.6;z.beginPath();z.moveTo(.3,-.6);z.bezierCurveTo(4,-8,10,-9.5,11,-4.6);z.stroke();
+        z.fillStyle='rgba(235,240,255,.8)';z.beginPath();z.arc(9.4,-5.6,.5,0,6.283);z.arc(8,-7.2,.4,0,6.283);z.fill();z.restore()}
+      z.fillStyle='#120a18';z.beginPath();z.ellipse(0,0,.9,4,0,0,6.283);z.fill();z.strokeStyle='#120a18';z.lineWidth=.35;z.beginPath();z.moveTo(0,-3.6);z.quadraticCurveTo(-1,-6,-2.4,-6.6);z.moveTo(0,-3.6);z.quadraticCurveTo(1,-6,2.4,-6.6);z.stroke();z.restore();z.globalAlpha=1};
+    /* the little butterflies, more the louder */
+    const N=Math.round(Math.pow(m,1.2)*12);for(let i=0;i<N;i++){const x=((i*53.7+tt*(5+(i%4)*3)*slow)%(w+20))-10,y=cy-4+Math.sin(tt*(1.1+i*.17)*slow+i)*9;wing(x,y,.26+(i%3)*.05,tt*(9+i%3)+i,i,Math.min(1,m*3))}
+    /* the caterpillar */
+    const ca=1-clamp((m-.3)/.12,0,1);if(ca>.01){z.globalAlpha=ca;for(let i=8;i>=0;i--){const ph=tt*3*slow-i*.6,x=px-i*2.3*(1-.12*Math.sin(ph)),y=by(x)-1.8-Math.max(0,Math.sin(ph))*1.3;
+      const g=z.createRadialGradient(x-.5,y-.6,0,x,y,1.9);g.addColorStop(0,'#c8f070');g.addColorStop(1,'#3a8a18');z.fillStyle=g;z.beginPath();z.arc(x,y,i===0?2.1:1.75,0,6.283);z.fill();
+      if(i>0){z.fillStyle='#1a2a08';z.beginPath();z.arc(x,y-1,.35,0,6.283);z.fill();z.fillStyle='#f0d040';z.beginPath();z.arc(x+.5,y-.9,.25,0,6.283);z.fill()}}
+      const hx=px,hy=by(px)-2;z.fillStyle='#000';z.beginPath();z.arc(hx+1,hy-.5,.45,0,6.283);z.fill();z.strokeStyle='#2a4a10';z.lineWidth=.35;z.beginPath();z.moveTo(hx+.4,hy-1.6);z.lineTo(hx+1.6,hy-3.4);z.stroke();z.globalAlpha=1}
+    /* the chrysalis */
+    const cr=clamp((m-.3)/.1,0,1)*(1-clamp((m-.62)/.1,0,1));if(cr>.01){z.globalAlpha=cr;const x=px+Math.sin(tt*5)*.3,y0=by(px);z.strokeStyle='#4a3020';z.lineWidth=.5;z.beginPath();z.moveTo(px,y0);z.lineTo(x,y0-1.5);z.stroke();
+      const g=z.createLinearGradient(x-3,0,x+3,0);g.addColorStop(0,'#2a8a4a');g.addColorStop(.5,'#7ae098');g.addColorStop(1,'#1a6a34');z.fillStyle=g;z.beginPath();z.moveTo(x,y0-1.5);z.bezierCurveTo(x+4.4,y0-3,x+3.4,y0-11,x,y0-12.6);z.bezierCurveTo(x-3.4,y0-11,x-4.4,y0-3,x,y0-1.5);z.fill();
+      z.fillStyle='#f0c850';for(const [ox,oy] of [[-1.6,-8],[0,-8.6],[1.6,-8],[-.8,-4],[.8,-4]]){z.beginPath();z.arc(x+ox,y0+oy,.35,0,6.283);z.fill()}z.globalAlpha=1}
+    /* the butterfly */
+    const bu=clamp((m-.6)/.15,0,1);if(bu>.01){const sc=.55+.55*clamp((m-.6)/.4,0,1);wing(Math.min(px,w-15),cy-4+Math.sin(tt*2*slow)*1.5,sc,tt*5.5,0,bu)}
+    z.restore();capP(w,cy);z.strokeStyle=`rgba(${Math.round(110+40*m)},${Math.round(80+100*m)},${Math.round(200+50*m)},.8)`;z.lineWidth=1;z.stroke()}
+
+  /* ANIMAL ATTRACTION'S ZIPPER (owner, 2026-12-14: 'two leopards kissing'): two leopards come toward each other from the two ends as the volume
+     goes up; near the top they meet in the middle, close their eyes and touch noses, and little hearts rise. */
+  const LP={ht:[],v:0};
+  const leopard=(kiss,tt,sid)=>{/* drawn facing right, the nose tip at (8,-2) */
+    z.strokeStyle='#c07a2a';z.lineWidth=1.4;z.lineCap='round';z.beginPath();z.moveTo(-23,3);z.quadraticCurveTo(-30,0+Math.sin(tt*1.6+sid)*1.5,-28,-6+Math.sin(tt*1.2+sid)*2);z.stroke();
+    z.strokeStyle='#2a1406';z.lineWidth=1.5;z.beginPath();z.moveTo(-28.2,-5.4+Math.sin(tt*1.2+sid)*2);z.lineTo(-27.8,-6.8+Math.sin(tt*1.2+sid)*2);z.stroke();
+    for(const lx of [-19,-8]){z.fillStyle='#c88a3a';z.beginPath();z.roundRect(lx,6,2.6,6,1.2);z.fill();z.fillStyle='#e8c890';z.beginPath();z.ellipse(lx+1.4,12,1.7,.8,0,0,6.283);z.fill()}
+    {const g=z.createLinearGradient(0,-3,0,10);g.addColorStop(0,'#f0b85a');g.addColorStop(.6,'#c8822e');g.addColorStop(1,'#f2dcae');z.fillStyle=g}z.beginPath();z.ellipse(-13,3.4,11,5.6,-.05,0,6.283);z.fill();
+    z.beginPath();z.ellipse(-3,-.4,4,4.6,.5,0,6.283);z.fill();
+    for(const [x,y,r] of [[-19,1,1.2],[-15,-.4,1.3],[-11,1.4,1.2],[-7,0,1.1],[-17,4.4,1.1],[-13,4.6,1.2],[-9,4,1],[-21,3.6,1],[-5,3,.9]]){z.fillStyle='rgba(205,140,60,.9)';z.beginPath();z.arc(x,y,r,0,6.283);z.fill();z.strokeStyle='#2a1406';z.lineWidth=.45;z.beginPath();z.arc(x,y,r,.3,5.6);z.stroke()}
+    z.save();z.translate(2,-3);z.rotate(kiss*.18);
+    {const g=z.createRadialGradient(-.6,-1.4,0,0,0,5.4);g.addColorStop(0,'#f6c46a');g.addColorStop(1,'#c07a2a');z.fillStyle=g}z.beginPath();z.ellipse(0,0,5,4.4,0,0,6.283);z.fill();
+    for(const [ex,ey,rt] of [[-2.2,-3.6,-.3],[1.4,-4,.2]]){z.fillStyle='#c07a2a';z.beginPath();z.ellipse(ex,ey,1.5,1.8,rt,0,6.283);z.fill();z.fillStyle='#2a1406';z.beginPath();z.ellipse(ex,ey-.2,.8,1,rt,0,6.283);z.fill()}
+    z.fillStyle='#f4e0b8';z.beginPath();z.ellipse(4,1,2.8,2.2,0,0,6.283);z.fill();
+    z.fillStyle='#b05a5a';z.beginPath();z.moveTo(5.4,-.6);z.lineTo(6.9,-.2);z.lineTo(5.9,.8);z.fill();
+    z.strokeStyle='#2a1406';z.lineWidth=.35;z.beginPath();z.moveTo(5.9,.8);z.lineTo(5.6,2);z.quadraticCurveTo(4.6,2.6,3.8,2.2);z.stroke();
+    z.fillStyle='#2a1406';for(const [x,y] of [[-2,-1.6],[-3.4,.4],[-1,1.6],[.6,-2.6],[-3,2.4]]){z.beginPath();z.arc(x,y,.4,0,6.283);z.fill()}
+    if(kiss>.5){z.strokeStyle='#2a1406';z.lineWidth=.5;z.beginPath();z.arc(1.6,-1.3,.9,.2,Math.PI-.2);z.stroke()}
+    else{z.fillStyle='#d8c040';z.beginPath();z.ellipse(1.8,-1.4,1.1,.7,-.1,0,6.283);z.fill();z.fillStyle='#120802';z.beginPath();z.ellipse(1.9,-1.4,.3,.65,0,0,6.283);z.fill();z.strokeStyle='#2a1406';z.lineWidth=.4;z.beginPath();z.moveTo(2.8,-1);z.lineTo(4.2,.2);z.stroke()}
+    z.restore()};
+  function leopards(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,slow=RM.matches?.3:1;LP.v+=(vol-LP.v)*Math.min(1,dt*2.5);const v=LP.v,kiss=clamp((v-.9)/.08,0,1),g0=(1-v)*(w*.5-36),hl=w*.5-1.4-g0,hr=w*.5+1.4+g0;
+    z.save();capP(w,cy);{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#1e0e08');g.addColorStop(1,'#060302');z.fillStyle=g}z.fill();z.clip();
+    {const g=z.createRadialGradient(w*.5,cy-2,0,w*.5,cy-2,30+40*v);g.addColorStop(0,`rgba(230,70,90,${(.06+.24*v).toFixed(3)})`);g.addColorStop(1,'rgba(230,70,90,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
+    z.fillStyle='rgba(60,34,14,.6)';z.fillRect(0,cy+13,w,4);
+    const walk=v<.88?Math.sin(tt*5*slow)*.5:0;
+    z.save();z.translate(hl-8,cy+1+walk);leopard(kiss,tt,0);z.restore();
+    z.save();z.translate(hr+8,cy+1-walk);z.scale(-1,1);leopard(kiss,tt,2);z.restore();
+    if(kiss>.5&&Math.random()<dt*2.2)LP.ht.push({x:w*.5+rand(-2,2),y:cy-6,t:0,life:rand(1.4,2.2),s:rand(.7,1.2)});
+    for(let i=LP.ht.length-1;i>=0;i--){const q=LP.ht[i];q.t+=dt;if(q.t>q.life){LP.ht.splice(i,1);continue}const f=q.t/q.life,x=q.x+Math.sin(q.t*3)*1.5,y=q.y-q.t*7,s2=q.s*(1+f*.6);
+      z.fillStyle=`rgba(255,${Math.round(90+40*f)},130,${(Math.sin(Math.PI*f)*.9).toFixed(3)})`;z.beginPath();z.moveTo(x,y+1.4*s2);z.bezierCurveTo(x-2.6*s2,y-.6*s2,x-1.2*s2,y-2.6*s2,x,y-1*s2);z.bezierCurveTo(x+1.2*s2,y-2.6*s2,x+2.6*s2,y-.6*s2,x,y+1.4*s2);z.fill()}
+    z.restore();capP(w,cy);z.strokeStyle=`rgba(${Math.round(170+70*v)},${Math.round(120-40*v)},${Math.round(60+20*v)},.8)`;z.lineWidth=1;z.stroke()}
+
+  /* GOLD'S ZIPPER (owner, 2026-12-14: 'the zipper fills up with liquid gold'): molten gold fills the track up to the pull; its front bulges and
+     ripples, light runs along its surface, and it glows into the empty glass ahead. */
+  const LG={v:0};
+  function liquidGold(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;
+    z.save();capP(w,cy);{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#1a1408');g.addColorStop(1,'#050402');z.fillStyle=g}z.fill();z.clip();
+    z.strokeStyle='rgba(255,240,200,.12)';z.lineWidth=1;z.beginPath();z.moveTo(10,cy-12);z.lineTo(w-10,cy-12);z.stroke();
+    {const g=z.createRadialGradient(px,cy,0,px,cy,30);g.addColorStop(0,'rgba(255,190,60,.3)');g.addColorStop(1,'rgba(255,190,60,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
+    const fx=y=>px+Math.sin(y*.45+tt*3.2*slow)*1.1+Math.sin(y*.2-tt*1.7*slow)*.8+2.6*(1-Math.pow((y-cy)/17,2));
+    const body=()=>{z.beginPath();z.moveTo(0,cy-17);for(let y=cy-17;y<=cy+17;y+=1)z.lineTo(fx(y),y);z.lineTo(0,cy+17);z.closePath()};
+    body();{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#fff2a8');g.addColorStop(.3,'#f0c040');g.addColorStop(.7,'#b07818');g.addColorStop(1,'#5a3a06');z.fillStyle=g}z.fill();
+    z.save();body();z.clip();
+    /* slow molten swells under the surface */
+    for(let k=0;k<4;k++){const yy=cy-8+k*5+Math.sin(tt*.8*slow+k)*2;z.strokeStyle=`rgba(${k%2?120:255},${k%2?70:220},${k%2?10:120},.22)`;z.lineWidth=2.2;z.beginPath();for(let x=0;x<=px+4;x+=3)z.lineTo(x,yy+Math.sin(x*.08+tt*(1+k*.3)*slow+k)*1.6);z.stroke()}
+    /* light running along the top */
+    for(let k=0;k<3;k++){const x=((tt*(26+k*9)*slow+k*70)%(px+40))-20;const g=z.createLinearGradient(x-14,0,x+14,0);g.addColorStop(0,'rgba(255,252,220,0)');g.addColorStop(.5,'rgba(255,252,220,.7)');g.addColorStop(1,'rgba(255,252,220,0)');z.fillStyle=g;z.fillRect(x-14,cy-12.6-k*.6,28,1.6)}
+    z.restore();
+    body();z.strokeStyle='rgba(255,236,170,.0)';
+    z.beginPath();for(let y=cy-17;y<=cy+17;y+=1)y===cy-17?z.moveTo(fx(y),y):z.lineTo(fx(y),y);z.strokeStyle='rgba(255,246,200,.8)';z.lineWidth=.8;z.stroke();
+    z.restore();capP(w,cy);z.strokeStyle='rgba(230,180,70,.85)';z.lineWidth=1;z.stroke()}
+
+  /* MAGNETISM'S ZIPPER (owner, 2026-12-14: 'two planets collide and make a spark'): a blue ringed planet and a red one drift toward each other
+     from the ends as the volume goes up, with field lines between them; near the top they meet and strike: a burst of sparks, then sparks and
+     little arcs while they touch. */
+  const MG={sp:[],hit:false};
+  function planets(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,r=7,gap=Math.max(0,(1-vol/.96)*(w-44)),xa=w*.5-r-gap/2,xb=w*.5+r+gap/2,hit=gap<.5;
+    z.save();capP(w,cy);z.fillStyle='#04040c';z.fill();z.clip();
+    for(let i=0;i<30;i++){const h1=Math.sin(i*91.7)*43758.5,h2=Math.sin(i*27.1)*43758.5;z.fillStyle=`rgba(210,220,255,${(.2+.4*Math.abs(Math.sin(tt*.4+i))).toFixed(3)})`;z.fillRect(3+(h1-Math.floor(h1))*(w-6),cy-16+(h2-Math.floor(h2))*32,.7,.7)}
+    /* the field between them */
+    z.setLineDash([1.6,2.2]);z.lineDashOffset=-tt*8*slow;for(let k=1;k<=4;k++){for(const sd of [-1,1]){const a=(.08+.3*vol)*(1-k*.12);z.strokeStyle=`rgba(150,${170+k*10},255,${a.toFixed(3)})`;z.lineWidth=.5;
+      z.beginPath();z.moveTo(xa+r*.6,cy+sd*k*1.4);z.bezierCurveTo(xa+r+gap*.3,cy+sd*(k*3.6+gap*.06),xb-r-gap*.3,cy+sd*(k*3.6+gap*.06),xb-r*.6,cy+sd*k*1.4);z.stroke()}}z.setLineDash([]);
+    if(!hit&&gap<24&&Math.random()<dt*(10-gap*.35)){MG.arc=.12}
+    if(MG.arc>0){MG.arc-=dt;z.globalCompositeOperation='lighter';z.strokeStyle='rgba(140,200,255,.8)';z.lineWidth=.6;z.beginPath();const n=6;for(let k=0;k<=n;k++){const x=xa+r+(xb-r-xa-r)*k/n,y=cy+(k&&k<n?rand(-2.4,2.4):0);k?z.lineTo(x,y):z.moveTo(x,y)}z.stroke();z.globalCompositeOperation='source-over'}
+    const ball=(x,c0,c1,c2,ring,rot)=>{z.save();z.translate(x,cy);z.shadowColor=c1;z.shadowBlur=6+6*vol;const g=z.createRadialGradient(-2.4,-2.6,.5,0,0,r);g.addColorStop(0,c0);g.addColorStop(.55,c1);g.addColorStop(1,c2);z.fillStyle=g;z.beginPath();z.arc(0,0,r,0,6.283);z.fill();z.shadowBlur=0;
+      z.save();z.beginPath();z.arc(0,0,r,0,6.283);z.clip();z.strokeStyle='rgba(0,0,0,.22)';z.lineWidth=1.2;for(let k=-2;k<=2;k++){z.beginPath();z.ellipse(0,k*2.6+Math.sin(tt*.6+k)*.3,r*1.2,.9,rot,0,6.283);z.stroke()}z.restore();
+      if(ring){z.strokeStyle='rgba(200,220,255,.55)';z.lineWidth=.9;z.beginPath();z.ellipse(0,0,r*1.55,r*.36,-.3,Math.PI*.05,Math.PI*.95,true);z.stroke()}z.restore()};
+    ball(xa,'#cfe0ff','#3a6ae0','#0a1440',true,.1);ball(xb,'#ffd0b8','#d8402a','#3a0806',false,-.1);
+    /* the strike */
+    if(hit&&!MG.hit){for(let k=0;k<46;k++){const a=rand(0,6.283),sp=rand(20,70);MG.sp.push({x:w*.5,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,life:rand(.4,1),c:Math.random()<.5?[255,200,90]:[120,200,255]})}MG.flash=1}
+    MG.hit=hit;if(hit&&Math.random()<dt*(14+30*(P.b[3]||0))){const a=rand(0,6.283),sp=rand(14,40);MG.sp.push({x:w*.5,y:cy+rand(-2,2),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,life:rand(.25,.6),c:Math.random()<.5?[255,200,90]:[120,200,255]})}
+    MG.flash=Math.max(0,(MG.flash||0)-dt*2.5);
+    z.globalCompositeOperation='lighter';
+    if(hit||MG.flash>0){const a=.25+.5*MG.flash,g=z.createRadialGradient(w*.5,cy,0,w*.5,cy,8+26*MG.flash);g.addColorStop(0,`rgba(255,230,170,${a.toFixed(3)})`);g.addColorStop(1,'rgba(255,140,60,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
+    for(let i=MG.sp.length-1;i>=0;i--){const q=MG.sp[i];q.t+=dt;if(q.t>q.life){MG.sp.splice(i,1);continue}const f=1-q.t/q.life;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-dt*2;q.vy*=1-dt*2;
+      z.strokeStyle=`rgba(${q.c},${f.toFixed(3)})`;z.lineWidth=.6;z.beginPath();z.moveTo(q.x,q.y);z.lineTo(q.x-q.vx*.03,q.y-q.vy*.03);z.stroke()}
+    z.globalCompositeOperation='source-over';if(MG.sp.length>200)MG.sp.splice(0,MG.sp.length-200);
+    z.restore();capP(w,cy);z.strokeStyle=`rgba(${Math.round(120+100*vol)},${Math.round(140+40*vol)},230,.8)`;z.lineWidth=1;z.stroke()}
+
+  /* DREAM'S ZIPPER (owner, 2026-12-14: 'a kitten that falls asleep as you turn it down; when he's awake he is smoking weed in a cloud'): a kitten
+     rides a cloud at the pull through a dusk sky. Turned down he curls up asleep, with Zs drifting up; turned up he sits, half-lidded, a joint in
+     his paw, its tip glowing as he draws, smoke curling off it and puffed out in rings. */
+  const KT={sm:[],zz:[],v:0,dr:0};
+  function kitten(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;KT.v+=(vol-KT.v)*Math.min(1,dt*2);const v=KT.v,aw=clamp((v-.15)/.3,0,1),bob=Math.sin(tt*1.2*slow)*.8,cx=Math.min(px,w-17),ky=cy+4+bob;
+    z.save();capP(w,cy);{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#160c30');g.addColorStop(1,'#3a1a4a');z.fillStyle=g}z.fill();z.clip();
+    for(let i=0;i<28;i++){const h1=Math.sin(i*91.7)*43758.5,h2=Math.sin(i*27.1)*43758.5;z.fillStyle=`rgba(255,230,250,${(.2+.45*Math.abs(Math.sin(tt*.5+i))).toFixed(3)})`;z.fillRect(3+(h1-Math.floor(h1))*(w-6),cy-16+(h2-Math.floor(h2))*22,.8,.8)}
+    for(let i=0;i<4;i++){const x=((i*61+tt*2.4*slow)%(w+40))-20,y=cy+9+(i%2)*3;z.fillStyle='rgba(200,170,230,.14)';for(const [ox,r] of [[-5,3],[0,4],[5,3]]){z.beginPath();z.arc(x+ox,y,r,0,6.283);z.fill()}}
+    /* smoke from the joint and his mouth */
+    for(let i=KT.sm.length-1;i>=0;i--){const q=KT.sm[i];q.t+=dt;if(q.t>q.life){KT.sm.splice(i,1);continue}const f=q.t/q.life;q.x+=(q.vx+Math.sin(q.t*2+q.ph)*2)*dt*slow;q.y+=q.vy*dt*slow;
+      z.strokeStyle=z.fillStyle=`rgba(214,206,226,${(.4*(1-f)).toFixed(3)})`;if(q.ring){z.lineWidth=.7;z.beginPath();z.ellipse(q.x,q.y,1.4+f*4,.9+f*2.4,0,0,6.283);z.stroke()}else{z.beginPath();z.arc(q.x,q.y,.7+f*3.6,0,6.283);z.fill()}}
+    if(KT.sm.length>90)KT.sm.splice(0,KT.sm.length-90);
+    /* the cloud he rides */
+    z.fillStyle='rgba(246,236,255,.95)';for(const [ox,oy,r] of [[-8,9,3.4],[-4,7,4.4],[1,6.4,4.8],[6,7.4,4],[9.6,9.2,3],[0,10,4.4]]){z.beginPath();z.arc(cx+ox,cy+oy+bob*.6,r,0,6.283);z.fill()}
+    z.fillStyle='rgba(170,140,210,.5)';z.beginPath();z.ellipse(cx+1,cy+13+bob*.6,10,1.6,0,0,6.283);z.fill();
+    const fur='#f0a860',dk='#c8742a';
+    /* asleep: curled up */
+    if(aw<1){z.globalAlpha=1-aw;const y=cy+3+bob*.6;
+      z.fillStyle=fur;z.beginPath();z.ellipse(cx+1.5,y,6.4,3.4,0,0,6.283);z.fill();z.strokeStyle=dk;z.lineWidth=.6;for(const ox of [-1,1.6,4.2]){z.beginPath();z.moveTo(cx+ox,y-3.2);z.quadraticCurveTo(cx+ox+.6,y-1.6,cx+ox,y-.4);z.stroke()}
+      z.strokeStyle=fur;z.lineWidth=1.6;z.lineCap='round';z.beginPath();z.moveTo(cx+7.4,y+.6);z.quadraticCurveTo(cx+5,y+3.6,cx-3,y+3);z.stroke();
+      z.fillStyle=fur;z.beginPath();z.arc(cx-4,y-.6,3.2,0,6.283);z.fill();for(const ex of [-6.2,-3]){z.beginPath();z.moveTo(ex-1.2,y-2.6);z.lineTo(ex,y-5);z.lineTo(ex+1.3,y-2.6);z.fill()}
+      z.strokeStyle='#3a1a08';z.lineWidth=.45;for(const ex of [-5.4,-2.8]){z.beginPath();z.arc(ex,y-.8,.8,.2,Math.PI-.2);z.stroke()}z.fillStyle='#e88a9a';z.beginPath();z.arc(cx-4.2,y+.6,.4,0,6.283);z.fill();
+      if(Math.random()<dt*.7)KT.zz.push({x:cx-2,y:y-5,t:0});z.globalAlpha=1}
+    for(let i=KT.zz.length-1;i>=0;i--){const q=KT.zz[i];q.t+=dt;if(q.t>2.4){KT.zz.splice(i,1);continue}const f=q.t/2.4;z.fillStyle=`rgba(240,230,255,${(Math.sin(Math.PI*f)*.85*(1-aw)).toFixed(3)})`;z.font=`${(3.6+f*3).toFixed(1)}px "Texturina",serif`;z.fillText('z',q.x+f*4+Math.sin(q.t*3),q.y-f*9)}
+    /* awake: sitting up, half-lidded, smoking */
+    if(aw>0){z.globalAlpha=aw;const y=cy+bob*.6;KT.dr=(KT.dr+dt/4.5)%1;const draw=KT.dr<.18,glow=draw?.6+.4*Math.sin(KT.dr/.18*Math.PI):.35+.1*Math.sin(tt*3);
+      z.strokeStyle=fur;z.lineWidth=1.4;z.lineCap='round';z.beginPath();z.moveTo(cx+3.6,y+5.4);z.quadraticCurveTo(cx+9,y+5,cx+8+Math.sin(tt*1.4)*1.2,y-1);z.stroke();
+      {const g=z.createLinearGradient(0,y-2,0,y+7);g.addColorStop(0,'#f6b46c');g.addColorStop(1,'#d8843a');z.fillStyle=g}z.beginPath();z.ellipse(cx,y+2.6,4.2,4.8,0,0,6.283);z.fill();
+      z.fillStyle='#fae0c0';z.beginPath();z.ellipse(cx-.4,y+3.6,2.2,3,0,0,6.283);z.fill();
+      z.fillStyle=fur;z.beginPath();z.arc(cx+.3,y-4.4,3.9,0,6.283);z.fill();for(const [ex,rt] of [[-2.6,-.2],[2.9,.2]]){z.save();z.translate(cx+ex,y-7);z.rotate(rt);z.beginPath();z.moveTo(-1.5,1);z.lineTo(0,-2.6);z.lineTo(1.5,1);z.fill();z.fillStyle='#f0a0a8';z.beginPath();z.moveTo(-.7,.7);z.lineTo(0,-1.4);z.lineTo(.7,.7);z.fill();z.restore();z.fillStyle=fur}
+      z.strokeStyle=dk;z.lineWidth=.55;for(const ox of [-1,.4,1.8]){z.beginPath();z.moveTo(cx+ox,y-8.1);z.lineTo(cx+ox,y-6.6);z.stroke()}
+      for(const ex of [-1.2,1.9]){z.fillStyle='#6ad07a';z.beginPath();z.ellipse(cx+ex,y-4.6,.95,.5,0,0,Math.PI);z.fill();z.strokeStyle='#3a1a08';z.lineWidth=.45;z.beginPath();z.moveTo(cx+ex-1.1,y-4.7);z.lineTo(cx+ex+1.1,y-4.7);z.stroke()}
+      z.fillStyle='#e88a9a';z.beginPath();z.moveTo(cx-.2,y-3.6);z.lineTo(cx+.9,y-3.6);z.lineTo(cx+.35,y-3);z.fill();
+      /* the joint in his paw, at his mouth */
+      z.fillStyle=fur;z.beginPath();z.ellipse(cx+3.4,y-1.4,1.3,1.1,0,0,6.283);z.fill();
+      z.save();z.translate(cx+1.4,y-2.6);z.rotate(-.22);z.fillStyle='#f4eee0';z.fillRect(0,-.42,6.4,.84);z.fillStyle='#c8b48a';z.fillRect(0,-.42,1,.84);
+      z.shadowColor='rgba(255,120,40,.9)';z.shadowBlur=2+4*glow;z.fillStyle=`rgba(255,${Math.round(90+80*glow)},40,${(.6+.4*glow).toFixed(3)})`;z.fillRect(6.2,-.5,.9,1);z.restore();
+      if(Math.random()<dt*(5+10*v))KT.sm.push({x:cx+8.4,y:y-4.2,vx:rand(-1,2),vy:-rand(3,6),t:0,life:rand(1.4,2.4),ph:rand(0,6)});
+      if(KT.dr>.32&&KT.dr<.34&&!KT.pu){KT.pu=1;for(let k=0;k<5;k++)KT.sm.push({x:cx+2,y:y-3,vx:rand(4,9),vy:-rand(1,3),t:0,life:rand(1.2,2),ph:rand(0,6),ring:k===4})}if(KT.dr>.5)KT.pu=0;
+      z.globalAlpha=1}
+    z.restore();capP(w,cy);z.strokeStyle=`rgba(${Math.round(170+40*v)},${Math.round(130+40*v)},230,.8)`;z.lineWidth=1;z.stroke()}
+  const ZIPS={universe:draw,magic:candles,blood:bloodMoon,lust:nails,wyrm:dragon,celestial:vapor,dragon:goldDragon,nature:roses,sand:sandPyr,wet:wave,heat:ember,breath:mistSwirl,
+    freeze:snowDeer,underworld:butterfly,animal:leopards,gold:liquidGold,magnetism:planets,dream:kitten};
   let tl=performance.now();
   const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-tl)/1000);tl=n;
     const zf=typeof ENV!=='undefined'&&ZIPS[ENV],on=!!zf&&matchMedia('(min-width:1001px)').matches&&!document.body.classList.contains('vigil');
@@ -2080,6 +2673,9 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     listen();eye.lx=Math.sin(n/1900)*.8;eye.ly=Math.sin(n/2700)*.6;
     const vol=clamp((+v.value-(+v.min||0))/((+v.max||1)-(+v.min||0)),0,1),k=H/34,w=W/k,pad=9,tgt=pad+(w-pad*2)*vol;if(Z.x==null)Z.x=tgt;Z.x+=(tgt-Z.x)*Math.min(1,dt*28);
     z.setTransform(d*k,0,0,d*k,0,0);z.clearRect(0,0,w,34);zf(w,17,pad,dt,vol)};
+  /* test hook: draw a stone's zipper for `sec` seconds of frames at once (ramping from `from` to `vol`), so it can be checked without the page in view */
+  window.ZIPSIM=(id,vol,sec,from)=>{const zf=ZIPS[id],v=document.getElementById('vol');if(!zf||!v)return false;const W=v.offsetWidth||180,H=v.offsetHeight||34,d=Math.min(2,devicePixelRatio||1),k=H/34,w=W/k,pad=9,n=Math.max(1,Math.round(sec*60));if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+    for(let i=0;i<n;i++){const f=from==null?vol:from+(vol-from)*Math.min(1,i/(n*.4));Z.x=pad+(w-pad*2)*f;z.setTransform(d*k,0,0,d*k,0,0);z.clearRect(0,0,w,34);zf(w,17,pad,1/60,f)}return cv};
   requestAnimationFrame(loop);
 }}
 
