@@ -1720,12 +1720,20 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   let keep=null,lvK='';
   const lever=()=>`<defs><clipPath id="lvClip"><circle r="15"/></clipPath><radialGradient id="lvVig"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#3c1204" stop-opacity=".45"/><stop offset="1" stop-color="#040205" stop-opacity=".95"/></radialGradient></defs>
     <circle r="21" fill="var(--th,#f2455c)" opacity=".28" style="filter:blur(4px)"/>
-    <g clip-path="url(#lvClip)"><rect x="-15" y="-15" width="30" height="30" fill="#040205"/><image href="media/jewel/${filmOf()}.jpg" x="-17.5" y="-17.5" width="35" height="35" preserveAspectRatio="xMidYMid slice"/><circle r="15" fill="url(#lvVig)"/><rect width="0" height="0"/></g>
+    <g clip-path="url(#lvClip)"><rect x="-15" y="-15" width="30" height="30" fill="#040205"/><image href="media/jewel/${filmOf()}.jpg" x="-17.5" y="-17.5" width="35" height="35" preserveAspectRatio="xMidYMid slice"/><foreignObject x="-15" y="-15" width="30" height="30"><canvas xmlns="http://www.w3.org/1999/xhtml" id="lvFilm" width="72" height="72" style="width:30px;height:30px;display:block"></canvas></foreignObject><circle r="15" fill="url(#lvVig)"/><rect width="0" height="0"/></g>
     <circle r="15" fill="none" stroke="rgba(255,248,238,.8)" stroke-width="1.4"/><circle r="17.3" fill="none" stroke="color-mix(in srgb,var(--thL,#ffd696) 70%,#fff)" stroke-opacity=".6" stroke-width="1"/>
     <ellipse cx="-6" cy="-5.4" rx="1.6" ry="1.4" fill="rgba(255,255,255,.85)"/>`;
   const paintLever=()=>{const h=$i('handle');if(!h)return;
     if(on()){const k=filmOf();if(lvK!==k){if(keep===null)keep=h.innerHTML;h.innerHTML=lever();lvK=k}}
     else if(keep!==null){h.innerHTML=keep;keep=null;lvK=''}};
+
+  /* the lever's centre (owner, 2026-12-14: 'change that stone to the same as all the other centers... but invert the colors'): the film on screen,
+     square-cropped, on the Monad's sway and clock like every other centre, with its colours inverted; the still stays under it until the film is ready */
+  {const loop=()=>{requestAnimationFrame(loop);const c=document.getElementById('lvFilm'),vl=document.getElementById('veil');if(!c||document.hidden||!vl||vl.readyState<2)return;
+    const g=c.getContext('2d'),W=c.width,T=performance.now()/1000,vw=vl.videoWidth||1,vh=vl.videoHeight||1,sq=Math.min(vw,vh),zz=W*1.15;
+    g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,W,W);g.save();g.translate(W/2,W/2);g.rotate(Math.sin(T*.17)*.22);
+    try{g.drawImage(vl,(vw-sq)/2,(vh-sq)/2,sq,sq,-zz/2,-zz/2,zz,zz)}catch(e){}g.restore();
+    g.globalCompositeOperation='difference';g.fillStyle='#fff';g.fillRect(0,0,W,W);g.globalCompositeOperation='source-over'};requestAnimationFrame(loop)}
 
   /* the lever rests at 12 o'clock while the song plays */
   const songOn=()=>!!(window.SONG&&SONG.on);
@@ -1916,14 +1924,14 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       z.globalAlpha=1}
     const ha=(1-s*.8)*(1-bk);z.globalAlpha=ha;z.save();z.translate(-pr*.34,-pr*.4);z.rotate(-.6);z.fillStyle='rgba(255,255,255,.95)';z.beginPath();z.ellipse(0,0,pr*.3,pr*.15,0,0,6.283);z.fill();z.restore();z.globalAlpha=1}
   function draw(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,x0=pad,x1=w-pad,px=clamp(Z.x,x0,x1),NP=7,slow=RM.matches?.3:1,want=clamp((vol-.5)/.35,0,1),shut=vol<.02?1:0;
+    const tt=performance.now()/1000,x0=pad,x1=w-pad,px=clamp(Z.x,x0,x1),NP=7,slow=(RM.matches?.3:1)*.5/* half speed (owner, 2026-12-14: 'slow down the animation') */,want=clamp((vol-.5)/.35,0,1),shut=vol<.02?1:0;
     E.zs=E.zs==null?want:E.zs+(want-E.zs)*Math.min(1,dt*1.4);const s=E.zs,sm=s*s*(3-2*s);
     E.zq=(E.zq||0)+(shut-(E.zq||0))*Math.min(1,dt*3);E.zf=(E.zf||0)*Math.pow(.03,dt);
     E.za=((E.za||0)+dt*slow*(1.1+P.kick*1.2))%6283.2;const za=E.za,K=3.3,Amax=Math.max(px-x0,1),pmax=Math.max(2,x1+3-px),va=sm*clamp((Amax-6)/24,0,1);
     const geo=(aph,phi)=>{const peri=Math.min(clamp(aph*.22,1,11),pmax),Aa=(aph+peri)/2,b=clamp(1.5+aph*.14,1.5,13),ex=px-(aph-peri)/2;return [ex+Aa*Math.cos(phi),cy+b*Math.sin(phi),Aa,b,ex]};
     const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
     z.save();cap();{const bg=z.createLinearGradient(0,cy-17,0,cy+17);bg.addColorStop(0,'rgba(12,9,24,.92)');bg.addColorStop(.5,'rgba(4,3,10,.94)');bg.addColorStop(1,'rgba(18,11,6,.92)');z.fillStyle=bg}z.fill();z.clip();
-    z.lineCap='round';z.lineWidth=1;for(let i=0;i<26;i++){const h1=Math.sin(i*127.1)*43758.5453,h2=Math.sin(i*311.7)*43758.5453,tw=.25+.75*Math.abs(Math.sin(tt*(.6+(i%5)*.3)+i)),sx=2+(h1-Math.floor(h1))*(w-4),sy=cy-15+(h2-Math.floor(h2))*30,c=`rgba(255,244,220,${(.5*tw).toFixed(2)})`;
+    z.lineCap='round';z.lineWidth=1;for(let i=0;i<26;i++){const h1=Math.sin(i*127.1)*43758.5453,h2=Math.sin(i*311.7)*43758.5453,tw=.25+.75*Math.abs(Math.sin(tt*.5*(.6+(i%5)*.3)+i)),sx=2+(h1-Math.floor(h1))*(w-4),sy=cy-15+(h2-Math.floor(h2))*30,c=`rgba(255,244,220,${(.5*tw).toFixed(2)})`;
       if(va>.05&&sx<px+12){const dx=sx-px,dy=(sy-cy)*4,dl=Math.hypot(dx,dy)||1,L=(2+5*va)*clamp(40/dl,.4,1.6);z.strokeStyle=c;z.beginPath();z.moveTo(sx,sy);z.lineTo(sx+dy/dl*L,sy-dx/dl*L*.3);z.stroke()}else{z.fillStyle=c;z.fillRect(sx,sy,1,1)}}
     z.strokeStyle='rgba(206,154,58,.5)';z.lineWidth=1;z.beginPath();z.moveTo(Math.min(x1+4,px+8),cy);z.lineTo(x1+4,cy);z.stroke();
     {const step=(x1-x0)/Z.N;for(let i=0;i<=Z.N;i++){const x=x0+i*step;if(x<=px+7)continue;z.fillStyle=i%2?'#a2742a':'#ecc468';z.beginPath();z.arc(x,cy,1.1,0,6.283);z.fill()}}
@@ -1952,16 +1960,60 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     for(const f of front)body(f[0],f[1],f[2],f[3],f[4],f[5]);
     /* the sparks a swallowed planet spits stay inside the window here */
     z.save();cap();z.clip();z.globalCompositeOperation='lighter';for(let i=sp.length-1;i>=0;i--){const q=sp[i];q.t+=dt;if(q.t>=q.life){sp.splice(i,1);continue}q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-dt*1.8;q.vy*=1-dt*1.8;const a=1-q.t/q.life;z.fillStyle=`rgba(${q.c},${(a*a).toFixed(3)})`;z.beginPath();z.arc(q.x,q.y,.6+a*1.1,0,6.283);z.fill()}z.restore()}
+  /* BLACK MAGIC'S ZIPPER (owner, 2026-12-14: 'the black mass one in the same vein but make it 6 black candles that go out when you turn the song off'):
+     six black candles on an altar in a dark window. Each candle the pull passes is lit, its flame swaying with its own band of the sound;
+     zipped shut they go out one after another, each with a curl of smoke. The pull is an obsidian orb with a red triangle. */
+  const CN={L:[0,0,0,0,0,0],smoke:[],H:[11,8.5,13,9.5,12,10]};
+  function candles(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,x0=pad,x1=w-pad,px=clamp(Z.x,x0,x1),base=cy+12,slow=RM.matches?.4:1;
+    const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
+    z.save();cap();{const bg=z.createLinearGradient(0,cy-17,0,cy+17);bg.addColorStop(0,'rgba(6,4,8,.95)');bg.addColorStop(.7,'rgba(10,4,6,.95)');bg.addColorStop(1,'rgba(34,6,10,.95)');z.fillStyle=bg}z.fill();z.clip();
+    /* the light the lit candles throw on the altar and the dark */
+    const lit=CN.L.reduce((a,b)=>a+b,0)/6;
+    for(let j=0;j<6;j++){const X=x0+(j+.5)/6*(x1-x0),Lj=CN.L[j];if(Lj<.02)continue;const g=z.createRadialGradient(X,base-CN.H[j]-4,0,X,base-CN.H[j]-4,22);g.addColorStop(0,`rgba(255,120,48,${(.22*Lj).toFixed(3)})`);g.addColorStop(1,'rgba(120,10,10,0)');z.fillStyle=g;z.fillRect(X-22,cy-17,44,34)}
+    z.fillStyle=`rgba(${Math.round(40+90*lit)},${Math.round(8+20*lit)},${Math.round(10+8*lit)},.55)`;z.fillRect(2,base,w-4,1);
+    /* still zipped: dark red beads on the line to the right of the pull */
+    {const step=(x1-x0)/Z.N;for(let i=0;i<=Z.N;i++){const x=x0+i*step;if(x<=px+7)continue;z.fillStyle=i%2?'#4a0a10':'#8c1a22';z.beginPath();z.arc(x,cy,1.05,0,6.283);z.fill()}}
+    for(let j=0;j<6;j++){const X=x0+(j+.5)/6*(x1-x0),H=CN.H[j],top=base-H,want=(vol>.02&&px>X+5)?1:0,was=CN.L[j];
+      CN.L[j]+=(want-was)*Math.min(1,dt*(want?3.5:7));const Lj=CN.L[j];
+      if(was>.5&&Lj<=.5)for(let n=0;n<(RM.matches?3:9);n++)CN.smoke.push({x:X,y:top-1,vx:rand(-2,2),vy:rand(-7,-4),t:-n*.07,life:rand(1.6,2.6),ph:rand(0,6.28)});
+      /* the candle: black wax with a faint sheen on one side, a soft rim and a drip */
+      const wx=3.8,g=z.createLinearGradient(X-wx/2,0,X+wx/2,0);g.addColorStop(0,'#4a4552');g.addColorStop(.3,'#1a1820');g.addColorStop(1,'#060607');z.fillStyle=g;z.beginPath();z.roundRect(X-wx/2,top,wx,H,[1.4,1.4,0,0]);z.fill();
+      z.strokeStyle=`rgba(${Math.round(110+120*Lj)},${Math.round(90+20*Lj)},${Math.round(110-40*Lj)},.7)`;z.lineWidth=.6;z.beginPath();z.moveTo(X-wx/2+.3,top+.4);z.lineTo(X+wx/2-.3,top+.4);z.stroke();
+      z.fillStyle='#0a090c';z.beginPath();z.ellipse(X+wx*.32,top+2.4+(j%3),.7,1.7,0,0,6.283);z.fill();
+      /* the wick: dark, and an ember for a moment after it goes out */
+      z.strokeStyle='#120c0c';z.lineWidth=.6;z.beginPath();z.moveTo(X,top);z.lineTo(X+.3,top-1.6);z.stroke();
+      if(Lj<.5&&Lj>.02){z.fillStyle=`rgba(255,80,30,${(Lj*1.6).toFixed(3)})`;z.beginPath();z.arc(X+.3,top-1.6,.5,0,6.283);z.fill()}
+      if(Lj>.05){/* the flame: a tall teardrop, red at the edge, gold inside, a pale heart; it sways and breathes with its own band */
+        const pk=P.b[j]||0,fl=.88+.12*Math.sin(tt*slow*11+j*2.1)+.06*Math.sin(tt*slow*23+j),fh=(5.2+pk*2.4)*fl*Lj,sw=Math.sin(tt*slow*2.3+j*1.3)*.7*Lj,fx=X+.3,fy=top-1.4;
+        const q=z.createRadialGradient(fx,fy-fh*.4,0,fx,fy-fh*.4,fh*1.5);q.addColorStop(0,`rgba(255,170,80,${(.35*Lj).toFixed(3)})`);q.addColorStop(1,'rgba(255,60,20,0)');z.fillStyle=q;z.beginPath();z.arc(fx,fy-fh*.4,fh*1.5,0,6.283);z.fill();
+        const tear=(sc)=>{const hw=1.55*sc*Lj,hh=fh*sc;z.beginPath();z.moveTo(fx+sw*sc,fy-hh);z.quadraticCurveTo(fx+hw*1.2,fy-hh*.35,fx+hw*.8,fy-hh*.05);z.quadraticCurveTo(fx,fy+hh*.12,fx-hw*.8,fy-hh*.05);z.quadraticCurveTo(fx-hw*1.2,fy-hh*.35,fx+sw*sc,fy-hh);z.closePath()};
+        let fg=z.createLinearGradient(0,fy-fh,0,fy);fg.addColorStop(0,`rgba(200,30,20,${(.85*Lj).toFixed(3)})`);fg.addColorStop(.55,`rgba(255,120,40,${(.95*Lj).toFixed(3)})`);fg.addColorStop(1,`rgba(255,190,90,${Lj.toFixed(3)})`);z.fillStyle=fg;tear(1);z.fill();
+        fg=z.createLinearGradient(0,fy-fh*.6,0,fy);fg.addColorStop(0,`rgba(255,220,140,${(.6*Lj).toFixed(3)})`);fg.addColorStop(1,`rgba(255,250,225,${(.9*Lj).toFixed(3)})`);z.fillStyle=fg;tear(.5);z.fill();
+        z.fillStyle=`rgba(70,40,90,${(.5*Lj).toFixed(3)})`;z.beginPath();z.ellipse(fx,fy-.3,.7,.5,0,0,6.283);z.fill()}}
+    /* the smoke of a candle put out: a soft grey curl that rises, widens and fades */
+    for(let i=CN.smoke.length-1;i>=0;i--){const m=CN.smoke[i];m.t+=dt;if(m.t<0)continue;if(m.t>=m.life){CN.smoke.splice(i,1);continue}const k=m.t/m.life;m.x+=(m.vx+Math.sin(m.t*3+m.ph)*3)*dt;m.y+=m.vy*dt;
+      z.fillStyle=`rgba(175,165,180,${(.55*(1-k)*Math.min(1,m.t*6)).toFixed(3)})`;z.beginPath();z.arc(m.x,m.y,.8+k*3.2,0,6.283);z.fill()}
+    if(CN.smoke.length>80)CN.smoke.splice(0,CN.smoke.length-80);
+    z.restore();cap();z.strokeStyle=`rgba(${Math.round(90+60*lit)},18,24,.85)`;z.lineWidth=1;z.stroke();
+    /* the pull: an obsidian orb with a thin red rim and a red triangle, point down; it warms as the candles light */
+    z.save();z.translate(Z.x,cy);const pr=8.5;z.shadowColor=`rgba(200,20,30,${(.4+.5*lit).toFixed(2)})`;z.shadowBlur=5+6*lit;
+    let q=z.createRadialGradient(-pr*.32,-pr*.36,pr*.05,0,0,pr);q.addColorStop(0,'#3a3640');q.addColorStop(.5,'#0d0c10');q.addColorStop(1,'#000');z.fillStyle=q;z.beginPath();z.arc(0,0,pr,0,6.283);z.fill();z.shadowBlur=0;
+    z.strokeStyle='rgba(170,20,30,.9)';z.lineWidth=.9;z.stroke();
+    z.strokeStyle=`rgba(${Math.round(170+80*lit)},${Math.round(20+40*lit)},30,.95)`;z.lineWidth=.9;z.lineJoin='round';z.beginPath();z.moveTo(-pr*.55,-pr*.32);z.lineTo(pr*.55,-pr*.32);z.lineTo(0,pr*.6);z.closePath();z.stroke();
+    z.fillStyle=`rgba(255,${Math.round(60+120*lit)},60,${(.5+.5*lit).toFixed(2)})`;z.beginPath();z.arc(0,-pr*.05,pr*.11,0,6.283);z.fill();
+    z.save();z.translate(-pr*.36,-pr*.42);z.rotate(-.6);z.fillStyle='rgba(255,255,255,.35)';z.beginPath();z.ellipse(0,0,pr*.26,pr*.11,0,0,6.283);z.fill();z.restore();z.restore()}
+  const ZIPS={universe:draw,magic:candles};
   let tl=performance.now();
   const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-tl)/1000);tl=n;
-    const on=typeof ENV!=='undefined'&&ENV==='universe'&&matchMedia('(min-width:1001px)').matches&&!document.body.classList.contains('vigil');
+    const zf=typeof ENV!=='undefined'&&ZIPS[ENV],on=!!zf&&matchMedia('(min-width:1001px)').matches&&!document.body.classList.contains('vigil');
     document.body.classList.toggle('uniZip',on);if(!on||document.hidden)return;
     const v=document.getElementById('vol'),box=document.getElementById('volBox');if(!v||!box)return;if(cv.parentNode!==box)box.appendChild(cv);
     const W=v.offsetWidth,H=v.offsetHeight,d=Math.min(2,devicePixelRatio||1);cv.style.left=v.offsetLeft+'px';cv.style.top=v.offsetTop+'px';cv.style.width=W+'px';cv.style.height=H+'px';
     if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
     listen();eye.lx=Math.sin(n/1900)*.8;eye.ly=Math.sin(n/2700)*.6;
     const vol=clamp((+v.value-(+v.min||0))/((+v.max||1)-(+v.min||0)),0,1),k=H/34,w=W/k,pad=9,tgt=pad+(w-pad*2)*vol;if(Z.x==null)Z.x=tgt;Z.x+=(tgt-Z.x)*Math.min(1,dt*28);
-    z.setTransform(d*k,0,0,d*k,0,0);z.clearRect(0,0,w,34);draw(w,17,pad,dt,vol)};
+    z.setTransform(d*k,0,0,d*k,0,0);z.clearRect(0,0,w,34);zf(w,17,pad,dt,vol)};
   requestAnimationFrame(loop);
 }}
 
