@@ -2982,19 +2982,10 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     const b=sr.getBoundingClientRect();fitTo(pr,b.left,b.width);fitTo(rd,b.left,b.width)};
   /* held under the band panel, at the right column's left edge and width */
   const place=()=>{move();vbtn();widen(dock.classList.contains('on'));if(!dock.classList.contains('on'))return;const rd=document.getElementById('rdBox'),sr=document.getElementById('shellR');if(!sr)return;
-    const R=sr.getBoundingClientRect(),top=rd&&rd.offsetParent?rd.getBoundingClientRect().bottom+5:R.top;
+    const R=sr.getBoundingClientRect(),top=window.VDTOP&&VDTOP()!=null?VDTOP():rd&&rd.offsetParent?rd.getBoundingClientRect().bottom+5:R.top;
     dock.style.width=R.width+'px';const D=dock.getBoundingClientRect(),dl=R.left-D.left,dt=top-D.top;
     if(Math.abs(dl)>1)dock.style.left=(parseFloat(dock.style.left)||0)+dl+'px';if(Math.abs(dt)>1)dock.style.top=(parseFloat(dock.style.top)||0)+dt+'px'};
   setInterval(place,500);addEventListener('resize',()=>setTimeout(place,60))}
-
-/* ================= GLASS LETTERS ON THE STATES =================
-   Computers only: the state names and numbers are clear glass, a fine light rim around letters you see the picture through.
-   No dark shadow under them (it would fill the letters); a soft glow keeps them readable. */
-{const css=document.createElement('style');css.textContent=`@media (min-width:1001px) and (pointer:fine){
-  .st>*{color:rgba(255,250,244,.1)!important;-webkit-text-stroke:.35px rgba(255,246,236,.85);text-shadow:none!important;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.6))}
-  .st:hover>*{-webkit-text-stroke-color:#fff;color:rgba(255,250,244,.18)!important}
-  .st.on>*{-webkit-text-stroke:.45px #fff8ee}}`;document.head.appendChild(css)}
-
 
 /* ================= THE FURNACE, ALIVE =================
    Computers only. The Fornax card's fire is a living flame (rising tongues of light, a white-gold core, sparks that drift up and
@@ -3178,3 +3169,107 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   if(keysEl)keysEl.addEventListener('pointerdown',e=>{const k=e.target.closest('.key');if(!k||document.body.classList.contains('vigil')||innerWidth<1001){vNext=null;return}
     const r=k.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));vNext=Math.min(1,.45+1.1*f)},true);
   const on0=noteOn;noteOn=function(id,i,vel){if(vNext!=null&&typeof id==='string'&&id[0]==='p'&&/^p\d+$/.test(id)){const v=vNext;vNext=null;return on0.call(this,id,i,(vel==null?1:vel)*v)}return on0.apply(this,arguments)}}}
+
+/* ================= THE VISION DIALS TURN TRUE =================
+   Computers outside Vigil, the dials in the vision box under Theta. The 'hide panels' eye leaves the dials for a small eye
+   button in the box's head beside the film stepper, so eight dials sit four to a row with room between them. Turning them
+   is calmer: a press alone never moves a dial (it waits for 4 px of movement), a full turn takes 280 px of mouse travel
+   instead of 160, and the transmute dial steps one machine about every 17 px. */
+{if(!MOBILE){
+  const css=document.createElement('style');css.textContent=`@media (min-width:1001px){
+  body.vgDock:not(.vigil) #visDock.on{grid-template-columns:repeat(4,1fr)!important;--kf:54px;--kr:64px;row-gap:12px!important;padding:5px 8px 2px!important}
+  body.vgDock:not(.vigil) #visDock .knob.kHide{display:none!important}
+  body:not(.vigil) #visDock .vdHead button.vdH{height:22px;width:30px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center}
+  body:not(.vigil) #visDock .vdHead button.vdH svg{width:17px;height:11px;fill:none;stroke:currentColor;stroke-width:1.3;opacity:.85}
+  body:not(.vigil) #visDock .vdHead button.vdH:hover svg{opacity:1}}`;document.head.appendChild(css);
+  /* the eye in the head */
+  const addEye=()=>{const hd=document.querySelector('#visDock .vdHead');if(!hd){setTimeout(addEye,500);return}if(hd.querySelector('.vdH'))return;
+    const b=document.createElement('button');b.className='pill vdH';b.title='Hide the panels and see the picture. A touch brings them back.';b.setAttribute('aria-label','hide panels');
+    b.innerHTML='<svg viewBox="0 0 17 11"><path d="M1 5.5C3.5 1.8 6 .8 8.5 .8s5 1 7.5 4.7c-2.5 3.7-5 4.7-7.5 4.7S3.5 9.2 1 5.5z"/><circle cx="8.5" cy="5.5" r="2.2"/></svg>';
+    b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();document.body.classList.remove('peek');const h=document.getElementById('bHide');if(h)h.click()});
+    hd.appendChild(b)};
+  addEye();
+  /* calmer turning: this takes the drag over from the dial's own handler */
+  const RANGE=280,DEAD=4;let D=null;
+  const inDock=k=>k&&k.closest('#visDock')&&!k.classList.contains('kHide')&&document.body.classList.contains('vgDock')&&!document.body.classList.contains('vigil');
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0)return;const k=e.target.closest&&e.target.closest('.knob');if(!inDock(k)||typeof k._set!=='function')return;
+    e.stopPropagation();try{k.setPointerCapture(e.pointerId)}catch(_){}
+    D={k,id:e.pointerId,y0:e.clientY,v0:parseFloat(k.style.getPropertyValue('--v'))||0,live:false};try{k.focus({preventScroll:true})}catch(_){}},true);
+  document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;e.stopPropagation();if(!e.buttons){D=null;return}
+    const dy=D.y0-e.clientY;if(!D.live){if(Math.abs(dy)<DEAD)return;D.live=true}
+    D.k._set(Math.max(0,Math.min(1,D.v0+(dy-Math.sign(dy)*DEAD)/RANGE)));
+    /* the readout names the dial, as before */
+    const ent=typeof knobEls==='object'&&Object.entries(knobEls).find(([,el])=>el===D.k),it=ent&&KN.find(x=>x[0]===ent[0]);
+    if(it){const nm=(D.k.querySelector(':scope>span')||{}).textContent||it[1];say(nm+' · '+Math.round((S[ent[0]]||0)*100))}},true);
+  const end=e=>{if(D&&(!e||e.pointerId===D.id))D=null};
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>document.addEventListener(t,end,true));addEventListener('blur',()=>{D=null})}}
+
+/* ================= THE KEYS' GOLD VOLUME =================
+   The keys' level dial (MIX.keys, first of the key dials) reads 'volume' and is cut in gold: a brushed gold face with a gold
+   knurled grip, a dark engraved pointer and gold lettering, so it stands apart from the steel dials around it. */
+{const lv=()=>document.querySelector('#knobs .knob[aria-label="keys level"]');
+  const name=()=>{const k=lv();if(!k){setTimeout(name,500);return}k.classList.add('kGold');k.title='Volume of the keys';const s=k.querySelector(':scope>span');if(s&&s.textContent!=='volume')s.textContent='volume'};
+  name();setInterval(name,1500);
+  const css=document.createElement('style');css.textContent=`
+  body:not(.vigil) #knobs .knob.kGold i{background:radial-gradient(circle,transparent 0 63%,rgba(60,32,0,.75) 64% 66%,rgba(255,240,190,.35) 67%,transparent 68%),
+      repeating-radial-gradient(circle,rgba(255,246,210,.09) 0 .6px,rgba(70,40,0,.1) .9px 1.6px),
+      radial-gradient(circle,#f3d27a 0,#c99a3c 45%,#8a6320 64.5%,transparent 65%),
+      repeating-conic-gradient(#4a3008 0 3.5deg,#d9ad55 4.5deg 6.5deg,#4a3008 7.5deg 10deg)!important;
+    box-shadow:0 6px 10px rgba(0,0,0,.8),0 2px 3px rgba(0,0,0,.9),0 0 0 1px #2a1a02,0 0 10px rgba(240,190,90,.18)!important}
+  body:not(.vigil) #knobs .knob.kGold i::after{background:linear-gradient(#2a1804,rgba(42,24,4,.75))!important;box-shadow:0 1px 0 rgba(255,240,200,.45)!important}
+  body:not(.vigil) #knobs .knob.kGold .kSv text{fill:#e8c06a!important}
+  body:not(.vigil) #knobs .knob.kGold .kSv line{stroke:#c99a3c!important}
+  #knobs .knob.kGold>span{color:#e8c06a}
+  #knobs .knob.kGold{--kGoldOn:1}`;document.head.appendChild(css)}
+
+
+/* ================= THE BOTTOM ROW EVENED =================
+   Computers outside Vigil, while the vision dials are docked. The vision dials come down to the bottom right, level with the
+   key dials on the left, so the row reads dials | keys | dials. The keys bar, sounding now and the keys fill the space between
+   with the same gap on each side, and their foot lines up with the dials' foot. Either side of the keys' name sit two orbs cut
+   like the stone jewels: silence (the stone's colour; empties the board, as the silence button does) and record (blood red;
+   records a WAV, as 'record wav' does, and burns brighter while it records). */
+{if(!MOBILE){
+  const $i=id=>document.getElementById(id),on=()=>document.body.classList.contains('vgDock')&&!document.body.classList.contains('vigil')&&innerWidth>1000;
+  window.VDTOP=()=>{if(!on())return null;const kw=document.querySelector('.knobwrap');if(!kw||!kw.offsetParent)return null;return kw.getBoundingClientRect().top};
+  const css=document.createElement('style');css.textContent=`@media (min-width:1001px){
+  body.rowEven:not(.vigil) #keysBar,body.rowEven:not(.vigil) #live,body.rowEven:not(.vigil) #keys{margin-right:var(--rowR,0px)!important;margin-left:var(--rowL,0px)!important}
+  body.rowEven:not(.vigil) #keysBar{justify-self:center!important;width:max-content!important}
+  body.rowEven:not(.vigil) #visDock.on{row-gap:0!important;padding:0 8px 0!important}
+  body.rowEven:not(.vigil) #visDock .vdHead{margin:0 0 4px!important}
+  #keysBar .kOrb{width:50px;height:50px;margin:-9px 2px;padding:0;border:0;background:none;cursor:pointer;flex:none;position:relative;border-radius:50%}
+  #keysBar .kOrb canvas{width:50px;height:50px;display:block}
+  #keysBar .kOrb:focus-visible{outline:1px solid rgba(255,230,200,.5);outline-offset:2px}
+  body.vigil #keysBar .kOrb{display:none}}
+  @media (max-width:1000px){#keysBar .kOrb{display:none}}`;document.head.appendChild(css);
+  /* the keys fill the space between the two dial blocks */
+  const GAP=32;
+  const even=()=>{const b=document.body;if(!on()){b.classList.remove('rowEven');return}
+    const kw=document.querySelector('.knobwrap'),dk=$i('visDock'),ks=$i('keys');if(!kw||!dk||!ks||!dk.offsetParent)return;
+    b.classList.add('rowEven');const cs=getComputedStyle(ks),mr=parseFloat(cs.marginRight)||0,ml=parseFloat(cs.marginLeft)||0,r=ks.getBoundingClientRect();
+    const colL=r.left-ml,colR=r.right+mr,want=dk.getBoundingClientRect().left-GAP,L=Math.max(0,kw.getBoundingClientRect().right+GAP-colL),R=Math.max(0,colR-want);
+    const z=parseFloat(getComputedStyle(document.querySelector('.deck')).zoom)||1;
+    b.style.setProperty('--rowR',(R/z).toFixed(1)+'px');b.style.setProperty('--rowL',(L/z).toFixed(1)+'px')};
+  setInterval(even,500);addEventListener('resize',()=>setTimeout(even,80));
+  /* the two orbs */
+  const orb=(cls,label,title,act)=>{const b=document.createElement('button');b.className='kOrb '+cls;b.type='button';b.setAttribute('aria-label',label);b.title=title;
+    const c=document.createElement('canvas');c.width=c.height=100;b.appendChild(c);b.addEventListener('click',e=>{e.stopPropagation();act()});b._c=c;return b};
+  const sil=orb('kOrbSil','silence','Silence: stop everything and empty the board',()=>{const t=document.querySelector('button[title^="Stop everything and empty"]');if(t)t.click();kick.sil=1});
+  const rec=orb('kOrbRec','record','Record what you hear as a WAV. Press again to stop and save.',()=>{const t=$i('bRec');if(t)t.click();kick.rec=1});
+  const kick={sil:0,rec:0};
+  const put=()=>{const kb=$i('keysBar'),v=$i('bVoice');if(!kb||!v){setTimeout(put,500);return}
+    const prev=v.previousElementSibling&&v.previousElementSibling.classList.contains('kstep')?v.previousElementSibling:v,next=v.nextElementSibling&&v.nextElementSibling.classList.contains('kstep')?v.nextElementSibling:v;
+    if(sil.nextElementSibling!==prev)prev.before(sil);if(rec.previousElementSibling!==next)next.after(rec)};
+  put();setInterval(put,1500);
+  const stoneCol=()=>{try{const e=ENVS.find(x=>x.id===ENV);if(e&&e.col)return e.col}catch(_){}return '#c9a35a'};
+  let T0=performance.now();
+  const draw=()=>{requestAnimationFrame(draw);if(document.hidden||!on()||!window.JEWELDRAW)return;const T=(performance.now()-T0)/1000,vid=$i('veil');
+    const isRec=!!($i('bRec')&&$i('bRec').classList.contains('on'));
+    [[sil,stoneCol(),'sil',.32],[rec,isRec?'#ff2a3a':'#b3121f','rec',isRec?.95:.32]].forEach(([b,col,k,lv])=>{const g=b._c.getContext('2d');g.clearRect(0,0,100,100);g.save();g.translate(10,10);
+      kick[k]*=.9;try{JEWELDRAW(g,40,40,27,col,vid&&vid.readyState>1?vid:null,T+(k==='rec'?3.1:0),{lvl:lv+(isRec&&k==='rec'?.15*Math.sin(T*4):0),kick:kick[k],cells:1})}catch(_){}
+      /* the mark in the window: a slashed ring for silence, a dot for record */
+      g.save();g.globalCompositeOperation='source-over';g.lineCap='round';
+      if(k==='sil'){g.strokeStyle='rgba(255,246,232,.85)';g.lineWidth=2.2;g.beginPath();g.arc(40,40,7.5,0,6.283);g.stroke();g.beginPath();g.moveTo(34.5,45.5);g.lineTo(45.5,34.5);g.stroke()}
+      else{g.fillStyle=isRec?'rgba(255,240,240,.95)':'rgba(255,90,90,.9)';g.shadowColor='rgba(255,40,40,.9)';g.shadowBlur=isRec?10+6*Math.sin(T*4):4;g.beginPath();g.arc(40,40,isRec?6.5:5.5,0,6.283);g.fill()}
+      g.restore();g.restore()})};
+  requestAnimationFrame(draw)}}
