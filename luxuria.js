@@ -1028,7 +1028,7 @@ function jewel(g,cx,cy,R,id,src,T,o={}){
       let la=0;for(const l of L){const d=Math.hypot(fx-l.x,fy-l.y);if(d<hx*2.2)la=Math.max(la,(1-d/(hx*2.2))*(.35+.65*l.a))}
       if(sleep){lit=lit&&hash(rx,ry)<.25;amp*=.4}
       if(cut==='universe'){
-        if(lit||la>.05){star(g,cx+fx,cy+fy,hx*(.5+.6*Math.max(amp*(lit?1:0),la)+kick*.3),ck*.2+rx,(lit?.7*amp:0)+la,lit&&!la?'#fff':rgba(P.hi,1))}
+        if(lit||la>.05){star(g,cx+fx,cy+fy,hx*(.5+.6*Math.max(amp*(lit?1:0),la)+kick*.3),ck*.2+rx,(lit?.7*amp:0)+la,rgba(P.hi,1))}
         if(gl>.05){g.fillStyle=rgba(P.hi,gl*.2);g.beginPath();g.arc(cx+fx,cy+fy,hx*.5,0,6.283);g.fill()}
         continue}
       g.beginPath();for(let k=0;k<6;k++){const a=k/6*6.283+.5236,px=cx+fx+Math.cos(a)*hx,py=cy+fy+Math.sin(a)*hx;k?g.lineTo(px,py):g.moveTo(px,py)}g.closePath();
@@ -1079,14 +1079,16 @@ function jewel(g,cx,cy,R,id,src,T,o={}){
   if(o.ring){g.save();g.globalCompositeOperation='source-over';g.beginPath();g.arc(cx,cy,R*o.ring[1],0,6.283);g.arc(cx,cy,R*o.ring[0],0,6.283,true);g.clip();cellsF(R*o.ring[0]-R*.1,R*o.ring[1]+R*.1);g.restore()}
   /* glitter stars that come and go on its face, more of them on the beat */
   /* none on the stone in the dial (owner, 2026-12-13: 'remove the lens flare sparkle') */
-  if(!o.small&&!sleep&&!o.ring)for(let j=0;j<9;j++){const a=j*2.4+Math.floor(T*.5+j*.37)*1.7,d=R*(.2+.7*((j*37%10)/10)),tw=Math.pow(Math.abs(Math.sin(T*(1.3+j*.4)+j*2.1)),10)*(.6+kick*.6);star(g,cx+Math.cos(a)*d,cy+Math.sin(a)*d,R*(.06+.12*tw),T*.3+j,tw,'#fff')}
+  /* owner, 2026-12-14: no white sparkle flares on any circle, the stones page included */
+  if(false)for(let j=0;j<9;j++){const a=j*2.4+Math.floor(T*.5+j*.37)*1.7,d=R*(.2+.7*((j*37%10)/10)),tw=Math.pow(Math.abs(Math.sin(T*(1.3+j*.4)+j*2.1)),10)*(.6+kick*.6);star(g,cx+Math.cos(a)*d,cy+Math.sin(a)*d,R*(.06+.12*tw),T*.3+j,tw,'#fff')}
   g.restore();
 }
 
 function burst(g,cx,cy,R,id){const P=pal(id),sp=g._sp||(g._sp=[]);for(let i=0;i<46;i++){const a=Math.random()*6.283,v=R*(1.2+Math.random()*2.6);sp.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,l:.6+Math.random()*.9,s:R*(.03+Math.random()*.07),c:Math.random()<.5?'#fff':rgba(P.hi,1)})}sp.push({ring:1,x:cx,y:cy,t:0,l:.9,R,c:rgba(P.c,1)})}
 function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=0;i--){const s=sp[i];s.t+=dt;const f=1-s.t/s.l;if(f<=0){sp.splice(i,1);continue}
   if(s.ring){g.save();g.globalCompositeOperation='lighter';g.strokeStyle=s.c;g.globalAlpha=f*.8;g.lineWidth=s.R*.03*f+1;g.beginPath();g.arc(s.x,s.y,s.R*(1+(1-f)*1.1),0,6.283);g.stroke();g.restore();continue}
-  s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=.96;s.vy*=.96;g.save();g.globalCompositeOperation='lighter';star(g,s.x,s.y,s.s*(.5+f),s.t*3,f,s.c);g.restore()}}
+  /* the flying star sparks are gone (owner, 2026-12-14); the soft ring wave stays */
+  sp.splice(i,1)}}
 
 
 
@@ -1203,16 +1205,16 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     /* a faint triangle of light, point down, inscribed in the plate; it brightens on peaks */
     {const a0=-Math.PI/2+Math.PI,pts=[0,1,2].map(k=>[cx+Math.cos(a0+k*2.094)*R*.97,cy+Math.sin(a0+k*2.094)*R*.97]);g.beginPath();g.moveTo(...pts[0]);g.lineTo(...pts[1]);g.lineTo(...pts[2]);g.closePath();
       g.strokeStyle=rgba(hi,(sleep?.05:.09+lv*.08)+kk*.35);g.lineWidth=Math.max(.7,R*.008);g.shadowColor=rgba(hi,.9);g.shadowBlur=R*.04*(1+kk*2);g.stroke();g.shadowBlur=0;
-      for(const p of pts)star(p[0],p[1],R*(.05+kk*.08),T*.4,.5+kk*.5,'#fff')}
+      /* no white stars on its corners (owner, 2026-12-14) */}
     /* sparkles catch on the grains where the sand lies thickest */
     if(++fr%5===0){try{sg.clearRect(0,0,40,40);sg.drawImage(c,0,0,40,40);const px=sg.getImageData(0,0,40,40).data;bright=[];
       for(let i=0;i<1600;i++){const l=px[i*4]*.3+px[i*4+1]*.59+px[i*4+2]*.11;if(px[i*4+3]>60&&l>150)bright.push(i)}}catch(e){bright=[]}}
-    if(bright.length&&!sleep){const want=Math.min(70,6+bright.length*.05+kk*25);const spawn=Math.min(6,Math.ceil((want-glint.length)*dt*6));
+    if(false&&bright.length&&!sleep){const want=Math.min(70,6+bright.length*.05+kk*25);const spawn=Math.min(6,Math.ceil((want-glint.length)*dt*6));
       for(let k=0;k<spawn;k++){const i=bright[Math.floor(Math.random()*bright.length)],x=(i%40+Math.random())/40,y=(Math.floor(i/40)+Math.random())/40;
         glint.push({x:cx-R+x*R*2,y:cy-R+y*R*2,t:0,l:.35+Math.random()*.6,s:R*(.03+Math.random()*.05),r:Math.random()*3,c:Math.random()<.6?'#fff':rgba(hi,1)})}}
-    for(let i=glint.length-1;i>=0;i--){const o=glint[i];o.t+=dt;const f=o.t/o.l;if(f>=1){glint.splice(i,1);continue}const a=Math.sin(f*Math.PI);star(o.x,o.y,o.s*(.4+a),o.r+f,a,o.c)}
+    for(let i=glint.length-1;i>=0;i--){const o=glint[i];o.t+=dt;const f=o.t/o.l;if(f>=1){glint.splice(i,1);continue}/* sparkles off (owner, 2026-12-14) */}
     /* a strong peak throws a ring of motes out from the plate */
-    if(kk>.55&&T-lastK>.35){lastK=T;for(let k=0;k<22;k++){const a=Math.random()*6.283,v=R*(.5+Math.random()*1.1);motes.push({x:cx+Math.cos(a)*R*.9,y:cy+Math.sin(a)*R*.9,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,l:.5+Math.random()*.6,s:R*(.02+Math.random()*.035)})}}
+    if(false&&kk>.55&&T-lastK>.35){lastK=T;for(let k=0;k<22;k++){const a=Math.random()*6.283,v=R*(.5+Math.random()*1.1);motes.push({x:cx+Math.cos(a)*R*.9,y:cy+Math.sin(a)*R*.9,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,l:.5+Math.random()*.6,s:R*(.02+Math.random()*.035)})}}
     for(let i=motes.length-1;i>=0;i--){const o=motes[i];o.t+=dt;const f=1-o.t/o.l;if(f<=0){motes.splice(i,1);continue}o.x+=o.vx*dt;o.y+=o.vy*dt;o.vx*=.95;o.vy*=.95;star(o.x,o.y,o.s*(.5+f),o.t*3,f,Math.random()<.5?'#fff':rgba(hi,1))}
     g.globalCompositeOperation='source-over'};
   setTimeout(loop,800);
@@ -1307,8 +1309,13 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     /* Mirror (mirror cinematics): ten stems summed measure -15.1 LUFS, RMS .1726 */
     mirror:{name:'mirror',dur:289.96,rms:.1726,stems:[['vocals','vocals','01000000000011110000000000111'],['bvox','voices','00000000000011110000000000001'],['bass','bass','11111111111111111111111111111'],
       ['perc','percussion','11100110000000011111101110011'],['synth','synth','11111111111111111111111111111'],['keys','keyboard','11111111111111111111111111111'],['strings','strings','00000000000011100001000011111'],
-      ['brass','brass','00100000000011100001000011111'],['winds','woodwinds','00000000000011100000000010111'],['fx','fx','11111111111111111111101111111']]}};
-  const SONGFOR={dragon:'heygod',magic:'mirror'};
+      ['brass','brass','00100000000011100001000011111'],['winds','woodwinds','00000000000011100000000010111'],['fx','fx','11111111111111111111101111111']]},
+    /* HEY MOON (HEY MOON CINEMATICS), Universe's song (owner, 2026-12-14): eleven stems summed measure -14.2 LUFS, RMS .1867 */
+    heymoon:{name:'hey moon',dur:334.4,rms:.1867,stems:[['vocals','vocals','0010000000000000000010000000000001'],['drums','drums','1000001111001111111011111111111111'],
+      ['perc','percussion','0000001001100101111011111111111101'],['bass','bass','1111111111111111111111111111111111'],['synth','synth','1111111111111111111111111111111111'],
+      ['keys','keyboard','1111111111111111111111111111111111'],['guitar','guitar','0111111111111111111110110000011001'],['strings','strings','1111111111111111111111111110001111'],
+      ['brass','brass','1100011101111000010000001110001111'],['winds','woodwinds','0111111111111000011000000100001001'],['fx','fx','1110111111111111111111111111111111']]}};
+  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon'};
   let CUR='heygod',STEMS=SONGS.heygod.stems,TRIM=.072/.2015,NAME='hey god';
   const LVS={};Object.keys(SONGS).forEach(id=>{const o={};try{Object.assign(o,JSON.parse(localStorage.getItem('bd-'+id)||'{}'))}catch(_){}SONGS[id].stems.forEach(([st])=>{if(typeof o[st]!=='number')o[st]=.5});LVS[id]=o});
   SG.lv=LVS.heygod;
@@ -1425,7 +1432,6 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     body.gemDeck #keysBar,body.gemDeck #live,body.gemDeck #keys{margin-right:104px!important}}`;document.head.appendChild(css);
   const el=document.createElement('span');el.className='songGem';el.setAttribute('role','button');el.tabIndex=0;
   const cv=document.createElement('canvas');el.appendChild(cv);const g=cv.getContext('2d');
-  const gv=document.createElement('video');gv.muted=true;gv.loop=true;gv.playsInline=true;gv.setAttribute('playsinline','');gv.preload='auto';
   const img=new Image();const film=()=>(window.STONEFILM&&STONEFILM[window.SONG&&SONG.stoneFor?SONG.stoneFor():'dragon'])||'';let imgFor='';
   const on=()=>!!(window.SONG&&SONG.on);
   const label=()=>{const nm=window.SONG&&SONG.nameFor?SONG.nameFor():'hey god',t=(on()?'stop':'play')+' the song · '+nm;el.title=t;el.setAttribute('aria-label',t);el.dataset.nm=nm};
@@ -1443,11 +1449,10 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     {const q=g.createRadialGradient(c,c,r*.8,c,c,w*.5);q.addColorStop(0,`rgba(${C},${p?.35+lv*.35:.14})`);q.addColorStop(1,`rgba(${C},0)`);g.fillStyle=q;g.fillRect(0,0,w,w)}
     /* the window */
     g.save();g.beginPath();g.arc(c,c,r,0,6.283);g.clip();g.fillStyle='#040205';g.fillRect(0,0,w,w);
-    /* the Mirror gem beside the dial moves like the Monad (owner, 2026-12-14): its centre plays Black Magic's own film, square-cropped,
-       swaying as the Monad's does; the other songs keep the still */
-    const mv=tw&&window.SONG&&SONG.stoneFor&&SONG.stoneFor()==='magic'&&!!film();
-    if(mv){const fs='media/phone/'+film()+'.mp4';if(gv.dataset.f!==fs){gv.dataset.f=fs;gv.src=fs;gv.play().catch(()=>{})}else if(gv.paused)gv.play().catch(()=>{})}else if(!gv.paused)gv.pause();
-    if(mv&&gv.readyState>=2){const vw=gv.videoWidth||1,vh=gv.videoHeight||1,s=Math.min(vw,vh),z=r*2.3;g.save();g.translate(c,c);g.rotate(Math.sin(T*.17)*.22);try{g.drawImage(gv,(vw-s)/2,(vh-s)/2,s,s,-z/2,-z/2,z,z)}catch(e){}g.restore()}
+    /* the song's gem beside the dial shows what the Monad shows (owner, 2026-12-14: 'have all the inner circles match... rotating in tandem...
+       do that for every stone'): the film on screen, square-cropped, on the Monad's own sway and clock, on every stone */
+    const vl=tw&&document.getElementById('veil');
+    if(vl&&vl.readyState>=2){const vw=vl.videoWidth||1,vh=vl.videoHeight||1,s=Math.min(vw,vh),z=r*2.3;g.save();g.translate(c,c);g.rotate(Math.sin(T*.17)*.22);try{g.drawImage(vl,(vw-s)/2,(vh-s)/2,s,s,-z/2,-z/2,z,z)}catch(e){}g.restore()}
     else if(img.complete&&img.naturalWidth){const s=Math.min(img.naturalWidth,img.naturalHeight),z=r*2.3;g.save();g.translate(c,c);g.rotate(Math.sin(ang)*.4+ang*.2+(tw?Math.sin(T*.17)*.22:0));if(tw){const k=1+.05*Math.sin(T*.4);g.scale(k,k)}g.globalAlpha=p||tw?1:.62;
       g.drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,-z/2,-z/2,z,z);g.restore()}
     {const q=g.createRadialGradient(c,c,r*.5,c,c,r);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.8,'rgba(60,18,4,.45)');q.addColorStop(1,'rgba(4,2,5,.95)');g.fillStyle=q;g.fillRect(0,0,w,w)}
