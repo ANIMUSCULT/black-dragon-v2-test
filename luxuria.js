@@ -1369,8 +1369,12 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     /* GO DOWN (file: hey god go down), Ocean's song: nine stems summed measure -14.6 LUFS, RMS .1625 */
     godown:{name:'go down',dur:261.52,rms:.1625,stems:[['vocals','vocals','011111111111111111111111100'],['bvox','voices','011111111111111111111111111'],['perc','percussion','001010001000000000000111110'],
       ['bass','bass','111111111111110111111111110'],['synth','synth','111111111111111111111111111'],['keys','keyboard','011000111111110111111111000'],['strings','strings','111001111111111000000000110'],
-      ['winds','woodwinds','001000000000000000000000000'],['fx','fx','111000001100011100000000011']]}};
-  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',lust:'bleed',wyrm:'doom',sand:'dust',breath:'breathe',wet:'godown'};
+      ['winds','woodwinds','001000000000000000000000000'],['fx','fx','111000001100011100000000011']]},
+    /* LEGEND (file: LEGEND CINEMA), Nature's song: eleven stems summed measure -16.0 LUFS, RMS .1364 */
+    legend:{name:'legend',dur:204.4,rms:.1364,stems:[['vocals','vocals','011011111111100111110'],['bvox','voices','111111111111111111111'],['drums','drums','001000110001111111011'],
+      ['perc','percussion','001000110000111111111'],['bass','bass','111111111111111111111'],['synth','synth','111111111111111111111'],['keys','keyboard','001111111111111111111'],
+      ['guitar','guitar','000000000000110000000'],['strings','strings','111111111111111110110'],['winds','woodwinds','111010001011000000000'],['fx','fx','111000000000011000111']]}};
+  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',lust:'bleed',wyrm:'doom',sand:'dust',breath:'breathe',wet:'godown',nature:'legend'};
   let CUR='heygod',STEMS=SONGS.heygod.stems,TRIM=.072/.2015,NAME='hey god';
   const LVS={};Object.keys(SONGS).forEach(id=>{const o={};try{Object.assign(o,JSON.parse(localStorage.getItem('bd-'+id)||'{}'))}catch(_){}SONGS[id].stems.forEach(([st])=>{if(typeof o[st]!=='number')o[st]=.5});LVS[id]=o});
   SG.lv=LVS.heygod;
@@ -3246,7 +3250,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
    Computers outside Vigil, while the vision dials are docked. The vision dials come down to the bottom right, level with the
    key dials on the left, so the row reads dials | keys | dials. The keys bar, sounding now and the keys fill the space between
    with the same gap on each side, and their foot lines up with the dials' foot. At the two ends of the keys bar sit two stones like the
-   beat dial's lever: silence (the stone's colour; empties the board, as the silence button does) and record (blood red;
+   beat dial's lever: silence (the stone's colour; empties the board; the top bar's silence button is hidden where this stone shows, and the stone presses it) and record (blood red;
    records a WAV, as 'record wav' does, and burns brighter while it records). */
 {if(!MOBILE){
   const $i=id=>document.getElementById(id),on=()=>document.body.classList.contains('vgDock')&&!document.body.classList.contains('vigil')&&innerWidth>1000;
@@ -3257,9 +3261,12 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   body.rowEven:not(.vigil) #visDock.on{row-gap:0!important;padding:0 8px 0!important}
   body.rowEven:not(.vigil) #visDock .vdHead{margin:0 0 4px!important}
   #keysBar .kOrb{width:50px;height:50px;margin:-9px 2px;padding:0;border:0;background:none;cursor:pointer;flex:none;position:relative;border-radius:50%}
+  body.rowEven:not(.vigil) #keysBar{position:relative}
+  body.rowEven:not(.vigil) #keysBar .kOrb{position:absolute;top:50%;margin:-25px 0 0;left:var(--ox,0px)}
   #keysBar .kOrb canvas{width:50px;height:50px;display:block}
   #keysBar .kOrb:focus-visible{outline:1px solid rgba(255,230,200,.5);outline-offset:2px}
-  body.vigil #keysBar .kOrb{display:none}}
+  body.vigil #keysBar .kOrb{display:none}
+  body:not(.vigil) #bBlank{display:none!important}}
   @media (max-width:1000px){#keysBar .kOrb{display:none}}`;document.head.appendChild(css);
   /* the keys fill the space between the two dial blocks */
   const GAP=32;
@@ -3279,6 +3286,11 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   const put=()=>{const kb=$i('keysBar'),v=$i('bVoice');if(!kb||!v){setTimeout(put,500);return}
     if(kb.firstElementChild!==sil)kb.prepend(sil);if(kb.lastElementChild!==rec)kb.append(rec)};
   put();setInterval(put,1500);
+  /* the two stones stand over the two ends of the keyboard, the same distance from each edge, whatever the bar holds */
+  const ends=()=>{if(!document.body.classList.contains('rowEven'))return;const kb=$i('keysBar'),ks=$i('keys');if(!kb||!ks||!kb.offsetParent)return;
+    const z=parseFloat(getComputedStyle(document.querySelector('.deck')).zoom)||1,b=kb.getBoundingClientRect(),k=ks.getBoundingClientRect();
+    sil.style.setProperty('--ox',((k.left-b.left)/z).toFixed(1)+'px');rec.style.setProperty('--ox',((k.right-b.left)/z-50).toFixed(1)+'px')};
+  setInterval(ends,500);addEventListener('resize',()=>setTimeout(ends,120));
   /* drawn like the beat dial's lever stone: the film on screen in a round window, square-cropped, on the Monad's slow sway,
      a light rim, a thin ring in the stone's light colour, a soft glow in its colour and a glint; the mark sits small in the window */
   const cssv=(n,f)=>{const v=getComputedStyle(document.body).getPropertyValue(n).trim()||getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||f};
@@ -3293,10 +3305,9 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       g.lineWidth=2.8;g.strokeStyle='rgba(255,248,238,.8)';g.beginPath();g.arc(C,C,R,0,6.283);g.stroke();
       g.lineWidth=1.8;g.globalAlpha=.6;g.strokeStyle=thL;g.beginPath();g.arc(C,C,R+4.6,0,6.283);g.stroke();g.globalAlpha=1;
       g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.ellipse(C-12.5,C-11.3,3.3,2.9,0,0,6.283);g.fill();
-      /* the mark: a slashed ring for silence, a red dot for record */
+      /* the mark: a red dot for record; the silence stone is bare */
       g.save();g.lineCap='round';g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=4;
-      if(k==='sil'){g.strokeStyle='rgba(255,246,232,.92)';g.lineWidth=2.6;g.beginPath();g.arc(C,C,9,0,6.283);g.stroke();g.beginPath();g.moveTo(C-6.4,C+6.4);g.lineTo(C+6.4,C-6.4);g.stroke()}
-      else{g.fillStyle=isRec?'#ff3a48':'#d0182a';g.shadowColor=isRec?'rgba(255,40,40,.95)':'rgba(0,0,0,.8)';g.shadowBlur=isRec?10+6*Math.sin(T*4):4;g.beginPath();g.arc(C,C,isRec?8:7,0,6.283);g.fill();
+      if(k==='rec'){g.fillStyle=isRec?'#ff3a48':'#d0182a';g.shadowColor=isRec?'rgba(255,40,40,.95)':'rgba(0,0,0,.8)';g.shadowBlur=isRec?10+6*Math.sin(T*4):4;g.beginPath();g.arc(C,C,isRec?8:7,0,6.283);g.fill();
         g.shadowBlur=0;g.lineWidth=1.4;g.strokeStyle='rgba(255,240,235,.85)';g.beginPath();g.arc(C,C,isRec?8:7,0,6.283);g.stroke()}
       g.restore()})};
   requestAnimationFrame(draw)}}
