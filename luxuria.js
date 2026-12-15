@@ -3811,3 +3811,25 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     try{paintKnobs();applyAll()}catch(_){}const v=document.getElementById('veil');if(v)v.style.opacity=S.veil};
   document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#stones,#jwPage'))return;const was=ENV;
     setTimeout(()=>{if(ENV&&ENV!==was)clean()},0)},true)}
+
+/* ================= THE STATES REST UNDER THE SONG =================
+   A state is lit only while it sounds (its beat tone or its body chord above zero). A song rests both, so on entry,
+   when the first song starts, every state shows off. Pressing a state while a song plays brings that state's beat tone
+   and body chord in under the music at the levels they had before the song (or the start-up levels); the song keeps
+   playing. Pressing it again turns it off as before. */
+{const sts=()=>[...document.querySelectorAll('.st')];
+  const sync=()=>{if(typeof S==='undefined')return;const sounding=S.tone>0||S.body>0,lit=sts().some(b=>b.classList.contains('on'));
+    if(!sounding&&lit)sts().forEach(b=>b.classList.remove('on'));
+    else if(sounding&&!lit&&S.state!=null){const b=sts()[S.state];if(b)b.classList.add('on')}};
+  setInterval(sync,300);
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.st');if(!b)return;
+    const wasLit=b.classList.contains('on');
+    setTimeout(()=>{if(wasLit||!window.SONG||!SONG.on||!b.classList.contains('on'))return;
+      if(S.tone>0||S.body>0)return;const p=SONG.SG&&SONG.SG.prev;
+      S.tone=(p&&p.tone>0)?p.tone:DEF.tone;S.body=DEF.body>0?DEF.body:.3;paintKnobs();applyAll();
+      try{say(STATES[S.state].name.toLowerCase()+' · under the song')}catch(_){}},0)},true)}
+
+/* ================= ROOM ABOVE THE KEYS =================
+   Computers, the instrument (body.rowEven): the bottom row is 214 px tall (it was set by its dials, about 192), so the
+   keys bar and its two stones sit clear above 'sounding now', and the chips clear the keys. The keys stay at the foot. */
+{if(!MOBILE){const st=document.createElement('style');st.textContent='body.rowEven .deck{min-height:214px}';document.head.appendChild(st)}}
