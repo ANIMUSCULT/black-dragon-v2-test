@@ -3544,13 +3544,13 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
    Computers, outside Vigil, while the vision dials sit in their box. A small box under Theta holds two windows: the films and the
    transmute machines. Each shows its number large with the name under it; a press on its upper half goes up one, on its lower half down
    one; the wheel and the arrow keys do the same. The film window shows the film itself behind the number, the transmute window a live
-   trace of the sound. The film stepper and the transmute dial in the vision box are taken out, since these do their work. */
+   trace of the sound. The film stepper, the eye and the transmute dial in the vision box are taken out, since these and the pearl do their work. */
 {if(!MOBILE){
   const css=document.createElement('style');css.textContent=`
   #vxBox{position:fixed;z-index:31;display:none;gap:7px;padding:6px;border-radius:12px;box-sizing:border-box;
     background:linear-gradient(180deg,rgba(20,14,22,.72),rgba(6,4,8,.78));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.45)}
   body.vgDock:not(.vigil) #vxBox{display:grid;grid-template-columns:1fr 1fr}
-  body.vgDock:not(.vigil) #visDock .vdB,body.vgDock:not(.vigil) #visDock .vdF,body.vgDock:not(.vigil) #visDock .knob.kTrans{display:none!important}
+  body.vgDock:not(.vigil) #visDock .vdB,body.vgDock:not(.vigil) #visDock .vdF,body.vgDock:not(.vigil) #visDock .vdH,body.vgDock:not(.vigil) #visDock .knob.kTrans{display:none!important}
   body.idle #vxBox,body.peek #vxBox,body.hidePanels #vxBox{opacity:0;pointer-events:none}
   #vxBox .vxW{position:relative;height:76px;border-radius:9px;overflow:hidden;cursor:pointer;outline:none;background:#050307;
     border:1px solid color-mix(in srgb,var(--th,#c80) 35%,transparent);box-shadow:inset 0 0 18px rgba(0,0,0,.9),0 0 10px color-mix(in srgb,var(--th,#c80) 14%,transparent);transition:box-shadow .25s,border-color .25s}
