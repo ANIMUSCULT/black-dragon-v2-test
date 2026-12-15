@@ -1903,9 +1903,9 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   const dials=[];
   const build=()=>{const kn=$i('knobs'),kt=document.querySelector('.ktabs'),lv=kn&&kn.querySelector('.knob[aria-label="keys level"]');
     if(!kn||!kt||!lv||typeof knobEls==='undefined'||!knobEls.att||!window.CHORDS){setTimeout(build,400);return}
-    const sb=kt.querySelector('.pill[data-b=s]'),vb=kt.querySelector('.pill[data-b=v]');if(sb)sb.textContent='ambiance dials';
-    const kb=document.createElement('button');kb.className='pill';kb.dataset.b='k';kb.textContent='key dials';kb.title='The keys\' own dials: level, attack, length, tone, notes, oscillation, space, echo, octave';
-    kb.onclick=()=>{kn.dataset.b='k';document.querySelectorAll('.ktabs .pill').forEach(x=>x.classList.toggle('on',x===kb));say('key dials')};
+    const sb=kt.querySelector('.pill[data-b=s]'),vb=kt.querySelector('.pill[data-b=v]');if(sb)sb.textContent='ambience';
+    const kb=document.createElement('button');kb.className='pill';kb.dataset.b='k';kb.textContent='keys';kb.title='The keys\' own dials: level, attack, length, tone, notes, oscillation, space, echo, octave';
+    kb.onclick=()=>{kn.dataset.b='k';document.querySelectorAll('.ktabs .pill').forEach(x=>x.classList.toggle('on',x===kb));say('keys · their dials')};
     (vb||sb).after(kb);
     /* the other two tabs also clear the new one */
     [sb,vb].forEach(b=>b&&b.addEventListener('click',()=>kb.classList.remove('on')));
@@ -2167,72 +2167,85 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       z.restore()}
     z.restore()}
   /* WYRM'S ZIPPER:
-     a long jade dragon swims along the track with its head at the pull: green scales, a gold belly, red fins and mane, gold horns and whiskers,
-     red eyes that glint. Past half way its jaw opens and it breathes fire ahead of it, harder the louder, pulsing with the low end.
-     Shut, it sleeps: eyes closed, a thread of smoke from the nose. */
+     a wyrm: a long limbless serpent-dragon swimming along the track in deep S-curves, its head at the pull. Jade scales with dark
+     saddle bands, a gold-ridged belly, a row of bone-red spines down the back, a tail that thins to a needle point; a long wedge head
+     with swept-back horns and a spiked crest, red eyes that glint. Past half way its jaw opens and it breathes fire ahead of it,
+     harder the louder, pulsing with the low end. Shut, it sleeps: eyes closed, a thread of smoke from the nostril. */
   const DG={fire:[],open:0};
   function dragon(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,slow=RM.matches?.3:1,hx=pad+2+(w*.6-pad-2)*vol,tail=Math.min(4,hx-96),L=Math.max(8,hx-6-tail),fire=clamp((vol-.5)/.4,0,1),sleep=vol<.02,low=P.b[0]||0;
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,hx=pad+2+(w*.6-pad-2)*vol,tail=Math.min(4,hx-96),L=Math.max(8,hx-8-tail),fire=clamp((vol-.5)/.4,0,1),sleep=vol<.02,low=P.b[0]||0;
     DG.open+=((fire>0?.22+.3*fire:0)-DG.open)*Math.min(1,dt*6);
     const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
     z.save();cap();{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#0a1f1a');g.addColorStop(1,'#020806');z.fillStyle=g}z.fill();z.clip();
-    /* it faces the loud end; its head travels six tenths of the way, so the fire has the rest of the track to fill */
-    /* faint auspicious clouds behind it */
-    z.strokeStyle='rgba(70,140,110,.16)';z.lineWidth=.8;for(let i=0;i<6;i++){const cx=((i*41.3+tt*2*slow)%(w+30))-15,cyy=cy-9+(i%3)*8;z.beginPath();z.arc(cx,cyy,3,Math.PI*.9,Math.PI*2.1);z.arc(cx+5,cyy,2.2,Math.PI,Math.PI*2.2);z.stroke()}
+    /* faint mist drifting behind it */
+    for(let i=0;i<5;i++){const cx=((i*53.7+tt*2.4*slow)%(w+40))-20,cyy=cy-8+(i%3)*8,g=z.createRadialGradient(cx,cyy,0,cx,cyy,14);g.addColorStop(0,'rgba(60,120,95,.10)');g.addColorStop(1,'rgba(60,120,95,0)');z.fillStyle=g;z.fillRect(cx-14,cyy-14,28,28)}
     /* the fire's light on the track ahead */
-    if(fire>.01){const g=z.createRadialGradient(hx+18,cy,0,hx+18,cy,50+30*fire);g.addColorStop(0,`rgba(255,120,30,${(.28*fire).toFixed(3)})`);g.addColorStop(1,'rgba(255,60,0,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
-    /* the body: a wave that stills toward the head, thick at the neck, thin at the tail */
-    const hy=cy+1.5,Y=x=>{const u=clamp((hx-6-x)/26,0,1);return hy+Math.sin(x*.12-tt*1.7*slow)*4.2*u+Math.sin(x*.05-tt*.6*slow)*1.6*u},T=x=>1+5*Math.pow(clamp((x-tail)/L,0,1),.65);
-    const xs=[];for(let x=tail;x<=hx-5;x+=1.2)xs.push(x);
-    z.beginPath();xs.forEach((x,i)=>i?z.lineTo(x,Y(x)-T(x)):z.moveTo(x,Y(x)-T(x)));for(let i=xs.length-1;i>=0;i--)z.lineTo(xs[i],Y(xs[i])+T(xs[i]));z.closePath();
-    {const g=z.createLinearGradient(0,cy-9,0,cy+10);g.addColorStop(0,'#7fe08a');g.addColorStop(.45,'#23934b');g.addColorStop(1,'#08341a');z.fillStyle=g}z.fill();
-    z.strokeStyle='rgba(4,24,12,.8)';z.lineWidth=.5;z.stroke();
-    /* scales */
-    for(let x=tail+4;x<hx-6;x+=2.4){const y=Y(x),t=T(x);if(t<1.6)continue;for(const fy of [-.45,.05]){z.strokeStyle='rgba(6,40,20,.55)';z.lineWidth=.35;z.beginPath();z.arc(x+(fy?1.2:0),y+fy*t,Math.min(1.3,t*.32),0,Math.PI);z.stroke()}
-      z.fillStyle='rgba(200,255,200,.18)';z.fillRect(x,y-t*.7,.8,.35)}
-    /* the gold belly */
-    z.beginPath();xs.forEach((x,i)=>{const y=Y(x)+T(x)*.62;i?z.lineTo(x,y):z.moveTo(x,y)});z.strokeStyle='rgba(222,196,104,.9)';z.lineWidth=1.3;z.stroke();
-    for(let x=tail+3;x<hx-6;x+=1.8){const y=Y(x)+T(x)*.62;z.strokeStyle='rgba(120,90,30,.55)';z.lineWidth=.3;z.beginPath();z.moveTo(x,y-.6);z.lineTo(x,y+.6);z.stroke()}
-    /* red fins along the spine */
-    for(let x=tail+2;x<hx-8;x+=3.4){const y=Y(x)-T(x),h=1.2+1.6*clamp((x-tail)/L,0,1)+Math.sin(x*.4+tt*3*slow)*.4;const g=z.createLinearGradient(0,y-h,0,y);g.addColorStop(0,'#ff6a2a');g.addColorStop(1,'#a8101c');z.fillStyle=g;
-      z.beginPath();z.moveTo(x,y+.3);z.quadraticCurveTo(x+.6,y-h,x+2.6,y-h*.9);z.lineTo(x+2.4,y+.3);z.fill()}
-    /* the tail's tuft */
-    {const y=Y(tail+1);z.fillStyle='rgba(220,50,30,.9)';for(let k=0;k<3;k++){z.beginPath();z.moveTo(tail+2,y);z.quadraticCurveTo(tail-2,y-3+k*3+Math.sin(tt*3+k)*1,tail-5,y-2+k*2.5);z.quadraticCurveTo(tail-1,y-1+k,tail+2,y);z.fill()}}
-    /* two legs, gold claws */
-    for(const f of [.3,.68]){const x=tail+L*f;if(x>hx-10)continue;const y=Y(x),t=T(x),sw=Math.sin(tt*2.4*slow+f*9)*1.2;z.strokeStyle='#1a7a3c';z.lineWidth=Math.max(.8,t*.45);z.lineCap='round';
-      z.beginPath();z.moveTo(x,y+t*.6);z.quadraticCurveTo(x+2+sw,y+t+2,x+3+sw,y+t+3.6);z.stroke();z.strokeStyle='#e8c86a';z.lineWidth=.4;
-      for(let c=-1;c<=1;c++){z.beginPath();z.moveTo(x+3+sw,y+t+3.6);z.lineTo(x+4.6+sw+c*.4,y+t+4.6+c*.9);z.stroke()}}
-    /* the head */
+    if(fire>.01){const g=z.createRadialGradient(hx+20,cy,0,hx+20,cy,50+30*fire);g.addColorStop(0,`rgba(255,120,30,${(.28*fire).toFixed(3)})`);g.addColorStop(1,'rgba(255,60,0,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
+    /* the body: S-curves that travel from the head to the tail and still near the head; slender at the tail, full in the middle,
+       narrowing at the neck */
+    const hy=cy+1,head=hx-8,
+      Y=x=>{const u=clamp((head-x)/30,0,1),fromT=clamp((x-tail)/12,0,1);return hy+(Math.sin(x*.085+tt*2*slow)*6.2+Math.sin(x*.031-tt*.7*slow)*1.6)*u*(.55+.45*fromT)},
+      T=x=>{const f=clamp((x-tail)/L,0,1),neck=1-.28*clamp(1-(head-x)/14,0,1);return (.3+4.3*Math.pow(f,.55))*neck};
+    const xs=[];for(let x=tail;x<=head+.5;x+=1)xs.push(x);
+    const top=xs.map(x=>[x,Y(x)-T(x)]),bot=xs.map(x=>[x,Y(x)+T(x)]);
+    /* a soft shadow on the track under it */
+    z.fillStyle='rgba(0,0,0,.35)';z.beginPath();bot.forEach(([x,y],i)=>i?z.lineTo(x+.6,y+1.4):z.moveTo(x+.6,y+1.4));z.lineTo(head,hy+4);z.lineTo(tail,hy+1);z.fill();
+    z.beginPath();top.forEach(([x,y],i)=>i?z.lineTo(x,y):z.moveTo(x,y));for(let i=bot.length-1;i>=0;i--)z.lineTo(bot[i][0],bot[i][1]);z.closePath();
+    {const g=z.createLinearGradient(0,cy-10,0,cy+11);g.addColorStop(0,'#86e494');g.addColorStop(.42,'#22904a');g.addColorStop(1,'#062c16');z.fillStyle=g}z.fill();
+    z.strokeStyle='rgba(3,20,10,.85)';z.lineWidth=.5;z.stroke();
+    /* dark saddle bands over the back, like a serpent's markings */
+    z.save();z.clip();for(let x=tail+8;x<head-2;x+=8.5){const y=Y(x),t=T(x);if(t<1.2)continue;const g=z.createLinearGradient(0,y-t,0,y+t*.4);g.addColorStop(0,'rgba(4,30,16,.75)');g.addColorStop(1,'rgba(4,30,16,0)');z.fillStyle=g;
+      z.beginPath();z.ellipse(x,y-t*.35,Math.min(2.6,t*.7),t*.85,0,0,6.283);z.fill()}z.restore();
+    /* scales: rows of small arcs, and a fine wet highlight along the back */
+    for(let x=tail+3;x<head-2;x+=2.2){const y=Y(x),t=T(x);if(t<1.4)continue;for(const fy of [-.5,0,.45]){z.strokeStyle='rgba(4,36,18,.5)';z.lineWidth=.3;z.beginPath();z.arc(x+(fy===0?1.1:0),y+fy*t,Math.min(1.15,t*.28),0,Math.PI);z.stroke()}}
+    z.beginPath();xs.forEach((x,i)=>{const y=Y(x)-T(x)*.62;i?z.lineTo(x,y):z.moveTo(x,y)});z.strokeStyle='rgba(210,255,215,.22)';z.lineWidth=.6;z.stroke();
+    /* the gold belly, ridged */
+    z.beginPath();xs.forEach((x,i)=>{const y=Y(x)+T(x)*.66;i?z.lineTo(x,y):z.moveTo(x,y)});z.strokeStyle='rgba(222,196,104,.9)';z.lineWidth=1.1;z.stroke();
+    for(let x=tail+4;x<head-2;x+=1.6){const y=Y(x)+T(x)*.66,t=T(x);if(t<1)continue;z.strokeStyle='rgba(110,80,24,.6)';z.lineWidth=.3;z.beginPath();z.moveTo(x,y-.55);z.lineTo(x,y+.55);z.stroke()}
+    /* spines down the back: sharp, bone-red, swaying a little, shorter toward the tail */
+    for(let x=tail+6;x<head-3;x+=3.1){const y=Y(x)-T(x),f=clamp((x-tail)/L,0,1),h=.6+2.1*f+Math.sin(x*.5+tt*3*slow)*.25;if(h<.8)continue;
+      const g=z.createLinearGradient(0,y-h,0,y);g.addColorStop(0,'#f0d8c0');g.addColorStop(.35,'#c0303a');g.addColorStop(1,'#5a0a12');z.fillStyle=g;
+      z.beginPath();z.moveTo(x-1,y+.4);z.lineTo(x+.9,y-h);z.lineTo(x+1.5,y+.4);z.closePath();z.fill()}
+    /* the tail runs out to a needle point, with a small bone barb */
+    {const y=Y(tail);z.strokeStyle='#1f7a3e';z.lineWidth=.6;z.lineCap='round';z.beginPath();z.moveTo(tail+1,y);z.quadraticCurveTo(tail-2,y+Math.sin(tt*2.6*slow)*1.4,tail-4,y-.6+Math.sin(tt*2.6*slow+1)*1.6);z.stroke();
+      z.fillStyle='#d9c3a8';z.beginPath();const bx=tail-4,by=y-.6+Math.sin(tt*2.6*slow+1)*1.6;z.moveTo(bx+1,by-.6);z.lineTo(bx-1.6,by);z.lineTo(bx+1,by+.6);z.fill()}
+    /* the head: long and wedge shaped, horns swept back, a spiked crest behind the skull */
     z.save();z.translate(hx,hy);
-    /* mane and horns behind it */
-    for(let k=0;k<5;k++){const a=Math.sin(tt*2.2*slow+k)*1.4;z.strokeStyle=k%2?'rgba(255,110,40,.85)':'rgba(196,22,30,.9)';z.lineWidth=1.1;z.beginPath();z.moveTo(-5,-3+k*1.3);z.quadraticCurveTo(-10,-5+k*1.6+a,-15,-4+k*2+a*1.4);z.stroke()}
-    z.strokeStyle='#e2be5c';z.lineWidth=.9;for(const o of [0,1.6]){z.beginPath();z.moveTo(-3+o,-4.4);z.quadraticCurveTo(-7+o,-8.5,-11+o,-8+o*.6);z.stroke();z.beginPath();z.moveTo(-7+o,-7.2);z.lineTo(-7.6+o,-9.4);z.stroke()}
+    /* the neck joins the head */
+    {const y0=Y(head)-hy,t0=T(head);z.fillStyle='#1f8a46';z.beginPath();z.moveTo(-8,y0-t0);z.quadraticCurveTo(-5,-4,-3,-3.6);z.lineTo(-3,1.8);z.quadraticCurveTo(-5,2.6,-8,y0+t0);z.fill()}
+    /* crest: a fan of spikes behind the skull */
+    for(let k=0;k<4;k++){const a=Math.sin(tt*2*slow+k*.9)*.35,bx=-4.5-k*1.4,by=-3.6+k*.25,h=3.6-k*.6;const g=z.createLinearGradient(bx,by,bx-2,by-h);g.addColorStop(0,'#7a0e18');g.addColorStop(1,'#e8c8b0');z.fillStyle=g;
+      z.beginPath();z.moveTo(bx+1,by+.3);z.lineTo(bx-1.8+a,by-h);z.lineTo(bx-.8,by+.4);z.closePath();z.fill()}
+    /* horns: two long gold horns sweeping back past the crest */
+    z.strokeStyle='#e2be5c';z.lineCap='round';for(const [o,lw] of [[0,1],[1.4,.8]]){z.lineWidth=lw;z.beginPath();z.moveTo(-1.5+o,-4.2);z.quadraticCurveTo(-6+o,-7.6,-12+o,-7.4+o*.5);z.stroke()}
     /* lower jaw, opening with the fire */
-    z.save();z.translate(-3,1);z.rotate(DG.open);
-    if(DG.open>.03){z.fillStyle='#3a0508';z.beginPath();z.moveTo(0,-1);z.lineTo(11,-1.4);z.lineTo(11,0);z.lineTo(0,1);z.fill()}
-    {const g=z.createLinearGradient(0,0,0,4);g.addColorStop(0,'#2a9a52');g.addColorStop(1,'#0c3c1e');z.fillStyle=g}z.beginPath();z.moveTo(-3,0);z.lineTo(11.5,0);z.quadraticCurveTo(10,2.6,4,3);z.quadraticCurveTo(-1,3,-3,1.6);z.fill();
-    if(DG.open>.05){z.fillStyle='#f4efe0';for(let q=0;q<4;q++){z.beginPath();z.moveTo(3+q*2.2,0);z.lineTo(3.7+q*2.2,-1);z.lineTo(4.4+q*2.2,0);z.fill()}}
+    z.save();z.translate(-2,1);z.rotate(DG.open);
+    if(DG.open>.03){z.fillStyle='#3a0508';z.beginPath();z.moveTo(0,-1);z.lineTo(13,-1.4);z.lineTo(13,0);z.lineTo(0,1);z.fill()}
+    {const g=z.createLinearGradient(0,0,0,3.4);g.addColorStop(0,'#2a9a52');g.addColorStop(1,'#0a3a1c');z.fillStyle=g}z.beginPath();z.moveTo(-3,0);z.lineTo(13.4,0);z.quadraticCurveTo(11,2,4,2.6);z.quadraticCurveTo(-1,2.6,-3,1.4);z.fill();
+    if(DG.open>.05){z.fillStyle='#f4efe0';for(let q=0;q<5;q++){z.beginPath();z.moveTo(2.6+q*2.1,0);z.lineTo(3.2+q*2.1,-1.1);z.lineTo(3.8+q*2.1,0);z.fill()}}
     z.restore();
-    /* upper head and snout */
-    {const g=z.createLinearGradient(0,-6,0,2);g.addColorStop(0,'#8ee898');g.addColorStop(.5,'#2aa056');g.addColorStop(1,'#0e4422');z.fillStyle=g}
-    z.beginPath();z.moveTo(-7,-3.6);z.quadraticCurveTo(-1,-6.4,4,-4.4);z.quadraticCurveTo(8,-4.2,10.2,-2.6);z.quadraticCurveTo(12.6,-2.4,12.4,-.4);z.lineTo(12,1);z.lineTo(-3,1);z.quadraticCurveTo(-7,1.6,-7.6,-.6);z.closePath();z.fill();
-    z.strokeStyle='rgba(4,30,14,.8)';z.lineWidth=.45;z.stroke();
-    if(DG.open>.05){z.fillStyle='#f4efe0';for(let q=0;q<4;q++){z.beginPath();z.moveTo(3+q*2.2,1);z.lineTo(3.7+q*2.2,2);z.lineTo(4.4+q*2.2,1);z.fill()}}
-    z.fillStyle='#e2be5c';z.beginPath();z.arc(-1.5,-.2,1.6,0,6.283);z.fill();/* the gold cheek plate */
-    z.fillStyle='#081a10';z.beginPath();z.ellipse(10.6,-1.6,.6,.35,0,0,6.283);z.fill();
-    /* the eye: red, glowing, a glint that twinkles; shut while it sleeps */
-    if(sleep){z.strokeStyle='#0a2a14';z.lineWidth=.6;z.beginPath();z.arc(2.4,-3.2,1.2,.2,Math.PI-.2);z.stroke()}
-    else{z.shadowColor='rgba(255,30,40,.9)';z.shadowBlur=4+3*fire;const g=z.createRadialGradient(2.6,-3.3,0,2.4,-3.2,1.5);g.addColorStop(0,'#ffd0c8');g.addColorStop(.35,'#ff1a2a');g.addColorStop(1,'#5a0008');z.fillStyle=g;z.beginPath();z.ellipse(2.4,-3.2,1.55,1.05,-.15,0,6.283);z.fill();z.shadowBlur=0;
-      z.fillStyle='#160004';z.beginPath();z.ellipse(2.6,-3.2,.28,.85,0,0,6.283);z.fill();
-      const tw=.45+.55*Math.pow(Math.abs(Math.sin(tt*2.6)),3),sr=1.3+1.6*tw;z.globalAlpha=tw;z.fillStyle='#ff8a96';z.beginPath();z.moveTo(3.3-sr,-3.8);z.lineTo(3.3,-4.05);z.lineTo(3.3+sr,-3.8);z.lineTo(3.3,-3.55);z.fill();
-      z.beginPath();z.moveTo(3.3,-3.8-sr);z.lineTo(3.55,-3.8);z.lineTo(3.3,-3.8+sr);z.lineTo(3.05,-3.8);z.fill();z.globalAlpha=1}
-    /* gold whiskers flowing back */
-    for(const [sx,sy,ph] of [[11,-1.5,0],[10.5,.6,1.7]]){z.strokeStyle='rgba(232,200,106,.85)';z.lineWidth=.45;z.beginPath();z.moveTo(sx,sy);for(let i=1;i<=12;i++)z.lineTo(sx+1.5-i*2.3,sy-.8+Math.sin(i*.55-tt*3*slow+ph)*1.8+i*(sy<0?-.25:.3));z.stroke()}
-    /* asleep: a thread of smoke from the nose */
-    if(sleep){z.strokeStyle='rgba(160,170,165,.35)';z.lineWidth=.6;z.beginPath();for(let i=0;i<10;i++){const y=-2-i*1.3,x=11+Math.sin(i*.8-tt*2)*1.2*i*.3;i?z.lineTo(x,y):z.moveTo(x,y)}z.stroke()}
+    /* the skull and long snout, a brow ridge over the eye */
+    {const g=z.createLinearGradient(0,-5.6,0,1.6);g.addColorStop(0,'#90e89a');g.addColorStop(.5,'#289e54');g.addColorStop(1,'#0c4020');z.fillStyle=g}
+    z.beginPath();z.moveTo(-4,-3.8);z.quadraticCurveTo(1,-5.8,5,-4);z.quadraticCurveTo(10,-3.2,13.4,-1.4);z.quadraticCurveTo(14.4,-.4,13.8,.8);z.lineTo(-2,1.2);z.quadraticCurveTo(-4.6,1,-4.8,-1.2);z.closePath();z.fill();
+    z.strokeStyle='rgba(4,30,14,.85)';z.lineWidth=.45;z.stroke();
+    z.strokeStyle='rgba(6,40,20,.7)';z.lineWidth=.6;z.beginPath();z.moveTo(.6,-4.7);z.quadraticCurveTo(3,-5.4,5.4,-4.1);z.stroke();
+    /* scales on the snout, the nostril */
+    z.strokeStyle='rgba(6,44,22,.45)';z.lineWidth=.3;for(let q=0;q<4;q++){z.beginPath();z.arc(6+q*1.8,-2.6+q*.35,.7,0,Math.PI);z.stroke()}
+    z.fillStyle='#061a0e';z.beginPath();z.ellipse(12.4,-1,.6,.3,-.2,0,6.283);z.fill();
+    if(DG.open>.05){z.fillStyle='#f4efe0';for(let q=0;q<5;q++){z.beginPath();z.moveTo(2.6+q*2.1,1.1);z.lineTo(3.2+q*2.1,2.1);z.lineTo(3.8+q*2.1,1.1);z.fill()}}
+    /* the eye: red, glowing, a slit pupil and a glint that twinkles; shut while it sleeps */
+    if(sleep){z.strokeStyle='#0a2a14';z.lineWidth=.6;z.beginPath();z.arc(2.6,-3,1.2,.2,Math.PI-.2);z.stroke()}
+    else{z.shadowColor='rgba(255,30,40,.9)';z.shadowBlur=4+3*fire;const g=z.createRadialGradient(2.8,-3.1,0,2.6,-3,1.5);g.addColorStop(0,'#ffd0c8');g.addColorStop(.35,'#ff1a2a');g.addColorStop(1,'#5a0008');z.fillStyle=g;z.beginPath();z.ellipse(2.6,-3,1.5,1,-.12,0,6.283);z.fill();z.shadowBlur=0;
+      z.fillStyle='#160004';z.beginPath();z.ellipse(2.8,-3,.24,.85,0,0,6.283);z.fill();
+      const tw=.45+.55*Math.pow(Math.abs(Math.sin(tt*2.6)),3),sr=1.3+1.6*tw;z.globalAlpha=tw;z.fillStyle='#ff8a96';z.beginPath();z.moveTo(3.5-sr,-3.6);z.lineTo(3.5,-3.85);z.lineTo(3.5+sr,-3.6);z.lineTo(3.5,-3.35);z.fill();
+      z.beginPath();z.moveTo(3.5,-3.6-sr);z.lineTo(3.75,-3.6);z.lineTo(3.5,-3.6+sr);z.lineTo(3.25,-3.6);z.fill();z.globalAlpha=1}
+    /* a forked tongue flicks out now and then while it is awake and not breathing fire */
+    if(!sleep&&fire<.01){const ph=(tt*slow)%3.2;if(ph<.45){const e=Math.sin(ph/.45*Math.PI),tx=13.6+5*e;z.strokeStyle='#d0283a';z.lineWidth=.45;z.beginPath();z.moveTo(13.2,.6);z.lineTo(tx,.6);z.lineTo(tx+1.4*e,-.4);z.moveTo(tx,.6);z.lineTo(tx+1.4*e,1.6);z.stroke()}}
+    /* asleep: a thread of smoke from the nostril */
+    if(sleep){z.strokeStyle='rgba(160,170,165,.35)';z.lineWidth=.6;z.beginPath();for(let i=0;i<10;i++){const y=-2-i*1.3,x=12.4+Math.sin(i*.8-tt*2)*1.2*i*.3;i?z.lineTo(x,y):z.moveTo(x,y)}z.stroke()}
     z.restore();
     /* the fire: embers born at the mouth that rush ahead, swell, cool from white-gold through orange to red, and go to smoke */
-    const mx=hx+12,my=hy+1.2+DG.open*3;
+    const mx=hx+13.5,my=hy+1+DG.open*3;
     if(fire>0&&!document.hidden){let n=dt*(70+160*fire)*(.7+.6*low);while(n>0){if(Math.random()<n)DG.fire.push({x:mx,y:my+rand(-.6,.6),vx:(45+95*fire)*rand(.75,1.2),vy:rand(-7,9)*(.6+fire),t:0,life:rand(.35,.6)+.35*fire});n-=1}}
     if(DG.fire.length>420)DG.fire.splice(0,DG.fire.length-420);
     z.globalCompositeOperation='lighter';
@@ -2974,9 +2987,9 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     if(want&&b.parentNode!==park)park.appendChild(b);
     const r=document.querySelector('.grpRow');
     if(!want&&b.parentNode===park&&r)r.insertBefore(b,document.getElementById('bgRituals'));
-    /* the Sound menu button leaves the top bar too: it sits after the dial tabs as 'sound bar' */
+    /* the Sound menu button leaves the top bar too: it sits after the dial tabs as 'sounds' */
     const sb=document.getElementById('bgSound'),kt=document.querySelector('.knobwrap .ktabs');if(!sb||!kt||!r)return;
-    if(want&&sb.parentNode!==kt){kt.appendChild(sb);sb.textContent='sound bar';sb.classList.add('kSnd')}
+    if(want&&sb.parentNode!==kt){kt.appendChild(sb);sb.textContent='sounds';sb.classList.add('kSnd')}
     if(!want&&sb.parentNode===kt){r.insertBefore(sb,r.firstChild);sb.textContent='Sound';sb.classList.remove('kSnd')}};
   /* the Proof and the band panel above match the dials' width */
   /* measured on screen, since these panels are both zoomed and scaled: width and left are corrected toward the dials' column */
@@ -3232,8 +3245,8 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
 /* ================= THE BOTTOM ROW EVENED =================
    Computers outside Vigil, while the vision dials are docked. The vision dials come down to the bottom right, level with the
    key dials on the left, so the row reads dials | keys | dials. The keys bar, sounding now and the keys fill the space between
-   with the same gap on each side, and their foot lines up with the dials' foot. Either side of the keys' name sit two orbs cut
-   like the stone jewels: silence (the stone's colour; empties the board, as the silence button does) and record (blood red;
+   with the same gap on each side, and their foot lines up with the dials' foot. At the two ends of the keys bar sit two stones like the
+   beat dial's lever: silence (the stone's colour; empties the board, as the silence button does) and record (blood red;
    records a WAV, as 'record wav' does, and burns brighter while it records). */
 {if(!MOBILE){
   const $i=id=>document.getElementById(id),on=()=>document.body.classList.contains('vgDock')&&!document.body.classList.contains('vigil')&&innerWidth>1000;
@@ -3264,18 +3277,57 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   const rec=orb('kOrbRec','record','Record what you hear as a WAV. Press again to stop and save.',()=>{const t=$i('bRec');if(t)t.click();kick.rec=1});
   const kick={sil:0,rec:0};
   const put=()=>{const kb=$i('keysBar'),v=$i('bVoice');if(!kb||!v){setTimeout(put,500);return}
-    const prev=v.previousElementSibling&&v.previousElementSibling.classList.contains('kstep')?v.previousElementSibling:v,next=v.nextElementSibling&&v.nextElementSibling.classList.contains('kstep')?v.nextElementSibling:v;
-    if(sil.nextElementSibling!==prev)prev.before(sil);if(rec.previousElementSibling!==next)next.after(rec)};
+    if(kb.firstElementChild!==sil)kb.prepend(sil);if(kb.lastElementChild!==rec)kb.append(rec)};
   put();setInterval(put,1500);
-  const stoneCol=()=>{try{const e=ENVS.find(x=>x.id===ENV);if(e&&e.col)return e.col}catch(_){}return '#c9a35a'};
-  let T0=performance.now();
-  const draw=()=>{requestAnimationFrame(draw);if(document.hidden||!on()||!window.JEWELDRAW)return;const T=(performance.now()-T0)/1000,vid=$i('veil');
-    const isRec=!!($i('bRec')&&$i('bRec').classList.contains('on'));
-    [[sil,stoneCol(),'sil',.32],[rec,isRec?'#ff2a3a':'#b3121f','rec',isRec?.95:.32]].forEach(([b,col,k,lv])=>{const g=b._c.getContext('2d');g.clearRect(0,0,100,100);g.save();g.translate(10,10);
-      kick[k]*=.9;try{JEWELDRAW(g,40,40,27,col,vid&&vid.readyState>1?vid:null,T+(k==='rec'?3.1:0),{lvl:lv+(isRec&&k==='rec'?.15*Math.sin(T*4):0),kick:kick[k],cells:1})}catch(_){}
-      /* the mark in the window: a slashed ring for silence, a dot for record */
-      g.save();g.globalCompositeOperation='source-over';g.lineCap='round';
-      if(k==='sil'){g.strokeStyle='rgba(255,246,232,.85)';g.lineWidth=2.2;g.beginPath();g.arc(40,40,7.5,0,6.283);g.stroke();g.beginPath();g.moveTo(34.5,45.5);g.lineTo(45.5,34.5);g.stroke()}
-      else{g.fillStyle=isRec?'rgba(255,240,240,.95)':'rgba(255,90,90,.9)';g.shadowColor='rgba(255,40,40,.9)';g.shadowBlur=isRec?10+6*Math.sin(T*4):4;g.beginPath();g.arc(40,40,isRec?6.5:5.5,0,6.283);g.fill()}
-      g.restore();g.restore()})};
+  /* drawn like the beat dial's lever stone: the film on screen in a round window, square-cropped, on the Monad's slow sway,
+     a light rim, a thin ring in the stone's light colour, a soft glow in its colour and a glint; the mark sits small in the window */
+  const cssv=(n,f)=>{const v=getComputedStyle(document.body).getPropertyValue(n).trim()||getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||f};
+  const draw=()=>{requestAnimationFrame(draw);if(document.hidden||!on())return;const T=performance.now()/1000,vl=$i('veil'),ok=vl&&vl.readyState>=2;
+    const isRec=!!($i('bRec')&&$i('bRec').classList.contains('on')),th=cssv('--th','#f2455c'),thL=cssv('--thL','#ffd696');
+    [[sil,'sil'],[rec,'rec']].forEach(([b,k])=>{const g=b._c.getContext('2d'),C=50,R=31;kick[k]*=.9;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,100,100);
+      const glowC=k==='rec'&&isRec?'#ff2a3a':th,ga=k==='rec'&&isRec?.55+.25*Math.sin(T*4):.3+kick[k]*.4;
+      g.save();g.globalAlpha=Math.max(0,Math.min(1,ga));g.filter='blur(6px)';g.fillStyle=glowC;g.beginPath();g.arc(C,C,R+8,0,6.283);g.fill();g.restore();
+      g.save();g.beginPath();g.arc(C,C,R,0,6.283);g.clip();g.fillStyle='#040205';g.fillRect(0,0,100,100);
+      if(ok){const vw=vl.videoWidth||1,vh=vl.videoHeight||1,sq=Math.min(vw,vh),zz=R*2*1.15;g.translate(C,C);g.rotate(Math.sin(T*.17)*.22+(k==='rec'?.6:0));try{g.drawImage(vl,(vw-sq)/2,(vh-sq)/2,sq,sq,-zz/2,-zz/2,zz,zz)}catch(_){}g.setTransform(1,0,0,1,0,0)}
+      const vg=g.createRadialGradient(C,C,0,C,C,R);vg.addColorStop(.5,'rgba(0,0,0,0)');vg.addColorStop(.8,'rgba(60,18,4,.45)');vg.addColorStop(1,'rgba(4,2,5,.95)');g.fillStyle=vg;g.fillRect(0,0,100,100);g.restore();
+      g.lineWidth=2.8;g.strokeStyle='rgba(255,248,238,.8)';g.beginPath();g.arc(C,C,R,0,6.283);g.stroke();
+      g.lineWidth=1.8;g.globalAlpha=.6;g.strokeStyle=thL;g.beginPath();g.arc(C,C,R+4.6,0,6.283);g.stroke();g.globalAlpha=1;
+      g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.ellipse(C-12.5,C-11.3,3.3,2.9,0,0,6.283);g.fill();
+      /* the mark: a slashed ring for silence, a red dot for record */
+      g.save();g.lineCap='round';g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=4;
+      if(k==='sil'){g.strokeStyle='rgba(255,246,232,.92)';g.lineWidth=2.6;g.beginPath();g.arc(C,C,9,0,6.283);g.stroke();g.beginPath();g.moveTo(C-6.4,C+6.4);g.lineTo(C+6.4,C-6.4);g.stroke()}
+      else{g.fillStyle=isRec?'#ff3a48':'#d0182a';g.shadowColor=isRec?'rgba(255,40,40,.95)':'rgba(0,0,0,.8)';g.shadowBlur=isRec?10+6*Math.sin(T*4):4;g.beginPath();g.arc(C,C,isRec?8:7,0,6.283);g.fill();
+        g.shadowBlur=0;g.lineWidth=1.4;g.strokeStyle='rgba(255,240,235,.85)';g.beginPath();g.arc(C,C,isRec?8:7,0,6.283);g.stroke()}
+      g.restore()})};
   requestAnimationFrame(draw)}}
+
+/* ================= THE DIAL'S RING STEPS THE STONES =================
+   Computers outside Vigil. A press on the left side of the beat dial's outer engraved ring goes to the previous stone, on the
+   right side to the next, in the order of the stone row; choosing it there is the same as pressing the stone (its sounds, scale,
+   room and its song). Only the band outside the lever's path counts, so the lever is still grabbed and turned as before, and a
+   press that moves is left alone. Two still red points sit at the ring's east and west, like the song gem's. Arrow keys on the
+   focused dial are unchanged. */
+{if(!MOBILE){
+  const $i=id=>document.getElementById(id),on=()=>innerWidth>1000&&!document.body.classList.contains('vigil');
+  const geo=()=>{const d=$i('dial');if(!d||!d.getBoundingClientRect().width)return null;const r=d.getBoundingClientRect(),R=r.width/2;return {cx:r.left+R,cy:r.top+R,R}};
+  const zone=e=>{if(!on())return 0;const G=geo();if(!G)return 0;const dx=e.clientX-G.cx,dy=e.clientY-G.cy,d=Math.hypot(dx,dy),k=G.R/172;
+    if(d<174*k||d>200*k)return 0;if(Math.abs(dy)>Math.abs(dx)*1.1)return 0;return dx<0?-1:1};
+  const stones=()=>[...document.querySelectorAll('#stones .stone[data-id]')];
+  const step=k=>{const L=stones();if(!L.length)return;const cur=typeof ENV!=='undefined'?ENV:null;let i=L.findIndex(s=>s.dataset.id===cur);i=i<0?(k>0?0:L.length-1):(i+k+L.length)%L.length;
+    L[i].click()};
+  let P=null;
+  document.addEventListener('pointerdown',e=>{if(e.button!==0)return;const z=zone(e);if(!z){P=null;return}if(e.target.closest&&e.target.closest('#handle'))return;
+    e.stopPropagation();e.preventDefault();P={z,x:e.clientX,y:e.clientY,id:e.pointerId}},true);
+  document.addEventListener('pointerup',e=>{if(!P||e.pointerId!==P.id)return;const p=P;P=null;if(Math.hypot(e.clientX-p.x,e.clientY-p.y)>6)return;e.stopPropagation();step(p.z)},true);
+  document.addEventListener('click',e=>{if(zone(e))e.stopPropagation()},true);
+  /* the hand shows over the two places */
+  document.addEventListener('pointermove',e=>{if(e.buttons)return;const z=zone(e),c=document.body;if(z){c.style.cursor='pointer';c.dataset.dlCur='1'}else if(c.dataset.dlCur){c.style.cursor='';delete c.dataset.dlCur}},true);
+  /* two still red points at east and west */
+  const mk=document.createElement('div');mk.id='dlStep';mk.setAttribute('aria-hidden','true');mk.innerHTML='<i></i><i></i>';document.body.appendChild(mk);
+  const css=document.createElement('style');css.textContent=`#dlStep{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:7}
+  #dlStep i{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff7a88,#e0122e 55%,#6a0010);box-shadow:0 0 6px rgba(255,30,60,.7),0 0 0 1px rgba(0,0,0,.5)}
+  body.vigil #dlStep,body.idle #dlStep,body.peek #dlStep{display:none}
+  @media (max-width:1000px){#dlStep{display:none}}`;document.head.appendChild(css);
+  const place=()=>{const G=on()&&geo();if(!G){mk.style.display='none';return}mk.style.display='';const k=G.R/172,r=187*k,[a,b]=mk.children;
+    a.style.left=(G.cx-r)+'px';a.style.top=G.cy+'px';b.style.left=(G.cx+r)+'px';b.style.top=G.cy+'px'};
+  setInterval(place,500);addEventListener('resize',()=>setTimeout(place,60));place()}}
