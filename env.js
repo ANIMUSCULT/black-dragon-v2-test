@@ -286,8 +286,10 @@ const SINFO={"e:dream:0":"A slow pad with sparkles up high and a low pulse under
 /* sounds taken off a stone. Its slot stays so the
    other sounds keep their ids (levels, trims, presets and saved boards use them); a gone id is never made, drawn, started or listed. */
 const GONE=new Set(['e:lust:3']);
+/* Avernus and Gold are put away: their sounds are not registered or listed. 'descent' stays for the Confusion induction, out of the lists. */
+ENVS.forEach(e=>{if(e.id==='underworld'||e.id==='gold')e.snd.forEach((_,i)=>{const id=`e:${e.id}:${i}`;if(id!=='e:underworld:14')GONE.add(id)})});
 ENVS.forEach(e=>e.snd.forEach(([n,specs],i)=>{const id=`e:${e.id}:${i}`;if(GONE.has(id))return;const syn=(ctx,out,L)=>{specs.forEach(s=>prim(ctx,out,L,structuredClone(s)));if(L.fol)L.upd=()=>L.fol.forEach(([o,v,rg])=>o.frequency.setTargetAtTime(hReg(rg)*v,ctx.currentTime,.6))},rl=REAL[id],
-  b={id,n,cat:e.n.toLowerCase()+' stone',tag:rl?RC:'',verb:rl?0:1,env:e.id,lvl:rl?(RLV[id]||1):(ELV[id]||1),
+  b={id,n,cat:id==='e:underworld:14'?'kept for rites':e.n.toLowerCase()+' stone',tag:rl?RC:'',verb:rl?0:1,env:e.id,lvl:rl?(RLV[id]||1):(ELV[id]||1),
   info:SINFO[id]||'',
   gen:rl?G.sample(rl[0],rl[1],syn):syn};BANK.push(b);BK[id]=b}));
 
@@ -313,7 +315,7 @@ const NBI=['Brown noise with everything above 60 Hz cut away. Felt more than hea
 
 /* ---------- presets for the stones ---------- */
 [['Blood','blood','dread','infernal brass'],['Breath','breath','stillness','flute'],['Magnetism','magnetism','gateway','fm glass'],['Heat','heat','journey','oud'],['Wet','wet','stillness','harp'],
- ['Universe','universe','hypnagogia','glass pad'],['Obsession','lust','desire','cello'],['Raw','animal','journey','didgeridoo'],['Celestial','celestial','solfeggio','boy choir'],['Avernus','underworld','chamber','bass choir'],['Gold','gold','earth','vibraphone'],['Temple','freeze','abyss','crystal bowl'],['Dream','dream','hypnagogia','glass pad'],['Nature','nature','earth','flute'],['Wyrm','wyrm','earth','didgeridoo']]
+ ['Universe','universe','hypnagogia','glass pad'],['Obsession','lust','desire','cello'],['Raw','animal','journey','didgeridoo'],['Celestial','celestial','solfeggio','boy choir'],['Temple','freeze','abyss','crystal bowl'],['Dream','dream','hypnagogia','glass pad'],['Nature','nature','earth','flute'],['Wyrm','wyrm','earth','didgeridoo']]
  .forEach(([n,id,st,vo])=>{const e=ENVS.find(x=>x.id===id);PRESETS.push([n+' · light','stones',st,vo,Object.fromEntries(e.sig.map(i=>[`e:${id}:${i}`,.5])),id]);
    PRESETS.push([n+' · deep','stones',st,vo,Object.fromEntries([...e.sig,(e.sig[0]+3)%e.snd.length,(e.sig[1]+5)%e.snd.length].map(i=>[`e:${id}:${i}`,.45])),id])});
 PCATS.unshift('stones');PRESETS.sort((a,b)=>PCATS.indexOf(a[1])-PCATS.indexOf(b[1]));

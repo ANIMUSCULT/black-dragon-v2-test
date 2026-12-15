@@ -4243,3 +4243,9 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   const put=()=>{const row=document.getElementById('stones');if(!row)return;if(!hold){hold=document.createElement('div');hold.id='stonesAway';hold.hidden=true;document.body.appendChild(hold)}
     GONEST.forEach(id=>{const b=row.querySelector(`.stone[data-id="${id}"]`);if(b){if(b.classList.contains('on')&&typeof setEnv==='function')try{setEnv(null)}catch(_){}hold.appendChild(b)}})};
   put();setTimeout(put,600);setTimeout(put,2500)}
+
+/* ================= THE PHONE PLAYS ONLY THE SONGS =================
+   Phones: the recorded loops are not offered. The Loops drawer and its button are hidden and a loop left playing
+   is stopped. Computers keep them. */
+{if(MOBILE){const st=document.createElement('style');st.textContent='#bLoops,#loops{display:none!important}';document.head.appendChild(st);
+  const off=()=>{try{if(window.LOOPS&&LOOPS.cur&&LOOPS.stop)LOOPS.stop()}catch(_){}};setTimeout(off,1500);setInterval(off,4000)}}
