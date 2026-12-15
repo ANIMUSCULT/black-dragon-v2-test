@@ -3235,7 +3235,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       z.strokeStyle=on?'rgba(255,200,90,.9)':'rgba(120,126,138,.8)';z.lineWidth=.8;z.beginPath();z.arc(sx,cy,R,0,6.283);z.stroke()}
     cap();z.strokeStyle=`rgba(${Math.round(110+120*vol)},${Math.round(110+60*vol)},${Math.round(120-60*vol)},.85)`;z.lineWidth=1;z.stroke()}
   const ZIPS={universe:draw,magic:candles,blood:bloodMoon,lust:nails,wyrm:dragon,celestial:vapor,dragon:goldDragon,nature:roses,sand:sandCym,wet:wave,heat:ember,breath:cosmicWind,
-    freeze:snowDeer,underworld:butterfly,animal:gatorSwim,gold:goldAlchemy,magnetism:planets,dream:kitten};
+    freeze:snowDeer,underworld:butterfly,animal:gatorSwim,gold:goldAlchemy,magnetism:planets,dream:butterfly};
   let tl=performance.now();
   const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-tl)/1000);tl=n;
     const zf=typeof ENV!=='undefined'&&ZIPS[ENV],on=!!zf&&matchMedia('(min-width:1001px)').matches&&!document.body.classList.contains('vigil');
@@ -4071,3 +4071,12 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
    Every stone plays a song now; the grooves made by the synth are no longer offered (the Loops drawer's groove section is hidden).
    The recorded loops stay. */
 {const st=document.createElement('style');st.textContent='#loops .grooves{display:none!important}';document.head.appendChild(st)}
+
+/* ================= TWO STONES PUT AWAY =================
+   Avernus and Gold are taken out of the stone row (moved into a hidden holder, so the stones page, the dial ring's steps and MIDI
+   program change, which all read the row, skip them too). Their sounds, songs and zippers stay in the code; delete this block to
+   bring them back. */
+{const GONEST=['underworld','gold'];let hold=null;
+  const put=()=>{const row=document.getElementById('stones');if(!row)return;if(!hold){hold=document.createElement('div');hold.id='stonesAway';hold.hidden=true;document.body.appendChild(hold)}
+    GONEST.forEach(id=>{const b=row.querySelector(`.stone[data-id="${id}"]`);if(b){if(b.classList.contains('on')&&typeof setEnv==='function')try{setEnv(null)}catch(_){}hold.appendChild(b)}})};
+  put();setTimeout(put,600);setTimeout(put,2500)}
