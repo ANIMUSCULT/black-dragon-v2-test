@@ -716,7 +716,7 @@ if(/[?&]diag\b/.test(location.search)){
    /* gravity: a soft tone that sinks one octave over ten seconds, now and then */
    GL([22,16],[VEN,VEN],[.5],[9,12],.07,{w:'sine',lp:800}),
    B('pink',900,.05,{ft:'bandpass',q:.7,lfo:[.05,.6]})],
-  b={id:'umbra',n:'umbra',cat:'universe stone',tag:TR,verb:1,env:'universe',lvl:.85,
+  b={id:'umbra',n:'umbral ocean',cat:'universe stone',tag:TR,verb:1,env:'universe',lvl:.85,
    info:'Umbra. The Venus tone and its lower octave, a breath every ten seconds, a heart at fifty-four. Dark warmth.',
    gen:(ctx,out,L)=>UMB.forEach(s=>prim(ctx,out,L,structuredClone(s)))};
  BANK.push(b);BK.umbra=b;
@@ -755,9 +755,9 @@ if(/[?&]diag\b/.test(location.search)){
    if(s>836){ujStop(true)}};
  const ujStart=()=>{ujStop(false);UJ.on=true;UJ.t0=performance.now();UJ.ti=0;UJ.word=-1;
    if(act.umbra){act.umbra.g.gain.setValueAtTime(.12*lyrLvl('umbra'),A.ctx.currentTime);act.umbra.g.gain.setTargetAtTime(.6*lyrLvl('umbra'),A.ctx.currentTime,14)}
-   UJ.iv=setInterval(ujTick,250);ujTick();say('umbra · the journey begins')};
+   UJ.iv=setInterval(ujTick,250);ujTick();say('umbral ocean · the journey begins')};
  const ujStop=done=>{if(!UJ.on&&!UJ.iv)return;UJ.on=false;clearInterval(UJ.iv);UJ.iv=null;if(UJ.mon){UJ.mon=false;try{monadStop()}catch(_){}}
-   hudSet('','','');showHud(false);if(!done){UJ.added.forEach(id=>setLayer(id,null));UJ.added.clear()}else say('umbra · the journey is done')};
+   hudSet('','','');showHud(false);if(!done){UJ.added.forEach(id=>setLayer(id,null));UJ.added.clear()}else say('umbral ocean · the journey is done')};
  $('#rStop').addEventListener('click',()=>{if(UJ.on)ujStop(false)});
  window.UMBRAJ=UJ;
 
@@ -771,8 +771,8 @@ if(/[?&]diag\b/.test(location.search)){
    setVoice(VOICES.indexOf('opium choir'));window.ENVCOL='#b1123c';window.UMBPRE=1;paintDial();paintModes();paintKnobs();applyAll();setLayer('umbra',.6);window.UMBPRE=0;ujStart()};
  const umbraOff=()=>{ujStop(false);UJ.added.forEach(id=>setLayer(id,null));UJ.added.clear();setLayer('umbra',null);applyAll();if(window.HUSH&&HUSH.by==='umbra')HUSH.give();const e=ENVS.find(x=>x.id===ENV);window.ENVCOL=e?e.col:null;say('umbra · released')};
  const umbPaint=()=>{const u=$('#bUmbra');if(u)u.classList.toggle('on',umbIsOn())};
- const b0=buildPads;buildPads=()=>{b0();if(ENV!=='universe')return;const u=document.createElement('button');u.id='bUmbra';u.className='umbraBtn';u.title='Umbra: a love hypnosis journey of about fourteen minutes, in sound alone. Umbra stays when it ends. Press again to release it.';
-    u.textContent='Umbra';u.onclick=()=>{umbIsOn()?umbraOff():umbraOn();umbPaint()};$('#pads h3').after(u);umbPaint()};
+ const b0=buildPads;buildPads=()=>{b0();if(ENV!=='universe')return;const u=document.createElement('button');u.id='bUmbra';u.className='umbraBtn';u.title='Umbral Ocean: a love hypnosis journey of about fourteen minutes, in sound alone. Umbral Ocean stays when it ends. Press again to release it.';
+    u.textContent='Umbral Ocean';u.setAttribute('aria-label','Umbral Ocean');u.onclick=()=>{umbIsOn()?umbraOff():umbraOn();umbPaint()};$('#pads h3').after(u);umbPaint()};
  const p0=paintPads;paintPads=()=>{p0();umbPaint()};
  const s0=setEnv;setEnv=(id,start)=>{s0(id,start);if(ENV!=='universe'&&umbIsOn()){setLayer('umbra',null);if(window.HUSH&&HUSH.by==='umbra')HUSH.drop()}};
  buildPads();paintPads()}
