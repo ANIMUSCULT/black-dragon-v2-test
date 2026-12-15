@@ -1398,8 +1398,12 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     /* WIGGLE SQUISHY, Wyrm's song: eleven stems summed measure -14.5 LUFS, RMS .1462 */
     wiggle:{name:'wiggle squishy',dur:177.92,rms:.1462,stems:[['vocals','vocals','011011111111110000'],['bvox','voices','011111111111110001'],['drums','drums','000000110000111111'],
       ['perc','percussion','000110111011011111'],['bass','bass','011111111111111111'],['guitar','guitar','111101111111011000'],['synth','synth','111111111111111111'],
-      ['keys','keyboard','001111111111111111'],['strings','strings','111111111111111100'],['winds','woodwinds','100010110000000000'],['fx','fx','000000000001111111']]}};
-  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',heat:'bleed',wyrm:'wiggle',magnetism:'doom',sand:'breathe',breath:'dust',wet:'godown',nature:'legend',lust:'obsession'};
+      ['keys','keyboard','001111111111111111'],['strings','strings','111111111111111100'],['winds','woodwinds','100010110000000000'],['fx','fx','000000000001111111']]},
+    /* HEY SNAKE (file: hey snake cinema), Dream's song: ten stems summed measure -14.8 LUFS, RMS .1600 */
+    heysnake:{name:'hey snake',dur:172.36,rms:.16,stems:[['vocals','vocals','110111111111111100'],['bvox','voices','110111111000011000'],['drums','drums','000000011001111111'],
+      ['perc','percussion','001001111111111111'],['bass','bass','111111111111111110'],['synth','synth','111111111111111111'],['keys','keyboard','000000111001000000'],
+      ['strings','strings','010010111111111000'],['winds','woodwinds','000000000011000000'],['fx','fx','111111111111110111']]}};
+  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',heat:'bleed',wyrm:'wiggle',magnetism:'doom',sand:'breathe',breath:'dust',wet:'godown',nature:'legend',lust:'obsession',dream:'heysnake'};
   let CUR='heygod',STEMS=SONGS.heygod.stems,TRIM=.072/.2015,NAME='hey god';
   const LVS={};Object.keys(SONGS).forEach(id=>{const o={};try{Object.assign(o,JSON.parse(localStorage.getItem('bd-'+id)||'{}'))}catch(_){}SONGS[id].stems.forEach(([st])=>{if(typeof o[st]!=='number')o[st]=.5});LVS[id]=o});
   SG.lv=LVS.heygod;
@@ -3667,3 +3671,18 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     const sh=g.createRadialGradient(cx-R*.38,cy-R*.42,0,cx-R*.38,cy-R*.42,R*.55);sh.addColorStop(0,`rgba(${hi.join(',')},.35)`);sh.addColorStop(1,`rgba(${hi.join(',')},0)`);g.fillStyle=sh;g.fillRect(0,0,SZ,SZ);
     const rim=g.createRadialGradient(cx,cy,R*.6,cx,cy,R);rim.addColorStop(0,'rgba(0,0,0,0)');rim.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=rim;g.fillRect(0,0,SZ,SZ);g.restore()};
   requestAnimationFrame(draw)}}
+
+/* ================= THE BOARD RESTS =================
+   Computers, the instrument (Vigil has its own). After 20 seconds untouched the panels fade away and leave the picture, as hide panels
+   does; the film and the transmute machine play on and the keys can still be played from the keyboard without waking them. Moving the
+   mouse does not bring them back: a click does, and that click only wakes, it presses nothing underneath. Not while a drawer, card or
+   the Dreamachine is open. */
+{if(!MOBILE){const B=document.body,IDLE=20000;let t=0,eat=false;
+  const busy=()=>!!document.querySelector('.drawer:not([hidden]),#fxCard:not([hidden]),#dream:not([hidden]),.pCard');
+  const fire=()=>{if(!A.ctx||B.classList.contains('vigil')||document.hidden||busy()){arm();return}hidePanels=true;B.classList.add('idle')};
+  const arm=()=>{clearTimeout(t);t=setTimeout(fire,IDLE)};
+  const music=e=>e.type==='keydown'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(KEYMAP+UPMAP+LOMAP+'-=90').includes(String(e.key).toLowerCase());
+  ['pointermove','wheel','keydown'].forEach(ev=>addEventListener(ev,e=>{if(B.classList.contains('idle')||music(e))return;arm()},{capture:true,passive:true}));
+  addEventListener('pointerdown',e=>{if(B.classList.contains('idle')&&!B.classList.contains('vigil')){e.preventDefault();e.stopImmediatePropagation();eat=true;wakeUI();arm();return}arm()},true);
+  addEventListener('click',e=>{if(eat){eat=false;e.preventDefault();e.stopImmediatePropagation()}},true);
+  arm()}}
