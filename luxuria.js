@@ -1402,8 +1402,12 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     /* HEY SNAKE (file: hey snake cinema), Dream's song: ten stems summed measure -14.8 LUFS, RMS .1600 */
     heysnake:{name:'hey snake',dur:172.36,rms:.16,stems:[['vocals','vocals','110111111111111100'],['bvox','voices','110111111000011000'],['drums','drums','000000011001111111'],
       ['perc','percussion','001001111111111111'],['bass','bass','111111111111111110'],['synth','synth','111111111111111111'],['keys','keyboard','000000111001000000'],
-      ['strings','strings','010010111111111000'],['winds','woodwinds','000000000011000000'],['fx','fx','111111111111110111']]}};
-  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',heat:'bleed',wyrm:'wiggle',magnetism:'doom',sand:'breathe',breath:'dust',wet:'godown',nature:'legend',lust:'obsession',dream:'heysnake'};
+      ['strings','strings','010010111111111000'],['winds','woodwinds','000000000011000000'],['fx','fx','111111111111110111']]},
+    /* WOLVES, Animal attraction's song: eleven stems summed measure -14.7 LUFS, RMS .1720 */
+    wolves:{name:'wolves',dur:189.72,rms:.172,stems:[['vocals','vocals','0111111111111111100'],['bvox','voices','1111111111111101100'],['drums','drums','0000001110000111110'],
+      ['perc','percussion','0000011111111010001'],['bass','bass','1111111111111111111'],['guitar','guitar','0000011000000000000'],['synth','synth','1111111111111100111'],
+      ['keys','keyboard','0111111111011111111'],['strings','strings','0111111111111000001'],['winds','woodwinds','0111111111110000000'],['fx','fx','0100010011111000011']]}};
+  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',heat:'bleed',wyrm:'wiggle',magnetism:'doom',sand:'breathe',breath:'dust',wet:'godown',nature:'legend',lust:'obsession',dream:'heysnake',animal:'wolves'};
   let CUR='heygod',STEMS=SONGS.heygod.stems,TRIM=.072/.2015,NAME='hey god';
   const LVS={};Object.keys(SONGS).forEach(id=>{const o={};try{Object.assign(o,JSON.parse(localStorage.getItem('bd-'+id)||'{}'))}catch(_){}SONGS[id].stems.forEach(([st])=>{if(typeof o[st]!=='number')o[st]=.5});LVS[id]=o});
   SG.lv=LVS.heygod;
