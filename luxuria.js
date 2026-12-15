@@ -1574,7 +1574,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     g.save();g.beginPath();g.arc(c,c,r,0,6.283);g.clip();g.fillStyle='#040205';g.fillRect(0,0,w,w);
     /* the song's gem beside the dial shows what the Monad shows: the film on screen, square-cropped, on the Monad's own sway and clock, on every stone */
     const vl=tw&&document.getElementById('veil');
-    if(vl&&vl.readyState>=2){const vw=vl.videoWidth||1,vh=vl.videoHeight||1,s=Math.min(vw,vh),z=r*2.3;g.save();g.translate(c,c);g.rotate(Math.sin(T*.17)*.22);try{g.drawImage(vl,(vw-s)/2,(vh-s)/2,s,s,-z/2,-z/2,z,z)}catch(e){}g.restore()}
+    if(vl&&vl.readyState>=2){const S0=window.TWINSRC?TWINSRC(vl):{src:vl,w:vl.videoWidth||1,h:vl.videoHeight||1},vw=S0.w,vh=S0.h,s=Math.min(vw,vh),z=r*2.3;g.save();g.translate(c,c);g.rotate(Math.sin(T*.17)*.22);try{g.drawImage(S0.src,(vw-s)/2,(vh-s)/2,s,s,-z/2,-z/2,z,z)}catch(e){}g.restore()}
     else if(img.complete&&img.naturalWidth){const s=Math.min(img.naturalWidth,img.naturalHeight),z=r*2.3;g.save();g.translate(c,c);g.rotate(Math.sin(ang)*.4+ang*.2+(tw?Math.sin(T*.17)*.22:0));if(tw){const k=1+.05*Math.sin(T*.4);g.scale(k,k)}g.globalAlpha=p||tw?1:.62;
       g.drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,-z/2,-z/2,z,z);g.restore()}
     {const q=g.createRadialGradient(c,c,r*.5,c,c,r);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.8,'rgba(60,18,4,.45)');q.addColorStop(1,'rgba(4,2,5,.95)');g.fillStyle=q;g.fillRect(0,0,w,w)}
@@ -1765,7 +1765,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     const H=window.HEAR||{lvl:0,kick:0},c=w/2;
     /* the Monad's centre: a round window of the film on screen, square-cropped so it never stretches, framed like the gem's */
     if(centre){const r=w*.25;g.save();g.beginPath();g.arc(c,c,r,0,6.283);g.clip();g.fillStyle='#040205';g.fillRect(c-r,c-r,r*2,r*2);
-      if(veil&&veil.readyState>=2){const vw=veil.videoWidth||1,vh=veil.videoHeight||1,s=Math.min(vw,vh),z=r*2.3;g.save();g.translate(c,c);g.rotate(Math.sin(T*.17)*.22);try{g.drawImage(veil,(vw-s)/2,(vh-s)/2,s,s,-z/2,-z/2,z,z)}catch(e){}g.restore()}
+      if(veil&&veil.readyState>=2){const S0=window.TWINSRC?TWINSRC(veil):{src:veil,w:veil.videoWidth||1,h:veil.videoHeight||1},vw=S0.w,vh=S0.h,s=Math.min(vw,vh),z=r*2.3;g.save();g.translate(c,c);g.rotate(Math.sin(T*.17)*.22);try{g.drawImage(S0.src,(vw-s)/2,(vh-s)/2,s,s,-z/2,-z/2,z,z)}catch(e){}g.restore()}
       const q=g.createRadialGradient(c,c,r*.5,c,c,r);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.8,`rgba(${hi.map(v=>v>>2)},.45)`);q.addColorStop(1,'rgba(4,2,5,.95)');g.fillStyle=q;g.fillRect(c-r,c-r,r*2,r*2);g.restore();
       g.strokeStyle='rgba(255,248,238,.6)';g.lineWidth=Math.max(1,r*.07);g.beginPath();g.arc(c,c,r,0,6.283);g.stroke();
       g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(c-r*.4,c-r*.36,r*.1,0,6.283);g.fill()}
@@ -3686,3 +3686,13 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   addEventListener('pointerdown',e=>{if(B.classList.contains('idle')&&!B.classList.contains('vigil')){e.preventDefault();e.stopImmediatePropagation();eat=true;wakeUI();arm();return}arm()},true);
   addEventListener('click',e=>{if(eat){eat=false;e.preventDefault();e.stopImmediatePropagation()}},true);
   arm()}}
+
+
+/* ================= THE TWINS SEE THE TRANSMUTATION =================
+   Computers. While a transmute machine is on, the Monad's centre and the song gem's centre show the transmuted picture instead of the
+   plain film; the beat dial's centre keeps the film. The machine copies each finished frame into a small canvas (TRANSTAP, called
+   from its draw in table.js while the picture is still in its buffer) and the two centres read that copy (TWINSRC). */
+{if(!MOBILE){const snap=document.createElement('canvas'),sg=snap.getContext('2d');let at=0;
+  window.TRANSTAP=c=>{if(!c.width||!c.height)return;const W=360,H=Math.max(1,Math.round(W*c.height/c.width));if(snap.width!==W||snap.height!==H){snap.width=W;snap.height=H}
+    sg.drawImage(c,0,0,W,H);at=performance.now()};
+  window.TWINSRC=v=>(window.TRANS&&TRANS.on&&performance.now()-at<250)?{src:snap,w:snap.width,h:snap.height}:{src:v,w:v.videoWidth||1,h:v.videoHeight||1}}}

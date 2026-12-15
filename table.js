@@ -977,7 +977,8 @@ void main(){vec2 fc0=gl_FragCoord.xy,uv0=fc0/uRes;float mn=min(uRes.x,uRes.y);ve
     gl.uniform1f(U.uK,S.vision);gl.uniform1f(U.uW,S.warp);gl.uniform1f(U.uTw,S.twist+(window.REVV||0)*.6);gl.uniform1f(U.uMi,S.mirrors);gl.uniform1f(U.uTr,S.trails);gl.uniform1f(U.uPk,Math.min(1,typeof pluck==='number'?pluck:0));
     gl.drawArrays(gl.TRIANGLES,0,3);
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,c.width,c.height);gl.useProgram(CP);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,next.t);gl.uniform1i(U.cP,0);gl.uniform2f(U.cR,c.width,c.height);
-    gl.uniform1f(U.cS,S.split);gl.uniform1f(U.cG,S.grain);gl.uniform1f(U.cT,T);gl.uniform1f(U.cH,S.hue);gl.uniform1f(U.cE,S.veil);gl.drawArrays(gl.TRIANGLES,0,3);cur=1-cur};
+    gl.uniform1f(U.cS,S.split);gl.uniform1f(U.cG,S.grain);gl.uniform1f(U.cT,T);gl.uniform1f(U.cH,S.hue);gl.uniform1f(U.cE,S.veil);gl.drawArrays(gl.TRIANGLES,0,3);cur=1-cur;
+    /* a hook that may copy the finished picture while it is still in the buffer */if(window.TRANSTAP)try{TRANSTAP(c)}catch(_){}};
   const frame=now=>{if(!on)return;requestAnimationFrame(frame);draw(now)};
   const label=i=>{nm.innerHTML='';const a=document.createElement('span');a.textContent=M[i][1];const d=document.createElement('em');d.textContent=`effect: ${M[i][2]} · warp: ${M[i][3]} · the other vision dials work on every machine`;nm.append(a,d)};
   const pick=i=>{mode=i;bar.querySelectorAll('.tmodes button').forEach((x,j)=>x.classList.toggle('on',j===i));label(i);fb.forEach(f=>{gl.bindFramebuffer(gl.FRAMEBUFFER,f.f);gl.clear(gl.COLOR_BUFFER_BIT)});gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
