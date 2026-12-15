@@ -1395,7 +1395,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     obsession:{name:'obsession magic',dur:199.12,rms:.159,stems:[['vocals','vocals','11111111111111111111'],['bvox','voices','01111111111111101110'],['drums','drums','00000000000000000110'],
       ['perc','percussion','00000000000111100001'],['bass','bass','11111111111111111111'],['synth','synth','11111111111111111111'],['keys','keyboard','11111111111110010101'],
       ['strings','strings','00001011011100011000'],['winds','woodwinds','11000011000000000000'],['fx','fx','11101111010001100111']]}};
-  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',heat:'bleed',wyrm:'doom',sand:'dust',breath:'breathe',wet:'godown',nature:'legend',lust:'obsession'};
+  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',heat:'bleed',wyrm:'doom',sand:'breathe',breath:'dust',wet:'godown',nature:'legend',lust:'obsession'};
   let CUR='heygod',STEMS=SONGS.heygod.stems,TRIM=.072/.2015,NAME='hey god';
   const LVS={};Object.keys(SONGS).forEach(id=>{const o={};try{Object.assign(o,JSON.parse(localStorage.getItem('bd-'+id)||'{}'))}catch(_){}SONGS[id].stems.forEach(([st])=>{if(typeof o[st]!=='number')o[st]=.5});LVS[id]=o});
   SG.lv=LVS.heygod;
@@ -3458,8 +3458,8 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
 
 /* ================= SLOWER FILMS =================
    A film listed here plays at its own slower speed wherever it shows (the screen, and every centre that draws from it).
-   Sand's film, the darkwave montage, plays at half speed. */
-{const SLOW={'film-15-darkwave-montage-using':.5};
+   Sand's film (the macro fisheye) and Black Magic's (the darkwave montage) play at half speed. */
+{const SLOW={'film-19-macro-fisheye-lens':.5,'film-15-darkwave-montage-using':.5};
   setInterval(()=>{const v=document.getElementById('veil');if(!v||typeof FILMS==='undefined'||typeof film==='undefined')return;const want=SLOW[FILMS[film]]||1;
     if(v.defaultPlaybackRate!==want)v.defaultPlaybackRate=want;if(Math.abs(v.playbackRate-want)>.001)v.playbackRate=want},250)}
 
