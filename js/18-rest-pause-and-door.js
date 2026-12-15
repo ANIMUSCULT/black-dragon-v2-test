@@ -47,7 +47,8 @@
     if(N.textContent!==String(s.n)){N.textContent=s.n;if(dir){N.classList.remove('roll','rollD');void N.offsetWidth;N.classList.add(dir>0?'roll':'rollD');w.classList.remove('flash');void w.offsetWidth;w.classList.add('flash')}}
     T.textContent=s.name;w.setAttribute('aria-valuenow',s.n);w.setAttribute('aria-valuetext',s.n+' of '+s.of+', '+s.name)};
   const stepF=d=>{setFilm(film+d);say('vision '+(film+1)+' / '+FILMS.length+' · '+nice(FILMS[film]));paint(wf,d)};
-  const stepT=d=>{const k=TK(),n=TN(),to=Math.max(0,Math.min(n,tStep+d));if(!k||!k._set||to===tStep)return;k._set(to/n);tStep=to;paint(wt,d);
+  /* past the last machine it comes round to 1; down from off it goes to the last */
+  const stepT=d=>{const k=TK(),n=TN();let to=tStep+d;if(to>n)to=1;if(to<0)to=n;if(!k||!k._set||to===tStep)return;k._set(to/n);tStep=to;paint(wt,d);
     say(to?'transmute '+to+' / '+n+' · '+TRANS.names[to-1]:'transmute · off')};
   const wire=(w,step)=>{
     w.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();const r=w.getBoundingClientRect();step(e.clientY<r.top+r.height/2?1:-1)});
