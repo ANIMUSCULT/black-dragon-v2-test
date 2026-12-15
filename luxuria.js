@@ -1226,7 +1226,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
 /* ================= GLITTER IN THE KEYS =================
    Computers only. A canvas laid over the keys (a sibling of #keys, so the keys' own children and their order stay untouched)
    draws a little glitter inside each key: flecks that drift and twinkle faintly at rest; when a key sounds its glitter stirs
-   up, swirls and brightens, then settles again. The flecks take the stone's colour, mixed toward white. */
+   up, swirls and brightens, then settles again. The flecks take the stone's colour, mixed toward white. Sand's keys hold sand instead. */
 {if(!MOBILE){
   const cv=document.createElement('canvas');cv.id='keyGlit';cv.style.cssText='position:absolute;pointer-events:none;z-index:3';const g=cv.getContext('2d');
   const hex=h=>{h=(h||'#e8c27a').trim();if(h.length===4)h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]};
@@ -1236,6 +1236,9 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   const FOG=[],fogSp=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),q=x.createRadialGradient(32,32,0,32,32,32);
     q.addColorStop(0,'rgba(226,234,248,.95)');q.addColorStop(.4,'rgba(214,224,242,.5)');q.addColorStop(1,'rgba(200,212,236,0)');x.fillStyle=q;x.fillRect(0,0,64,64);return c})();
   const puff=(y,up)=>({x:Math.random(),y,r:.32+Math.random()*.3,vx:(Math.random()-.5)*.06,vy:up?-(.25+Math.random()*.35):-(Math.random()*.02),t:0,life:up?2.5+Math.random()*2:4+Math.random()*3,blow:0,ph:Math.random()*6.283});
+  /* Sand's keys hold sand: grains lying in a low drift on the key's floor, each with its own resting place */
+  const SAND=[],SCOL=['226,190,130','204,160,100','242,214,162','176,130,80','214,176,112'];
+  const sgr=()=>{const x=.06+Math.random()*.88;return {x,rx:x,y:.955,vx:0,vy:0,h:.02+Math.random()*.05,c:Math.floor(Math.random()*5),s:1.1+Math.random()*.9}};
   /* a flake rests on the floor of its key; it has a facet tone, a size, a spin */
   const mk=()=>({x:Math.random(),y:.86+Math.random()*.12,vx:0,vy:0,rot:Math.random()*6.283,sp:0,s:1.6+Math.random()*1.8,t:Math.random()<.5,ph:Math.random()*6.283});
   let tP=performance.now()/1000;
@@ -1255,6 +1258,20 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
       if(!on)stir[i]=0;const st=on?.25:0;
       const x0=k.offsetLeft-ks.offsetLeft+3,y0=k.offsetTop-ks.offsetTop+3,kw=k.offsetWidth-6,kh=k.offsetHeight-6;if(kw<4||kh<4)return;
       g.save();g.beginPath();g.rect(x0,y0,kw,kh);g.clip();
+      if(typeof ENV!=='undefined'&&ENV==='sand'){const SN=SAND[i]||(SAND[i]={g:Array.from({length:70},()=>sgr()),on:false,m:2+(i%4)});
+        /* a press sets the key ringing: the sand leaps, then hops and walks to the still lines of the key (as on a plate), heaping
+           there while it is held; let go, the heaps hold and slowly slump flat again */
+        if(on&&!SN.on)for(const q of SN.g){q.vy=-(.5+Math.random()*.9);q.vx=(Math.random()-.5)*.5}
+        SN.on=on;const m=SN.m;g.globalCompositeOperation='source-over';
+        /* grains heap: the floor under a grain rises with how many grains lie near it */
+        const NB=28,bins=new Float32Array(NB);for(const q of SN.g){const bi=Math.max(0,Math.min(NB-1,Math.floor(q.x*NB)));bins[bi]+=1;if(bi>0)bins[bi-1]+=.5;if(bi<NB-1)bins[bi+1]+=.5}
+        for(const q of SN.g){const bi=Math.max(0,Math.min(NB-1,Math.floor(q.x*NB))),fl=.962-Math.min(.3,bins[bi]*.0085*q.h*20);
+          if(on&&q.y>=fl-.002&&Math.random()<dt*(3+5*Math.random())){q.vy=-(.15+Math.random()*.45);const nd=(Math.round(q.x*m-.5)+.5)/m+(Math.random()-.5)*.09;q.vx=(nd-q.x)*(1.5+Math.random()*2)+(Math.random()-.5)*.12}
+          if(!on&&q.y>=fl-.002){q.x+=(q.rx-q.x)*Math.min(1,dt*.18)}
+          if(q.y<fl-.002||q.vy<0){q.vy+=3.2*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=Math.exp(-dt*1.5);if(q.y>=fl){q.y=fl;q.vy=0;q.vx=0}}else q.y+=(fl-q.y)*Math.min(1,dt*5);
+          if(q.x<.05){q.x=.05;q.vx=Math.abs(q.vx)*.3}if(q.x>.95){q.x=.95;q.vx=-Math.abs(q.vx)*.3}
+          const air=q.y<fl-.01,col=SCOL[q.c];g.fillStyle=`rgba(${col},${(air?.9:.75).toFixed(2)})`;const S=q.s;g.fillRect(x0+q.x*kw-S/2,y0+q.y*kh-S/2,S,S)}
+        g.globalCompositeOperation='lighter';g.restore();return}
       if(typeof ENV!=='undefined'&&ENV==='breath'){const F=FOG[i]||(FOG[i]={p:[],on:false});
         if(on&&!F.on)for(let k=0;k<9;k++)F.p.push(puff(.85+Math.random()*.15,true));
         if(!on&&F.on){const gust=.9+Math.random()*.6;for(const q of F.p){q.blow=gust*(.7+Math.random()*.6);q.vx+=q.blow*.8;q.vy-=.1+Math.random()*.15;q.life=Math.min(q.life,q.t+1.1+Math.random()*.6)}}F.on=on;
@@ -1347,7 +1364,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
       ['bass','bass','11111111111111111111111111111'],['synth','synth','11111111111111111111111111111'],['keys','keyboard','11111111111111111111111111111'],
       ['guitar','guitar','01111111111111111111100111111'],['strings','strings','00111111111111111111111111111'],['brass','brass','00110111111110000111011100011'],
       ['winds','woodwinds','00111111111110111111111111111']]},
-    /* BLEED BETWEEN THE LINES (file: bleed betweenthe lines), Luxuria's song: twelve stems summed measure -14.6 LUFS, RMS .1577 */
+    /* BLEED BETWEEN THE LINES (file: bleed betweenthe lines), Heat's song: twelve stems summed measure -14.6 LUFS, RMS .1577 */
     bleed:{name:'bleed between the lines',dur:289.72,rms:.1577,stems:[['vocals','vocals','00001111111011111111101111111'],['bvox','voices','00001111101011111111000000001'],
       ['drums','drums','00000001001111111111101111001'],['perc','percussion','00001001111111111111111111101'],['bass','bass','11111111111111111111111111111'],
       ['synth','synth','11111111111111111111111111111'],['keys','keyboard','11111111111111111111111111111'],['guitar','guitar','01111111111111111111111111111'],
@@ -1373,8 +1390,12 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     /* LEGEND (file: LEGEND CINEMA), Nature's song: eleven stems summed measure -16.0 LUFS, RMS .1364 */
     legend:{name:'legend',dur:204.4,rms:.1364,stems:[['vocals','vocals','011011111111100111110'],['bvox','voices','111111111111111111111'],['drums','drums','001000110001111111011'],
       ['perc','percussion','001000110000111111111'],['bass','bass','111111111111111111111'],['synth','synth','111111111111111111111'],['keys','keyboard','001111111111111111111'],
-      ['guitar','guitar','000000000000110000000'],['strings','strings','111111111111111110110'],['winds','woodwinds','111010001011000000000'],['fx','fx','111000000000011000111']]}};
-  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',lust:'bleed',wyrm:'doom',sand:'dust',breath:'breathe',wet:'godown',nature:'legend'};
+      ['guitar','guitar','000000000000110000000'],['strings','strings','111111111111111110110'],['winds','woodwinds','111010001011000000000'],['fx','fx','111000000000011000111']]},
+    /* OBSESSION MAGIC, the Obsession stone's song: ten stems summed measure -14.7 LUFS, RMS .1590 */
+    obsession:{name:'obsession magic',dur:199.12,rms:.159,stems:[['vocals','vocals','11111111111111111111'],['bvox','voices','01111111111111101110'],['drums','drums','00000000000000000110'],
+      ['perc','percussion','00000000000111100001'],['bass','bass','11111111111111111111'],['synth','synth','11111111111111111111'],['keys','keyboard','11111111111110010101'],
+      ['strings','strings','00001011011100011000'],['winds','woodwinds','11000011000000000000'],['fx','fx','11101111010001100111']]}};
+  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',heat:'bleed',wyrm:'doom',sand:'dust',breath:'breathe',wet:'godown',nature:'legend',lust:'obsession'};
   let CUR='heygod',STEMS=SONGS.heygod.stems,TRIM=.072/.2015,NAME='hey god';
   const LVS={};Object.keys(SONGS).forEach(id=>{const o={};try{Object.assign(o,JSON.parse(localStorage.getItem('bd-'+id)||'{}'))}catch(_){}SONGS[id].stems.forEach(([st])=>{if(typeof o[st]!=='number')o[st]=.5});LVS[id]=o});
   SG.lv=LVS.heygod;
@@ -2400,6 +2421,57 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     /* the pull: a full rose with two leaves */
     {const y=Y(px);z.save();for(const s3 of [-1,1]){z.fillStyle='#2f6a24';z.beginPath();z.ellipse(px+s3*4.4,y+2.4,3,1.3,s3*.5,0,6.283);z.fill()}
       z.shadowColor='rgba(220,20,50,.7)';z.shadowBlur=4+5*vol;rose(px,y,5.2,1);z.shadowBlur=0;z.restore()}}
+  /* SAND'S ZIPPER, CYMATIC: a little row of brass plates with sand on them. Every plate the pull has passed is ringing: its sand
+     has gathered on the plate's still lines (rings and spokes, more of them the further along, so the figures grow richer as it gets
+     louder) and the grains shiver with the sound. Turn it down and the plates the pull leaves go quiet: their figures break and the
+     sand falls to dust on the floor of the track, drifting a little; turn it up again and the dust leaps back into its figure.
+     The pull is a small driver throwing out ripples. */
+  const CY={pl:null,w:0};
+  function sandCym(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x,floor=cy+14.2,N=6,R=11.2;
+    const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
+    if(!CY.pl||CY.w!==Math.round(w)){CY.w=Math.round(w);const M=[[1,1],[2,1],[3,1],[4,2],[5,2],[6,2]];
+      CY.pl=M.map(([m,n],k)=>{const xk=pad+16+(w-pad*2-32)*k/(N-1),G=[],rings=[];for(let j=1;j<=n;j++)rings.push(R*(j/(n+.55)));
+        for(let i=0;i<150;i++){let hx,hy;const r0=Math.random();
+          if(r0<.16){const a=Math.random()*6.283;hx=Math.cos(a)*R*.97;hy=Math.sin(a)*R*.97}
+          else if(r0<.16+.5*(n/(n+m*.5))){const rr=rings[Math.floor(Math.random()*rings.length)],a=Math.random()*6.283;hx=Math.cos(a)*rr;hy=Math.sin(a)*rr}
+          else{const a=Math.floor(Math.random()*m)*Math.PI/m+(Math.random()<.5?0:Math.PI),rr=Math.random()*R*.96;hx=Math.cos(a)*rr;hy=Math.sin(a)*rr}
+          hx+=(Math.random()-.5)*.35;hy+=(Math.random()-.5)*.35;
+          const dx=(Math.random()+Math.random()+Math.random()-1.5)*9,dh=Math.max(0,2.4*(1-Math.abs(dx)/14))*Math.random();
+          G.push({hx,hy,dx,dy:-dh,x:xk+dx,y:floor-dh,vx:0,vy:0,c:Math.random(),s:.55+Math.random()*.5})}
+        return {xk,m,n,on:0,G,ph:Math.random()*6.283}})}
+    z.save();cap();{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#1c140c');g.addColorStop(1,'#080503');z.fillStyle=g}z.fill();z.clip();
+    /* warm light from the pull */
+    {const g=z.createRadialGradient(px,cy,0,px,cy,46);g.addColorStop(0,`rgba(240,180,90,${(.1+.12*vol).toFixed(3)})`);g.addColorStop(1,'rgba(240,160,80,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
+    /* the floor of the track, where the dust lies */
+    {const g=z.createLinearGradient(0,floor-2,0,cy+17);g.addColorStop(0,'rgba(120,84,44,0)');g.addColorStop(1,'rgba(120,84,44,.35)');z.fillStyle=g;z.fillRect(0,floor-2,w,cy+17-floor+2)}
+    const band=k=>P.b[Math.min(6,k+1)]||0;
+    CY.pl.forEach((p,k)=>{const want=px>p.xk-2?1:0;p.on+=(want-p.on)*Math.min(1,dt*(want?2.2:1.6));const on=p.on,b=band(k),rot=Math.sin(tt*.12*slow+p.ph)*.15;
+      /* the plate: dark brass with a bright rim, lit when it rings */
+      z.save();z.translate(p.xk,cy-1.5);
+      {const g=z.createRadialGradient(-R*.35,-R*.4,0,0,0,R);g.addColorStop(0,`rgba(${Math.round(70+40*on)},${Math.round(52+28*on)},${Math.round(30+12*on)},.95)`);g.addColorStop(1,'rgba(26,18,10,.95)');z.fillStyle=g}
+      z.beginPath();z.arc(0,0,R,0,6.283);z.fill();
+      z.strokeStyle=`rgba(${Math.round(150+80*on)},${Math.round(110+60*on)},60,${(.5+.4*on).toFixed(3)})`;z.lineWidth=.7;z.stroke();
+      if(on>.05){z.shadowColor='rgba(255,200,110,.8)';z.shadowBlur=3+5*on*(.5+b);z.strokeStyle=`rgba(255,214,140,${(.35*on).toFixed(3)})`;z.lineWidth=.4;z.beginPath();z.arc(0,0,R+.6,0,6.283);z.stroke();z.shadowBlur=0}
+      z.fillStyle='rgba(20,12,6,.8)';z.beginPath();z.arc(0,0,.9,0,6.283);z.fill();
+      z.restore();
+      /* the sand */
+      const cr=Math.cos(rot),sr=Math.sin(rot),jit=(.1+.8*b)*on;
+      for(const q of p.G){let tx,ty,stiff;
+        if(on>.5){tx=p.xk+q.hx*cr-q.hy*sr;ty=cy-1.5+q.hx*sr+q.hy*cr;stiff=26}
+        else{tx=p.xk+q.dx+Math.sin(tt*.3*slow+q.c*9)*1.2*(1-on);ty=floor+q.dy;stiff=on>.15?7:3.2}
+        if(on<=.5&&q.y<ty-1){q.vy+=60*dt;q.vx+=(tx-q.x)*2*dt}else{q.vx+=(tx-q.x)*stiff*dt;q.vy+=(ty-q.y)*stiff*dt}
+        if(on>.5&&q.y>cy+6){q.vy-=(40+80*Math.random())*dt}
+        const dr=Math.exp(-dt*(on>.5?7:4));q.vx*=dr;q.vy*=dr;q.x+=q.vx*dt*slow*3;q.y+=q.vy*dt*slow*3;if(q.y>floor+.6){q.y=floor+.6;q.vy=0}
+        const jx=(Math.random()-.5)*jit,jy=(Math.random()-.5)*jit,lit=on*(.6+.4*b);
+        z.fillStyle=`rgba(${Math.round(196+44*q.c+18*lit)},${Math.round(152+48*q.c+20*lit)},${Math.round(92+40*q.c)},${(.55+.35*q.s+.1*lit).toFixed(3)})`;
+        z.fillRect(q.x+jx-q.s*.5,q.y+jy-q.s*.5,q.s,q.s)}});
+    z.restore();cap();z.strokeStyle=`rgba(${Math.round(150+80*vol)},${Math.round(110+50*vol)},70,.8)`;z.lineWidth=1;z.stroke();
+    /* the pull: a small driver, ripples running out from it */
+    {const sy=cy-1.5;z.save();for(let i=0;i<3;i++){const f=((tt*(.6+.8*vol)*slow+i/3)%1),r=4.5+f*12;z.strokeStyle=`rgba(255,214,150,${(.35*(1-f)*(.3+.7*vol)).toFixed(3)})`;z.lineWidth=.6;z.beginPath();z.arc(px,sy,r,0,6.283);z.stroke()}
+      z.shadowColor='rgba(255,190,100,.9)';z.shadowBlur=5+4*vol;const g=z.createRadialGradient(px-1.4,sy-1.4,0,px,sy,4.6);g.addColorStop(0,'#fff1d0');g.addColorStop(.45,'#d8a050');g.addColorStop(1,'#6a4018');
+      z.fillStyle=g;z.beginPath();z.arc(px,sy,4.6,0,6.283);z.fill();z.shadowBlur=0;z.strokeStyle='rgba(60,34,10,.8)';z.lineWidth=.5;for(const r of [1.6,3])
+      {z.beginPath();z.arc(px,sy,r,0,6.283);z.stroke()}z.restore()}}
   /* SAND'S ZIPPER: in the middle of the desert a soft pile of
      sand rises as the volume goes up, its sides sharpening until it stands as a pyramid; stone courses show near the top of the range and a gold
      capstone crowns it at full. Grains slide off its sides and blow away. The pull is the sun crossing the sky. */
@@ -2828,7 +2900,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       if(KT.dr>.32&&KT.dr<.34&&!KT.pu){KT.pu=1;for(let k=0;k<5;k++)KT.sm.push({x:cx+2,y:y-3,vx:rand(4,9),vy:-rand(1,3),t:0,life:rand(1.2,2),ph:rand(0,6),ring:k===4})}if(KT.dr>.5)KT.pu=0;
       z.globalAlpha=1}
     z.restore();z.restore();capP(w,cy);z.strokeStyle=`rgba(${Math.round(170+40*v)},${Math.round(130+40*v)},230,.8)`;z.lineWidth=1;z.stroke()}
-  const ZIPS={universe:draw,magic:candles,blood:bloodMoon,lust:nails,wyrm:dragon,celestial:vapor,dragon:goldDragon,nature:roses,sand:sandPyr,wet:wave,heat:ember,breath:cosmicWind,
+  const ZIPS={universe:draw,magic:candles,blood:bloodMoon,lust:nails,wyrm:dragon,celestial:vapor,dragon:goldDragon,nature:roses,sand:sandCym,wet:wave,heat:ember,breath:cosmicWind,
     freeze:snowDeer,underworld:butterfly,animal:leopards,gold:liquidGold,magnetism:planets,dream:kitten};
   let tl=performance.now();
   const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-tl)/1000);tl=n;
@@ -3113,17 +3185,17 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
 
 /* ================= THE TRANSMUTE DIAL CLICKS =================
    Computers only. The transmute dial is notched: one notch for off and one for each machine round its scale, always shown,
-   the chosen one lit. The pointer jumps notch to notch with a small overshoot, the face knocks in on each step, a ring of light
+   the chosen one lit. The pointer snaps notch to notch, the face knocks in a little on each step, a ring of light
    flashes and the machine's number and name show above the dial for a moment. Nothing sounds. */
 {if(!MOBILE){
   const css=document.createElement('style');css.textContent=`@media (min-width:1001px){
-  body:not(.vigil) .knob.kTrans{transition:--v .26s cubic-bezier(.3,1.9,.45,1),opacity .25s ease,filter .25s ease!important}
+  body:not(.vigil) .knob.kTrans{transition:--v .09s ease-out,opacity .25s ease,filter .25s ease!important}
   body:not(.vigil) .knob.kTrans .kSv line{display:none!important}
   body:not(.vigil) .knob.kTrans .kSv circle.nt{fill:rgba(255,240,226,.5);transition:fill .2s,r .2s}
   body:not(.vigil) .knob.kTrans .kSv circle.nt.on{fill:#ffcf8a;filter:drop-shadow(0 0 3px #ff9a3a)}
   body:not(.vigil) .knob.kTrans .kSv circle.nt.off{fill:rgba(255,240,226,.55)}
   body:not(.vigil) .knob.kTrans i{transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
-  body:not(.vigil) .knob.kTrans.kKnock i{transform:scale(.93)}
+  body:not(.vigil) .knob.kTrans.kKnock i{transform:scale(.965)}
   body:not(.vigil) .knob.kTrans .kRing{position:absolute;left:calc(50% - var(--kf)/2 - 3px);top:-3px;width:calc(var(--kf) + 6px);height:calc(var(--kf) + 6px);border-radius:50%;pointer-events:none;
     box-shadow:0 0 0 1.5px rgba(255,190,110,.9),0 0 12px rgba(255,140,50,.7);opacity:0}
   body:not(.vigil) .knob.kTrans.kKnock .kRing{animation:kRing .45s ease-out}
@@ -3197,7 +3269,8 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
    Computers outside Vigil, the dials in the vision box under Theta. The 'hide panels' eye leaves the dials for a small eye
    button in the box's head beside the film stepper, so eight dials sit four to a row with room between them. Turning them
    is calmer: a press alone never moves a dial (it waits for 4 px of movement), a full turn takes 280 px of mouse travel
-   instead of 160, and the transmute dial steps one machine about every 17 px. */
+   instead of 160, a held dial follows the hand with no easing (kGrip), and the transmute dial has firm notches: one machine
+   every 26 px, holding its notch until the hand is well past halfway, so it never flickers between two. */
 {if(!MOBILE){
   const css=document.createElement('style');css.textContent=`@media (min-width:1001px){
   body.vgDock:not(.vigil) #visDock.on{grid-template-columns:repeat(4,1fr)!important;--kf:54px;--kr:64px;row-gap:12px!important;padding:5px 8px 2px!important}
@@ -3213,18 +3286,21 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     hd.appendChild(b)};
   addEye();
   /* calmer turning: this takes the drag over from the dial's own handler */
-  const RANGE=280,DEAD=4;let D=null;
+  const RANGE=280,DEAD=4,STEP=26,HYS=.18;let D=null;
   const inDock=k=>k&&k.closest('#visDock')&&!k.classList.contains('kHide')&&document.body.classList.contains('vgDock')&&!document.body.classList.contains('vigil');
   document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0)return;const k=e.target.closest&&e.target.closest('.knob');if(!inDock(k)||typeof k._set!=='function')return;
     e.stopPropagation();try{k.setPointerCapture(e.pointerId)}catch(_){}
     D={k,id:e.pointerId,y0:e.clientY,v0:parseFloat(k.style.getPropertyValue('--v'))||0,live:false};try{k.focus({preventScroll:true})}catch(_){}},true);
-  document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;e.stopPropagation();if(!e.buttons){D=null;return}
-    const dy=D.y0-e.clientY;if(!D.live){if(Math.abs(dy)<DEAD)return;D.live=true}
-    D.k._set(Math.max(0,Math.min(1,D.v0+(dy-Math.sign(dy)*DEAD)/RANGE)));
+  document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;e.stopPropagation();if(!e.buttons){D.k.classList.remove('kGrip');D=null;return}
+    const dy=D.y0-e.clientY;if(!D.live){if(Math.abs(dy)<DEAD)return;D.live=true;D.k.classList.add('kGrip')}
+    /* the transmute dial has firm notches: one machine every STEP px, and it holds its notch until the hand is well past halfway */
+    if(D.k.classList.contains('kTrans')&&window.TRANS){const n=TRANS.names.length;if(D.st==null)D.st=Math.round(D.v0*n);
+      const p=D.v0*n+(dy-Math.sign(dy)*DEAD)/STEP;if(Math.abs(p-D.st)>.5+HYS){const ns=Math.max(0,Math.min(n,Math.round(p)));if(ns!==D.st){D.st=ns;D.k._set(ns/n)}}}
+    else D.k._set(Math.max(0,Math.min(1,D.v0+(dy-Math.sign(dy)*DEAD)/RANGE)));
     /* the readout names the dial, as before */
     const ent=typeof knobEls==='object'&&Object.entries(knobEls).find(([,el])=>el===D.k),it=ent&&KN.find(x=>x[0]===ent[0]);
     if(it){const nm=(D.k.querySelector(':scope>span')||{}).textContent||it[1];say(nm+' · '+Math.round((S[ent[0]]||0)*100))}},true);
-  const end=e=>{if(D&&(!e||e.pointerId===D.id))D=null};
+  const end=e=>{if(D&&(!e||e.pointerId===D.id)){D.k.classList.remove('kGrip');D=null}};
   ['pointerup','pointercancel','lostpointercapture'].forEach(t=>document.addEventListener(t,end,true));addEventListener('blur',()=>{D=null})}}
 
 /* ================= THE KEYS' GOLD VOLUME =================
@@ -3342,3 +3418,60 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   const place=()=>{const G=on()&&geo();if(!G){mk.style.display='none';return}mk.style.display='';const k=G.R/172,r=187*k,[a,b]=mk.children;
     a.style.left=(G.cx-r)+'px';a.style.top=G.cy+'px';b.style.left=(G.cx+r)+'px';b.style.top=G.cy+'px'};
   setInterval(place,500);addEventListener('resize',()=>setTimeout(place,60));place()}}
+
+/* ================= SOUNDING NOW, BETTER BUTTONS =================
+   Each sound in 'sounding now' is a small glass plate: a lamp lit in the stone's colour, the name, a thin gauge under the name
+   that shows its level (the middle is as made), and a round × that turns it off. The name still opens the level slider.
+   The gauges follow the levels four times a second. Plain CSS shadows, nothing animated but the hover, so phones are spared. */
+{
+  const css=document.createElement('style');css.textContent=`
+  #live>b{font:400 10px Texturina,serif!important;letter-spacing:.22em!important;text-transform:uppercase;opacity:.55!important;margin-right:6px!important}
+  @media (min-width:1001px){body .deck>#live,body #live{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important;align-content:center!important;justify-content:safe center!important;scrollbar-width:none;padding:1px 2px}#live::-webkit-scrollbar{display:none}}
+  #live .lv{position:relative;height:24px;flex:none!important;box-sizing:border-box;align-items:center!important;padding:0 2px 0 9px!important;gap:0;border-radius:12px!important;
+    border:1px solid color-mix(in srgb,var(--thL,#ffd696) 30%,transparent)!important;
+    background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 48%,rgba(0,0,0,.25) 52%,rgba(0,0,0,.4))!important,rgba(10,5,10,.72)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.45)!important;backdrop-filter:none!important;transition:border-color .2s}
+  #live .lv:hover{border-color:color-mix(in srgb,var(--thL,#ffd696) 60%,transparent)!important}
+  #live .lv .lvL{width:7px;height:7px;border-radius:50%;flex:none;margin-right:7px;
+    background:radial-gradient(circle at 35% 30%,#fff 0,color-mix(in srgb,var(--thL,#ffd696) 80%,#fff) 18%,var(--th,#f2455c) 60%,color-mix(in srgb,var(--th,#f2455c) 40%,#000));
+    box-shadow:0 0 6px var(--th,#f2455c),0 0 1px rgba(0,0,0,.8)}
+  #live .lv .lvN{position:relative;padding:0 8px 3px 0!important;font:400 12px Texturina,serif!important;color:#f1e6d6!important;line-height:20px;letter-spacing:.02em}
+  #live .lv .lvN:hover{color:#fff!important}
+  #live .lv .lvG{position:absolute;left:0;right:8px;bottom:2px;height:2px;border-radius:1px;background:rgba(255,255,255,.1);overflow:hidden;pointer-events:none}
+  #live .lv .lvG i{position:absolute;left:0;top:0;bottom:0;width:var(--lvv,50%);border-radius:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--th,#f2455c) 60%,#000),var(--thL,#ffd696))}
+  #live .lv .lvG::after{content:'';position:absolute;left:50%;top:-1px;bottom:-1px;width:1px;background:rgba(255,255,255,.35)}
+  #live .lv .lvX{width:18px;height:18px;padding:0!important;margin:0 2px 0 0;border-radius:50%;display:grid;place-items:center;flex:none;opacity:1!important;
+    font:400 13px/1 Texturina,serif!important;color:rgba(255,236,220,.7)!important;background:radial-gradient(circle at 40% 30%,rgba(255,255,255,.14),rgba(0,0,0,.55));
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:color .15s,background .15s}
+  #live .lv .lvX:hover{color:#fff!important;background:radial-gradient(circle at 40% 30%,#ff8a8a,#a3101c 70%);box-shadow:inset 0 0 0 1px rgba(255,170,170,.5)}
+  #live .lv.lvOne{padding-right:10px!important}
+  #live .lv::after{content:none!important}`;document.head.appendChild(css);
+  const dress=()=>{const el=document.getElementById('live');if(!el||!el.offsetParent)return;let L=[];try{L=liveList()}catch(_){return}
+    el.querySelectorAll('.lv').forEach(c=>{const nb=c.querySelector('.lvN');if(!nb)return;const n=nb.textContent,E=L.find(x=>x[0]===n);
+      if(!c.querySelector('.lvL')){const l=document.createElement('i');l.className='lvL';l.setAttribute('aria-hidden','true');c.prepend(l)}
+      c.classList.toggle('lvOne',!c.querySelector('.lvX'));
+      let g=nb.querySelector('.lvG');if(E&&E[2]){if(!g){g=document.createElement('span');g.className='lvG';g.setAttribute('aria-hidden','true');g.appendChild(document.createElement('i'));nb.appendChild(g)}
+        let v=.5;try{v=+E[2][0]()}catch(_){}g.style.setProperty('--lvv',(Math.max(0,Math.min(1,v))*100).toFixed(1)+'%')}
+      else if(g)g.remove()})};
+  setInterval(dress,250);dress()}
+
+
+/* ================= SLOWER FILMS =================
+   A film listed here plays at its own slower speed wherever it shows (the screen, and every centre that draws from it).
+   Sand's film, the darkwave montage, plays at half speed. */
+{const SLOW={'film-15-darkwave-montage-using':.5};
+  setInterval(()=>{const v=document.getElementById('veil');if(!v||typeof FILMS==='undefined'||typeof film==='undefined')return;const want=SLOW[FILMS[film]]||1;
+    if(v.defaultPlaybackRate!==want)v.defaultPlaybackRate=want;if(Math.abs(v.playbackRate-want)>.001)v.playbackRate=want},250)}
+
+
+/* ================= SOLID VISION DIALS =================
+   Computers. A dial in the hand follows it exactly: no easing on its pointer while held. And the transmute machines are drawn
+   once each, out of sight, a few seconds after entering, so turning to a machine for the first time no longer freezes the
+   picture while the graphics card prepares it. */
+{if(!MOBILE){
+  const css=document.createElement('style');css.textContent=`@media (min-width:1001px){.knob.kGrip,.knob.kGrip.kTrans{transition:opacity .25s ease,filter .25s ease!important}}`;document.head.appendChild(css);
+  let warmed=false;
+  const warm=()=>{if(warmed)return;const T=window.TRANS;if(!T||!T.draw||!T.names||T.on||document.hidden||!document.body.classList.contains('entered')&&!document.querySelector('.hud:not([hidden])')){setTimeout(warm,1500);return}
+    warmed=true;const n=T.names.length;let i=0;
+    const one=()=>{if(T.on)return;try{T.pick(i);T.draw(performance.now())}catch(_){}i++;if(i<n)setTimeout(one,120);else{try{T.pick(0)}catch(_){}}};one()};
+  setTimeout(warm,5000)}}
