@@ -608,8 +608,8 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   if(!place()){const w=setInterval(()=>{if(place())clearInterval(w)},300)}
   const paintSw=()=>{sw.textContent=on?'instrument':'vigil';sw.title=on?'Go to the full instrument: the keyboard, the dials, every setting':'Go to the vigil: set it and let it play'};
   sw.onclick=e=>{e.stopPropagation();set(!on)};
-  /* fading after 20 seconds untouched; a touch while faded only wakes the panels */
-  let idleT=null,swallow=false;const IDLE=20000;
+  /* fading after 24 seconds untouched; a touch while faded only wakes the panels */
+  let idleT=null,swallow=false;const IDLE=24000;
   const busy=()=>!!document.querySelector('.drawer:not([hidden]),#fxCard:not([hidden]),#dream:not([hidden])');
   const arm=()=>{clearTimeout(idleT);if(on)idleT=setTimeout(()=>{if(on&&!busy())B.classList.add('vgIdle');else arm()},IDLE)};
   const wake=()=>{if(B.classList.contains('vgIdle'))B.classList.remove('vgIdle');arm()};
@@ -1014,6 +1014,21 @@ function jewel(g,cx,cy,R,id,src,T,o={}){
   else{
   if(ready&&cut!=='universe'){g.globalAlpha=.42;const w=src.videoWidth||src.naturalWidth||1,h=src.videoHeight||src.naturalHeight||1,s=Math.min(w,h);try{g.drawImage(src,(w-s)/2,(h-s)/2,s,s,cx-R,cy-R,R*2,R*2)}catch(e){}g.globalAlpha=1}
   {const s=g.createRadialGradient(cx-R*.25,cy-R*.3,R*.05,cx,cy,R);const k=cut==='universe'?.35:1;s.addColorStop(0,rgba(P.hi,.34*k));s.addColorStop(.5,rgba(P.c,.28*k));s.addColorStop(.85,rgba(P.c,.4*k));s.addColorStop(1,rgba(P.m3,.75));g.fillStyle=s;g.fillRect(cx-R,cy-R,R*2,R*2)}}
+  /* Raw: the face is leaded glass panels in baby blue that glitter, a slow band of light crossing them */
+  if(cut==='animal'&&!blk){g.fillStyle='rgba(4,6,22,.7)';g.fillRect(cx-R,cy-R,R*2,R*2);
+    if(ready){g.globalAlpha=.75;const w=src.videoWidth||src.naturalWidth||1,h=src.videoHeight||src.naturalHeight||1,s=Math.min(w,h);try{g.drawImage(src,(w-s)/2,(h-s)/2,s,s,cx-R,cy-R,R*2,R*2)}catch(e){}g.globalAlpha=1}
+    const s=R*.21,h=s*.866,rows=Math.ceil(R*2/h)+1,tw=ck*1.2,band=((T*.11)%1)*2.6-1.3;g.lineWidth=Math.max(.6,R*.008);
+    for(let ry=0;ry<rows;ry++){const y1=cy-R+ry*h,y2=y1+h,fy=(y1+y2)/2,km=Math.ceil(R/(s*.5))+1;
+      for(let k=-km;k<=km;k++){const x=cx+k*s*.5,upT=((k+ry)&1)===0,rn=hash(k+40,ry+17),cxp=x,cyp=fy+(upT?h*.17:-h*.17);
+        if(Math.hypot(cxp-cx,cyp-cy)>R*1.02)continue;
+        g.beginPath();if(upT){g.moveTo(x,y1);g.lineTo(x+s*.5,y2);g.lineTo(x-s*.5,y2)}else{g.moveTo(x-s*.5,y1);g.lineTo(x+s*.5,y1);g.lineTo(x,y2)}g.closePath();
+        const base=rn<.45?[30,62,204]:rn<.75?[18,40,160]:rn<.9?[46,92,232]:[64,52,190];
+        const q=g.createLinearGradient(x-s*.5,y1,x+s*.5,y2);q.addColorStop(0,rgba(base.map(v=>Math.min(255,v+50)),.74));q.addColorStop(.5,rgba(base,.68));q.addColorStop(1,rgba(base.map(v=>v*.7|0),.74));g.fillStyle=q;g.fill();
+        const lit=Math.sin(k*9.17+ry*31.7+Math.floor(tw+rn*8)*2.9)>(.7-kick*.12-lvl*.06),bd=Math.max(0,1-Math.abs((cxp-cx)/R*.7+(cyp-cy)/R*.7-band)/.22);
+        if(lit||bd>.02){g.globalCompositeOperation='lighter';g.fillStyle=`rgba(110,150,255,${Math.min(.75,(lit?.45+br*.3:0)+bd*.4).toFixed(3)})`;g.fill();g.globalCompositeOperation='source-over'}
+        if(lit&&!sleep){g.globalCompositeOperation='lighter';g.fillStyle=`rgba(236,248,255,${(.5+.4*br).toFixed(3)})`;g.beginPath();g.arc(cxp,cyp,R*.012,0,6.283);g.fill();g.globalCompositeOperation='source-over'}
+        g.strokeStyle='rgba(4,8,30,.75)';g.beginPath();if(upT){g.moveTo(x,y1);g.lineTo(x+s*.5,y2);g.lineTo(x-s*.5,y2)}else{g.moveTo(x-s*.5,y1);g.lineTo(x+s*.5,y1);g.lineTo(x,y2)}g.closePath();g.stroke()}}
+    const v=g.createRadialGradient(cx,cy,R*.6,cx,cy,R);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(4,20,70,.3)');g.fillStyle=v;g.fillRect(cx-R,cy-R,R*2,R*2)}
   /* lights: every sound that is on keeps its own cluster of cells lit, as bright as its level */
   const L=(o.lights||[]).map(({i,a})=>{const an=hash(i,7)*6.283,d=o.ring?R*(o.ring[0]+(o.ring[1]-o.ring[0])*hash(i,3)):R*(.5+.4*hash(i,3));return{x:Math.cos(an)*d,y:Math.sin(an)*d,a}});
   /* the glass cells; with o.ring [inner,outer] (in R) they leave the face and sit on a ring round it */
@@ -1748,7 +1763,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
   let colKey='';const paintCols=()=>{const th=getComputedStyle(document.documentElement).getPropertyValue('--th').trim()||getComputedStyle(body).getPropertyValue('--th').trim();
     /* Black Magic: the Mirror gem takes the Monad's own colours, not the turned ones */
-    const same=typeof ENV!=='undefined'&&ENV==='magic',key=th+(same?'|same':'');if(key===colKey)return;colKey=key;const a=rgbOf(th);let [h,sa,l]=toHsl(a);if(sa<.12){sa=.42;h=268}const b=same?a.slice():toRgb([h-35,Math.min(1,sa*1.05),Math.min(.62,Math.max(.45,l))]);
+    const same=typeof ENV!=='undefined'&&ENV==='magic',raw=typeof ENV!=='undefined'&&ENV==='animal',key=th+(same?'|same':'')+(raw?'|raw':'');if(key===colKey)return;colKey=key;const a=rgbOf(th);let [h,sa,l]=toHsl(a);if(sa<.12){sa=.42;h=268}const b=same?a.slice():raw?[120,196,238]:toRgb([h-35,Math.min(1,sa*1.05),Math.min(.62,Math.max(.45,l))]);
     window.TWINC=[a,b,mix(a,[255,255,255],.55),mix(b,[255,255,255],.55)];document.documentElement.style.setProperty('--tc2',`rgb(${b})`)};
 
   /* the gem gets a copy of the Monad's engraved ring, reading HEY GOD */
@@ -3765,7 +3780,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
    does; the film and the transmute machine play on and the keys can still be played from the keyboard without waking them. Moving the
    mouse does not bring them back: a click does, and that click only wakes, it presses nothing underneath. Not while a drawer, card or
    the Dreamachine is open. */
-{if(!MOBILE){const B=document.body,IDLE=20000;let t=0,eat=false;
+{if(!MOBILE){const B=document.body,IDLE=24000;let t=0,eat=false;
   const busy=()=>!!document.querySelector('.drawer:not([hidden]),#fxCard:not([hidden]),#dream:not([hidden]),.pCard');
   const fire=()=>{if(!A.ctx||B.classList.contains('vigil')||document.hidden||busy()){arm();return}hidePanels=true;B.classList.add('idle')};
   const arm=()=>{clearTimeout(t);t=setTimeout(fire,IDLE)};
