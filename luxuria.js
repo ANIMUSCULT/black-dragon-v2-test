@@ -1258,6 +1258,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   const puff=(y,up)=>({x:Math.random(),y,r:.32+Math.random()*.3,vx:(Math.random()-.5)*.06,vy:up?-(.25+Math.random()*.35):-(Math.random()*.02),t:0,life:up?2.5+Math.random()*2:4+Math.random()*3,blow:0,ph:Math.random()*6.283});
   /* Sand's keys hold sand: grains lying in a low drift on the key's floor, each with its own resting place */
   const PSN=[];
+  const SNOW=[],snf=init=>({x:.05+Math.random()*.9,y:init?Math.random()*.85:-.02-Math.random()*.1,vx:0,vy:.06+Math.random()*.05,z:Math.random(),r:1+Math.random()*1.6,k:Math.random()<.35,rot:Math.random()*6.283,spin:(Math.random()-.5)*1.6,tw:1.5+Math.random()*3,ph:Math.random()*6.283});
   const SAND=[],SCOL=['226,190,130','204,160,100','242,214,162','176,130,80','214,176,112'];
   const sgr=()=>{const x=.06+Math.random()*.88;return {x,rx:x,y:.955,vx:0,vy:0,h:.02+Math.random()*.05,c:Math.floor(Math.random()*5),s:1.1+Math.random()*.9}};
   /* a flake rests on the floor of its key; it has a facet tone, a size, a spin */
@@ -1279,6 +1280,40 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
       if(!on)stir[i]=0;const st=on?.25:0;
       const x0=k.offsetLeft-ks.offsetLeft+3,y0=k.offsetTop-ks.offsetTop+3,kw=k.offsetWidth-6,kh=k.offsetHeight-6;if(kw<4||kh<4)return;
       g.save();g.beginPath();g.rect(x0,y0,kw,kh);g.clip();
+      if(typeof ENV!=='undefined'&&ENV==='freeze'){const SW=SNOW[i]||(SNOW[i]={f:Array.from({length:70},()=>snf(true)),d:new Float32Array(16).fill(.05),on:false,sw:0,wd:(Math.random()-.5)});
+        /* Temple's keys hold snow: flakes drift down and settle into a drift on the key's floor, glinting as they turn; a press
+           throws the drift up into a swirling flurry that keeps spinning while held; let go, the snow falls and the drift builds again */
+        if(on&&!SW.on){SW.sw=1;SW.wd=(Math.random()-.5)*2;for(const q of SW.f){q.vy=-(.35+Math.random()*.9);q.vx=(Math.random()-.5)*.9}for(let k=0;k<16;k++)SW.d[k]*=.45}
+        SW.on=on;SW.sw=on?Math.min(1,SW.sw+dt):SW.sw*Math.exp(-dt*1.6);const NB=16;
+        g.globalCompositeOperation='source-over';
+        /* cold light in the key, brighter while it sounds */
+        {const q=g.createLinearGradient(0,y0,0,y0+kh);q.addColorStop(0,`rgba(150,200,240,${(.05+.1*SW.sw).toFixed(3)})`);q.addColorStop(1,`rgba(190,226,255,${(.1+.12*SW.sw).toFixed(3)})`);g.fillStyle=q;g.fillRect(x0,y0,kw,kh)}
+        /* frost on the walls */
+        {const q=g.createLinearGradient(x0,0,x0+kw*.18,0);q.addColorStop(0,'rgba(220,238,255,.22)');q.addColorStop(1,'rgba(220,238,255,0)');g.fillStyle=q;g.fillRect(x0,y0,kw*.18,kh);
+         const r=g.createLinearGradient(x0+kw,0,x0+kw*.82,0);r.addColorStop(0,'rgba(220,238,255,.22)');r.addColorStop(1,'rgba(220,238,255,0)');g.fillStyle=r;g.fillRect(x0+kw*.82,y0,kw*.18,kh)}
+        const dH=x=>{const u=Math.max(0,Math.min(NB-1.001,x*(NB-1))),k=Math.floor(u),t=u-k;return SW.d[k]*(1-t)+SW.d[k+1]*t};
+        for(const q of SW.f){
+          if(SW.sw>.05){const cx=.5,cy=.55,dx=q.x-cx,dy=(q.y-cy)*kh/kw,rr=Math.hypot(dx,dy)+.05,sp=SW.sw*(on?1.6:.8);q.vx+=(-dy/rr*sp+SW.wd*.15*SW.sw)*dt*2.2;q.vy+=(dx/rr*sp*kw/kh)*dt*2.2-(on?.25:0)*dt}
+          q.vy+=(.09+q.z*.06-q.vy)*dt*(SW.sw>.05?.7:1.4);q.vx+=(Math.sin(T*.7+q.ph)*.05-q.vx)*dt*.9;
+          q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=q.spin*dt*(1+SW.sw*3);
+          if(q.x<.03){q.x=.03;q.vx=Math.abs(q.vx)*.5}if(q.x>.97){q.x=.97;q.vx=-Math.abs(q.vx)*.5}if(q.y<.02){q.y=.02;q.vy=Math.abs(q.vy)*.4}
+          const fl=1-dH(q.x)-.012;if(q.y>=fl&&q.vy>=0){const k=Math.round(q.x*(NB-1));SW.d[k]=Math.min(.24,SW.d[k]+.0035*q.r);Object.assign(q,snf(false))}}
+        /* the drift slowly evens and sinks a little, so it never fills the key */
+        for(let k=0;k<NB;k++){const l=SW.d[Math.max(0,k-1)],r=SW.d[Math.min(NB-1,k+1)];SW.d[k]+=((l+r)/2-SW.d[k])*dt*.6;SW.d[k]=Math.max(.035,SW.d[k]-dt*.004)}
+        /* the drift */
+        g.beginPath();g.moveTo(x0,y0+kh);for(let x=0;x<=kw;x+=2)g.lineTo(x0+x,y0+kh*(1-dH(x/kw)));g.lineTo(x0+kw,y0+kh);g.closePath();
+        {const yt=y0+kh*(1-.24),q=g.createLinearGradient(0,yt,0,y0+kh);q.addColorStop(0,'rgba(236,246,255,.92)');q.addColorStop(.5,'rgba(206,228,250,.88)');q.addColorStop(1,'rgba(150,190,230,.85)');g.fillStyle=q}g.fill();
+        g.beginPath();for(let x=0;x<=kw;x+=2){const y=y0+kh*(1-dH(x/kw));x?g.lineTo(x0+x,y):g.moveTo(x0+x,y)}g.strokeStyle='rgba(170,210,245,.55)';g.lineWidth=1;g.stroke();
+        /* glints on the drift's crust */
+        for(let k=0;k<9;k++){const u=((k*.618+i*.37)%1)*.9+.05,tw=Math.sin(T*(2.1+k*.37)+k*1.7+i);if(tw<.55)continue;const gx=x0+u*kw,gy=y0+kh*(1-dH(u))+1.5+(k%3);const a=(tw-.55)/.45*(.7+.3*SW.sw),z=1.1+a*1.6;
+          g.fillStyle=`rgba(196,232,255,${a.toFixed(3)})`;g.beginPath();g.moveTo(gx,gy-z);g.lineTo(gx+z*.45,gy);g.lineTo(gx,gy+z);g.lineTo(gx-z*.45,gy);g.closePath();g.fill()}
+        /* the flakes: soft dots near and far, and turning six-armed crystals that glint */
+        for(const q of SW.f){const px=x0+q.x*kw,py=y0+q.y*kh,tw=Math.sin(T*q.tw+q.ph),gl=tw>.8?(tw-.8)/.2:0,a=(.42+.38*q.z)*(1+.3*SW.sw);
+          if(q.k){const R=q.r*1.25;g.save();g.translate(px,py);g.rotate(q.rot);g.strokeStyle=`rgba(${gl?'214,238,255':'226,240,255'},${Math.min(.95,a+gl*.4).toFixed(3)})`;g.lineWidth=.7;g.beginPath();
+            for(let m=0;m<6;m++){const an=m*Math.PI/3,cx=Math.cos(an),sy=Math.sin(an);g.moveTo(0,0);g.lineTo(cx*R,sy*R);const bx=cx*R*.55,by=sy*R*.55,b1=an+.7,b2=an-.7;g.moveTo(bx,by);g.lineTo(bx+Math.cos(b1)*R*.32,by+Math.sin(b1)*R*.32);g.moveTo(bx,by);g.lineTo(bx+Math.cos(b2)*R*.32,by+Math.sin(b2)*R*.32)}g.stroke();g.restore()}
+          else{g.fillStyle=`rgba(232,244,255,${Math.min(.9,a).toFixed(3)})`;g.beginPath();g.arc(px,py,q.r*(.5+.25*q.z),0,6.283);g.fill()}
+          if(gl>0){const z=1.2+gl*2.2;g.fillStyle=`rgba(190,228,255,${(gl*.85).toFixed(3)})`;g.beginPath();g.moveTo(px,py-z);g.lineTo(px+z*.35,py);g.lineTo(px,py+z);g.lineTo(px-z*.35,py);g.closePath();g.fill();g.beginPath();g.moveTo(px-z*.8,py);g.lineTo(px,py+z*.22);g.lineTo(px+z*.8,py);g.lineTo(px,py-z*.22);g.closePath();g.fill()}}
+        g.globalCompositeOperation='lighter';g.restore();return}
       if(typeof ENV!=='undefined'&&ENV==='celestial'){const Q=PSN[i]||(PSN[i]={L:.07,v:0,hi:.07,sl:0,ph:Math.random()*6.283,b:[],dr:[],film:0,on:false});
         /* Celestial's keys hold poison: a thick purple liquid lies low in each key; a press makes it surge up and fill the key, sloshing
            heavily, slow bubbles climbing through it; let go, it drains down slowly and leaves a film on the walls that runs in drips */
@@ -1467,8 +1502,10 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
       ['perc','percussion','0000011111111010001'],['bass','bass','1111111111111111111'],['guitar','guitar','0000011000000000000'],['synth','synth','1111111111111100111'],
       ['keys','keyboard','0111111111011111111'],['strings','strings','0111111111111000001'],['winds','woodwinds','0111111111110000000'],['fx','fx','0100010011111000011']]},
     /* POISON RAIN, Celestial's song: twelve stems summed measure -15.0 LUFS, RMS .1639 */
-    poisonrain:{name:'poison rain',dur:179.88,rms:.1639,stems:[['vocals','vocals','001011111111111111'],['bvox','voices','000111000111111110'],['drums','drums','000000001000111001'],['perc','percussion','000000111111111001'],['bass','bass','011111111111111111'],['guitar','guitar','000001100000000000'],['synth','synth','111111111111111111'],['keys','keyboard','011011011110001111'],['strings','strings','001101111111111001'],['brass','brass','000000000000000001'],['winds','woodwinds','001001111100000000'],['fx','fx','001111011111010111']]}};
-  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',heat:'bleed',wyrm:'wiggle',magnetism:'doom',sand:'breathe',breath:'dust',wet:'godown',nature:'legend',lust:'obsession',dream:'heysnake',animal:'wolves',celestial:'poisonrain',underworld:'heygod',gold:'heygod',freeze:'heygod'};
+    poisonrain:{name:'poison rain',dur:179.88,rms:.1639,stems:[['vocals','vocals','001011111111111111'],['bvox','voices','000111000111111110'],['drums','drums','000000001000111001'],['perc','percussion','000000111111111001'],['bass','bass','011111111111111111'],['guitar','guitar','000001100000000000'],['synth','synth','111111111111111111'],['keys','keyboard','011011011110001111'],['strings','strings','001101111111111001'],['brass','brass','000000000000000001'],['winds','woodwinds','001001111100000000'],['fx','fx','001111011111010111']]},
+    /* OMG, Temple's song: ten stems summed measure -14.8 LUFS, RMS .1524 */
+    omg:{name:'omg',dur:162.4,rms:.1524,stems:[['vocals','vocals','01111111111110000'],['bvox','voices','01111111111110000'],['drums','drums','00001111111111100'],['perc','percussion','00100111111111111'],['bass','bass','11111111111111111'],['guitar','guitar','11111111111100000'],['synth','synth','11111111111111111'],['keys','keyboard','01111111000111111'],['strings','strings','11111111111011100'],['fx','fx','00100100000011100']]}};
+  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',heat:'bleed',wyrm:'wiggle',magnetism:'doom',sand:'breathe',breath:'dust',wet:'godown',nature:'legend',lust:'obsession',dream:'heysnake',animal:'wolves',celestial:'poisonrain',underworld:'heygod',gold:'heygod',freeze:'omg'};
   let CUR='heygod',STEMS=SONGS.heygod.stems,TRIM=.072/.2015,NAME='hey god';
   const LVS={};Object.keys(SONGS).forEach(id=>{const o={};try{Object.assign(o,JSON.parse(localStorage.getItem('bd-'+id)||'{}'))}catch(_){}SONGS[id].stems.forEach(([st])=>{if(typeof o[st]!=='number')o[st]=.5});LVS[id]=o});
   SG.lv=LVS.heygod;
