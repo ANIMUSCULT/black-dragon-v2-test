@@ -130,6 +130,9 @@
    RAWIRI(t) gives the colour at t round the cycle (any real number). */
 window.RAWPAL=[[227,36,122],[176,84,226],[143,211,244],[128,228,222],[255,128,186]];
 window.RAWIRI=t=>{const P=window.RAWPAL,n=P.length,u=((t%1)+1)%1*n,i=Math.floor(u),f=u-i,a=P[i],b=P[(i+1)%n],e=f*f*(3-2*f);return[0,1,2].map(k=>Math.round(a[k]+(b[k]-a[k])*e))};
+/* Lucidity's glass: neon pink turning through magenta to violet and back */
+window.EMERPAL=[[255,56,196],[206,46,236],[255,112,226],[150,40,230],[240,78,255],[226,30,160]];
+window.EMERI=t=>{const P=window.EMERPAL,n=P.length,u=((t%1)+1)%1*n,i=Math.floor(u),f=u-i,a=P[i],b=P[(i+1)%n],e=f*f*(3-2*f);return[0,1,2].map(k=>Math.round(a[k]+(b[k]-a[k])*e))};
 /* The stones' palettes, for the board: [colour, second hue, deep shade, ruby, [the Monad's five]]. Raw and Temple set theirs where the board
    takes the stone's colour. */
 window.STONEPAL={
@@ -199,6 +202,11 @@ function jewel(g,cx,cy,R,id,src,T,o={}){
         if(lit&&!sleep){g.globalCompositeOperation='lighter';g.fillStyle=`rgba(236,248,255,${(.5+.4*br).toFixed(3)})`;g.beginPath();g.arc(cxp,cyp,R*.012,0,6.283);g.fill();g.globalCompositeOperation='source-over'}
         g.strokeStyle='rgba(4,8,30,.75)';g.beginPath();if(upT){g.moveTo(x,y1);g.lineTo(x+s*.5,y2);g.lineTo(x-s*.5,y2)}else{g.moveTo(x-s*.5,y1);g.lineTo(x+s*.5,y1);g.lineTo(x,y2)}g.closePath();g.stroke()}}
     const v=g.createRadialGradient(cx,cy,R*.6,cx,cy,R);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(4,20,70,.3)');g.fillStyle=v;g.fillRect(cx-R,cy-R,R*2,R*2)}
+  /* Lucidity: the face is neon pink and violet glass under the honeycomb, a bright sheen turning slowly across it */
+  if(cut==='celestial'&&!blk){g.fillStyle='rgba(20,2,22,.72)';g.fillRect(cx-R,cy-R,R*2,R*2);
+    if(ready){g.globalAlpha=.3;const w=src.videoWidth||src.naturalWidth||1,h=src.videoHeight||src.naturalHeight||1,s=Math.min(w,h);try{g.drawImage(src,(w-s)/2,(h-s)/2,s,s,cx-R,cy-R,R*2,R*2)}catch(e){}g.globalAlpha=1}
+    {const q=g.createRadialGradient(cx-R*.25,cy-R*.3,R*.05,cx,cy,R);q.addColorStop(0,'rgba(255,90,210,.4)');q.addColorStop(.55,'rgba(150,30,170,.32)');q.addColorStop(1,'rgba(40,4,50,.7)');g.fillStyle=q;g.fillRect(cx-R,cy-R,R*2,R*2)}
+    {const a=T*.07,q=g.createLinearGradient(cx+Math.cos(a)*R,cy+Math.sin(a)*R,cx-Math.cos(a)*R,cy-Math.sin(a)*R);q.addColorStop(0,'rgba(255,110,230,0)');q.addColorStop(.42,'rgba(255,110,230,.2)');q.addColorStop(.52,'rgba(255,180,240,.32)');q.addColorStop(.64,'rgba(255,110,230,0)');g.globalCompositeOperation='lighter';g.fillStyle=q;g.fillRect(cx-R,cy-R,R*2,R*2);g.globalCompositeOperation='source-over'}}
   /* lights: every sound that is on keeps its own cluster of cells lit, as bright as its level */
   const L=(o.lights||[]).map(({i,a})=>{const an=hash(i,7)*6.283,d=o.ring?R*(o.ring[0]+(o.ring[1]-o.ring[0])*hash(i,3)):R*(.5+.4*hash(i,3));return{x:Math.cos(an)*d,y:Math.sin(an)*d,a}});
   /* the glass cells; with o.ring [inner,outer] (in R) they leave the face and sit on a ring round it */
@@ -214,6 +222,7 @@ function jewel(g,cx,cy,R,id,src,T,o={}){
       if(cut==='nature'){lit=Math.sin(fx/R*5+ck*.7)*Math.sin(fy/R*4-ck*.5)>.62-kick*.1||lit&&hash(rx,ry)<.3}
       if(cut==='freeze'){col=TEMPLEIRI(Math.atan2(fy,fx)/6.283+fd/R*.35+ck*.04);amp=Math.max(amp,.75)}
       if(cut==='animal'){col=RAWIRI(Math.atan2(fy,fx)/6.283+fd/R*.35+ck*.04)}
+      if(cut==='celestial'){col=EMERI(Math.atan2(fy,fx)/6.283+fd/R*.35+ck*.04)}
       if(cut==='blood'&&hb<1){const d=Math.abs(fd-hbR);if(d<hx*1.4){lit=true;amp=1-d/(hx*1.4)}}
       const gl=Math.max(0,Math.cos(Math.atan2(fy,fx)-sw)-gw)/(1-gw)*(fd/R),gl2=Math.max(0,1-Math.abs(fx*.7+fy*.7-(((ck*.13)%1.6)-.8)*R*1.5)/(R*.13))*.5;
       let la=0;for(const l of L){const d=Math.hypot(fx-l.x,fy-l.y);if(d<hx*2.2)la=Math.max(la,(1-d/(hx*2.2))*(.35+.65*l.a))}
@@ -224,30 +233,39 @@ function jewel(g,cx,cy,R,id,src,T,o={}){
         if(gl>.05){g.fillStyle=rgba(P.hi,gl*.2);g.beginPath();g.arc(cx+fx,cy+fy,hx*.5,0,6.283);g.fill()}
         continue}
       g.beginPath();for(let k=0;k<6;k++){const a=k/6*6.283+.5236,px=cx+fx+Math.cos(a)*hx,py=cy+fy+Math.sin(a)*hx;k?g.lineTo(px,py):g.moveTo(px,py)}g.closePath();
-      if(la>.03){g.fillStyle=rgba(P.c,Math.min(.9,la*(.8+kick*.3)));g.fill();g.globalCompositeOperation='lighter';g.fillStyle=rgba(P.c,la*.22+kick*la*.18);g.fill();g.globalCompositeOperation='source-over'}
-      if(lit||gl>.02||gl2>.03){g.fillStyle=rgba(col,Math.min(.92,((lit?.8:0)+gl*.6+gl2*.6)*amp));g.fill();g.globalCompositeOperation='lighter';g.fillStyle=rgba(P.c,Math.min(.45,((lit?.06+br*.18+pop*.22:0)+gl*.18+gl2*.18)*amp));g.fill();g.globalCompositeOperation='source-over'}/* the glitter stays in the stone's colour: no white flash */
-      g.strokeStyle=rgba(P.m3,.4);g.stroke();
-      g.strokeStyle='rgba(255,255,255,.22)';g.beginPath();g.moveTo(cx+fx+Math.cos(3.665)*hx,cy+fy+Math.sin(3.665)*hx);g.lineTo(cx+fx+Math.cos(4.712)*hx,cy+fy+Math.sin(4.712)*hx);g.lineTo(cx+fx+Math.cos(5.76)*hx,cy+fy+Math.sin(5.76)*hx);g.stroke()}};
-  if(!o.ring)cellsF(0,R*1.04);
+      if(cut==='celestial'){const rn=hash(rx+3,ry+5);g.fillStyle=rgba(rn<.5?[200,40,170]:rn<.8?[130,28,170]:[240,70,220],(.26+rn*.2)*(sleep?.6:1));g.fill();const sh=g.createLinearGradient(cx+fx-hx,cy+fy-hx,cx+fx+hx*.4,cy+fy+hx*.4);sh.addColorStop(0,'rgba(255,190,240,.3)');sh.addColorStop(.5,'rgba(255,190,240,0)');g.fillStyle=sh;g.fill()}
+      if(la>.03){g.fillStyle=rgba(cut==='celestial'?[230,50,200]:P.c,Math.min(.9,la*(.8+kick*.3)));g.fill();g.globalCompositeOperation='lighter';g.fillStyle=rgba(P.c,la*.22+kick*la*.18);g.fill();g.globalCompositeOperation='source-over'}
+      if(lit||gl>.02||gl2>.03){g.fillStyle=rgba(col,Math.min(.92,((lit?.8:0)+gl*.6+gl2*.6)*amp));g.fill();g.globalCompositeOperation='lighter';g.fillStyle=rgba(cut==='celestial'?[255,90,220]:P.c,Math.min(cut==='celestial'?.6:.45,((lit?.06+br*.18+pop*.22:0)+gl*.18+gl2*.18)*amp));g.fill();g.globalCompositeOperation='source-over'}/* the glitter stays in the stone's colour: no white flash */
+      g.strokeStyle=cut==='celestial'?'rgba(30,0,34,.65)':rgba(P.m3,.4);g.stroke();
+      g.strokeStyle=cut==='celestial'?'rgba(255,200,245,.48)':'rgba(255,255,255,.22)';g.beginPath();g.moveTo(cx+fx+Math.cos(3.665)*hx,cy+fy+Math.sin(3.665)*hx);g.lineTo(cx+fx+Math.cos(4.712)*hx,cy+fy+Math.sin(4.712)*hx);g.lineTo(cx+fx+Math.cos(5.76)*hx,cy+fy+Math.sin(5.76)*hx);g.stroke()}};
+  if(!o.ring||cut==='celestial')cellsF(0,R*1.04);
   /* frost creeping in from the rim (kept for a cold stone; Temple has its eclipse) */
   if(cut==='frost'){g.strokeStyle=`rgba(236,248,255,${.42+kick*.2})`;g.lineWidth=Math.max(.6,R*.006);
     for(let b=0;b<7;b++){let a=hash(b,11)*6.283,x=Math.cos(a)*R,y=Math.sin(a)*R,dir=a+Math.PI,len=R*.16;g.beginPath();g.moveTo(cx+x,cy+y);
       for(let s=0;s<5;s++){dir+=(hash(b,s)-.5)*.9;const nx=x+Math.cos(dir)*len,ny=y+Math.sin(dir)*len;g.lineTo(cx+nx,cy+ny);
         const sd=dir+(hash(s,b)<.5?.8:-.8);g.moveTo(cx+nx,cy+ny);g.lineTo(cx+nx+Math.cos(sd)*len*.5,cy+ny+Math.sin(sd)*len*.5);g.moveTo(cx+nx,cy+ny);x=nx;y=ny;len*=.82}g.stroke()}}
   /* the triangle: point down, sides drawn in like blades, the top dipped like a brow */
+  /* Lucidity's triangle and window are mirror blue, the honeycomb round them neon pink */
+  const TP=cut==='celestial'?{c:[40,110,240],hi:[170,210,255],glass:[3,12,44],glass2:[10,34,104],facet:[120,180,255],m1:[226,240,255],m2:[90,150,245],m3:[8,28,90],m4:[160,206,255]}:P;
   const RX=R*.8,up=R*.46,A=[cx-RX,cy-up],B=[cx+RX,cy-up],D=[cx,cy+R*.88],CT=[cx,cy-up+R*.04],CR=[cx+R*.38,cy+R*.19],CL=[cx-R*.38,cy+R*.19];
   const lid=()=>{g.beginPath();g.moveTo(A[0],A[1]);g.quadraticCurveTo(CT[0],CT[1],B[0],B[1]);g.quadraticCurveTo(CR[0],CR[1],D[0],D[1]);g.quadraticCurveTo(CL[0],CL[1],A[0],A[1]);g.closePath()};
   const ir=R*.34,ix=cx,iy=cy-R*.04;
   lid();g.save();g.clip();
-  {const q=g.createLinearGradient(0,cy-up,0,D[1]);q.addColorStop(0,rgba(P.glass2,1));q.addColorStop(.5,rgba(P.glass,1));q.addColorStop(1,rgba(P.glass2,1));g.fillStyle=q;g.fillRect(cx-RX,cy-R*1.3,RX*2,R*2.8)}
+  {const q=g.createLinearGradient(0,cy-up,0,D[1]);q.addColorStop(0,rgba(TP.glass2,1));q.addColorStop(.5,rgba(TP.glass,1));q.addColorStop(1,rgba(TP.glass2,1));g.fillStyle=q;g.fillRect(cx-RX,cy-R*1.3,RX*2,R*2.8)}
   /* its band of light runs down once every four beats */
   {const s=R*.118*cells,h=s*.866,yT=cy-up,H=D[1]-yT,rows=Math.ceil(H/h),tw=ck*1.1,band=yT+((o.band??((T/3.3)%1))*1.5-.25)*H,bw=R*.2*(sleep?.5:1);g.lineWidth=Math.max(.5,R*.005);
     for(let ry=0;ry<rows;ry++){const y1=yT+ry*h,y2=y1+h,fy=(y1+y2)/2,km=Math.ceil((RX*Math.max(0,1-(ry+.5)*h/H)+s)/(s*.5)),gl=Math.max(0,1-Math.abs(fy-band)/bw)*(sleep?.3:1);
       for(let k=-km;k<=km;k++){const x=cx+k*s*.5,upT=((k+ry)&1)===0,rn=hash(k,ry),far=clamp((Math.hypot(x-ix,fy-iy)-ir)/(R*.5),0,1),lit=!sleep&&Math.sin(k*9.17+ry*31.7+Math.floor(tw+rn*8)*2.9)>.78-kick*.1;
         g.beginPath();if(upT){g.moveTo(x,y1);g.lineTo(x+s*.5,y2);g.lineTo(x-s*.5,y2)}else{g.moveTo(x-s*.5,y1);g.lineTo(x+s*.5,y1);g.lineTo(x,y2)}g.closePath();
-        g.fillStyle=rgba(upT?P.facet:P.c,(.1+rn*.25)*(.3+.7*far)+(upT?.05:0));g.fill();
-        if(lit||gl>.03){g.globalCompositeOperation='lighter';g.fillStyle=rgba(P.hi,Math.min(.8,((lit?.55+br*.2:0)+gl*(upT?.6:.32))*(.4+.6*far)));g.fill();g.globalCompositeOperation='source-over'}
+        g.fillStyle=rgba(upT?TP.facet:TP.c,(.1+rn*.25)*(.3+.7*far)+(upT?.05:0));g.fill();
+        if(lit||gl>.03){g.globalCompositeOperation='lighter';g.fillStyle=rgba(TP.hi,Math.min(.8,((lit?.55+br*.2:0)+gl*(upT?.6:.32))*(.4+.6*far)));g.fill();g.globalCompositeOperation='source-over'}
         g.strokeStyle='rgba(0,0,0,.5)';g.stroke()}}}
+  /* Lucidity: the blue is a mirror, the film caught faintly in it and two hard streaks of light slanting across */
+  if(cut==='celestial'){g.save();g.globalCompositeOperation='screen';
+    if(ready){const w=src.videoWidth||src.naturalWidth||1,h=src.videoHeight||src.naturalHeight||1;g.globalAlpha=.22;g.translate(cx,cy);g.scale(-1,1);try{g.drawImage(src,0,0,w,h,-RX,-up,RX*2,up+R*.88)}catch(e){}g.setTransform(g.getTransform());g.restore();g.save();g.globalCompositeOperation='screen'}
+    const sh=(T*.05)%1*2.4-1.2;[[sh,.13,.5],[sh+.34,.05,.32]].forEach(([o0,w0,a0])=>{const q=g.createLinearGradient(cx-RX,cy-up,cx+RX*.6,D[1]);const m=clamp(.5+o0*.5,0,1);
+      q.addColorStop(clamp(m-w0,0,1),'rgba(150,200,255,0)');q.addColorStop(m,`rgba(200,228,255,${a0+br*.15})`);q.addColorStop(clamp(m+w0*.3,0,1),'rgba(150,200,255,0)');g.fillStyle=q;g.fillRect(cx-RX,cy-R*1.3,RX*2,R*2.8)});
+    g.restore()}
   /* Black Magic: a sigil burned faintly into the triangle */
   if(cut==='magic'){g.save();g.globalCompositeOperation='lighter';g.strokeStyle=`rgba(200,160,255,${.32+br*.22+kick*.25})`;g.lineWidth=Math.max(.7,R*.008);
     const sr=ir*1.42;g.beginPath();g.arc(ix,iy,sr,0,6.283);g.stroke();g.beginPath();for(let k=0;k<=7;k++){const a=-1.5708+k*3/7*6.283;k?g.lineTo(ix+Math.cos(a)*sr,iy+Math.sin(a)*sr):g.moveTo(ix+Math.cos(a)*sr,iy+Math.sin(a)*sr)}g.stroke();
@@ -257,14 +275,14 @@ function jewel(g,cx,cy,R,id,src,T,o={}){
   /* the window: the stone's film, swaying */
   g.save();g.beginPath();g.arc(ix,iy,ir,0,6.283);g.clip();g.fillStyle='#040205';g.fillRect(ix-ir,iy-ir,ir*2,ir*2);
   if(ready){const w=src.videoWidth||src.naturalWidth||1,h=src.videoHeight||src.naturalHeight||1,s=Math.min(w,h),z=ir*2.25*(1+kick*.05+pop*.15);g.save();g.translate(ix,iy);g.rotate(Math.sin(T*.17)*.22);g.globalAlpha=sleep?.55:1;try{g.drawImage(src,(w-s)/2,(h-s)/2,s,s,-z/2,-z/2,z,z)}catch(e){}g.restore()}
-  {const q=g.createRadialGradient(ix,iy,ir*.5,ix,iy,ir);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.8,rgba(P.m3,.4));q.addColorStop(1,'rgba(4,2,5,.95)');g.fillStyle=q;g.fillRect(ix-ir,iy-ir,ir*2,ir*2)}
+  {const q=g.createRadialGradient(ix,iy,ir*.5,ix,iy,ir);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.8,rgba(TP.m3,.4));q.addColorStop(1,'rgba(4,2,5,.95)');g.fillStyle=q;g.fillRect(ix-ir,iy-ir,ir*2,ir*2)}
   g.restore();
-  g.strokeStyle=`rgba(255,248,238,${.55+br*.35})`;g.lineWidth=Math.max(1,ir*.025);g.shadowColor=rgba(P.hi,.9);g.shadowBlur=ir*(.08+br*.15);g.beginPath();g.arc(ix,iy,ir,0,6.283);g.stroke();g.shadowBlur=0;
+  g.strokeStyle=`rgba(255,248,238,${.55+br*.35})`;g.lineWidth=Math.max(1,ir*.025);g.shadowColor=rgba(TP.hi,.9);g.shadowBlur=ir*(.08+br*.15);g.beginPath();g.arc(ix,iy,ir,0,6.283);g.stroke();g.shadowBlur=0;
   g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(ix-ir*.4,iy-ir*.35,ir*.055,0,6.283);g.fill();
   g.restore();
   /* its frame: metal in the stone's colour */
   lid();g.lineJoin='miter';g.strokeStyle='#0c0608';g.lineWidth=R*.062;g.stroke();
-  {const fr=g.createLinearGradient(cx-RX,cy-up,cx+RX*.4,D[1]);fr.addColorStop(0,rgba(P.m1,1));fr.addColorStop(.3,rgba(P.m2,1));fr.addColorStop(.62,rgba(P.m3,1));fr.addColorStop(1,rgba(P.m4,1));g.strokeStyle=fr;g.lineWidth=R*.036;g.stroke()}
+  {const fr=g.createLinearGradient(cx-RX,cy-up,cx+RX*.4,D[1]);fr.addColorStop(0,rgba(TP.m1,1));fr.addColorStop(.3,rgba(TP.m2,1));fr.addColorStop(.62,rgba(TP.m3,1));fr.addColorStop(1,rgba(TP.m4,1));g.strokeStyle=fr;g.lineWidth=R*.036;g.stroke()}
   g.strokeStyle='rgba(255,240,226,.6)';g.lineWidth=Math.max(.7,R*.006);g.stroke();
   g.restore();
   g.strokeStyle='rgba(255,248,238,.85)';g.lineWidth=Math.max(1,R*.012);g.beginPath();g.arc(cx,cy,R,0,6.283);g.stroke();

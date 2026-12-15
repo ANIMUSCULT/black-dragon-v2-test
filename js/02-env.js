@@ -243,7 +243,7 @@ const ENVS=[
  ["slow grind",[{"k":"v1","layers":[{"k":"beat","bpm":72,"f":46,"g":0.4,"pat":[0,0.62]},{"k":"glide","rate":0.3,"f":[70,120],"sw":[0.8,1.25],"d":[0.8,1.6],"fm":2,"w":"sawtooth","g":0.08}]}]],
  ["ecstasy",[{"k":"v1","layers":[{"k":"pad","deg":[0,4,7],"oct":2,"g":0.02,"cut":2600,"drift":14},{"k":"shimmer","rate":2,"oct":[4,8],"d":[1.5,3],"g":0.02},{"k":"beat","bpm":124,"f":58,"g":0.2,"pat":[0]}]}]],
  ["afterglow",[{"k":"v1","layers":[{"k":"pad","deg":[0,2,4,6],"oct":0.5,"g":0.04,"cut":800,"drift":30},{"k":"shimmer","rate":0.4,"oct":[2,4],"d":[4,8],"g":0.02},{"k":"bed","n":"pink","f":500,"g":0.04}]}]]]},
-{id:'celestial',n:'Celestial',col:'#a865ec',line:'Light, height and voices far above.',sig:[1,16,10],/* softer and cloudier: cloud replaces cathedral air in the start-up trio */snd:[
+{id:'celestial',n:'Lucidity',col:'#a865ec',line:'Light, height and voices far above.',sig:[1,16,10],/* softer and cloudier: cloud replaces cathedral air in the start-up trio */snd:[
  ['cathedral choir',[B('pink',730,.6,{ft:'bandpass',q:9}),DRN([1,1.0036,1.5,2],.35,{w:'sawtooth',lp:1400,trem:[.1,.3],reg:220})]],['high choir',[DRN([1,1.0023,1.5,2],.3,{w:'sine',lp:2200,trem:[.08,.5],vib:[4.6,1.2],reg:880})]],
  ['harp',[{k:'ping',rate:1.6,deg:[4,14],d:2.4,g:.25,att:.004,h:2}]],['crystal bowls',[{k:'ping',rate:.22,deg:[0,7],d:9,g:.3,att:.4,h:2.71,tick:300}]],
  ['glass bells',[{k:'ping',rate:.9,deg:[7,14],oct:2,d:3,g:.1,att:.003,h:2.76}]],['dawn light',[GL([3,4],[600,900],[1.5],[2.5,3.5],.08,{form:1.4}),B('pink',4000,.04,{ft:'highpass',lfo:[.08,.7]})]],
@@ -732,7 +732,7 @@ const NBI=['Brown noise with everything above 60 Hz cut away. Felt more than hea
 
 /* ---------- presets for the stones ---------- */
 [['Blood','blood','dread','infernal brass'],['Breath','breath','stillness','flute'],['Magnetism','magnetism','gateway','fm glass'],['Heat','heat','journey','oud'],['Wet','wet','stillness','harp'],
- ['Universe','universe','hypnagogia','glass pad'],['Obsession','lust','desire','cello'],['Raw','animal','journey','didgeridoo'],['Celestial','celestial','solfeggio','boy choir'],['Temple','freeze','abyss','crystal bowl'],['Dream','dream','hypnagogia','glass pad'],['Nature','nature','earth','flute'],['Wyrm','wyrm','earth','didgeridoo']]
+ ['Universe','universe','hypnagogia','glass pad'],['Obsession','lust','desire','cello'],['Raw','animal','journey','didgeridoo'],['Lucidity','celestial','solfeggio','boy choir'],['Temple','freeze','abyss','crystal bowl'],['Dream','dream','hypnagogia','glass pad'],['Nature','nature','earth','flute'],['Wyrm','wyrm','earth','didgeridoo']]
  .forEach(([n,id,st,vo])=>{const e=ENVS.find(x=>x.id===id);PRESETS.push([n+' · light','stones',st,vo,Object.fromEntries(e.sig.map(i=>[`e:${id}:${i}`,.5])),id]);
    PRESETS.push([n+' · deep','stones',st,vo,Object.fromEntries([...e.sig,(e.sig[0]+3)%e.snd.length,(e.sig[1]+5)%e.snd.length].map(i=>[`e:${id}:${i}`,.45])),id])});
 PCATS.unshift('stones');PRESETS.sort((a,b)=>PCATS.indexOf(a[1])-PCATS.indexOf(b[1]));

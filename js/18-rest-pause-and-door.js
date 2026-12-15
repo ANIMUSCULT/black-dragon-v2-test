@@ -140,7 +140,7 @@
   const arm=()=>{clearTimeout(t);t=setTimeout(fire,IDLE)};
   const music=e=>e.type==='keydown'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(KEYMAP+UPMAP+LOMAP+'-=90').includes(String(e.key).toLowerCase());
   ['pointermove','wheel','keydown'].forEach(ev=>addEventListener(ev,e=>{if(B.classList.contains('idle')||music(e))return;arm()},{capture:true,passive:true}));
-  addEventListener('pointerdown',e=>{if(B.classList.contains('idle')&&!B.classList.contains('vigil')){e.preventDefault();e.stopImmediatePropagation();eat=true;wakeUI();arm();return}arm()},true);
+  addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('#cDice'))return;if(B.classList.contains('idle')&&!B.classList.contains('vigil')){e.preventDefault();e.stopImmediatePropagation();eat=true;wakeUI();arm();return}arm()},true);
   addEventListener('click',e=>{if(eat){eat=false;e.preventDefault();e.stopImmediatePropagation()}},true);
   arm()}}
 
@@ -388,3 +388,47 @@
     hd.appendChild(b)};
   add();
 }
+
+
+/* ================= THE CORNER DICE =================
+   Computers. A small stone in the bottom right corner of the screen, drawn like the record stone (the film in a round window,
+   a light rim, a ring in the stone's light colour) with a five-pip die as its mark. A press throws the picture as the vision
+   dice does: a new film, the vision dials and a transmute machine. It stays on screen when the panels are hidden or resting,
+   and a press there changes the picture without bringing the panels back. */
+{if(!MOBILE){
+  const $i=id=>document.getElementById(id);
+  const css=document.createElement('style');css.textContent=`
+  #cDice{position:fixed;right:4px;bottom:4px;width:38px;height:38px;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;z-index:60;opacity:.82;transition:opacity .3s,transform .2s}
+  #gate:not(.gone)~#cDice{display:none}
+  #cDice:hover{opacity:1;transform:scale(1.08)}
+  #cDice:active{transform:scale(.94)}
+  #cDice canvas{width:38px;height:38px;display:block}
+  #cDice:focus-visible{outline:1px solid rgba(255,230,200,.5);outline-offset:3px}
+  @media (max-width:1000px){#cDice{display:none}}`;document.head.appendChild(css);
+  const b=document.createElement('button');b.id='cDice';b.type='button';b.setAttribute('aria-label','dice: a random picture');b.title='Dice: a new film, new vision dials and a transmute machine, without leaving the picture';
+  const c=document.createElement('canvas');c.width=c.height=76;b.appendChild(c);document.body.appendChild(b);
+  let kick=0,spin=0;
+  const throwT=()=>{const k=document.querySelector('.knob.kTrans'),n=window.TRANS&&TRANS.names?TRANS.names.length:16;if(!k||!k._set)return;
+    k._set(Math.random()<1/3?0:(1+Math.floor(Math.random()*n))/n)};
+  const go=()=>{const d=$i('bDice');if(d)d.click();throwT();kick=1;spin+=Math.PI*(1+Math.random())};
+  b.addEventListener('pointerdown',e=>e.stopPropagation());
+  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();go()});
+  const cssv=(n,f)=>getComputedStyle(document.body).getPropertyValue(n).trim()||getComputedStyle(document.documentElement).getPropertyValue(n).trim()||f;
+  let rot=0;
+  const draw=()=>{requestAnimationFrame(draw);if(document.hidden||!b.getClientRects().length)return;const T=performance.now()/1000,vl=$i('veil'),ok=vl&&vl.readyState>=2;
+    const g=c.getContext('2d'),C=38,R=24,th=cssv('--th','#f2455c'),thL=cssv('--thL','#ffd696');kick*=.92;rot+=(spin-rot)*.12;
+    g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,76,76);
+    g.save();g.globalAlpha=.3+kick*.5;g.filter='blur(5px)';g.fillStyle=th;g.beginPath();g.arc(C,C,R+6,0,6.283);g.fill();g.restore();
+    g.save();g.beginPath();g.arc(C,C,R,0,6.283);g.clip();g.fillStyle='#040205';g.fillRect(0,0,76,76);
+    if(ok){const vw=vl.videoWidth||1,vh=vl.videoHeight||1,sq=Math.min(vw,vh),zz=R*2*1.15;g.translate(C,C);g.rotate(Math.sin(T*.17)*.22+1.2);try{g.drawImage(vl,(vw-sq)/2,(vh-sq)/2,sq,sq,-zz/2,-zz/2,zz,zz)}catch(_){}g.setTransform(1,0,0,1,0,0)}
+    const vg=g.createRadialGradient(C,C,0,C,C,R);vg.addColorStop(.45,'rgba(0,0,0,.15)');vg.addColorStop(.8,'rgba(30,10,20,.5)');vg.addColorStop(1,'rgba(4,2,5,.95)');g.fillStyle=vg;g.fillRect(0,0,76,76);g.restore();
+    g.lineWidth=2.2;g.strokeStyle='rgba(255,248,238,.8)';g.beginPath();g.arc(C,C,R,0,6.283);g.stroke();
+    g.lineWidth=1.4;g.globalAlpha=.6;g.strokeStyle=thL;g.beginPath();g.arc(C,C,R+3.6,0,6.283);g.stroke();g.globalAlpha=1;
+    g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.ellipse(C-9.5,C-8.6,2.5,2.2,0,0,6.283);g.fill();
+    /* the mark: a small die, turning when thrown */
+    g.save();g.translate(C,C);g.rotate(rot);const s=8.5*(1+kick*.12);g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=4;
+    g.lineWidth=1.4;g.strokeStyle='rgba(255,246,236,.92)';g.fillStyle='rgba(10,6,12,.45)';g.beginPath();g.roundRect(-s,-s,s*2,s*2,s*.38);g.fill();g.stroke();g.shadowBlur=0;
+    g.fillStyle='rgba(255,246,236,.95)';[[-.5,-.5],[.5,-.5],[0,0],[-.5,.5],[.5,.5]].forEach(([x,y])=>{g.beginPath();g.arc(x*s,y*s,1.35,0,6.283);g.fill()});
+    g.restore()};
+  draw();
+}}

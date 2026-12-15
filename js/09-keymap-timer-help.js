@@ -79,6 +79,7 @@
    ['#keys','The keys','Tap them, or type on your computer keyboard, to play notes. The bar above picks the instrument, and single notes or chords.'],
    ['#knobs','Dials','<b>ambience</b>: the sound around the keys (beat, body, air, whisper, space, echo, and root, the pitch it all sits on). <b>keys</b>: how the keys sound (volume, attack, length, tone and more). <b>sounds</b>: the sound bar with every sound. The vision dials (on computers at the bottom right) shape the picture.'],
    ['#visDock','Vision dials','They change the picture, not the sound. The bar on top steps to the next film, ‹ goes back one; the number is the film. Transmute runs it through an image machine, the rest turn, smear, colour and bend it. The panels stay up while you turn one. Dice throws a new picture.'],
+   ['#cDice','Dice','Throws a new picture: a film, the vision dials and an image machine. It stays in the corner when the panels are hidden, and a press there changes the picture without bringing them back.'],
    ['#keyCtl','Key dials','How loud the keys play, how softly a note starts, how long it rings, one note or chords, a slow swell, the keys\' own room and echo, and which octave they sit in.'],
    ['#midiDr','MIDI','Play from a MIDI keyboard. Turn its knobs to move the dials.'],
    ['#bMode','Two ways in','<b>vigil</b>: set it and let it play, with less on screen. <b>instrument</b>: everything, with the keys and dials.','below'],
