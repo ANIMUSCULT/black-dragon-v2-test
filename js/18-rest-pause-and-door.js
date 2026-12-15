@@ -393,13 +393,13 @@
 
 /* ================= THE CORNER STONES =================
    Computers. Two small stones in the bottom right corner of the screen, drawn like the record stone but with no mark, no glow and no
-   coloured ring: a round window with a light rim. The dice's window shows the screen as it is (the visualizer
+   coloured ring: a round window with a thin faint rim. The dice's window shows the screen as it is (the visualizer
    as drawn, or the transmuted picture while a machine is on); the dials stone's window shows the film itself. They stay on screen when
    the panels are hidden or resting, a press on them does not bring the panels back, and after 30 seconds without the mouse moving they
    fade away until it moves again.
    The dice throws the picture as the vision dice does: a new film, the vision dials and a transmute machine.
    With the board hidden the picture shows the visualizer's glass sphere. The dials stone steps through three looks: a press lays the
-   beat dial, the Monad and the song gem over the picture as an altar (body.dialPeek), and they work as usual; a press anywhere outside
+   beat dial, the Monad and the song gem over the picture as an altar, the sphere still in the dial's glass (body.dialPeek), and they work as usual; a press anywhere outside
    them brings the whole board back. The next press takes them and the sphere away, leaving the bare picture (body.bare). The next
    brings the sphere back. Hidden on the entrance page and in Vigil. */
 {if(!MOBILE){
@@ -420,8 +420,8 @@
   const peekOn=()=>B.classList.contains('dialPeek')&&B.classList.contains('idle');
   /* a press on a corner stone, or on the three dials while they show alone, never wakes the board */
   window.PEEKHOLD=e=>{const t=e.target;if(!t||!t.closest)return false;if(t.closest('.cStone'))return true;return peekOn()&&!!t.closest('#core')};
-  /* the sphere rests while the altar or the bare picture shows; both end when the board comes back */
-  window.NOORB=()=>B.classList.contains('idle')&&(B.classList.contains('dialPeek')||B.classList.contains('bare'));
+  /* the sphere rests only while the bare picture shows (the altar keeps it, the beat dial's glass sits in it); both end when the board comes back */
+  window.NOORB=()=>B.classList.contains('idle')&&B.classList.contains('bare');
   new MutationObserver(()=>{if(!B.classList.contains('idle')&&(B.classList.contains('dialPeek')||B.classList.contains('bare')))B.classList.remove('dialPeek','bare')}).observe(B,{attributes:true,attributeFilter:['class']});
   const stones=[];
   const stone=(id,label,title,mark,act)=>{const b=document.createElement('button');b.id=id;b.className='cStone';b.type='button';b.setAttribute('aria-label',label);b.title=title;
@@ -448,7 +448,7 @@
       else{const t=ok&&window.TWINSRC?TWINSRC(vl):null;if(t&&t.src!==vl)S0=t;else if(fld&&fld.width>1&&!document.documentElement.classList.contains('nogl'))S0={src:fld,w:fld.width,h:fld.height};else if(ok)S0={src:vl,w:vl.videoWidth||1,h:vl.videoHeight||1}}
       if(S0){const sq=Math.min(S0.w,S0.h),zz=R*2*1.08;try{g.drawImage(S0.src,(S0.w-sq)/2,(S0.h-sq)/2,sq,sq,C-zz/2,C-zz/2,zz,zz)}catch(_){}}
       const vg=g.createRadialGradient(C,C,0,C,C,R);vg.addColorStop(.55,'rgba(0,0,0,0)');vg.addColorStop(.85,'rgba(30,10,20,.4)');vg.addColorStop(1,'rgba(4,2,5,.95)');g.fillStyle=vg;g.fillRect(0,0,76,76);g.restore();
-      g.lineWidth=2.2;g.strokeStyle='rgba(255,248,238,.8)';g.beginPath();g.arc(C,C,R,0,6.283);g.stroke();
+      g.lineWidth=1;g.strokeStyle='rgba(255,248,238,.4)';g.beginPath();g.arc(C,C,R,0,6.283);g.stroke();
       g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.ellipse(C-9.5,C-8.6,2.5,2.2,0,0,6.283);g.fill();
       })};
   draw();
