@@ -211,7 +211,7 @@ const ENVS=[
  ['far bells',[{k:'ping',rate:.14,deg:[0,4],d:7,g:.25,att:.008,h:2.4,tick:300}]],['overtone halo',[DRN([4,5,6,8],.15,{trem:[.09,.6],lp:2400})]],
  ['ascension',[DRN([1,1.25,1.5,2,2.5,3],.5,{trem:[.06,.6]}),{k:'shep',dir:1,g:.2}]],
  ['cloud',[DRN([1,1.004,1.5,2,2.996],.45,{lp:1000,trem:[.04,.8],wide:1.8}),SW([7,11],[300,1100,400],.22,{n:'pink',ft:'bandpass',q:.6,pan:'move',rise:.5})]]]},
-{id:'animal',n:'Animal attraction',col:'#e0a61e',line:'Fur, teeth and the call across the dark.',sig:[0,3,14],snd:[
+{id:'animal',n:'Raw',col:'#e3247a',line:'Fur, teeth and the call across the dark.',sig:[0,3,14],snd:[
  ['purring cat',[D([27,27.3],.9,{w:'sawtooth',lp:170,trem:[.42,.5]})]],['great cat',[D([20,20.2],1,{w:'sawtooth',lp:140,trem:[.3,.5]}),SW([3.4,4],[200,500,200],.4,{n:'brown',ft:'lowpass'})]],
  ['snarl',[GL([7,5],[70,95],[.85],[1.8,2.8],.4,{w:'sawtooth',lp:480,am:31})]],['wolf',[GL([13,10],[290,330],[1.6,1.55,1.1],[3,4],.3,{})]],['the pack',[GL([8,6],[260,360],[1.6,1.5,1.1],[3,4.5],.25,{n:3,gap:1.2})]],
  ['wings',[SW([2.4,3.6],[220,560,220],.55,{q:.7,pan:'move',rise:.4})]],['close heart',[HB(64,.55,{f:62}),B('brown',160,.12,{lfo:[.08,.4]})]],['stag',[GL([10,8],[140,180],[1.5,.8],[1.6,2.4],.4,{w:'sawtooth',form:.7,am:24})]],
@@ -313,7 +313,7 @@ const NBI=['Brown noise with everything above 60 Hz cut away. Felt more than hea
 
 /* ---------- presets for the stones ---------- */
 [['Blood','blood','dread','infernal brass'],['Breath','breath','stillness','flute'],['Magnetism','magnetism','gateway','fm glass'],['Heat','heat','journey','oud'],['Wet','wet','stillness','harp'],
- ['Universe','universe','hypnagogia','glass pad'],['Obsession','lust','desire','cello'],['Animal attraction','animal','journey','didgeridoo'],['Celestial','celestial','solfeggio','boy choir'],['Avernus','underworld','chamber','bass choir'],['Gold','gold','earth','vibraphone'],['Freeze','freeze','abyss','crystal bowl'],['Dream','dream','hypnagogia','glass pad'],['Nature','nature','earth','flute'],['Wyrm','wyrm','earth','didgeridoo']]
+ ['Universe','universe','hypnagogia','glass pad'],['Obsession','lust','desire','cello'],['Raw','animal','journey','didgeridoo'],['Celestial','celestial','solfeggio','boy choir'],['Avernus','underworld','chamber','bass choir'],['Gold','gold','earth','vibraphone'],['Freeze','freeze','abyss','crystal bowl'],['Dream','dream','hypnagogia','glass pad'],['Nature','nature','earth','flute'],['Wyrm','wyrm','earth','didgeridoo']]
  .forEach(([n,id,st,vo])=>{const e=ENVS.find(x=>x.id===id);PRESETS.push([n+' · light','stones',st,vo,Object.fromEntries(e.sig.map(i=>[`e:${id}:${i}`,.5])),id]);
    PRESETS.push([n+' · deep','stones',st,vo,Object.fromEntries([...e.sig,(e.sig[0]+3)%e.snd.length,(e.sig[1]+5)%e.snd.length].map(i=>[`e:${id}:${i}`,.45])),id])});
 PCATS.unshift('stones');PRESETS.sort((a,b)=>PCATS.indexOf(a[1])-PCATS.indexOf(b[1]));
