@@ -764,9 +764,7 @@ body.hideR #shellR{overflow:hidden!important}
 /* the glass itself: a crisp highlight like a window caught in it, and a faint brighter rim */
 #monad::after{background:radial-gradient(38% 20% at 34% 20%,rgba(255,255,255,.32),rgba(255,255,255,.06) 60%,transparent 75%),radial-gradient(70% 40% at 66% 88%,rgba(255,255,255,.06),transparent 70%)!important;
   box-shadow:inset 0 0 18px rgba(255,255,255,.12),inset 0 0 2px rgba(255,255,255,.35),0 0 0 1px rgba(255,255,255,.1)!important}
-/* turning a vision dial: everything but the dials fades away so the picture can be judged */
-body.peek .hud>*:not(.deck),body.peek .deck>*:not(.knobwrap),body.peek .drawer,body.peek .sideTab,body.peek #cym,body.peek #cym2{opacity:.04!important;transition:opacity .25s ease!important}
-body.peek .knobwrap .ktabs{opacity:.35;transition:opacity .25s ease}
+/* panels fade in and out softly (the board resting, hide panels) */
 .hud>*,.deck>*{transition:opacity .35s ease}
 /* the keys bar, a little larger, with the Sound group beside it */
 @media (min-width:1001px){#keysBar .pill,#keysBar button{font-size:11px!important;min-height:32px!important;padding:6px 14px!important}#keysBar .kbSound{margin-left:6px}}
@@ -1638,24 +1636,24 @@ window.__bd={S,A,STATES,setState};
 </script>
 <nav id="tabs" aria-label="Sections"><button data-a="rituals" title="Rituals: guided sessions">rituals</button><button data-t="states">states</button><button data-t="stones">stones</button><button data-t="mix">mix</button><button data-a="dice" title="Throw the vision dials and the picture behind them">dice</button><button data-t="more">more</button></nav>
 <!-- the instrument, in load order; plain scripts sharing one global scope (js/README.md) -->
-<script src="js/00-clock.js?v=1130y"></script>
-<script src="js/01-bank.js?v=1130y"></script>
-<script src="js/02-env.js?v=1130y"></script>
-<script src="js/03-rituals.js?v=1130y"></script>
-<script src="js/04-board.js?v=1130y"></script>
-<script src="js/05-umbra-phantoms-transmute.js?v=1130y"></script>
-<script src="js/06-voices.js?v=1130y"></script>
-<script src="js/07-grooves-and-groups.js?v=1130y"></script>
-<script src="js/08-stones-and-realms.js?v=1130y"></script>
-<script src="js/09-keymap-timer-help.js?v=1130y"></script>
-<script src="js/10-breath-and-tide.js?v=1130y"></script>
-<script src="js/11-fornax-midi-possess.js?v=1130y"></script>
-<script src="js/12-vigil-mixer-layout.js?v=1130y"></script>
-<script src="js/13-stone-jewel.js?v=1130y"></script>
-<script src="js/14-songs.js?v=1130y"></script>
-<script src="js/15-key-dials.js?v=1130y"></script>
-<script src="js/16-zippers.js?v=1130y"></script>
-<script src="js/17-dials-keys-and-readout.js?v=1130y"></script>
-<script src="js/18-rest-pause-and-door.js?v=1130y"></script>
+<script src="js/00-clock.js?v=1130z"></script>
+<script src="js/01-bank.js?v=1130z"></script>
+<script src="js/02-env.js?v=1130z"></script>
+<script src="js/03-rituals.js?v=1130z"></script>
+<script src="js/04-board.js?v=1130z"></script>
+<script src="js/05-umbra-phantoms-transmute.js?v=1130z"></script>
+<script src="js/06-voices.js?v=1130z"></script>
+<script src="js/07-grooves-and-groups.js?v=1130z"></script>
+<script src="js/08-stones-and-realms.js?v=1130z"></script>
+<script src="js/09-keymap-timer-help.js?v=1130z"></script>
+<script src="js/10-breath-and-tide.js?v=1130z"></script>
+<script src="js/11-fornax-midi-possess.js?v=1130z"></script>
+<script src="js/12-vigil-mixer-layout.js?v=1130z"></script>
+<script src="js/13-stone-jewel.js?v=1130z"></script>
+<script src="js/14-songs.js?v=1130z"></script>
+<script src="js/15-key-dials.js?v=1130z"></script>
+<script src="js/16-zippers.js?v=1130z"></script>
+<script src="js/17-dials-keys-and-readout.js?v=1130z"></script>
+<script src="js/18-rest-pause-and-door.js?v=1130z"></script>
 </body>
 </html>

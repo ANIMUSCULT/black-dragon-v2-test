@@ -12,7 +12,7 @@
     background:linear-gradient(180deg,rgba(20,14,22,.72),rgba(6,4,8,.78));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.45)}
   body.vgDock:not(.vigil) #vxBox{display:grid;grid-template-columns:1fr 1fr}
   body.vgDock:not(.vigil) #visDock .vdB,body.vgDock:not(.vigil) #visDock .vdF,body.vgDock:not(.vigil) #visDock .vdH,body.vgDock:not(.vigil) #visDock .knob.kTrans{display:none!important}
-  body.idle #vxBox,body.peek #vxBox,body.hidePanels #vxBox{opacity:0;pointer-events:none}
+  body.idle #vxBox,body.hidePanels #vxBox{opacity:0;pointer-events:none}
   #vxBox .vxW{position:relative;height:76px;border-radius:9px;overflow:hidden;cursor:pointer;outline:none;background:#050307;
     border:1px solid color-mix(in srgb,var(--th,#c80) 35%,transparent);box-shadow:inset 0 0 18px rgba(0,0,0,.9),0 0 10px color-mix(in srgb,var(--th,#c80) 14%,transparent);transition:box-shadow .25s,border-color .25s}
   #vxBox .vxW:hover,#vxBox .vxW:focus-visible{border-color:color-mix(in srgb,var(--thL,#fc8) 60%,transparent);box-shadow:inset 0 0 18px rgba(0,0,0,.9),0 0 16px color-mix(in srgb,var(--th,#c80) 30%,transparent)}
@@ -98,7 +98,7 @@
   const p=document.createElement('button');p.className='vxPearl';p.type='button';p.title='Clear the board and see the picture. A touch brings it back.';p.setAttribute('aria-label','clear the board');
   p.innerHTML='<span class="pl"><canvas></canvas><i></i></span><span class="plT">clear</span>';
   p.addEventListener('pointerdown',e=>e.stopPropagation(),true);
-  p.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();document.body.classList.remove('peek');const h=document.getElementById('bHide');if(h)h.click()});
+  p.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const h=document.getElementById('bHide');if(h)h.click()});
   const seat=()=>{const d=document.getElementById('visDock'),k=document.querySelector('.knob.kTrans');if(!d||!k)return;if(k.parentNode===d){if(p.previousElementSibling!==k)k.after(p)}};
   EVERY('the pearl · seat',500,seat);seat();
   /* the pearl is a ball of glitter in the chosen stone's glitter: its colour toward white, Black Magic's blood red, cold blue and black,

@@ -102,7 +102,7 @@
 
 /* ================= THE VISION DIALS UNDER THETA =================
    Computers, outside Vigil. The vision dials leave the dial panel (its 'vision dials' tab goes) and sit in the right column
-   under the band panel, five to a row at 47 px. They keep every behaviour: the screen clears while one turns, the readout names
+   under the band panel, five to a row at 47 px. They keep every behaviour: the readout names
    it, the eye hides the panels. Below 1001 px they go back to the dial panel. */
 {const dock=document.createElement('div');dock.id='visDock';dock.className='jelly';dock.setAttribute('role','group');dock.setAttribute('aria-label','Vision dials');
   const css=document.createElement('style');css.textContent=`#visDock{display:none}
@@ -116,8 +116,7 @@
   body.vgDock #visDock .kFilm{display:none!important}
   body:not(.vigil) #visDock.on{display:grid;position:absolute;z-index:4;grid-template-columns:repeat(5,1fr);justify-items:center;gap:2px 0;padding:4px 4px 0;box-sizing:border-box;
     --kf:47px;--kr:56px;background:none;border:0;box-shadow:none}
-  body.vgDock .ktabs .pill[data-b=v]{display:none!important}
-  body.peek .hud>#visDock{opacity:1!important}}`;document.head.appendChild(css);
+  body.vgDock .ktabs .pill[data-b=v]{display:none!important}}`;document.head.appendChild(css);
   const hud=document.querySelector('.hud')||document.body;hud.appendChild(dock);
   const kn=()=>document.getElementById('knobs'),wide=()=>!MOBILE&&innerWidth>1000&&!document.body.classList.contains('vigil');
   /* the readout names the dial being turned, as in the panel */
@@ -365,7 +364,7 @@
   const addEye=()=>{const hd=document.querySelector('#visDock .vdHead');if(!hd){setTimeout(addEye,500);return}if(hd.querySelector('.vdH'))return;
     const b=document.createElement('button');b.className='pill vdH';b.title='Hide the panels and see the picture. A touch brings them back.';b.setAttribute('aria-label','hide panels');
     b.innerHTML='<svg viewBox="0 0 17 11"><path d="M1 5.5C3.5 1.8 6 .8 8.5 .8s5 1 7.5 4.7c-2.5 3.7-5 4.7-7.5 4.7S3.5 9.2 1 5.5z"/><circle cx="8.5" cy="5.5" r="2.2"/></svg>';
-    b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();document.body.classList.remove('peek');const h=document.getElementById('bHide');if(h)h.click()});
+    b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const h=document.getElementById('bHide');if(h)h.click()});
     hd.appendChild(b)};
   addEye();
   /* calmer turning: this takes the drag over from the dial's own handler */
@@ -498,7 +497,7 @@
   const mk=document.createElement('div');mk.id='dlStep';mk.setAttribute('aria-hidden','true');mk.innerHTML='<i></i><i></i>';document.body.appendChild(mk);
   const css=document.createElement('style');css.textContent=`#dlStep{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:7}
   #dlStep i{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff7a88,#e0122e 55%,#6a0010);box-shadow:0 0 6px rgba(255,30,60,.7),0 0 0 1px rgba(0,0,0,.5)}
-  body.vigil #dlStep,body.idle #dlStep,body.peek #dlStep{display:none}
+  body.vigil #dlStep,body.idle #dlStep{display:none}
   @media (max-width:1000px){#dlStep{display:none}}`;document.head.appendChild(css);
   const place=()=>{const G=on()&&geo();if(!G){mk.style.display='none';return}mk.style.display='';const k=G.R/172,r=187*k,[a,b]=mk.children;
     a.style.left=(G.cx-r)+'px';a.style.top=G.cy+'px';b.style.left=(G.cx+r)+'px';b.style.top=G.cy+'px'};

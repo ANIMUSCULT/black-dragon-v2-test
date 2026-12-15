@@ -170,7 +170,7 @@
     /* hide panels, in the spare place at the end of the vision dials: leaves you with the picture */
     {const h=document.createElement('div');h.className='knob kHide';h.dataset.b='v';h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-label','hide panels');h.title='Hide the panels and leave the picture. Touch anywhere to bring them back.';
       h.innerHTML='<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></i><span>hide panels</span>';
-      const go=e=>{e.preventDefault();e.stopPropagation();document.body.classList.remove('peek');const b=document.getElementById('bHide');if(b)b.click()};
+      const go=e=>{e.preventDefault();e.stopPropagation();const b=document.getElementById('bHide');if(b)b.click()};
       h.addEventListener('click',go);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e)});
       const kn=document.getElementById('knobs'),vs=[...kn.querySelectorAll('.knob[data-b=v]')];(vs[vs.length-1]||kn.lastChild).after(h);
       const c2=document.createElement('style');c2.textContent='.knob.kHide{cursor:pointer}.knob.kHide i{display:grid;place-items:center;color:rgba(255,240,226,.85);background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.14),rgba(0,0,0,.55) 70%)!important;border:1px solid rgba(255,240,226,.28)!important;box-shadow:none!important;transform:none!important}.knob.kHide:hover i{border-color:rgba(255,240,226,.6)!important}.knob.kHide i::before,.knob.kHide i::after{display:none!important}.knob.kHide svg{width:56%;height:56%}.knob.kHide span{white-space:nowrap;font-size:8px}';document.head.appendChild(c2)}
@@ -354,7 +354,7 @@ VOICES.push('seraph');
     dragon:t=>{const c=A.ctx,n=noise('white',t,.05),f=bq(c,'bandpass',1100,1.4),g=gn(c,0);env2(g,t,.004,.04,.012);n.connect(f).connect(g).connect(out())},
     magic:t=>{const c=A.ctx,o=c.createOscillator(),g=gn(c,0);o.frequency.value=120;env2(g,t,.01,.035,.06);o.connect(g).connect(out());o.start(t);o.stop(t+.3)}};
   function env2(g,t,a,lv,d){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lv,t+a);g.gain.setTargetAtTime(0,t+a,d)}
-  const BG='button,input,select,label,a,.knob,.stone,.pad,.drawer,#dial,#monad,#keys,.st,#proof,#knobs,#pads,#stones,.ktabs,#keysBar,#live,.top,#cymBar,#tabs,.sideTab,#lightGate,#gate,.pnX,#shellL,#shellR';
+  const BG='button,input,select,label,a,.knob,.stone,.pad,.drawer,#dial,#monad,#keys,.st,#proof,#knobs,#pads,#stones,.ktabs,#keysBar,#live,.top,#cymBar,#tabs,.sideTab,#lightGate,#gate,.pnX,#shellL,#shellR,#vxBox,#visDock,#gVision';
   const realm=()=>touch&&A.ctx&&ENV&&TAP[ENV]?ENV:null;
   let drag=null;
   document.addEventListener('pointerdown',e=>{const r=realm();if(!r||e.target.closest(BG))return;const c=A.ctx,t=c.currentTime;TAP[r](t);
@@ -367,8 +367,8 @@ VOICES.push('seraph');
     drag.g.gain.setTargetAtTime(Math.min(drag.r==='dragon'?.2:.14,sp*.004),t,.05);drag.g.gain.setTargetAtTime(0,t+.12,.25)},true);
   const end=()=>{if(!drag)return;const t=A.ctx.currentTime;holdP(drag.g.gain,t);drag.g.gain.setTargetAtTime(0,t,.2);const n=drag.n;setTimeout(()=>{try{n.stop()}catch(_){}},1200);drag=null};
   document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
-  /* buttons: a very soft touch of the realm on every press */
-  document.addEventListener('click',e=>{const r=realm();if(r&&e.target.closest('button'))TICK[r](A.ctx.currentTime)},true)}
+  /* buttons: a very soft touch of the realm on every press, except the visualizer's own controls */
+  document.addEventListener('click',e=>{const r=realm();if(r&&e.target.closest('button')&&!e.target.closest('#vxBox,#visDock,#gVision,#bHide'))TICK[r](A.ctx.currentTime)},true)}
 
 /* ================= THE DIALS, TIDIED =================
    Readouts in real units while a dial turns: the carrier in hertz, attack and release as how much longer or shorter than the

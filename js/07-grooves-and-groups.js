@@ -255,9 +255,6 @@
    with the instrument page open); vision dials let the picture show while they turn; the Sound group sits with the keys */
 /* a button that redraws its own menu is gone from the page by the time this runs: that click was inside a menu, so the menu stays */
 document.addEventListener('click',e=>{if(!e.target.isConnected||e.target.closest('.drawer,.sideTab,#gate,#keysBar,#pads,.pCard,#lvPop,#live'))return;DR.forEach(d=>{const el=document.getElementById(d);if(el&&!el.hidden)el.hidden=true})});
-{/* the clear screen holds a second after the dial is let go, so the picture can be seen as it is */let pT=0;const off=()=>{clearTimeout(pT);pT=setTimeout(()=>document.body.classList.remove('peek'),1000)};
-  document.addEventListener('pointerdown',e=>{const k=e.target.closest('.knob');if(k&&k.dataset.b==='v'&&!k.classList.contains('kHide')){clearTimeout(pT);document.body.classList.add('peek')}},true);
-  addEventListener('pointerup',off);addEventListener('pointercancel',off);addEventListener('blur',off)}
 setTimeout(()=>{const g=document.getElementById('bgSound'),kb=document.getElementById('keysBar');if(g&&kb){kb.appendChild(g);g.classList.add('kbSound');g.textContent='soundbar';const h=document.querySelector('#gSound h3');if(h)h.textContent='Soundbar'}},120);
 
 /* ================= ONE LIGHT WARNING, ON THE DOOR =================

@@ -78,7 +78,7 @@
    ['#monad','The Monad','Tap for the next magic square. Hold it to hear the square traced.'],
    ['#keys','The keys','Tap them, or type on your computer keyboard, to play notes. The bar above picks the instrument, and single notes or chords.'],
    ['#knobs','Dials','<b>ambience</b>: the sound around the keys (beat, body, air, whisper, space, echo, and root, the pitch it all sits on). <b>keys</b>: how the keys sound (volume, attack, length, tone and more). <b>sounds</b>: the sound bar with every sound. The vision dials (on computers at the bottom right) shape the picture.'],
-   ['#visDock','Vision dials','They change the picture, not the sound. The bar on top steps to the next film, ‹ goes back one; the number is the film. Transmute runs it through an image machine, the rest turn, smear, colour and bend it. The screen clears while you turn one. The eye hides the panels.'],
+   ['#visDock','Vision dials','They change the picture, not the sound. The bar on top steps to the next film, ‹ goes back one; the number is the film. Transmute runs it through an image machine, the rest turn, smear, colour and bend it. The panels stay up while you turn one. The eye hides the panels.'],
    ['#keyCtl','Key dials','How loud the keys play, how softly a note starts, how long it rings, one note or chords, a slow swell, the keys\' own room and echo, and which octave they sit in.'],
    ['#midiDr','MIDI','Play from a MIDI keyboard. Turn its knobs to move the dials.'],
    ['#bMode','Two ways in','<b>vigil</b>: set it and let it play, with less on screen. <b>instrument</b>: everything, with the keys and dials.','below'],
