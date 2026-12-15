@@ -608,8 +608,8 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   if(!place()){const w=setInterval(()=>{if(place())clearInterval(w)},300)}
   const paintSw=()=>{sw.textContent=on?'instrument':'vigil';sw.title=on?'Go to the full instrument: the keyboard, the dials, every setting':'Go to the vigil: set it and let it play'};
   sw.onclick=e=>{e.stopPropagation();set(!on)};
-  /* fading after 24 seconds untouched; a touch while faded only wakes the panels */
-  let idleT=null,swallow=false;const IDLE=24000;
+  /* fading after 29 seconds untouched; a touch while faded only wakes the panels */
+  let idleT=null,swallow=false;const IDLE=29000;
   const busy=()=>!!document.querySelector('.drawer:not([hidden]),#fxCard:not([hidden]),#dream:not([hidden])');
   const arm=()=>{clearTimeout(idleT);if(on)idleT=setTimeout(()=>{if(on&&!busy())B.classList.add('vgIdle');else arm()},IDLE)};
   const wake=()=>{if(B.classList.contains('vgIdle'))B.classList.remove('vgIdle');arm()};
@@ -1257,6 +1257,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     q.addColorStop(0,'rgba(226,234,248,.95)');q.addColorStop(.4,'rgba(214,224,242,.5)');q.addColorStop(1,'rgba(200,212,236,0)');x.fillStyle=q;x.fillRect(0,0,64,64);return c})();
   const puff=(y,up)=>({x:Math.random(),y,r:.32+Math.random()*.3,vx:(Math.random()-.5)*.06,vy:up?-(.25+Math.random()*.35):-(Math.random()*.02),t:0,life:up?2.5+Math.random()*2:4+Math.random()*3,blow:0,ph:Math.random()*6.283});
   /* Sand's keys hold sand: grains lying in a low drift on the key's floor, each with its own resting place */
+  const PSN=[];
   const SAND=[],SCOL=['226,190,130','204,160,100','242,214,162','176,130,80','214,176,112'];
   const sgr=()=>{const x=.06+Math.random()*.88;return {x,rx:x,y:.955,vx:0,vy:0,h:.02+Math.random()*.05,c:Math.floor(Math.random()*5),s:1.1+Math.random()*.9}};
   /* a flake rests on the floor of its key; it has a facet tone, a size, a spin */
@@ -1278,6 +1279,42 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
       if(!on)stir[i]=0;const st=on?.25:0;
       const x0=k.offsetLeft-ks.offsetLeft+3,y0=k.offsetTop-ks.offsetTop+3,kw=k.offsetWidth-6,kh=k.offsetHeight-6;if(kw<4||kh<4)return;
       g.save();g.beginPath();g.rect(x0,y0,kw,kh);g.clip();
+      if(typeof ENV!=='undefined'&&ENV==='celestial'){const Q=PSN[i]||(PSN[i]={L:.07,v:0,hi:.07,sl:0,ph:Math.random()*6.283,b:[],dr:[],film:0,on:false});
+        /* Celestial's keys hold poison: a thick purple liquid lies low in each key; a press makes it surge up and fill the key, sloshing
+           heavily, slow bubbles climbing through it; let go, it drains down slowly and leaves a film on the walls that runs in drips */
+        if(on&&!Q.on){Q.v+=1.6;Q.sl=1}if(!on&&Q.on){Q.film=1;Q.dr=[];for(let k=0;k<2+Math.floor(Math.random()*3);k++)Q.dr.push({x:.12+Math.random()*.76,y:1-Q.L,len:0,sp:.05+Math.random()*.06})}Q.on=on;
+        const tg=on?.86:.07,K=on?20:2.6,C=on?6.5:4.2;Q.v+=((tg-Q.L)*K-Q.v*C)*dt;Q.L=Math.max(.03,Math.min(.97,Q.L+Q.v*dt));Q.hi=Math.max(Q.L,on?Q.L:Q.hi-dt*.05);
+        Q.sl*=Math.exp(-dt*1.4);Q.ph+=dt*(1.1+Q.sl*3);Q.film*=Math.exp(-dt*.35);
+        const ys=y0+kh*(1-Q.L),sY=x=>{const u=x/kw;return ys+Math.sin(u*3.1+Q.ph)*(1.6+4.2*Q.sl)+Math.sin(u*6.3-Q.ph*.7)*(.9+1.6*Q.sl)-Math.pow(Math.max(0,Math.sin(u*Math.PI*2+Q.ph*.4)),3)*1.8-(Math.max(0,1-u*7)+Math.max(0,1-(1-u)*7))*4};
+        g.globalCompositeOperation='source-over';
+        /* the film left on the walls above it, and its drips */
+        if(Q.film>.02&&Q.hi>Q.L+.02){const yt=y0+kh*(1-Q.hi),q=g.createLinearGradient(0,yt,0,ys);q.addColorStop(0,`rgba(150,50,210,${(.32*Q.film).toFixed(3)})`);q.addColorStop(1,`rgba(110,30,170,${(.12*Q.film).toFixed(3)})`);g.fillStyle=q;
+          g.fillRect(x0,yt,kw*.09,ys-yt);g.fillRect(x0+kw*.91,yt,kw*.09,ys-yt);g.fillStyle=`rgba(130,40,190,${(.14*Q.film).toFixed(3)})`;g.fillRect(x0,yt,kw,Math.min(3,ys-yt))}
+        for(const d of Q.dr){d.y+=d.sp*dt;d.len=Math.min(.12,d.len+dt*.05);const dx=x0+d.x*kw,dyB=y0+kh*d.y,top2=dyB-kh*d.len;if(dyB>=ys-1)continue;const a=Math.min(.9,.4+Q.film);
+          const q=g.createLinearGradient(0,top2,0,dyB);q.addColorStop(0,'rgba(120,30,180,0)');q.addColorStop(1,`rgba(160,60,225,${a.toFixed(3)})`);g.fillStyle=q;g.fillRect(dx-.9,top2,1.8,dyB-top2);
+          g.fillStyle=`rgba(170,70,235,${a.toFixed(3)})`;g.beginPath();g.ellipse(dx,dyB,1.7,2.2,0,0,6.283);g.fill();g.fillStyle=`rgba(230,190,255,${(.5*a).toFixed(3)})`;g.beginPath();g.arc(dx-.5,dyB-.6,.55,0,6.283);g.fill()}
+        /* the liquid */
+        g.beginPath();g.moveTo(x0,y0+kh);for(let x=0;x<=kw;x+=2)g.lineTo(x0+x,sY(x));g.lineTo(x0+kw,sY(kw));g.lineTo(x0+kw,y0+kh);g.closePath();
+        {const q=g.createLinearGradient(0,ys-4,0,y0+kh);q.addColorStop(0,'rgba(186,82,248,.92)');q.addColorStop(.18,'rgba(124,30,196,.95)');q.addColorStop(.6,'rgba(70,10,120,.97)');q.addColorStop(1,'rgba(28,2,48,.98)');g.fillStyle=q}g.fill();
+        g.save();g.clip();
+        /* light deep inside it, a gloss down one side, slow bubbles */
+        g.globalCompositeOperation='lighter';
+        {const q=g.createRadialGradient(x0+kw*.5,y0+kh*.92,0,x0+kw*.5,y0+kh*.92,kw*.9);q.addColorStop(0,`rgba(150,50,255,${(.2+.25*(on?1:0)).toFixed(3)})`);q.addColorStop(1,'rgba(150,50,255,0)');g.fillStyle=q;g.fillRect(x0,y0,kw,kh)}
+        {const q=g.createLinearGradient(x0+kw*.1,0,x0+kw*.32,0);q.addColorStop(0,'rgba(240,200,255,0)');q.addColorStop(.5,'rgba(240,200,255,.14)');q.addColorStop(1,'rgba(240,200,255,0)');g.fillStyle=q;g.fillRect(x0,ys,kw,y0+kh-ys)}
+        /* slow dark marbling turning inside it */
+        g.globalCompositeOperation='source-over';
+        for(let m=0;m<3;m++){const yy=ys+(y0+kh-ys)*(.25+m*.25);g.beginPath();for(let x=0;x<=kw;x+=2){const y=yy+Math.sin(x/kw*5+T*(.35+m*.12)+m*2+Q.ph*.3)*(3+m)+Math.sin(x/kw*11-T*.5+m)*1.2;x?g.lineTo(x0+x,y):g.moveTo(x0+x,y)}
+          g.strokeStyle=m%2?'rgba(210,120,255,.16)':'rgba(20,0,36,.32)';g.lineWidth=2.4+m;g.stroke()}
+        g.globalCompositeOperation='lighter';
+        if(Q.L>.12&&Math.random()<dt*(on?5:.6))Q.b.push({x:.15+Math.random()*.7,y:.98,r:.8+Math.random()*1.8,ph:Math.random()*6.283});
+        for(let k=Q.b.length-1;k>=0;k--){const u=Q.b[k];u.y-=dt*(.05+u.r*.025);const bx=x0+kw*u.x+Math.sin(T*1.6+u.ph)*1.2,by=y0+kh*u.y;if(by<sY(bx-x0)+u.r){Q.b.splice(k,1);continue}
+          g.strokeStyle='rgba(220,160,255,.38)';g.lineWidth=.6;g.beginPath();g.arc(bx,by,u.r,0,6.283);g.stroke();g.fillStyle='rgba(235,200,255,.35)';g.beginPath();g.arc(bx-u.r*.35,by-u.r*.35,u.r*.3,0,6.283);g.fill()}
+        if(Q.b.length>24)Q.b.splice(0,Q.b.length-24);
+        g.restore();g.globalCompositeOperation='source-over';
+        /* the surface: a bright skin with the meniscus climbing the walls */
+        g.beginPath();for(let x=0;x<=kw;x+=2){const y=sY(x);x?g.lineTo(x0+x,y):g.moveTo(x0+x,y)}g.strokeStyle='rgba(120,30,180,.9)';g.lineWidth=3;g.stroke();g.strokeStyle='rgba(226,168,255,.85)';g.lineWidth=1.1;g.stroke();
+        g.beginPath();for(let x=0;x<=kw;x+=2){const y=sY(x)+2.2;x?g.lineTo(x0+x,y):g.moveTo(x0+x,y)}g.strokeStyle='rgba(200,120,255,.25)';g.lineWidth=1.4;g.stroke();
+        g.globalCompositeOperation='lighter';g.restore();return}
       if(typeof ENV!=='undefined'&&ENV==='sand'){const SN=SAND[i]||(SAND[i]={g:Array.from({length:70},()=>sgr()),on:false,m:2+(i%4)});
         /* a press sets the key ringing: the sand leaps, then hops and walks to the still lines of the key (as on a plate), heaping
            there while it is held; let go, the heaps hold and slowly slump flat again */
@@ -1428,8 +1465,10 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     /* WOLVES, Raw's song: eleven stems summed measure -14.7 LUFS, RMS .1720 */
     wolves:{name:'wolves',dur:189.72,rms:.172,stems:[['vocals','vocals','0111111111111111100'],['bvox','voices','1111111111111101100'],['drums','drums','0000001110000111110'],
       ['perc','percussion','0000011111111010001'],['bass','bass','1111111111111111111'],['guitar','guitar','0000011000000000000'],['synth','synth','1111111111111100111'],
-      ['keys','keyboard','0111111111011111111'],['strings','strings','0111111111111000001'],['winds','woodwinds','0111111111110000000'],['fx','fx','0100010011111000011']]}};
-  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',heat:'bleed',wyrm:'wiggle',magnetism:'doom',sand:'breathe',breath:'dust',wet:'godown',nature:'legend',lust:'obsession',dream:'heysnake',animal:'wolves',celestial:'heygod',underworld:'heygod',gold:'heygod',freeze:'heygod'};
+      ['keys','keyboard','0111111111011111111'],['strings','strings','0111111111111000001'],['winds','woodwinds','0111111111110000000'],['fx','fx','0100010011111000011']]},
+    /* POISON RAIN, Celestial's song: twelve stems summed measure -15.0 LUFS, RMS .1639 */
+    poisonrain:{name:'poison rain',dur:179.88,rms:.1639,stems:[['vocals','vocals','001011111111111111'],['bvox','voices','000111000111111110'],['drums','drums','000000001000111001'],['perc','percussion','000000111111111001'],['bass','bass','011111111111111111'],['guitar','guitar','000001100000000000'],['synth','synth','111111111111111111'],['keys','keyboard','011011011110001111'],['strings','strings','001101111111111001'],['brass','brass','000000000000000001'],['winds','woodwinds','001001111100000000'],['fx','fx','001111011111010111']]}};
+  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',heat:'bleed',wyrm:'wiggle',magnetism:'doom',sand:'breathe',breath:'dust',wet:'godown',nature:'legend',lust:'obsession',dream:'heysnake',animal:'wolves',celestial:'poisonrain',underworld:'heygod',gold:'heygod',freeze:'heygod'};
   let CUR='heygod',STEMS=SONGS.heygod.stems,TRIM=.072/.2015,NAME='hey god';
   const LVS={};Object.keys(SONGS).forEach(id=>{const o={};try{Object.assign(o,JSON.parse(localStorage.getItem('bd-'+id)||'{}'))}catch(_){}SONGS[id].stems.forEach(([st])=>{if(typeof o[st]!=='number')o[st]=.5});LVS[id]=o});
   SG.lv=LVS.heygod;
@@ -3970,7 +4009,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
    does; the film and the transmute machine play on and the keys can still be played from the keyboard without waking them. Moving the
    mouse does not bring them back: a click does, and that click only wakes, it presses nothing underneath. Not while a drawer, card or
    the Dreamachine is open. */
-{if(!MOBILE){const B=document.body,IDLE=24000;let t=0,eat=false;
+{if(!MOBILE){const B=document.body,IDLE=29000;let t=0,eat=false;
   const busy=()=>!!document.querySelector('.drawer:not([hidden]),#fxCard:not([hidden]),#dream:not([hidden]),.pCard');
   const fire=()=>{if(!A.ctx||B.classList.contains('vigil')||document.hidden||busy()){arm();return}hidePanels=true;B.classList.add('idle')};
   const arm=()=>{clearTimeout(t);t=setTimeout(fire,IDLE)};
