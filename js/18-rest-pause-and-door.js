@@ -1,0 +1,311 @@
+/* Black Dragon II · 18-rest-pause-and-door.js: the two windows, the pearl, the board rests, the twins see the transmutation, the glittering pause, songs only, no loops, the panel rims, the front door.
+   A plain script, loaded after 17-dials-keys-and-readout.js; every file shares one global scope (see js/README.md). */
+
+/* ================= THE TWO WINDOWS =================
+   Computers, outside Vigil, while the vision dials sit in their box. A small box under Theta holds two windows: the films and the
+   transmute machines. Each shows its number large with the name under it; a press on its upper half goes up one, on its lower half down
+   one; the wheel and the arrow keys do the same. The film window shows the film itself behind the number, the transmute window a live
+   trace of the sound. The film stepper, the eye and the transmute dial in the vision box are taken out, since these and the pearl do their work. */
+{if(!MOBILE){
+  const css=document.createElement('style');css.textContent=`
+  #vxBox{position:fixed;z-index:31;display:none;gap:7px;padding:6px;border-radius:12px;box-sizing:border-box;
+    background:linear-gradient(180deg,rgba(20,14,22,.72),rgba(6,4,8,.78));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.45)}
+  body.vgDock:not(.vigil) #vxBox{display:grid;grid-template-columns:1fr 1fr}
+  body.vgDock:not(.vigil) #visDock .vdB,body.vgDock:not(.vigil) #visDock .vdF,body.vgDock:not(.vigil) #visDock .vdH,body.vgDock:not(.vigil) #visDock .knob.kTrans{display:none!important}
+  body.idle #vxBox,body.peek #vxBox,body.hidePanels #vxBox{opacity:0;pointer-events:none}
+  #vxBox .vxW{position:relative;height:76px;border-radius:9px;overflow:hidden;cursor:pointer;outline:none;background:#050307;
+    border:1px solid color-mix(in srgb,var(--th,#c80) 35%,transparent);box-shadow:inset 0 0 18px rgba(0,0,0,.9),0 0 10px color-mix(in srgb,var(--th,#c80) 14%,transparent);transition:box-shadow .25s,border-color .25s}
+  #vxBox .vxW:hover,#vxBox .vxW:focus-visible{border-color:color-mix(in srgb,var(--thL,#fc8) 60%,transparent);box-shadow:inset 0 0 18px rgba(0,0,0,.9),0 0 16px color-mix(in srgb,var(--th,#c80) 30%,transparent)}
+  #vxBox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #vxBox .vxL{position:absolute;left:8px;top:5px;font:9px Texturina,serif;letter-spacing:.14em;color:color-mix(in srgb,var(--thL,#fc8) 80%,#fff);opacity:.8;text-transform:lowercase}
+  #vxBox .vxN{position:absolute;left:0;right:14px;top:17px;text-align:center;font:400 22px Michroma,sans-serif;color:#fff;
+    text-shadow:0 0 10px var(--th,#c80),0 0 2px #000,0 1px 2px #000}
+  #vxBox .vxN.roll{animation:vxRoll .32s cubic-bezier(.2,.7,.2,1)}#vxBox .vxN.rollD{animation:vxRollD .32s cubic-bezier(.2,.7,.2,1)}
+  @keyframes vxRoll{from{transform:translateY(40%);opacity:0;filter:blur(2px)}to{transform:none;opacity:1;filter:none}}
+  @keyframes vxRollD{from{transform:translateY(-40%);opacity:0;filter:blur(2px)}to{transform:none;opacity:1;filter:none}}
+  #vxBox .vxT{position:absolute;left:6px;right:16px;bottom:5px;text-align:center;font:11px/1.2 Texturina,serif;color:#f3e9ff;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+  #vxBox .vxA{position:absolute;right:4px;width:10px;height:10px;opacity:.35;transition:opacity .15s}
+  #vxBox .vxA.u{top:18px}#vxBox .vxA.d{bottom:22px}
+  #vxBox .vxA svg{width:10px;height:10px;display:block;fill:var(--thL,#fc8)}
+  #vxBox .vxW.hu .vxA.u,#vxBox .vxW.hd .vxA.d{opacity:1}
+  #vxBox .vxW.flash{animation:vxFl .35s}@keyframes vxFl{0%{filter:brightness(1.9) saturate(1.4)}100%{filter:none}}
+  @media (prefers-reduced-motion:reduce){#vxBox .vxN.roll,#vxBox .vxN.rollD,#vxBox .vxW.flash{animation:none}}`;
+  document.head.appendChild(css);
+  const box=document.createElement('div');box.id='vxBox';box.setAttribute('role','group');box.setAttribute('aria-label','films and transmute machines');
+  const up='<svg viewBox="0 0 10 10"><path d="M5 1L9.5 8H.5z"/></svg>',dn='<svg viewBox="0 0 10 10"><path d="M5 9L.5 2h9z"/></svg>';
+  const mkW=(lab,aria)=>{const w=document.createElement('div');w.className='vxW';w.tabIndex=0;w.setAttribute('role','spinbutton');w.setAttribute('aria-label',aria);
+    w.innerHTML=`<canvas></canvas><span class="vxL">${lab}</span><span class="vxN"></span><span class="vxT"></span><span class="vxA u">${up}</span><span class="vxA d">${dn}</span>`;box.appendChild(w);return w};
+  const wf=mkW('vision','film'),wt=mkW('transmute','transmute machine');
+  (document.querySelector('.hud')||document.body).appendChild(box);
+  const nice=f=>String(f||'').replace(/^(film|gate)-(\d+-)?/,'').replace(/-/g,' ');
+  const TK=()=>document.querySelector('.knob.kTrans'),TN=()=>(window.TRANS&&TRANS.names?TRANS.names.length:16);
+  let tStep=0;{const k=TK();if(k)tStep=Math.round((parseFloat(k.style.getPropertyValue('--v'))||0)*TN())}
+  addEventListener('bd-transmute',e=>{const was=tStep;tStep=+e.detail||0;if(was!==tStep)paint(wt,tStep>was?1:-1)});
+  const fNow=()=>({n:film+1,of:FILMS.length,name:nice(FILMS[film])});
+  const tNow=()=>({n:tStep,of:TN(),name:tStep?(TRANS.names[tStep-1]||''):'off'});
+  const paint=(w,dir)=>{const s=w===wf?fNow():tNow(),N=w.querySelector('.vxN'),T=w.querySelector('.vxT');
+    if(N.textContent!==String(s.n)){N.textContent=s.n;if(dir){N.classList.remove('roll','rollD');void N.offsetWidth;N.classList.add(dir>0?'roll':'rollD');w.classList.remove('flash');void w.offsetWidth;w.classList.add('flash')}}
+    T.textContent=s.name;w.setAttribute('aria-valuenow',s.n);w.setAttribute('aria-valuetext',s.n+' of '+s.of+', '+s.name)};
+  const stepF=d=>{setFilm(film+d);say('vision '+(film+1)+' / '+FILMS.length+' · '+nice(FILMS[film]));paint(wf,d)};
+  const stepT=d=>{const k=TK(),n=TN(),to=Math.max(0,Math.min(n,tStep+d));if(!k||!k._set||to===tStep)return;k._set(to/n);tStep=to;paint(wt,d);
+    say(to?'transmute '+to+' / '+n+' · '+TRANS.names[to-1]:'transmute · off')};
+  const wire=(w,step)=>{
+    w.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();const r=w.getBoundingClientRect();step(e.clientY<r.top+r.height/2?1:-1)});
+    w.addEventListener('pointermove',e=>{const r=w.getBoundingClientRect(),u=e.clientY<r.top+r.height/2;w.classList.toggle('hu',u);w.classList.toggle('hd',!u)});
+    w.addEventListener('pointerleave',()=>w.classList.remove('hu','hd'));
+    w.addEventListener('click',e=>e.stopPropagation());
+    w.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();if(Math.abs(e.deltaY)<4)return;const now=performance.now();if(now-(w._wt||0)<140)return;w._wt=now;step(e.deltaY<0?1:-1)},{passive:false});
+    w.addEventListener('keydown',e=>{const u=e.key==='ArrowUp'||e.key==='ArrowRight',d=e.key==='ArrowDown'||e.key==='ArrowLeft';if(!u&&!d)return;e.preventDefault();e.stopPropagation();step(u?1:-1)})};
+  wire(wf,stepF);wire(wt,stepT);
+  /* place it under Theta, as wide as Theta */
+  const place=()=>{const on=document.body.classList.contains('vgDock')&&!document.body.classList.contains('vigil');if(!on)return;const rd=document.getElementById('rdBox');if(!rd)return;
+    const r=rd.getBoundingClientRect();if(!r.width)return;box.style.left=Math.round(r.left)+'px';box.style.width=Math.round(r.width)+'px';box.style.top=Math.round(r.bottom+8)+'px';
+    paint(wf);paint(wt)};
+  setInterval(place,500);place();
+  /* the live pictures: the film itself in the film window, a trace of the sound in the transmute window */
+  const veil=document.getElementById('veil');let an=null,buf=null,lastD=0;
+  const draw=now=>{requestAnimationFrame(draw);if(document.hidden||getComputedStyle(box).display==='none'||now-lastD<33)return;lastD=now;
+    const cs=getComputedStyle(document.body),th=cs.getPropertyValue('--th').trim()||'#c80',thL=cs.getPropertyValue('--thL').trim()||'#fc8';
+    for(const w of [wf,wt]){const c=w.querySelector('canvas'),W=Math.round(c.clientWidth*2),H=Math.round(c.clientHeight*2);if(!W||!H)continue;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+      const g=c.getContext('2d');g.clearRect(0,0,W,H);
+      if(w===wf){if(veil&&veil.readyState>=2&&veil.videoWidth){const vw=veil.videoWidth,vh=veil.videoHeight,s=Math.max(W/vw,H/vh);g.globalAlpha=.55;g.drawImage(veil,(W-vw*s)/2,(H-vh*s)/2,vw*s,vh*s);g.globalAlpha=1}}
+      else{if(!an&&A.ctx&&A.out){an=A.ctx.createAnalyser();an.fftSize=512;buf=new Float32Array(512);A.out.connect(an)}
+        if(an){an.getFloatTimeDomainData(buf);g.lineWidth=2;g.strokeStyle=th;g.globalAlpha=tStep?.75:.35;g.shadowColor=thL;g.shadowBlur=8;g.beginPath();
+          for(let i=0;i<256;i++){const x=i/255*W,y=H*.5+buf[i*2]*H*1.6;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();g.shadowBlur=0;g.globalAlpha=1}}
+      /* a dark wash for the numbers, scan lines and a glass sheen */
+      const sh=g.createLinearGradient(0,0,0,H);sh.addColorStop(0,'rgba(0,0,0,.25)');sh.addColorStop(.5,'rgba(0,0,0,.45)');sh.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=sh;g.fillRect(0,0,W,H);
+      g.fillStyle='rgba(0,0,0,.22)';for(let y=0;y<H;y+=4)g.fillRect(0,y,W,1.4);
+      const gl=g.createLinearGradient(0,0,0,H*.5);gl.addColorStop(0,'rgba(255,255,255,.09)');gl.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gl;g.fillRect(0,0,W,H*.5)}};
+  requestAnimationFrame(draw)}}
+
+/* ================= THE PEARL =================
+   Computers, outside Vigil. Where the transmute dial sat in the vision box, a pearl of glitter in the stone's glitter: a press clears the
+   board away and leaves the picture (the same as hide panels); a touch anywhere brings the panels back. */
+{if(!MOBILE){
+  const css=document.createElement('style');css.textContent=`
+  .vxPearl{display:none}
+  body.vgDock:not(.vigil) #visDock .vxPearl{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;width:64px;padding-top:4px;margin:0 auto;cursor:pointer;background:none;border:0;outline:none}
+  .vxPearl .pl{position:relative;width:46px;height:46px;border-radius:50%;overflow:hidden;
+    background:#050307;
+    box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 0 3px rgba(0,0,0,.55),0 0 0 4px color-mix(in srgb,var(--thL,#fc8) 45%,transparent),0 6px 14px rgba(0,0,0,.6),0 0 16px color-mix(in srgb,var(--th,#c80) 22%,transparent);
+    transition:transform .2s,box-shadow .25s}
+  .vxPearl .pl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .vxPearl .pl i{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 -5px 9px rgba(0,0,0,.45),inset 0 1px 2px rgba(255,255,255,.25)}
+  .vxPearl:hover .pl,.vxPearl:focus-visible .pl{transform:scale(1.06);box-shadow:0 0 0 1px rgba(255,255,255,.3),0 0 0 3px rgba(0,0,0,.55),0 0 0 4px color-mix(in srgb,var(--thL,#fc8) 80%,transparent),0 6px 14px rgba(0,0,0,.6),0 0 24px color-mix(in srgb,var(--th,#c80) 45%,transparent)}
+  .vxPearl:active .pl{transform:scale(.94)}
+  .vxPearl .plT{font:9px Texturina,serif;letter-spacing:.16em;color:color-mix(in srgb,var(--thL,#fc8) 75%,#fff);opacity:.8;text-transform:lowercase}
+  `;document.head.appendChild(css);
+  const p=document.createElement('button');p.className='vxPearl';p.type='button';p.title='Clear the board and see the picture. A touch brings it back.';p.setAttribute('aria-label','clear the board');
+  p.innerHTML='<span class="pl"><canvas></canvas><i></i></span><span class="plT">clear</span>';
+  p.addEventListener('pointerdown',e=>e.stopPropagation(),true);
+  p.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();document.body.classList.remove('peek');const h=document.getElementById('bHide');if(h)h.click()});
+  const seat=()=>{const d=document.getElementById('visDock'),k=document.querySelector('.knob.kTrans');if(!d||!k)return;if(k.parentNode===d){if(p.previousElementSibling!==k)k.after(p)}};
+  setInterval(seat,500);seat();
+  /* the pearl is a ball of glitter in the chosen stone's glitter: its colour toward white, Black Magic's blood red, cold blue and black,
+     Sand's grains. The flakes sit over the ball and turn slowly with it; each catches the light now and then. */
+  const cv=p.querySelector('canvas'),g=cv.getContext('2d'),D=2,SZ=46;cv.width=cv.height=SZ*D;
+  const hex=h=>{h=(h||'#e8c27a').trim();if(h.length===4)h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]};
+  const FL=Array.from({length:230},()=>{const u=Math.random()*2-1,a=Math.random()*6.283;return{lat:Math.asin(u),lon:a,s:.9+Math.random()*1.5,ph:Math.random()*6.283,rt:.6+Math.random()*2.2,m:Math.random(),rot:Math.random()*3.14}});
+  let an=null,buf=null,lv=0,lastD=0;
+  const draw=now=>{requestAnimationFrame(draw);if(document.hidden||!p.offsetWidth||now-lastD<33)return;lastD=now;const T=now/1000;
+    if(!an&&window.A&&A.ctx&&A.out){an=A.ctx.createAnalyser();an.fftSize=256;buf=new Float32Array(256);A.out.connect(an)}
+    if(an){an.getFloatTimeDomainData(buf);let q=0;for(const x of buf)q+=x*x;lv+=(Math.min(1,Math.sqrt(q/256)*6)-lv)*.2}
+    const E=typeof ENV!=='undefined'?ENV:'',c=hex(window.ENVCOL||'#e8c27a'),hi=c.map(v=>Math.round(v+(255-v)*.55)),R=SZ/2,cx=R,cy=R;
+    const pal=E==='magic'?[[176,8,22],[28,64,214],null]:E==='animal'?[0,.15,.3,.45,.6,.75,.9].map(t=>RAWIRI(t+T*.03)):E==='freeze'?[0,.15,.3,.45,.6,.75,.9].map(t=>TEMPLEIRI(t+T*.03).map(v=>Math.round(v+(255-v)*.12))):E==='sand'?[[226,190,130],[204,160,100],[242,214,162],[176,130,80]]:[c,hi,c.map(v=>Math.round(v*.7))];
+    g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,SZ,SZ);g.save();g.beginPath();g.arc(cx,cy,R,0,6.283);g.clip();
+    /* the ball under the flakes: deep in the stone's colour, darker at the rim */
+    const base=E==='magic'?[30,6,16]:c.map(v=>Math.round(v*.28)),bg=g.createRadialGradient(cx-R*.3,cy-R*.35,R*.1,cx,cy,R);
+    bg.addColorStop(0,`rgb(${base.map(v=>Math.min(255,v*2.2|0)).join(',')})`);bg.addColorStop(.7,`rgb(${base.join(',')})`);bg.addColorStop(1,'rgb(4,3,6)');g.fillStyle=bg;g.fillRect(0,0,SZ,SZ);
+    const spin=T*.35;
+    for(const f of FL){const lon=f.lon+spin,x=Math.cos(f.lat)*Math.sin(lon),y=Math.sin(f.lat),z=Math.cos(f.lat)*Math.cos(lon);if(z<0)continue;
+      const px=cx+x*R*.97,py=cy-y*R*.97,lim=Math.pow(z,.6),tw=Math.pow(.5+.5*Math.sin(T*f.rt*2.4+f.ph),6),lit=.25+.75*tw*(.7+.6*lv),k=Math.floor(f.m*pal.length),col=pal[Math.min(pal.length-1,k)];
+      const S=f.s*(.55+.45*z);g.save();g.translate(px,py);g.rotate(f.rot+lon*.5);g.beginPath();g.moveTo(-S,0);g.lineTo(0,-S*.6);g.lineTo(S,0);g.lineTo(0,S*.6);g.closePath();
+      if(!col){g.globalCompositeOperation='source-over';g.fillStyle=`rgba(2,1,4,${(.6+.3*lim).toFixed(3)})`;g.fill()}
+      else{g.globalCompositeOperation='lighter';g.fillStyle=`rgba(${col.join(',')},${(lit*lim).toFixed(3)})`;g.fill()}
+      g.restore()}
+    g.globalCompositeOperation='source-over';
+    /* a soft sheen in the stone's light colour, and the rim falling dark */
+    const sh=g.createRadialGradient(cx-R*.38,cy-R*.42,0,cx-R*.38,cy-R*.42,R*.55);sh.addColorStop(0,`rgba(${hi.join(',')},.35)`);sh.addColorStop(1,`rgba(${hi.join(',')},0)`);g.fillStyle=sh;g.fillRect(0,0,SZ,SZ);
+    const rim=g.createRadialGradient(cx,cy,R*.6,cx,cy,R);rim.addColorStop(0,'rgba(0,0,0,0)');rim.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=rim;g.fillRect(0,0,SZ,SZ);g.restore()};
+  requestAnimationFrame(draw)}}
+
+/* ================= THE BOARD RESTS =================
+   Computers, the instrument (Vigil has its own). After 20 seconds untouched the panels fade away and leave the picture, as hide panels
+   does; the film and the transmute machine play on and the keys can still be played from the keyboard without waking them. Moving the
+   mouse does not bring them back: a click does, and that click only wakes, it presses nothing underneath. Not while a drawer, card or
+   the Dreamachine is open. */
+{if(!MOBILE){const B=document.body,IDLE=29000;let t=0,eat=false;
+  const busy=()=>!!document.querySelector('.drawer:not([hidden]),#fxCard:not([hidden]),#door:not([hidden]),#dream:not([hidden]),.pCard');
+  const fire=()=>{if(!A.ctx||B.classList.contains('vigil')||document.hidden||busy()){arm();return}hidePanels=true;B.classList.add('idle')};
+  const arm=()=>{clearTimeout(t);t=setTimeout(fire,IDLE)};
+  const music=e=>e.type==='keydown'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(KEYMAP+UPMAP+LOMAP+'-=90').includes(String(e.key).toLowerCase());
+  ['pointermove','wheel','keydown'].forEach(ev=>addEventListener(ev,e=>{if(B.classList.contains('idle')||music(e))return;arm()},{capture:true,passive:true}));
+  addEventListener('pointerdown',e=>{if(B.classList.contains('idle')&&!B.classList.contains('vigil')){e.preventDefault();e.stopImmediatePropagation();eat=true;wakeUI();arm();return}arm()},true);
+  addEventListener('click',e=>{if(eat){eat=false;e.preventDefault();e.stopImmediatePropagation()}},true);
+  arm()}}
+
+
+/* ================= THE TWINS SEE THE TRANSMUTATION =================
+   Computers. While a transmute machine is on, the Monad's centre and the song gem's centre show the transmuted picture instead of the
+   plain film; the beat dial's centre keeps the film. The machine copies each finished frame into a small canvas (TRANSTAP, called
+   from its draw in table.js while the picture is still in its buffer) and the two centres read that copy (TWINSRC). */
+{if(!MOBILE){const snap=document.createElement('canvas'),sg=snap.getContext('2d');let at=0;
+  window.TRANSTAP=c=>{if(!c.width||!c.height)return;const W=360,H=Math.max(1,Math.round(W*c.height/c.width));if(snap.width!==W||snap.height!==H){snap.width=W;snap.height=H}
+    sg.drawImage(c,0,0,W,H);at=performance.now()};
+  window.TWINSRC=v=>(window.TRANS&&TRANS.on&&performance.now()-at<250)?{src:snap,w:snap.width,h:snap.height}:{src:v,w:v.videoWidth||1,h:v.videoHeight||1}}}
+
+
+/* ================= A NEW STONE, A CLEAN PICTURE =================
+   Choosing a different stone (the stone row, the stones page, the dial's ring) turns the transmute machine off and puts the vision dials
+   (trails, exposure, speed, twist, mirrors, warp, colour, and the hidden effect) back to their starting places. The stone's own film comes
+   with the stone as before. Presets and reset are not touched here. */
+{const VK=['vision','trails','veil','speed','twist','mirrors','warp','hue'];
+  const clean=()=>{if(typeof S==='undefined'||typeof DEF==='undefined')return;VK.forEach(k=>{if(k in DEF)S[k]=DEF[k]});
+    const kt=document.querySelector('.knob.kTrans');if(kt&&kt._set)kt._set(0);
+    try{paintKnobs();applyAll()}catch(_){}const v=document.getElementById('veil');if(v)v.style.opacity=S.veil};
+  document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#stones,#jwPage'))return;const was=ENV;
+    setTimeout(()=>{if(ENV&&ENV!==was)clean()},0)},true)}
+
+/* ================= THE STATES REST UNDER THE SONG =================
+   A state is lit only while it sounds (its beat tone or its body chord above zero). A song rests both, so on entry,
+   when the first song starts, every state shows off. Pressing a state while a song plays brings that state's beat tone
+   and body chord in under the music at the levels they had before the song (or the start-up levels); the song keeps
+   playing. Pressing it again turns it off as before. */
+{const sts=()=>[...document.querySelectorAll('.st')];
+  const sync=()=>{if(typeof S==='undefined')return;const sounding=S.tone>0||S.body>0,lit=sts().some(b=>b.classList.contains('on'));
+    if(!sounding&&lit)sts().forEach(b=>b.classList.remove('on'));
+    else if(sounding&&!lit&&S.state!=null){const b=sts()[S.state];if(b)b.classList.add('on')}};
+  setInterval(sync,300);
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.st');if(!b)return;
+    const wasLit=b.classList.contains('on');
+    setTimeout(()=>{if(wasLit||!window.SONG||!SONG.on||!b.classList.contains('on'))return;
+      if(S.tone>0||S.body>0)return;const p=SONG.SG&&SONG.SG.prev;
+      S.tone=(p&&p.tone>0)?p.tone:DEF.tone;S.body=DEF.body>0?DEF.body:.3;paintKnobs();applyAll();
+      try{say(STATES[S.state].name.toLowerCase()+' · under the song')}catch(_){}},0)},true)}
+
+/* ================= ROOM ABOVE THE KEYS =================
+   Computers, the instrument (body.rowEven): the bottom row is 214 px tall (it was set by its dials, about 192), so the
+   keys bar and its two stones sit clear above 'sounding now', and the chips clear the keys. The keys stay at the foot. */
+{if(!MOBILE){const st=document.createElement('style');st.textContent='body.rowEven .deck{min-height:214px}';document.head.appendChild(st)}}
+
+/* ================= THE GLITTERING PAUSE =================
+   Computers outside Vigil: the pause button stands where codex stood in the top row (codex moves one place right) and is
+   a glass pill with glitter in the stone's colours turning behind its word (a canvas behind the button, in the top bar;
+   the button's own text changes between 'pause' and 'sound on', so nothing is put inside it). Paused, the glitter slows
+   to a stop and the pill glows in the stone's colour. No white. */
+{if(!MOBILE){const $i=id=>document.getElementById(id),body=document.body;
+  const css=document.createElement('style');css.textContent=`
+  body.gPause #bSilence{position:relative;z-index:2;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 46%,rgba(0,0,0,.28))!important;
+    border:1px solid color-mix(in srgb,var(--thL,#c9a2ff) 55%,transparent)!important;color:#fff!important;letter-spacing:.14em;
+    text-shadow:0 0 6px var(--th,#a070ff),0 1px 1px #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.5),0 0 12px color-mix(in srgb,var(--th,#a070ff) 45%,transparent)!important;
+    border-radius:999px!important;padding:0 18px!important;min-width:92px}
+  body.gPause #bSilence:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 0 18px color-mix(in srgb,var(--th,#a070ff) 70%,transparent)!important}
+  body.gPause #bSilence.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 22px var(--th,#a070ff),0 0 6px var(--thL,#c9a2ff)!important;border-color:var(--thL,#c9a2ff)!important}
+  #gpCv{position:absolute;z-index:1;pointer-events:none;border-radius:999px;display:none}
+  body.gPause #gpCv{display:block}`;document.head.appendChild(css);
+  const cv=document.createElement('canvas');cv.id='gpCv';const g=cv.getContext('2d');
+  const on=()=>matchMedia('(min-width:1001px)').matches&&!body.classList.contains('vigil');
+  const P=[];for(let i=0;i<70;i++)P.push({x:Math.random(),y:Math.random(),s:.6+Math.random()*1.6,ph:Math.random()*6.283,sp:.6+Math.random()*1.8,c:Math.random()});
+  const rgb=v=>{const m=String(v).match(/\d+(\.\d+)?/g);if(!m)return[180,140,255];if(/hsl/.test(v)){const h=+m[0]/360,s=+m[1]/100,l=+m[2]/100,f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return[f(0),f(8),f(4)]}return m.slice(0,3).map(Number)};
+  let cols=[[180,140,255],[220,200,255]],ck='',run=0,last=performance.now(),W=0,H=0;
+  const place=()=>{const b=$i('bSilence'),cx=$i('bCodex'),top=document.querySelector('header.top');if(!b||!top)return;
+    const want=on();body.classList.toggle('gPause',want);if(!want)return;
+    if(cx&&cx.parentNode===top&&b.nextElementSibling!==cx)cx.before(b);
+    if(cv.parentNode!==top)top.appendChild(cv);
+    const r=b.getBoundingClientRect(),t=top.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);
+    cv.style.left=(r.left-t.left)+'px';cv.style.top=(r.top-t.top)+'px';cv.style.width=r.width+'px';cv.style.height=r.height+'px';
+    if(W!==Math.round(r.width*d)||H!==Math.round(r.height*d)){W=cv.width=Math.round(r.width*d);H=cv.height=Math.round(r.height*d)}
+    const cs=getComputedStyle(document.documentElement),th=cs.getPropertyValue('--th').trim(),tl=cs.getPropertyValue('--thL').trim(),k=th+tl+(window.ENV||'');
+    if(k!==ck){ck=k;cols=window.ENV==='animal'&&window.RAWPAL?RAWPAL:window.ENV==='freeze'&&window.TEMPLEPAL?TEMPLEPAL.slice(0,4):[rgb(th),rgb(tl),rgb(th).map((v,i)=>Math.round(v*.6+rgb(tl)[i]*.4))]}};
+  setInterval(place,500);setTimeout(place,1500);addEventListener('resize',place);
+  const draw=now=>{requestAnimationFrame(draw);if(!body.classList.contains('gPause')||document.hidden||!W)return;
+    const dt=Math.min(.1,(now-last)/1000);last=now;const b=$i('bSilence'),paused=b&&b.classList.contains('on');run+=dt*(paused?.08:1);
+    const lv=window.HEAR?Math.min(1,(HEAR.lvl||0)*1.5):0;
+    g.clearRect(0,0,W,H);g.save();const rr=H/2;g.beginPath();g.roundRect(0,0,W,H,rr);g.clip();
+    const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,`rgba(${cols[0]},.30)`);bg.addColorStop(.55,`rgba(${cols[0].map(v=>v*.35|0)},.55)`);bg.addColorStop(1,'rgba(6,3,10,.75)');g.fillStyle=bg;g.fillRect(0,0,W,H);
+    const sw=((run*.18)%1.6)-.3;{const q=g.createLinearGradient(W*(sw-.25),0,W*(sw+.25),H);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.5,`rgba(${cols[1]},.22)`);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,W,H)}
+    for(const p of P){const tw=Math.max(0,Math.sin(run*p.sp*2.2+p.ph)),a=(.15+.85*tw*tw)*(paused?.9:.75+.25*lv),x=(p.x*W+run*6*p.sp)%W,y=p.y*H,s=p.s*(H/36)*(1+tw*.6);
+      const c=cols[Math.floor(p.c*cols.length)%cols.length];g.fillStyle=`rgba(${c},${a.toFixed(3)})`;
+      g.beginPath();g.moveTo(x,y-s*1.6);g.lineTo(x+s*.5,y);g.lineTo(x,y+s*1.6);g.lineTo(x-s*.5,y);g.closePath();g.fill();
+}
+    g.restore()};
+  requestAnimationFrame(draw)}}
+
+/* ================= SONGS ONLY =================
+   Every stone plays a song now; the grooves made by the synth are no longer offered (the Loops drawer's groove section is hidden).
+   The recorded loops stay. */
+{const st=document.createElement('style');st.textContent='#loops .grooves{display:none!important}';document.head.appendChild(st)}
+
+/* ================= NO LOOPS =================
+   The recorded loops are not offered on any device: the Loops button and drawer are hidden, and a loop left playing is stopped.
+   LOOPS.cur also names the song while one plays, so only a loop that is not the song is stopped. The loop player stays in the code. */
+{const st=document.createElement('style');st.textContent='#bLoops,#loops{display:none!important}';document.head.appendChild(st);
+  const off=()=>{try{const L=window.LOOPS,S=window.SONG;if(L&&L.cur&&L.stop&&!(S&&S.on))L.stop()}catch(_){}};setTimeout(off,1500);setInterval(off,4000)}
+
+/* ================= THE PANELS TAKE THE STONE'S TWO COLOURS =================
+   Computers, the instrument. The states, the Proof and the two windows get a fine rim that runs from the stone's second hue at the top
+   left, through clear glass, to its colour at the bottom right: a layer laid inside each panel (pointer-events none), so nothing in
+   the panels moves. */
+{if(!MOBILE){
+  const css=document.createElement('style');css.textContent=`
+  .thRim{display:none}
+  body.thOn:not(.vigil) .thRim{display:block;position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
+    background:linear-gradient(135deg,var(--thL) 0%,color-mix(in srgb,var(--thL) 30%,transparent) 22%,transparent 45%,transparent 62%,color-mix(in srgb,var(--th) 40%,transparent) 82%,var(--th) 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.6}
+  @media (max-width:1000px){.thRim{display:none!important}}`;
+  document.head.appendChild(css);
+  const put=()=>{for(const id of ['states','proof','vxBox']){const e=document.getElementById(id);if(e&&!e.querySelector(':scope>.thRim')){const r=document.createElement('i');r.className='thRim';r.setAttribute('aria-hidden','true');e.appendChild(r)}}};
+  put();setInterval(put,1000)}}
+
+/* ================= THE KEY DIALS IN TWO ROWS =================
+   Computers, the instrument. The keys' dials (volume, attack, length, tone, notes, the octave over two places, oscillation,
+   space, echo) sit five to a row, so they take two rows like the ambience dials and the bottom row keeps its height: the keys
+   bar stays right above the keys on every tab. */
+{if(!MOBILE){const css=document.createElement('style');css.textContent=`
+  @media (min-width:1001px){
+    body:not(.vigil) #knobs[data-b=k]{grid-template-columns:repeat(5,1fr)!important}
+    body:not(.vigil) #knobs[data-b=k]>#keyCtl{grid-column:auto/span 2!important}}`;document.head.appendChild(css)}}
+
+/* ================= THE FRONT DOOR =================
+   Just after you enter: two ways in, the synth (every key, dial and sound) or the vigil (the simple version: set it and let it
+   play). The last one chosen is lit; on a phone, the vigil is lit until a choice is kept, with a line saying it is the better way
+   in there. A press outside keeps the way you are in. Not on shared links. Fornax opens from the Rituals menu ('fornax'). */
+{const door=document.createElement('div');door.id='door';door.hidden=true;door.setAttribute('role','dialog');door.setAttribute('aria-label','Choose the way in');
+  door.innerHTML=`<div class="drIn"><h3>Black Dragon</h3><p class="drSub">Choose the way in.</p>
+    <div class="drGo"><button class="drB" data-m="instrument"><b>the synth</b><span>Every key, dial and sound.</span></button>
+    <button class="drB" data-m="vigil"><b>the vigil</b><span>The simple version. Set it and let it play.</span></button></div>
+    ${MOBILE?'<p class="drPh">On a phone, the vigil is best.</p>':''}</div>`;
+  document.body.appendChild(door);
+  const css=document.createElement('style');css.textContent=`
+  #door{position:fixed;inset:0;z-index:56;display:grid;place-items:center;background:radial-gradient(closest-side,rgba(8,3,10,.55),rgba(4,2,6,.25));animation:drIn .6s ease}
+  #door[hidden]{display:none}
+  #door .drIn{width:min(520px,92vw);box-sizing:border-box;text-align:center;padding:26px 24px 24px;border-radius:18px;background:rgba(12,7,14,.86);
+    border:1px solid color-mix(in srgb,var(--thL,#ffb08a) 45%,transparent);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+  #door h3{margin:0;font:40px/1 "Pirata One",serif;color:#fff;letter-spacing:.01em}
+  #door .drSub{margin:6px 0 18px;font:14px var(--body);opacity:.75}
+  #door .drGo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #door .drB{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;min-height:104px;padding:14px 12px;border-radius:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.25));border:1px solid rgba(255,255,255,.16);transition:border-color .2s,transform .2s,background .2s}
+  #door .drB b{font:28px/1 "Grenze Gotisch",serif;color:#fff}
+  #door .drB span{font:13px/1.35 var(--body);opacity:.8}
+  #door .drB:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--th,#f2455c) 70%,#fff)}
+  #door .drB.on{border-color:var(--th,#f2455c);background:linear-gradient(180deg,color-mix(in srgb,var(--th,#f2455c) 30%,transparent),rgba(0,0,0,.3));box-shadow:0 0 22px color-mix(in srgb,var(--th,#f2455c) 45%,transparent)}
+  #door .drB:focus-visible{outline:1px solid rgba(255,255,255,.6);outline-offset:3px}
+  #door .drPh{margin:14px 0 0;font:13px/1.4 var(--body);opacity:.75}
+  @keyframes drIn{from{opacity:0}to{opacity:1}}
+  @media (max-width:1000px){#door .drIn{background:rgba(10,6,12,.97)}}
+  @media (max-width:560px){#door .drGo{grid-template-columns:1fr}#door .drB{min-height:84px}#door h3{font-size:34px}}`;
+  document.head.appendChild(css);
+  const close=()=>{door.hidden=true};
+  const lit=()=>{let kept=null;try{kept=localStorage.getItem('bd-mode')}catch(_){}const v=kept?kept==='vigil':MOBILE?true:!!(window.VIGIL&&VIGIL.on);
+    door.querySelectorAll('.drB').forEach(b=>b.classList.toggle('on',(b.dataset.m==='vigil')===v))};
+  door.querySelectorAll('.drB').forEach(b=>b.onclick=e=>{e.stopPropagation();close();const v=b.dataset.m==='vigil';if(window.VIGIL)VIGIL.set(v);say(v?'the vigil':'the synth is yours')});
+  door.addEventListener('click',e=>{if(e.target===door)close()});
+  door.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close()});door.addEventListener('keyup',e=>e.stopPropagation());
+  const show=()=>{if(location.hash.startsWith('#b=')||TEST==='nocard')return;lit();door.hidden=false;if(!MOBILE)setTimeout(()=>{const o=door.querySelector('.drB.on');o&&o.focus({preventScroll:true})},80)};
+  const w=setInterval(()=>{if(!A.ctx||A.ctx.state!=='running')return;clearInterval(w);setTimeout(show,1400)},300);
+  window.DOOR={show,close};
+  /* the Rituals menu's forge button opens Fornax */
+  const fb=()=>{const b=document.getElementById('bForge');if(!b||!window.FORNAXCARD)return false;b.textContent='fornax';b.title='Fornax, the furnace of seals: write what you want, forge its seal on a planet\'s square, sound it, charge it';
+    b.onclick=e=>{e.stopPropagation();document.querySelectorAll('.drawer').forEach(d=>{if(!d.hidden&&d.id!=='forge')d.hidden=true});FORNAXCARD.show()};return true};
+  if(!fb()){const t=setInterval(()=>{if(fb())clearInterval(t)},500)}}
