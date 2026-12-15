@@ -366,3 +366,25 @@
       b.style.width=lr.width+'px';b.style.left=lr.left+'px';b.style.top=(lr.top+lr.height/2-b.offsetHeight/2)+'px'});
   }
 }
+
+/* ================= THE VISION DICE =================
+   Computers, the instrument, while the vision dials sit in their box under Theta: a dice in the box's head throws the
+   picture at once: a new film, the vision dials (the board's own dice, #bDice) and a transmute machine, off one time in three. */
+{
+  const css=document.createElement('style');css.textContent=`@media (min-width:1001px){
+  body:not(.vigil) #visDock .vdHead button.vdD{height:22px;min-height:0;padding:0 14px 0 10px;display:inline-flex;align-items:center;gap:7px;font:13px/20px Texturina,serif}
+  body:not(.vigil) #visDock .vdHead button.vdD svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.2;opacity:.85;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+  body:not(.vigil) #visDock .vdHead button.vdD svg circle{fill:currentColor;stroke:none}
+  body:not(.vigil) #visDock .vdHead button.vdD:hover svg{opacity:1}
+  body:not(.vigil) #visDock .vdHead button.vdD.thrown svg{transform:rotate(200deg) scale(.9)}
+  body.vigil #visDock .vdD{display:none}}`;document.head.appendChild(css);
+  const throwT=()=>{const k=document.querySelector('.knob.kTrans'),n=window.TRANS&&TRANS.names?TRANS.names.length:16;if(!k||!k._set)return;
+    k._set(Math.random()<1/3?0:(1+Math.floor(Math.random()*n))/n)};
+  const add=()=>{const hd=document.querySelector('#visDock .vdHead');if(!hd){setTimeout(add,500);return}if(hd.querySelector('.vdD'))return;
+    const b=document.createElement('button');b.className='pill vdD';b.title='Throw the picture: a new film, the vision dials and a transmute machine';b.setAttribute('aria-label','vision dice');
+    b.innerHTML='<svg viewBox="0 0 13 13" aria-hidden="true"><rect x=".6" y=".6" width="11.8" height="11.8" rx="2.6"/><circle cx="3.7" cy="3.7" r="1"/><circle cx="9.3" cy="3.7" r="1"/><circle cx="6.5" cy="6.5" r="1"/><circle cx="3.7" cy="9.3" r="1"/><circle cx="9.3" cy="9.3" r="1"/></svg>dice';
+    b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const d=document.getElementById('bDice');if(d)d.click();throwT();
+      b.classList.toggle('thrown')});
+    hd.appendChild(b)};
+  add();
+}
