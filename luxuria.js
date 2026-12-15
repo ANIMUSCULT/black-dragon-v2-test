@@ -585,7 +585,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   /* the mix: five sliders, each one already in the instrument (the mixer's tones and world, the groove level, the Dream level, the space dial) */
   const MXV=[['tone','The beat tones and the healing tones',()=>MIX.tones,v=>{MIX.tones=v;applyMix();const m=document.querySelector('#mixer input[data-k=tones]');if(m)m.value=v}],
     ['environment','Every stone sound together',()=>MIX.world,v=>{MIX.world=v;applyMix();const m=document.querySelector('#mixer input[data-k=world]');if(m)m.value=v}],
-    ['groove','The groove',()=>window.GROOVE?GROOVE.G.level:.5,v=>{if(window.GROOVE)GROOVE.setLevel(v)}],
+    ['groove','The song',()=>window.SONG&&SONG.SG?SONG.SG.level:.85,v=>{if(window.SONG&&SONG.SG)SONG.vol(v-SONG.SG.level)}],
     ['dream','The Dream spell',()=>window.DREAMSP?DREAMSP.level:.5,v=>{if(window.DREAMSP)DREAMSP.setLevel(v)}],
     ['space','The room around everything',()=>S.space,v=>{S.space=v;applyAll();paintKnobs()}]];
   const SW=[['dream','The Dream spells: chords that play themselves',()=>window.DREAMSP&&DREAMSP.cur>=0,()=>{const b=document.getElementById('bDreamSp');if(b&&b.onclick)b.onclick({stopPropagation(){}})}],
@@ -1429,7 +1429,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     wolves:{name:'wolves',dur:189.72,rms:.172,stems:[['vocals','vocals','0111111111111111100'],['bvox','voices','1111111111111101100'],['drums','drums','0000001110000111110'],
       ['perc','percussion','0000011111111010001'],['bass','bass','1111111111111111111'],['guitar','guitar','0000011000000000000'],['synth','synth','1111111111111100111'],
       ['keys','keyboard','0111111111011111111'],['strings','strings','0111111111111000001'],['winds','woodwinds','0111111111110000000'],['fx','fx','0100010011111000011']]}};
-  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',heat:'bleed',wyrm:'wiggle',magnetism:'doom',sand:'breathe',breath:'dust',wet:'godown',nature:'legend',lust:'obsession',dream:'heysnake',animal:'wolves'};
+  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',heat:'bleed',wyrm:'wiggle',magnetism:'doom',sand:'breathe',breath:'dust',wet:'godown',nature:'legend',lust:'obsession',dream:'heysnake',animal:'wolves',celestial:'heygod',underworld:'heygod',gold:'heygod',freeze:'heygod'};
   let CUR='heygod',STEMS=SONGS.heygod.stems,TRIM=.072/.2015,NAME='hey god';
   const LVS={};Object.keys(SONGS).forEach(id=>{const o={};try{Object.assign(o,JSON.parse(localStorage.getItem('bd-'+id)||'{}'))}catch(_){}SONGS[id].stems.forEach(([st])=>{if(typeof o[st]!=='number')o[st]=.5});LVS[id]=o});
   SG.lv=LVS.heygod;
@@ -4066,3 +4066,8 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
 }
     g.restore()};
   requestAnimationFrame(draw)}}
+
+/* ================= SONGS ONLY =================
+   Every stone plays a song now; the grooves made by the synth are no longer offered (the Loops drawer's groove section is hidden).
+   The recorded loops stay. */
+{const st=document.createElement('style');st.textContent='#loops .grooves{display:none!important}';document.head.appendChild(st)}
