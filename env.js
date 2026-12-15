@@ -287,12 +287,12 @@ ENVS.forEach(e=>e.snd.forEach(([n,specs],i)=>{const id=`e:${e.id}:${i}`;if(GONE.
 const addB=b=>{BANK.push(b);BK[b.id]=b};
 [[.5,'delta'],[1,'delta'],[2,'delta'],[3,'delta'],[4,'theta'],[5,'theta'],[6,'theta'],[7,'theta'],[8,'alpha'],[10,'alpha'],[12,'alpha'],[14,'beta'],[18,'beta'],[20,'beta'],[30,'gamma'],[40,'gamma']]
   .forEach(([hz,band])=>addB({id:'bw'+hz,n:`${hz} Hz pulse`,cat:'brainwave pulses',tag:ST,lvl:.6,gen:G.pulse(hz<8?120:200,hz),info:`A tone switched on and off ${hz} times a second, in the ${band} band. A second pulse layered under the main beat.`}));
-[[14.3,2],[20.8,3],[27.3,4],[33.8,5]].forEach(([hz,k])=>addB({id:'sr'+k,n:`Schumann ${hz}`,cat:'brainwave pulses',tag:TR,lvl:.6,gen:G.pulse(150,hz),info:`${hz} Hz, the ${['','','second','third','fourth','fifth'][k]} resonance of the space between ground and sky, as a pulse. The physics is measured.`}));
+[[14.3,2],[20.8,3],[27.3,4],[33.8,5]].forEach(([hz,k])=>addB({id:'sr'+k,n:`Schumann ${hz}`,cat:'brainwave pulses',lvl:.6,gen:G.pulse(150,hz),info:`${hz} Hz, the ${['','','second','third','fourth','fifth'][k]} resonance of the space between ground and sky, as a pulse. The physics is measured.`}));
 [['Uranus',207.36],['Neptune',211.44],['Pluto',140.25],['Platonic year',172.06],['Moon, sidereal',227.43],['Moon, culmination',187.61]]
-  .forEach(([nm,hz])=>addB({id:'p'+nm.replace(/[ ,]/g,''),n:nm+' '+hz,cat:'planetary tones',tag:TR,bus:'tone',hz,gen:G.tone(hz),lvl:.4,info:`${nm}, ${hz} Hz. An orbital period doubled octave by octave until it can be heard (Cousto, 1978). The arithmetic is exact.`}));
-[['A',292],['B',584],['C',1168],['D',2336],['E',4672],['F',73],['G',146]].forEach(([l,hz])=>addB({id:'ng'+l,n:`Nogier ${l} ${hz}`,cat:'bodywork tones',tag:TR,bus:'tone',hz,gen:G.tone(hz),lvl:hz>2000?.12:.35,
-  info:`${hz} Hz, frequency ${l} of the set Paul Nogier used in ear acupuncture from the 1950s. A clinical tradition.`}));
-[32,64,128].forEach(hz=>addB({id:'ot'+hz,n:`Otto ${hz}`,cat:'bodywork tones',tag:TR,bus:'tone',hz,gen:G.tone(hz),lvl:.6,info:`${hz} Hz, one of the weighted tuning forks bodyworkers press to bone and muscle. Felt as vibration more than heard.`}));
+  .forEach(([nm,hz])=>addB({id:'p'+nm.replace(/[ ,]/g,''),n:nm+' '+hz,cat:'planetary tones',bus:'tone',hz,gen:G.tone(hz),lvl:.4,info:`${nm}, ${hz} Hz. An orbital period doubled octave by octave until it can be heard (Cousto, 1978). The arithmetic is exact.`}));
+[['A',292],['B',584],['C',1168],['D',2336],['E',4672],['F',73],['G',146]].forEach(([l,hz])=>addB({id:'ng'+l,n:`Nogier ${l} ${hz}`,cat:'bodywork tones',bus:'tone',hz,gen:G.tone(hz),lvl:hz>2000?.12:.35,
+  info:`${hz} Hz, frequency ${l} of the set Paul Nogier used in ear acupuncture from the 1950s.`}));
+[32,64,128].forEach(hz=>addB({id:'ot'+hz,n:`Otto ${hz}`,cat:'bodywork tones',bus:'tone',hz,gen:G.tone(hz),lvl:.6,info:`${hz} Hz, one of the weighted tuning forks bodyworkers press to bone and muscle. Felt as vibration more than heard.`}));
 
 [['minor second 15:16',16/15],['major second 8:9',9/8],['minor third 5:6',6/5],['major third 4:5',5/4],['minor sixth 5:8',8/5],['major sixth 3:5',5/3],['harmonic seventh 4:7',7/4],['minor seventh 5:9',9/5],['major seventh 8:15',15/8],['octave 1:2',2]]
   .forEach(([nm,r],i)=>addB({id:'iv'+i,n:nm,cat:'pure intervals',tag:ME,verb:1,lvl:.6,gen:G.chord([1,r]),info:`Two tones in the exact ratio ${nm.split(' ').pop()}, built on the carrier. Whole-number ratios are what the ear hears as pure.`}));

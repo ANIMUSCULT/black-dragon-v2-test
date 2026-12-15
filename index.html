@@ -142,7 +142,6 @@ body.idle .hud{opacity:.07}
 .seg button{flex:1;font-family:var(--tech);font-size:10px;letter-spacing:.08em;padding:8px 2px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35)}
 .seg button.on{background:var(--bone);color:#000;border-color:#fff}
 .tag{display:inline-block;font-family:var(--tech);font-size:10px;letter-spacing:.16em;padding:4px 10px;border-radius:4px 12px 4px 12px;color:#000;background:var(--gold);margin-bottom:7px}
-.tag.tradition{background:var(--uv);color:#fff}
 #note{font-size:13px;line-height:1.5;opacity:.92;min-height:78px}
 #proof .pill{width:100%;margin-top:12px}
 
@@ -250,8 +249,7 @@ body.idle .hud{opacity:.07}
 .st.on{background:rgba(255,255,255,.07)}.st.on .orb{background:var(--amber);box-shadow:0 0 10px var(--amber)}
 #proof h2,#bandN{font-family:var(--serif);font-style:italic;font-weight:600}
 .read dd{color:var(--amber);font-weight:500;text-shadow:0 0 12px rgba(242,69,92,.3)}
-.tag,.tag.tradition{border-radius:3px;background:none;color:var(--amber);border:1px solid var(--amber)}
-.tag.tradition{color:#fff;border-color:rgba(255,255,255,.7)}
+.tag{border-radius:3px;background:none;color:var(--amber);border:1px solid var(--amber)}
 .seg button{border-radius:4px}.seg button.on{background:#ececec}
 #spec{border-radius:4px}
 .pill{border-radius:5px;background:rgba(9,9,11,.55);border:1px solid rgba(255,255,255,.17);box-shadow:none;backdrop-filter:blur(14px)}
@@ -590,9 +588,6 @@ body.idle .hud{transition:opacity 2.5s}
 body{font-size-adjust:.53}
 .mark,.st b,#proof h2,#bandN,#vox h4,.drawer h3,.drawer h4,#pads h3,#rBig,.prow b,.slot,.umbraBtn{font-style:normal!important;font-size-adjust:none;letter-spacing:.02em}
 .st b{font-weight:600}.drawer h3,#pads h3{font-weight:700}
-/* only what has been measured or studied carries a mark; the tradition mark is gone everywhere */
-.tag.tradition{display:none!important}
-.tag.hTrad{display:inline-block;color:#fff;border:1px solid rgba(255,255,255,.7);background:none;border-radius:3px;font-size:11px;padding:2px 8px;margin-left:10px;vertical-align:4px}
 /* ---------- layout repairs after the sweep ----------
    the action row stays on one line (it scrolls sideways if it must) so it never pushes the panels down */
 @media (min-width:1001px){
@@ -927,24 +922,18 @@ const STATES=[
   note:'Slow waves in deep sleep run near 0.8 a second. Pink noise timed to them deepened sleep and doubled word recall (Ngo, 2013). This is that sound; turn the air dial up.'},
  {id:'hypnagogia',name:'Hypnagogia',sub:'the edge of dreaming',beat:6,fc:136.1,mode:'binaural',vis:1,scale:[1,9/8,5/4,45/32,3/2,27/16,15/8],cols:['#8a4bff','#e0153f','#2ff3d2'],tag:'studied',
   note:'Theta, 4 to 8 Hz, the band of the half-dream, where images rise on their own. The beat is measured here as it plays.'},
- {id:'gateway',name:'Gateway',sub:'the Monroe tapes',beat:4,fc:100,mode:'binaural',vis:0,scale:[1,9/8,5/4,3/2,5/3],cols:['#3a6adf','#101a4a','#9fd0ff'],tag:'tradition',
-  note:'In 1983 a US Army report assessed the Monroe Institute tapes, which used theta-range binaural beats like this one. The report was declassified in 2003 and sits in the CIA reading room.'},
+ {id:'gateway',name:'Gateway',sub:'the Monroe tapes',beat:4,fc:100,mode:'binaural',vis:0,scale:[1,9/8,5/4,3/2,5/3],cols:['#3a6adf','#101a4a','#9fd0ff'],note:'In 1983 a US Army report assessed the Monroe Institute tapes, which used theta-range binaural beats like this one. The report was declassified in 2003 and sits in the CIA reading room.'},
  {id:'journey',name:'Journey',sub:'the shaman drum',beat:4.5,fc:90,mode:'isochronic',drum:true,vis:0,scale:[1,6/5,4/3,3/2,9/5],cols:['#f4b942','#e0153f','#5a0a2a'],tag:'studied',
-  note:'Drumming at 4 to 4.5 beats a second is the journey tempo across shamanic traditions. Stronger brain tracking of it went with deeper altered states. Give it 15 minutes.'},
- {id:'earth',name:'Earth',sub:'7.83, the Schumann tone',beat:7.83,fc:126.2,mode:'binaural',vis:3,scale:[1,9/8,5/4,3/2,5/3],cols:['#2f8f5a','#0a2a1a','#b8ffd0'],tag:'tradition',
-  note:'7.83 Hz is the measured resonance of the space between the ground and the upper atmosphere. Tradition calls it the heartbeat of the planet. The number is physics, and it is exact here.'},
- {id:'seance',name:'Séance',sub:'Mesmer and the glass',beat:7.5,fc:146.8,mode:'monaural',vis:1,scale:[1,9/8,6/5,3/2,8/5],cols:['#8a6adf','#1a1038','#e0d0ff'],tag:'tradition',
-  note:'Mesmer closed his sessions at the glass armonica while his patients sat around the baquet. The instrument was later feared to drive listeners mad. Choose the glass armonica and play slowly.'},
+  note:'Drumming at 4 to 4.5 beats a second is the journey tempo of shamans the world over. Stronger brain tracking of it went with deeper altered states. Give it 15 minutes.'},
+ {id:'earth',name:'Earth',sub:'7.83, the Schumann tone',beat:7.83,fc:126.2,mode:'binaural',vis:3,scale:[1,9/8,5/4,3/2,5/3],cols:['#2f8f5a','#0a2a1a','#b8ffd0'],note:'7.83 Hz is the measured resonance of the space between the ground and the upper atmosphere. It is called the heartbeat of the planet. The number is physics, and it is exact here.'},
+ {id:'seance',name:'Séance',sub:'Mesmer and the glass',beat:7.5,fc:146.8,mode:'monaural',vis:1,scale:[1,9/8,6/5,3/2,8/5],cols:['#8a6adf','#1a1038','#e0d0ff'],note:'Mesmer closed his sessions at the glass armonica while his patients sat around the baquet. The instrument was later feared to drive listeners mad. Choose the glass armonica and play slowly.'},
  {id:'stillness',name:'Vesper',sub:'calm, eyes soft',beat:10,fc:200,mode:'binaural',vis:3,scale:[1,9/8,5/4,3/2,5/3],cols:['#1c6bd8','#0a2a5a','#2ff3d2'],tag:'studied',
   note:'Alpha, 8 to 12 Hz, the resting rhythm. Pair it with the breath pacer: six breaths a minute is the best supported way to calm the body.'},
  {id:'focus',name:'Vertex',sub:'gamma 40',beat:40,fc:240,mode:'isochronic',vis:2,scale:[1,9/8,4/3,3/2,16/9],cols:['#8a4bff','#14204a','#2ff3d2'],tag:'studied',
   note:'40 Hz. MIT trials found the brain follows 40 Hz sound and light, down into deep regions. In 2026 it sped reaction times in adults with ADHD symptoms.'},
- {id:'desire',name:'Desire',sub:'slow heat',beat:1.1,fc:96,mode:'monaural',vis:3,scale:[1,16/15,5/4,3/2,8/5],cols:['#e0153f','#ff5a2a','#6a0a3a'],tag:'tradition',
-  note:'What moves the body: a low tone in the range of a close voice, and a slow pulse at a resting heartbeat, 66 a minute.'},
- {id:'chamber',name:'Chamber',sub:'the stone room',beat:3,fc:111,mode:'monaural',vis:5,airLP:700,scale:[1,9/8,6/5,3/2,9/5],cols:['#8f7a5a','#1a140a','#ffe0b0'],tag:'tradition',
-  note:'Stone chambers such as the Hypogeum in Malta ring between about 70 and 114 Hz, the range of a low male voice. Chanting at 110 Hz has been found to shift activity in the front of the brain. Try the monks.'},
- {id:'solfeggio',name:'Solfeggio',sub:'528, by tradition',beat:8,fc:528,mode:'binaural',vis:2,scale:[1,9/8,5/4,3/2,5/3],cols:['#dfb23a','#2a1a05','#fff0b0'],tag:'tradition',
-  note:'528 Hz is called the love tone, the repair tone, the miracle. It is the heart of the solfeggio set, tuned exactly.'},
+ {id:'desire',name:'Desire',sub:'slow heat',beat:1.1,fc:96,mode:'monaural',vis:3,scale:[1,16/15,5/4,3/2,8/5],cols:['#e0153f','#ff5a2a','#6a0a3a'],note:'What moves the body: a low tone in the range of a close voice, and a slow pulse at a resting heartbeat, 66 a minute.'},
+ {id:'chamber',name:'Chamber',sub:'the stone room',beat:3,fc:111,mode:'monaural',vis:5,airLP:700,scale:[1,9/8,6/5,3/2,9/5],cols:['#8f7a5a','#1a140a','#ffe0b0'],note:'Stone chambers such as the Hypogeum in Malta ring between about 70 and 114 Hz, the range of a low male voice. Chanting at 110 Hz has been found to shift activity in the front of the brain. Try the monks.'},
+ {id:'solfeggio',name:'Solfeggio',sub:'528, the love tone',beat:8,fc:528,mode:'binaural',vis:2,scale:[1,9/8,5/4,3/2,5/3],cols:['#dfb23a','#2a1a05','#fff0b0'],note:'528 Hz is called the love tone, the repair tone, the miracle. It is the heart of the solfeggio set, tuned exactly.'},
  {id:'dread',name:'Velum',sub:'the ghost tone',beat:19,fc:76,mode:'monaural',vis:5,airLP:320,ghost:19,scale:[1,16/15,6/5,45/32,3/2],cols:['#a8102a','#2a0a2f','#ff3355'],tag:'studied',
   note:'Near 19 Hz sits under hearing. In a London concert experiment in 2003, 17 Hz played under the music raised reports of unease by 22 percent. Use headphones or a subwoofer.'}
 ];
@@ -1350,7 +1339,7 @@ function setState(i,keep){
   S.state=i;const s=STATES[i];if(!keep){stopDescent();S.beat=s.beat;S.fc=s.fc;S.mode=s.mode}
   $$('.st').forEach((b,j)=>b.classList.toggle('on',j===i));
   document.documentElement.style.setProperty('--a',s.cols[0]);document.documentElement.style.setProperty('--b',s.cols[2]);
-  $('#tag').textContent=s.tag;$('#tag').className='tag '+s.tag;$('#note').textContent=s.note;
+  $('#tag').textContent=s.tag||'';$('#tag').className='tag '+(s.tag||'');$('#tag').hidden=!s.tag;$('#note').textContent=s.note;
   drumNext=0;paintDial();paintModes();applyAll();
 }
 function paintModes(){$$('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode))}
@@ -1644,9 +1633,9 @@ $('#gate').onclick=()=>{if(A.ctx)return;try{if(navigator.audioSession)navigator.
 window.__bd={S,A,STATES,setState};
 </script>
 <nav id="tabs" aria-label="Sections"><button data-a="rituals" title="Rituals: guided sessions">rituals</button><button data-t="states">states</button><button data-t="stones">stones</button><button data-t="mix">mix</button><button data-a="dice" title="Throw the vision dials and the picture behind them">dice</button><button data-t="more">more</button></nav>
-<script src="bank.js?v=1130u"></script>
-<script src="env.js?v=1130u"></script>
-<script src="table.js?v=1130u"></script>
-<script src="luxuria.js?v=1130u"></script>
+<script src="bank.js?v=1130v"></script>
+<script src="env.js?v=1130v"></script>
+<script src="table.js?v=1130v"></script>
+<script src="luxuria.js?v=1130v"></script>
 </body>
 </html>

@@ -193,11 +193,11 @@ setInterval(()=>{if(!A.ctx||!BC.on())return;const v=BC.now();document.querySelec
 window.__lux={BC,AE,tideAt,aeStart,aeStop};
 }
 
-/* ================= FORNAX AT THE DOOR =================
-   Just after you enter, the card holds all of Fornax: write what you want and its seal draws itself live on the chosen
+/* ================= FORNAX =================
+   Opened from the Rituals menu ('fornax'), the card holds all of Fornax: write what you want and its seal draws itself live on the chosen
    planet's magic square (repeated letters struck out, the rest folded onto the square, as in the forge drawer). Seven
    planets as glowing glass spheres with their old glyphs; forge is a fire bowl, sound it a glass orb, charge it a ball
-   of light that swells and carries you into the synth. 'take me to the synth' puts it away. Not on shared links. */
+   of light that swells and carries you into the synth. 'close' puts it away. */
 {const EX=['see clearly','prosper','sleep deep','be unseen','return to me','open the way'];
   const PL=[['Saturn','♄','#5d5a7a','#1c1a2c'],['Jupiter','♃','#4f7fd6','#132447'],['Mars','♂','#e0452e','#3d0d08'],['Sun','☉','#ffcf5a','#5a3600'],['Venus','♀','#5fd1a0','#0b3a2a'],['Mercury','☿','#d8dde6','#3a3f4a'],['Moon','☽','#e9e6ff','#2a2a44']];
   /* each planet is a gem like the song's: a film still behind glass, tinted in the planet's colour */
@@ -218,7 +218,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
       <button class="fxA fxLight" aria-label="Charge the seal" disabled><b class="lt"></b><span>charge it</span></button>
     </div>
     <p class="fxRead" aria-live="polite"></p>
-    <div class="fxGo"><button class="pill fxSkip" data-m="instrument" title="The keyboard, the dials, the Monad, every sound and setting">take me to the instrument</button><button class="pill fxSkip" data-m="vigil" title="Set it and let it play: a state, a stone, a groove, the light, a timer">take me to the vigil</button></div></div>`;
+    <div class="fxGo"><button class="pill fxSkip fxClose">close</button></div></div>`;
   document.body.appendChild(card);
   const $c=q=>card.querySelector(q),line=$c('.fxLine'),dot=$c('.fxStart'),bar=$c('.fxEnd'),grid=$c('.fxGrid'),inp=$c('#fxIn'),rd=$c('.fxRead'),orbB=$c('.fxOrb'),ltB=$c('.fxLight'),fireB=$c('.fxFire');
   const paintGrid=()=>{const [,n]=KAMEA[MON.i],s=160/n;let h='';for(let i=0;i<=n;i++){const p=-80+i*s;h+=`<line x1="${p}" y1="-80" x2="${p}" y2="80"/><line x1="-80" y1="${p}" x2="80" y2="${p}"/>`}grid.innerHTML=h;
@@ -245,12 +245,11 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   ltB.onclick=e=>{e.stopPropagation();if(!forged||card.classList.contains('charging'))return;card.classList.add('charging');revStart();
     setTimeout(()=>card.classList.add('gone'),5200);setTimeout(()=>{close();say('the seal is charged · the synth is yours')},7000);setTimeout(revStop,9500)};
   /* two doors out of the furnace: the full instrument or the vigil; the last one chosen is lit */
-  card.querySelectorAll('.fxSkip').forEach(b=>b.onclick=e=>{e.stopPropagation();close();const v=b.dataset.m==='vigil';if(window.VIGIL)VIGIL.set(v);else say('the synth is yours')});
+  card.querySelector('.fxClose').onclick=e=>{e.stopPropagation();close()};
   card.addEventListener('click',e=>{if(e.target===card&&!card.classList.contains('charging'))close()});
   card.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target===inp)doForge();else if(e.key==='Escape')close()});
   card.addEventListener('keyup',e=>e.stopPropagation());
-  const show=()=>{if(location.hash.startsWith('#b=')||TEST==='nocard')return;card.querySelectorAll('.fxSkip').forEach(b=>b.classList.toggle('on',(b.dataset.m==='vigil')===!!(window.VIGIL&&VIGIL.on)));paintGrid();inp.value='';unforge();card.hidden=false;exI=Math.random()*EX.length|0;cycle();if(!MOBILE)setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(_){}},400)};
-  const w=setInterval(()=>{if(!A.ctx||A.ctx.state!=='running')return;clearInterval(w);setTimeout(show,1400)},300);
+  const show=()=>{if(location.hash.startsWith('#b=')||TEST==='nocard')return;paintGrid();inp.value='';unforge();card.hidden=false;exI=Math.random()*EX.length|0;cycle();if(!MOBILE)setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(_){}},400)};
   window.FORNAXCARD={show,close};
   const css=document.createElement('style');css.textContent=`
   #fxCard{position:fixed;inset:0;z-index:55;display:grid;place-items:center;background:radial-gradient(closest-side,rgba(10,4,12,.6),rgba(4,2,8,.3));animation:fxFade .6s ease}
@@ -316,8 +315,8 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   #fxCard.gone{animation:fxGone 1.8s ease forwards}
   #fxCard .fxRead{min-height:18px;margin:4px 0 10px;font:12.5px/1.4 var(--body);opacity:.85}
   #fxCard .fxRead b{font-weight:600;letter-spacing:.08em}
-  #fxCard .fxGo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  #fxCard .fxSkip{width:100%;min-height:40px;font-size:12px}
+  #fxCard .fxGo{display:flex;justify-content:center}
+  #fxCard .fxSkip{min-width:140px;min-height:40px;font-size:12px}
   @keyframes fxFade{from{opacity:0}to{opacity:1}}
   @keyframes fxFl1{0%{transform:scale(1,1) skewX(-3deg)}50%{transform:scale(.92,1.12) skewX(4deg)}100%{transform:scale(1.04,.94) skewX(-2deg)}}
   @keyframes fxFl2{0%{transform:scale(1,1) rotate(-8deg)}100%{transform:scale(.85,1.18) rotate(-2deg)}}
@@ -633,7 +632,7 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
   sw.onclick=e=>{e.stopPropagation();set(!on)};
   /* fading after 29 seconds untouched; a touch while faded only wakes the panels */
   let idleT=null,swallow=false;const IDLE=29000;
-  const busy=()=>!!document.querySelector('.drawer:not([hidden]),#fxCard:not([hidden]),#dream:not([hidden])');
+  const busy=()=>!!document.querySelector('.drawer:not([hidden]),#fxCard:not([hidden]),#door:not([hidden]),#dream:not([hidden])');
   const arm=()=>{clearTimeout(idleT);if(on)idleT=setTimeout(()=>{if(on&&!busy())B.classList.add('vgIdle');else arm()},IDLE)};
   const wake=()=>{if(B.classList.contains('vgIdle'))B.classList.remove('vgIdle');arm()};
   ['pointermove','keydown','wheel'].forEach(t=>addEventListener(t,wake,{passive:true,capture:true}));
@@ -3641,16 +3640,6 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   setInterval(()=>{const el=document.getElementById('lcd');if(!el||!A.ctx||document.hidden)return;if(performance.now()-last<6000)return;
     const it=items();if(!it.length)return;k=k%it.length;const sp=document.createElement('span');sp.className='rdRoll';sp.textContent=it[k++];el.replaceChildren(sp)},3500)}
 
-/* ================= THE VIGIL ON PHONES =================
-   Phones. The Fornax card says the vigil is the better way in on a phone: a line under the two buttons, and when no choice has been
-   kept yet, the vigil button is the lit one. */
-{if(MOBILE){const card=document.getElementById('fxCard');if(card){
-  const go=card.querySelector('.fxGo');if(go&&!card.querySelector('.fxPhone')){const p=document.createElement('p');p.className='fxPhone';p.textContent='On a phone, the vigil is best.';go.after(p)}
-  const css=document.createElement('style');css.textContent=`#fxCard .fxPhone{margin:8px 0 0;text-align:center;font:13px/1.4 Texturina,serif;opacity:.75}`;document.head.appendChild(css);
-  const lite=()=>{if(card.hidden)return;let kept=null;try{kept=localStorage.getItem('bd-mode')}catch(_){}if(kept)return;
-    card.querySelectorAll('.fxSkip').forEach(b=>b.classList.toggle('on',b.dataset.m==='vigil'))};
-  new MutationObserver(lite).observe(card,{attributes:true,attributeFilter:['hidden']});lite()}}}
-
 /* ================= THE TWO WINDOWS =================
    Computers, outside Vigil, while the vision dials sit in their box. A small box under Theta holds two windows: the films and the
    transmute machines. Each shows its number large with the name under it; a press on its upper half goes up one, on its lower half down
@@ -3785,7 +3774,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
    mouse does not bring them back: a click does, and that click only wakes, it presses nothing underneath. Not while a drawer, card or
    the Dreamachine is open. */
 {if(!MOBILE){const B=document.body,IDLE=29000;let t=0,eat=false;
-  const busy=()=>!!document.querySelector('.drawer:not([hidden]),#fxCard:not([hidden]),#dream:not([hidden]),.pCard');
+  const busy=()=>!!document.querySelector('.drawer:not([hidden]),#fxCard:not([hidden]),#door:not([hidden]),#dream:not([hidden]),.pCard');
   const fire=()=>{if(!A.ctx||B.classList.contains('vigil')||document.hidden||busy()){arm();return}hidePanels=true;B.classList.add('idle')};
   const arm=()=>{clearTimeout(t);t=setTimeout(fire,IDLE)};
   const music=e=>e.type==='keydown'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(KEYMAP+UPMAP+LOMAP+'-=90').includes(String(e.key).toLowerCase());
@@ -3915,3 +3904,47 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   @media (min-width:1001px){
     body:not(.vigil) #knobs[data-b=k]{grid-template-columns:repeat(5,1fr)!important}
     body:not(.vigil) #knobs[data-b=k]>#keyCtl{grid-column:auto/span 2!important}}`;document.head.appendChild(css)}}
+
+/* ================= THE FRONT DOOR =================
+   Just after you enter: two ways in, the synth (every key, dial and sound) or the vigil (the simple version: set it and let it
+   play). The last one chosen is lit; on a phone, the vigil is lit until a choice is kept, with a line saying it is the better way
+   in there. A press outside keeps the way you are in. Not on shared links. Fornax opens from the Rituals menu ('fornax'). */
+{const door=document.createElement('div');door.id='door';door.hidden=true;door.setAttribute('role','dialog');door.setAttribute('aria-label','Choose the way in');
+  door.innerHTML=`<div class="drIn"><h3>Black Dragon</h3><p class="drSub">Choose the way in.</p>
+    <div class="drGo"><button class="drB" data-m="instrument"><b>the synth</b><span>Every key, dial and sound.</span></button>
+    <button class="drB" data-m="vigil"><b>the vigil</b><span>The simple version. Set it and let it play.</span></button></div>
+    ${MOBILE?'<p class="drPh">On a phone, the vigil is best.</p>':''}</div>`;
+  document.body.appendChild(door);
+  const css=document.createElement('style');css.textContent=`
+  #door{position:fixed;inset:0;z-index:56;display:grid;place-items:center;background:radial-gradient(closest-side,rgba(8,3,10,.55),rgba(4,2,6,.25));animation:drIn .6s ease}
+  #door[hidden]{display:none}
+  #door .drIn{width:min(520px,92vw);box-sizing:border-box;text-align:center;padding:26px 24px 24px;border-radius:18px;background:rgba(12,7,14,.86);
+    border:1px solid color-mix(in srgb,var(--thL,#ffb08a) 45%,transparent);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+  #door h3{margin:0;font:40px/1 "Pirata One",serif;color:#fff;letter-spacing:.01em}
+  #door .drSub{margin:6px 0 18px;font:14px var(--body);opacity:.75}
+  #door .drGo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #door .drB{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;min-height:104px;padding:14px 12px;border-radius:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.25));border:1px solid rgba(255,255,255,.16);transition:border-color .2s,transform .2s,background .2s}
+  #door .drB b{font:28px/1 "Grenze Gotisch",serif;color:#fff}
+  #door .drB span{font:13px/1.35 var(--body);opacity:.8}
+  #door .drB:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--th,#f2455c) 70%,#fff)}
+  #door .drB.on{border-color:var(--th,#f2455c);background:linear-gradient(180deg,color-mix(in srgb,var(--th,#f2455c) 30%,transparent),rgba(0,0,0,.3));box-shadow:0 0 22px color-mix(in srgb,var(--th,#f2455c) 45%,transparent)}
+  #door .drB:focus-visible{outline:1px solid rgba(255,255,255,.6);outline-offset:3px}
+  #door .drPh{margin:14px 0 0;font:13px/1.4 var(--body);opacity:.75}
+  @keyframes drIn{from{opacity:0}to{opacity:1}}
+  @media (max-width:1000px){#door .drIn{background:rgba(10,6,12,.97)}}
+  @media (max-width:560px){#door .drGo{grid-template-columns:1fr}#door .drB{min-height:84px}#door h3{font-size:34px}}`;
+  document.head.appendChild(css);
+  const close=()=>{door.hidden=true};
+  const lit=()=>{let kept=null;try{kept=localStorage.getItem('bd-mode')}catch(_){}const v=kept?kept==='vigil':MOBILE?true:!!(window.VIGIL&&VIGIL.on);
+    door.querySelectorAll('.drB').forEach(b=>b.classList.toggle('on',(b.dataset.m==='vigil')===v))};
+  door.querySelectorAll('.drB').forEach(b=>b.onclick=e=>{e.stopPropagation();close();const v=b.dataset.m==='vigil';if(window.VIGIL)VIGIL.set(v);say(v?'the vigil':'the synth is yours')});
+  door.addEventListener('click',e=>{if(e.target===door)close()});
+  door.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close()});door.addEventListener('keyup',e=>e.stopPropagation());
+  const show=()=>{if(location.hash.startsWith('#b=')||TEST==='nocard')return;lit();door.hidden=false;if(!MOBILE)setTimeout(()=>{const o=door.querySelector('.drB.on');o&&o.focus({preventScroll:true})},80)};
+  const w=setInterval(()=>{if(!A.ctx||A.ctx.state!=='running')return;clearInterval(w);setTimeout(show,1400)},300);
+  window.DOOR={show,close};
+  /* the Rituals menu's forge button opens Fornax */
+  const fb=()=>{const b=document.getElementById('bForge');if(!b||!window.FORNAXCARD)return false;b.textContent='fornax';b.title='Fornax, the furnace of seals: write what you want, forge its seal on a planet\'s square, sound it, charge it';
+    b.onclick=e=>{e.stopPropagation();document.querySelectorAll('.drawer').forEach(d=>{if(!d.hidden&&d.id!=='forge')d.hidden=true});FORNAXCARD.show()};return true};
+  if(!fb()){const t=setInterval(()=>{if(fb())clearInterval(t)},500)}}

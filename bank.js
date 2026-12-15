@@ -92,8 +92,8 @@ const G={
     const t0=ctx.currentTime;L.every(50,t=>{const ph=(t-t0)*.035;os.forEach(({o,g},k)=>{const pos=((k+ph)%N+N)%N;o.frequency.setTargetAtTime(32*Math.pow(2,pos),t,.03);g.gain.setTargetAtTime(.5*Math.exp(-Math.pow(pos-N/2,2)/2.4),t,.05)})})}
 };
 
-/* ---------- the bank. tag: measured, studied, tradition or recorded ---------- */
-const TR='tradition',ST='studied',ME='measured',RC='recorded';
+/* ---------- the bank. tag: measured, studied or recorded ---------- */
+const ST='studied',ME='measured',RC='recorded';
 const SOLF=[[174,'the lowest of the set, said to ease pain'],[285,'said to mend tissue'],[396,'said to release fear and guilt'],[417,'said to clear the past and ease change'],[528,'called the love tone or repair tone'],
   [639,'said to open connection with others'],[741,'said to cleanse and free expression'],[852,'said to wake intuition'],[963,'called the crown tone']];
 const PLAN=[['Sun',126.22],['Earth day',194.18],['Earth year',136.1],['Moon',210.42],['Mercury',141.27],['Venus',221.23],['Mars',144.72],['Jupiter',183.58],['Saturn',147.85]];
@@ -121,12 +121,12 @@ const BANK=[
  {id:'cicadas',n:'cicadas',cat:'living things',tag:'',lvl:8,gen:G.cicadas,info:'A wall of summer insects near 6 kHz that swells and fades.'},
  {id:'birds',n:'birds',cat:'living things',tag:'',lvl:2,gen:G.birds,info:'Short phrases of birdsong from different directions.'},
  {id:'heartbeat',n:'heartbeat',cat:'living things',tag:'',gen:G.heartbeat(60),info:'Sixty beats a minute, a resting heart. Music near a resting pulse slows breathing and heart rate.'},
- {id:'purr',n:'purr',cat:'living things',tag:TR,lvl:0.4,gen:G.purr,info:'A cat purrs near 25 to 50 Hz; this one sits at 27 Hz. The range said to help bone and tissue mend.'},
+ {id:'purr',n:'purr',cat:'living things',lvl:0.4,gen:G.purr,info:'A cat purrs near 25 to 50 Hz; this one sits at 27 Hz. The range said to help bone and tissue mend.'},
  {id:'womb',n:'womb',cat:'living things',tag:'',gen:G.womb,info:'A muffled rush of blood and a heartbeat at 68 a minute, as heard from inside.'},
  {id:'breath',n:'slow breath',cat:'living things',tag:ST,lvl:2,gen:G.breath,info:'In and out six times a minute. Breathing at this pace is the best supported way to calm the body. Breathe with it.'},
  {id:'chimes',n:'wind chimes',cat:'living things',tag:'',lvl:1.6,gen:G.chimes,info:'Chimes struck at random, always in tune with the state.'},
- {id:'bowls',n:'bowl bath',cat:'living things',tag:TR,gen:G.bowls,verb:1,info:'Singing bowls struck every few seconds, tuned to the carrier. Listeners report lower tension after bowl sessions.'},
- {id:'om',n:'om',cat:'living things',tag:TR,gen:G.om,verb:1,lvl:.6,info:'A low chanted drone at 136.1 Hz, the pitch sitar and tanpura players tune Om to.'},
+ {id:'bowls',n:'bowl bath',cat:'living things',gen:G.bowls,verb:1,info:'Singing bowls struck every few seconds, tuned to the carrier. Listeners report lower tension after bowl sessions.'},
+ {id:'om',n:'om',cat:'living things',gen:G.om,verb:1,lvl:.6,info:'A low chanted drone at 136.1 Hz, the pitch sitar and tanpura players tune Om to.'},
  {id:'frogs',n:'frogs',cat:'living things',tag:'',lvl:0.35,gen:G.frogs,info:'Two frogs calling across a pond.'},
  {id:'owl',n:'owl',cat:'living things',tag:'',verb:1,lvl:.9,gen:G.owl,info:'An owl calls every ten to fifteen seconds.'},
  {id:'wolf',n:'wolf',cat:'living things',tag:'',verb:1,lvl:.7,gen:G.glide([[0,290],[.9,470],[1.6,455],[1.1,330]],[14,12],.35),info:'A long howl, far off, every so often.'},
@@ -138,27 +138,27 @@ const BANK=[
  {id:'toll',n:'bell toll',cat:'the room',tag:'',verb:1,lvl:.8,gen:G.toll,info:'A church bell every eight to eleven seconds, with the minor third that gives bells their sorrow, tuned to the carrier.'},
  {id:'static',n:'radio static',cat:'the room',tag:'',lvl:.6,gen:G.static,info:'The hiss between stations, with stray whistles drifting through.'},
  {id:'geiger',n:'geiger counter',cat:'the room',tag:'',lvl:1,gen:G.geiger,info:'Random clicks whose rate slowly rises and falls.'},
- {id:'schumann',n:'7.83 pulse',cat:'the room',tag:TR,lvl:.6,gen:G.pulse(100,7.83),info:'A 100 Hz tone switched 7.83 times a second, the measured resonance of the space between ground and sky. Tradition calls it the heartbeat of the planet.'},
+ {id:'schumann',n:'7.83 pulse',cat:'the room',lvl:.6,gen:G.pulse(100,7.83),info:'A 100 Hz tone switched 7.83 times a second, the measured resonance of the space between ground and sky. It is called the heartbeat of the planet.'},
  /* healing tones */
- ...SOLF.map(([hz,tx])=>({id:'t'+hz,n:hz+' Hz',cat:'solfeggio tones',tag:TR,bus:'tone',hz,gen:G.tone(hz),lvl:.35,info:`${hz} Hz, ${tx}. One of the solfeggio set. The tone is exact.`})),
+ ...SOLF.map(([hz,tx])=>({id:'t'+hz,n:hz+' Hz',cat:'solfeggio tones',bus:'tone',hz,gen:G.tone(hz),lvl:.35,info:`${hz} Hz, ${tx}. One of the solfeggio set. The tone is exact.`})),
  {id:'t432',n:'432 Hz',cat:'single tones',tag:ST,bus:'tone',hz:432,gen:G.tone(432),lvl:.35,info:'432 Hz, the pitch its followers call the natural tuning. In one study, music tuned here lowered heart rate more than 440 Hz.'},
- {id:'t111',n:'111 Hz',cat:'single tones',tag:TR,bus:'tone',hz:111,gen:G.tone(111),lvl:.45,info:'111 Hz, inside the range where ancient stone chambers ring. The pitch of a low chanting voice in a stone room.'},
+ {id:'t111',n:'111 Hz',cat:'single tones',bus:'tone',hz:111,gen:G.tone(111),lvl:.45,info:'111 Hz, inside the range where ancient stone chambers ring. The pitch of a low chanting voice in a stone room.'},
  {id:'t40',n:'40 Hz',cat:'single tones',tag:ST,bus:'tone',hz:40,gen:G.tone(40),lvl:.6,info:'40 Hz. Sound and light at this rate drove matching brain rhythms in MIT trials. Needs headphones.'},
  {id:'t19',n:'19 Hz',cat:'single tones',tag:ST,bus:'tone',hz:19,gen:G.tone(19),lvl:.8,info:'19 Hz, below hearing. Linked to unease and a sense of presence. Needs headphones or a subwoofer.'},
- ...PLAN.map(([nm,hz])=>({id:'p'+nm.replace(' ',''),n:nm+' '+hz,cat:'planetary tones',tag:TR,bus:'tone',hz,gen:G.tone(hz),lvl:.4,info:`${nm}, ${hz} Hz. The body's orbit or spin, doubled octave by octave until it can be heard (Cousto, 1978). The arithmetic is exact.`})),
- ...CHAK.map(([nm,hz],i)=>({id:'c'+(i+1),n:nm+' '+hz,cat:'chakra tones',tag:TR,bus:'tone',hz,gen:G.tone(hz),lvl:.35,info:`${hz} Hz, given to the ${nm} centre in the scale built on C at 256 Hz. A modern Western mapping, not an ancient one. The healing table holds the other mapping of the centres, the solfeggio tones.`})),
+ ...PLAN.map(([nm,hz])=>({id:'p'+nm.replace(' ',''),n:nm+' '+hz,cat:'planetary tones',bus:'tone',hz,gen:G.tone(hz),lvl:.4,info:`${nm}, ${hz} Hz. The body's orbit or spin, doubled octave by octave until it can be heard (Cousto, 1978). The arithmetic is exact.`})),
+ ...CHAK.map(([nm,hz],i)=>({id:'c'+(i+1),n:nm+' '+hz,cat:'chakra tones',bus:'tone',hz,gen:G.tone(hz),lvl:.35,info:`${hz} Hz, given to the ${nm} centre in the scale built on C at 256 Hz. A modern Western mapping, not an ancient one. The healing table holds the other mapping of the centres, the solfeggio tones.`})),
  /* harmonies */
  {id:'fifth',n:'perfect fifth 2:3',cat:'harmonies',tag:ME,verb:1,lvl:0.65,gen:G.chord([1,1.5]),info:'Two tones in the ratio 2 to 3. The most stable interval after the octave; Pythagoras built his scale from it.'},
  {id:'fourth',n:'perfect fourth 3:4',cat:'harmonies',tag:ME,verb:1,lvl:0.6,gen:G.chord([1,4/3]),info:'Two tones in the ratio 3 to 4.'},
  {id:'major',n:'pure major 4:5:6',cat:'harmonies',tag:ME,verb:1,lvl:0.6,gen:G.chord([1,1.25,1.5]),info:'A major chord in exact whole-number ratios. Smoother than the same chord on a piano, which is tuned slightly off these.'},
  {id:'minor',n:'pure minor 10:12:15',cat:'harmonies',tag:ME,verb:1,lvl:0.6,gen:G.chord([1,1.2,1.5]),info:'A minor chord in exact ratios.'},
  {id:'seventh',n:'harmonic seventh 4:5:6:7',cat:'harmonies',tag:ME,verb:1,lvl:0.6,gen:G.chord([1,1.25,1.5,1.75]),info:'The fourth to seventh overtones together. The seventh sits lower than any piano key, which gives the chord its glow.'},
- {id:'tetractys',n:'tetractys 1:2:3:4',cat:'harmonies',tag:TR,verb:1,lvl:0.6,gen:G.chord([1,2,3,4]),info:'The Pythagorean tetractys: octave, fifth and fourth held in the first four numbers. The Pythagoreans swore oaths on it.'},
+ {id:'tetractys',n:'tetractys 1:2:3:4',cat:'harmonies',verb:1,lvl:0.6,gen:G.chord([1,2,3,4]),info:'The Pythagorean tetractys: octave, fifth and fourth held in the first four numbers. The Pythagoreans swore oaths on it.'},
  {id:'overtones',n:'overtone ladder 1 to 8',cat:'harmonies',tag:ME,verb:1,lvl:0.65,gen:G.chord([1,2,3,4,5,6,7,8]),info:'The first eight overtones of one note, the series inside every voice and string.'},
- {id:'harmonia',n:'harmonia 6:8:9:12',cat:'harmonies',tag:TR,verb:1,lvl:0.7,gen:G.chord([1,4/3,1.5,2]),info:'The four numbers Greek writers called the harmonia: octave, fifth, fourth and the whole tone between them.'},
+ {id:'harmonia',n:'harmonia 6:8:9:12',cat:'harmonies',verb:1,lvl:0.7,gen:G.chord([1,4/3,1.5,2]),info:'The four numbers Greek writers called the harmonia: octave, fifth, fourth and the whole tone between them.'},
  {id:'octaves',n:'octaves 1:2:4',cat:'harmonies',tag:ME,verb:1,lvl:0.65,gen:G.chord([.5,1,2]),info:'One note in three registers.'},
- {id:'golden',n:'golden ratio',cat:'harmonies',tag:TR,verb:1,lvl:0.6,gen:G.chord([1,1.618034]),info:'Two tones 1.618 apart. Not a consonance: the golden ratio is the hardest number to fit to any simple ratio, so the pair never settles.'},
- {id:'tritone',n:'the tritone 5:7',cat:'harmonies',tag:TR,verb:1,lvl:0.55,gen:G.chord([1,1.4]),info:'The interval later nicknamed the devil in music. Restless, unresolved, forever leaning toward somewhere else.'},
+ {id:'golden',n:'golden ratio',cat:'harmonies',verb:1,lvl:0.6,gen:G.chord([1,1.618034]),info:'Two tones 1.618 apart. Not a consonance: the golden ratio is the hardest number to fit to any simple ratio, so the pair never settles.'},
+ {id:'tritone',n:'the tritone 5:7',cat:'harmonies',verb:1,lvl:0.55,gen:G.chord([1,1.4]),info:'The interval later nicknamed the devil in music. Restless, unresolved, forever leaning toward somewhere else.'},
  {id:'shepard',n:'endless ascent',cat:'harmonies',tag:ST,verb:1,lvl:0.3,gen:G.shepard,info:'A Shepard tone: seven octaves fading in at the bottom and out at the top, so the pitch seems to rise forever without getting higher.'}
 ];
 const BK=Object.fromEntries(BANK.map(b=>[b.id,b]));
