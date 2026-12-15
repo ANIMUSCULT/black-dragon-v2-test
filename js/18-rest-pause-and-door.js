@@ -309,3 +309,60 @@
   const fb=()=>{const b=document.getElementById('bForge');if(!b||!window.FORNAXCARD)return false;b.textContent='fornax';b.title='Fornax, the furnace of seals: write what you want, forge its seal on a planet\'s square, sound it, charge it';
     b.onclick=e=>{e.stopPropagation();document.querySelectorAll('.drawer').forEach(d=>{if(!d.hidden&&d.id!=='forge')d.hidden=true});FORNAXCARD.show()};return true};
   if(!fb()){const t=setInterval(()=>{if(fb())clearInterval(t)},500)}}
+
+/* ══ THE MUSIC BUTTON ON PHONES ══
+   Phones, home screen, the instrument and the vigil: back, play and next for the music. Play starts the chosen stone's
+   song alone (the board rests under it) and the songs then run on back to back, the last into the first, until it is
+   pressed again. A bar over the readout line under the volume, placed by the board's clock; hidden in any other tab,
+   while resting, and before entering (the readout shows again then). */
+{
+  if(MOBILE){
+    const st=document.createElement('style');st.textContent=`
+#mzBtn{position:fixed;z-index:40;display:none;flex-direction:row;align-items:center;gap:8px;padding:2px 6px;border-radius:22px;box-sizing:border-box;pointer-events:auto;
+  -webkit-tap-highlight-color:transparent;color:#fff;text-shadow:0 1px 3px #000;
+  background:linear-gradient(#280a0c,#0e0305);border:1px solid rgba(255,214,170,.35);box-shadow:0 4px 12px rgba(0,0,0,.6)}
+#mzBtn.show{display:flex}
+#mzBtn button{-webkit-tap-highlight-color:transparent;cursor:pointer;padding:0;color:#fff}
+#mzBtn .mzO{border-radius:50%;border:1px solid rgba(255,214,170,.55);display:flex;align-items:center;justify-content:center;flex:none;
+  background:radial-gradient(circle at 38% 30%,rgba(255,230,200,.35),rgba(120,30,20,.55) 45%,rgba(20,4,6,.85) 80%);box-shadow:0 0 0 3px rgba(0,0,0,.5),0 6px 16px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .12s;position:relative}
+#mzBtn.on .mzO{border-color:var(--thL,#ffd6aa);background:radial-gradient(circle at 38% 30%,rgba(255,240,220,.45),var(--th,#c0402a) 48%,rgba(20,4,6,.85) 82%)}
+#mzBtn .mzS{border-radius:50%;border:1px solid rgba(255,214,170,.4);flex:none;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 40% 30%,rgba(255,230,200,.22),rgba(30,8,10,.85) 75%);box-shadow:0 0 0 2px rgba(0,0,0,.45),0 3px 8px rgba(0,0,0,.6);transition:transform .12s}
+#mzBtn button:active{transform:scale(.92)}
+#mzBtn svg{fill:#fff;display:block}
+#mzBtn .mzO svg{position:absolute;transition:opacity .2s,transform .2s}
+#mzBtn .mzP{opacity:0;transform:scale(.6)}
+#mzBtn.on .mzP{opacity:1;transform:none}
+#mzBtn.on .mzT{opacity:0;transform:scale(.6)}
+#mzBtn .mzW{font:600 13px/1 Texturina,serif;letter-spacing:.08em;text-transform:lowercase;white-space:nowrap}
+#mzBtn .mzN{font:12px/1.1 Texturina,serif;color:rgba(255,236,214,.88);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#mzBtn .mzRow{display:contents}
+#mzBtn .mzO{width:36px;height:36px;order:2}#mzBtn .mzO svg{width:19px;height:19px}
+#mzBtn .mzS{width:30px;height:30px}#mzBtn .mzS svg{width:15px;height:15px}
+#mzBtn .mzL{order:1}#mzBtn .mzR{order:4}
+#mzBtn .mzTx{order:3;flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}`;
+    document.head.appendChild(st);
+    const b=document.createElement('div');b.id='mzBtn';
+    b.innerHTML=`<div class="mzRow"><button type="button" class="mzS mzL" aria-label="previous song"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9 12z"/></svg></button>
+      <button class="mzO" type="button" aria-label="play music"><svg class="mzT" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="mzP" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+      <button type="button" class="mzS mzR" aria-label="next song"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5v14l11-7z"/></svg></button></div>
+      <div class="mzTx"><b class="mzW">play music</b><span class="mzN"></span></div>`;
+    document.body.appendChild(b);
+    const o=b.querySelector('.mzO'),w=b.querySelector('.mzW'),nm=b.querySelector('.mzN');
+    const stop=e=>{e.stopPropagation()};
+    b.addEventListener('click',stop);b.addEventListener('pointerdown',stop);
+    o.onclick=()=>{if(window.SONG)SONG.toggle();paint()};
+    b.querySelector('.mzL').onclick=()=>{if(window.SONG)SONG.prev();paint()};
+    b.querySelector('.mzR').onclick=()=>{if(window.SONG)SONG.next();paint()};
+    const paint=()=>{if(!window.SONG)return;const on=SONG.on;b.classList.toggle('on',on);const t=on?'music on':'play music';if(w.textContent!==t)w.textContent=t;
+      o.setAttribute('aria-label',on?'stop the music':'play music');const n=SONG.nameFor?SONG.nameFor():'';if(nm.textContent!==n)nm.textContent=n};
+    EVERY('the music button on phones · place',300,()=>{
+      const m=document.getElementById('monad'),hud=document.querySelector('.hud'),tab=hud&&hud.dataset.tab;
+      const gate=document.getElementById('gate'),door=document.getElementById('door');
+      const r=m&&m.getBoundingClientRect();
+      const ok=r&&r.width>40&&(!tab||tab==='play')&&!document.body.classList.contains('idle')&&!(gate&&!gate.classList.contains('gone'))&&!(door&&!door.hidden&&door.offsetParent)&&getComputedStyle(m).visibility!=='hidden'&&+getComputedStyle(hud).opacity>.2;
+      b.classList.toggle('show',!!ok);if(!ok)return;paint();
+      const lcd=document.getElementById('lcd'),lr=lcd&&lcd.getBoundingClientRect();if(!lr||!lr.width){b.classList.remove('show');return}
+      b.style.width=lr.width+'px';b.style.left=lr.left+'px';b.style.top=(lr.top+lr.height/2-b.offsetHeight/2)+'px'});
+  }
+}
