@@ -1501,14 +1501,14 @@ window.NOGL=()=>{document.documentElement.classList.add('nogl');const o={},f=()=
   return new Proxy({},{get:(t,k)=>k==='isContextLost'?()=>false:(k==='getShaderParameter'||k==='getProgramParameter')?()=>true:k==='getExtension'?()=>null:k==='checkFramebufferStatus'?()=>36053:typeof k==='string'&&/^[A-Z_0-9]+$/.test(k)?0:f})};
 /* ---------- the field ---------- */
 const cv=$('#field'),gl=cv.getContext('webgl',{antialias:false,alpha:false})||NOGL();
-const FS=`precision highp float;uniform vec2 r,m,vr;uniform float t,lvl,br,md,inten,pk,fb,ma,vis,mir,tws,wrp,hue;uniform vec3 c1;uniform sampler2D pv,vd;
+const FS=`precision highp float;uniform vec2 r,m,vr,oc;uniform float t,lvl,br,md,inten,pk,fb,ma,vis,mir,tws,wrp,hue;uniform vec3 c1;uniform sampler2D pv,vd;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
 vec3 film(vec2 uv){uv=abs(fract(uv*.5)*2.-1.);return texture2D(vd,vec2(uv.x,1.-uv.y)).rgb;}
 vec2 cov(vec2 p){vec2 uv=p*min(r.x,r.y)/r*.5;float sa=r.x/r.y,va=vr.x/vr.y;if(sa>va)uv.y*=va/sa;else uv.x*=sa/va;return uv+.5;}
-void main(){vec2 p=(gl_FragCoord.xy*2.-r)/min(r.x,r.y);float T=t,k=vis;p/=1.+.04*br+.03*pk;
-  vec2 mv=p-m;p+=normalize(mv+1e-4)*exp(-dot(mv,mv)*7.)*.06*ma;
+void main(){vec2 o=(oc*2.-r)/min(r.x,r.y);vec2 p=(gl_FragCoord.xy*2.-r)/min(r.x,r.y)-o;float T=t,k=vis;p/=1.+.04*br+.03*pk;
+  vec2 mv=p-(m-o);p+=normalize(mv+1e-4)*exp(-dot(mv,mv)*7.)*.06*ma;
   if(mir>.03){float sg0=3.14159/floor(2.+mir*10.),a0=atan(p.y,p.x),d0=length(p);a0=abs(mod(a0+T*.03,2.*sg0)-sg0);p=vec2(cos(a0),sin(a0))*d0;}
   if(tws>.01){float tw0=tws*2.2/(length(p)+.35);p=mat2(cos(tw0),-sin(tw0),sin(tw0),cos(tw0))*p;}
   if(wrp>.01)p+=wrp*.45*(vec2(fbm(p*2.+T*.1),fbm(p*2.-T*.08+3.))-.5);
@@ -1535,9 +1535,9 @@ function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.co
 const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
-const U={};['r','t','lvl','br','md','inten','spd','pk','fb','pv','m','ma','c1','c2','c3','vd','vr','vis','mir','tws','wrp','hue'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+const U={};['r','t','lvl','br','md','inten','spd','pk','fb','pv','m','ma','c1','c2','c3','vd','vr','vis','mir','tws','wrp','hue','oc'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
 const pr2=gl.createProgram();gl.attachShader(pr2,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(pr2,sh(gl.FRAGMENT_SHADER,FS2));gl.bindAttribLocation(pr2,al,'a');gl.linkProgram(pr2);
-const U2={};['s','r','t','lc','lr','ab','grn','lz'].forEach(k=>U2[k]=gl.getUniformLocation(pr2,k));let lens=[0,0,0],lensN=0;
+const U2={};['s','r','t','lc','lr','ab','grn','lz'].forEach(k=>U2[k]=gl.getUniformLocation(pr2,k));let lens=[0,0,0],lensN=0,ocen=[0,0];
 let fbo=[],cur=0;
 /* trails are kept at 16 bits a colour where the device allows it, so fades stay smooth and blacks stay clean */
 let deepT=null;if(!MOBILE){const hf=gl.getExtension('OES_texture_half_float'),hl=gl.getExtension('OES_texture_half_float_linear'),cb=gl.getExtension('EXT_color_buffer_half_float');if(hf&&hl&&cb)deepT=hf.HALF_FLOAT_OES}
@@ -1578,12 +1578,14 @@ function frame(ms){
     envTick();proof()}
   pluck*=.94;vt+=window.FREEZE?0:dt*(.08+S.speed*2.3);descentTick(ms);if(TEST==='novis'){requestAnimationFrame(frame);return}
   gl.useProgram(pr);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo[cur].f);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,fbo[1-cur].t);gl.uniform1i(U.pv,0);gl.uniform1f(U.fb,S.trails);
-  gl.uniform2f(U.r,cv.width,cv.height);gl.uniform1f(U.t,vt);gl.uniform1f(U.lvl,lvl);gl.uniform1f(U.br,breath);gl.uniform1f(U.md,window.VMODE!=null?window.VMODE:s.vis);
+  gl.uniform2f(U.r,cv.width,cv.height);if(!ocen[0]&&!ocen[1])ocen=[cv.width/2,cv.height/2];gl.uniform2f(U.oc,ocen[0],ocen[1]);gl.uniform1f(U.t,vt);gl.uniform1f(U.lvl,lvl);gl.uniform1f(U.br,breath);gl.uniform1f(U.md,window.VMODE!=null?window.VMODE:s.vis);
   gl.uniform1f(U.inten,.45+S.veil*1.1);gl.uniform1f(U.vis,S.rot!=null?S.rot:S.vision);/* the rotate dial drives the picture; effect drives the transmute machine */gl.uniform1f(U.mir,S.mirrors+(window.REVV||0)*.35);gl.uniform1f(U.tws,S.twist+(window.REVV||0)*.9);gl.uniform1f(U.wrp,S.warp);gl.uniform1f(U.hue,S.hue);vidTex();gl.uniform1f(U.spd,1);gl.uniform1f(U.pk,pluck);ptr.a*=.975;gl.uniform2f(U.m,ptr.x,ptr.y);gl.uniform1f(U.ma,ptr.a);
   gl.uniform3fv(U.c1,rgb(window.ENVCOL||s.cols[0]));gl.uniform3fv(U.c2,rgb(s.cols[1]));gl.uniform3fv(U.c3,rgb(s.cols[2]));
   gl.drawArrays(gl.TRIANGLES,0,3);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(pr2);gl.bindTexture(gl.TEXTURE_2D,fbo[cur].t);gl.uniform1i(U2.s,0);gl.uniform2f(U2.r,cv.width,cv.height);gl.uniform1f(U2.t,vt);
-  if(lensN++%8===0){const b=window.GATEBOX||dial.getBoundingClientRect(),k=cv.width/innerWidth;lens=[(b.left+b.width/2)*k,cv.height-(b.top+b.height/2)*k,window.NOORB&&NOORB()?0:b.width*.35*k]}
+  if(lensN++%8===0){const b=window.GATEBOX||dial.getBoundingClientRect(),k=cv.width/innerWidth;lens=[(b.left+b.width/2)*k,cv.height-(b.top+b.height/2)*k,window.NOORB&&NOORB()?0:b.width*.35*k];
+    /* the picture's centre (where the mirrors meet) sits on the beat dial on computers, so the mandala, the sphere and the dials share one centre at any window size; the window's centre where the dial is not shown, and on phones */
+    ocen=!MOBILE&&b.width>2?[lens[0],lens[1]]:[cv.width/2,cv.height/2]}
   gl.uniform1f(U2.ab,S.split);gl.uniform1f(U2.grn,S.grain);gl.uniform1f(U2.lz,S.lens);gl.uniform2f(U2.lc,lens[0],lens[1]);gl.uniform1f(U2.lr,lens[2]);
   gl.drawArrays(gl.TRIANGLES,0,3);cur=1-cur;if(window.afterFrame)window.afterFrame();requestAnimationFrame(frame);
 }
@@ -1636,24 +1638,24 @@ window.__bd={S,A,STATES,setState};
 </script>
 <nav id="tabs" aria-label="Sections"><button data-a="rituals" title="Rituals: guided sessions">rituals</button><button data-t="states">states</button><button data-t="stones">stones</button><button data-t="mix">mix</button><button data-a="dice" title="Throw the vision dials and the picture behind them">dice</button><button data-t="more">more</button></nav>
 <!-- the instrument, in load order; plain scripts sharing one global scope (js/README.md) -->
-<script src="js/00-clock.js?v=1130ze"></script>
-<script src="js/01-bank.js?v=1130ze"></script>
-<script src="js/02-env.js?v=1130ze"></script>
-<script src="js/03-rituals.js?v=1130ze"></script>
-<script src="js/04-board.js?v=1130ze"></script>
-<script src="js/05-umbra-phantoms-transmute.js?v=1130ze"></script>
-<script src="js/06-voices.js?v=1130ze"></script>
-<script src="js/07-grooves-and-groups.js?v=1130ze"></script>
-<script src="js/08-stones-and-realms.js?v=1130ze"></script>
-<script src="js/09-keymap-timer-help.js?v=1130ze"></script>
-<script src="js/10-breath-and-tide.js?v=1130ze"></script>
-<script src="js/11-fornax-midi-possess.js?v=1130ze"></script>
-<script src="js/12-vigil-mixer-layout.js?v=1130ze"></script>
-<script src="js/13-stone-jewel.js?v=1130ze"></script>
-<script src="js/14-songs.js?v=1130ze"></script>
-<script src="js/15-key-dials.js?v=1130ze"></script>
-<script src="js/16-zippers.js?v=1130ze"></script>
-<script src="js/17-dials-keys-and-readout.js?v=1130ze"></script>
-<script src="js/18-rest-pause-and-door.js?v=1130ze"></script>
+<script src="js/00-clock.js?v=1130zf"></script>
+<script src="js/01-bank.js?v=1130zf"></script>
+<script src="js/02-env.js?v=1130zf"></script>
+<script src="js/03-rituals.js?v=1130zf"></script>
+<script src="js/04-board.js?v=1130zf"></script>
+<script src="js/05-umbra-phantoms-transmute.js?v=1130zf"></script>
+<script src="js/06-voices.js?v=1130zf"></script>
+<script src="js/07-grooves-and-groups.js?v=1130zf"></script>
+<script src="js/08-stones-and-realms.js?v=1130zf"></script>
+<script src="js/09-keymap-timer-help.js?v=1130zf"></script>
+<script src="js/10-breath-and-tide.js?v=1130zf"></script>
+<script src="js/11-fornax-midi-possess.js?v=1130zf"></script>
+<script src="js/12-vigil-mixer-layout.js?v=1130zf"></script>
+<script src="js/13-stone-jewel.js?v=1130zf"></script>
+<script src="js/14-songs.js?v=1130zf"></script>
+<script src="js/15-key-dials.js?v=1130zf"></script>
+<script src="js/16-zippers.js?v=1130zf"></script>
+<script src="js/17-dials-keys-and-readout.js?v=1130zf"></script>
+<script src="js/18-rest-pause-and-door.js?v=1130zf"></script>
 </body>
 </html>

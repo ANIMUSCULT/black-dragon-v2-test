@@ -141,7 +141,8 @@
   const arm=()=>{clearTimeout(t);t=setTimeout(fire,IDLE)};
   const music=e=>e.type==='keydown'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(KEYMAP+UPMAP+LOMAP+'-=90').includes(String(e.key).toLowerCase());
   ['pointermove','wheel','keydown'].forEach(ev=>addEventListener(ev,e=>{if(B.classList.contains('idle')||music(e))return;arm()},{capture:true,passive:true}));
-  addEventListener('pointerdown',e=>{if(window.PEEKHOLD&&PEEKHOLD(e))return;if(B.classList.contains('idle')&&!B.classList.contains('vigil')){e.preventDefault();e.stopImmediatePropagation();eat=true;wakeUI();arm();return}arm()},true);
+  /* a waking press swallows only its own click: a press that never became a click (a drag) does not leave the next one swallowed */
+  addEventListener('pointerdown',e=>{eat=false;if(window.PEEKHOLD&&PEEKHOLD(e))return;if(B.classList.contains('idle')&&!B.classList.contains('vigil')){e.preventDefault();e.stopImmediatePropagation();eat=true;wakeUI();arm();return}arm()},true);
   addEventListener('click',e=>{if(eat){eat=false;e.preventDefault();e.stopImmediatePropagation()}},true);
   arm()}}
 
@@ -393,7 +394,7 @@
 
 /* ================= THE CORNER STONES =================
    Computers. Two small stones in the bottom right corner of the screen, drawn like the record stone but with no mark, no glow and no
-   coloured ring: a round window with a thin faint rim. The dice's window shows the screen as it is (the visualizer
+   coloured ring: a round window with a thin faint rim. The dials stone sits in the corner, the dice beside it. The dice's window shows the screen as it is (the visualizer
    as drawn, or the transmuted picture while a machine is on); the dials stone's window shows the film itself. They stay on screen when
    the panels are hidden or resting, a press on them does not bring the panels back, and after 30 seconds without the mouse moving they
    fade away until it moves again.
@@ -406,8 +407,10 @@
   const $i=id=>document.getElementById(id),B=document.body;
   const css=document.createElement('style');css.textContent=`
   .cStone{position:fixed;bottom:4px;width:38px;height:38px;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;z-index:60;opacity:.82;transition:opacity .3s,transform .2s}
-  #cDice{right:4px}#cDial{right:46px}
+  #cDial{right:4px}#cDice{right:46px}
   #gate:not(.gone)~.cStone,body.vigil .cStone{display:none}
+  /* the stones show only while the board rests or is cleared */
+  body:not(.idle) .cStone{opacity:0;pointer-events:none;transition:opacity .3s}
   body.cFade .cStone{opacity:0;transition:opacity 2s}
   .cStone:hover{opacity:1;transform:scale(1.08)}
   .cStone:active{transform:scale(.94)}
@@ -437,7 +440,9 @@
       if(idle&&B.classList.contains('bare')){B.classList.remove('bare');return}hidePanels=true;B.classList.add('idle','dialPeek')});
   /* the two fade after 30 seconds without the mouse moving, and come back when it moves */
   let lastMove=performance.now();['pointermove','pointerdown'].forEach(ev=>addEventListener(ev,()=>{lastMove=performance.now();if(B.classList.contains('cFade'))B.classList.remove('cFade')},{capture:true,passive:true}));
-  EVERY('the corner stones · fade',1000,()=>{if(performance.now()-lastMove>30000&&!B.classList.contains('cFade'))B.classList.add('cFade')});
+  /* the 30 seconds count from the later of the last mouse move and the board going to rest, so the stones stay a while after they appear */
+  let wasIdle=false;
+  EVERY('the corner stones · fade',1000,()=>{const id=B.classList.contains('idle');if(id&&!wasIdle){lastMove=performance.now();B.classList.remove('cFade')}wasIdle=id;if(id&&performance.now()-lastMove>30000&&!B.classList.contains('cFade'))B.classList.add('cFade')});
   const cssv=(n,f)=>getComputedStyle(B).getPropertyValue(n).trim()||getComputedStyle(document.documentElement).getPropertyValue(n).trim()||f;
   const fld=$i('field');
   const draw=()=>{requestAnimationFrame(draw);if(document.hidden||B.classList.contains('cFade'))return;const T=performance.now()/1000,vl=$i('veil'),ok=vl&&vl.readyState>=2;
