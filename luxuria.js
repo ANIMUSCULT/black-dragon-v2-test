@@ -2069,47 +2069,78 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     /* the sparks a swallowed planet spits stay inside the window here */
     z.save();cap();z.clip();z.globalCompositeOperation='lighter';for(let i=sp.length-1;i>=0;i--){const q=sp[i];q.t+=dt;if(q.t>=q.life){sp.splice(i,1);continue}q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-dt*1.8;q.vy*=1-dt*1.8;const a=1-q.t/q.life;z.fillStyle=`rgba(${q.c},${(a*a).toFixed(3)})`;z.beginPath();z.arc(q.x,q.y,.6+a*1.1,0,6.283);z.fill()}z.restore()}
   /* BLACK MAGIC'S ZIPPER:
-     six black candles on an altar in a dark window. Each candle the pull passes is lit, its flame swaying with its own band of the sound;
-     zipped shut they go out one after another, each with a curl of smoke. The pull is an obsidian orb with a red triangle. */
-  const CN={L:[0,0,0,0,0,0],smoke:[],H:[11,8.5,13,9.5,12,10]};
+     an altar in the dark: six black candles of different heights in a bed of violet flowers. Each candle the pull passes lights with a
+     purple flame that sways and leaps with its own band of the sound, throwing violet light on the dark; the flowers round it open as it
+     lights and close as it dies. Loud, the flames throw up violet sparks. Zipped shut the candles go out one after another, each with a
+     curl of violet smoke. The pull is an obsidian orb with a violet triangle. */
+  const CN={L:[0,0,0,0,0,0],smoke:[],sp:[],H:[13,8,15.5,9.5,14,10.5],fl:null};
   function candles(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,x0=pad,x1=w-pad,px=clamp(Z.x,x0,x1),base=cy+12,slow=RM.matches?.4:1;
+    const tt=performance.now()/1000,x0=pad,x1=w-pad,px=clamp(Z.x,x0,x1),base=cy+12.5,slow=RM.matches?.4:1;
     const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
-    z.save();cap();{const bg=z.createLinearGradient(0,cy-17,0,cy+17);bg.addColorStop(0,'rgba(6,4,8,.95)');bg.addColorStop(.7,'rgba(10,4,6,.95)');bg.addColorStop(1,'rgba(34,6,10,.95)');z.fillStyle=bg}z.fill();z.clip();
-    /* the light the lit candles throw on the altar and the dark */
+    const CX=j=>x0+(j+.5)/6*(x1-x0);
+    if(!CN.fl||CN.fw!==Math.round(w)){CN.fw=Math.round(w);CN.fl=[];
+      for(let j=0;j<6;j++)for(let n=0;n<5;n++){const off=(n-2)*rand(3.4,4.4)+rand(-1,1);if(Math.abs(off)<2.6)continue;
+        CN.fl.push({j,x:CX(j)+off,y:base-rand(.5,3.2),r:rand(2,3.1),rot:rand(0,1.2),ph:rand(0,6.28),hue:rand(0,1),o:0})}
+      for(let k=0;k<7;k++){const x=x0+(x1-x0)*k/6;CN.fl.push({j:Math.max(0,Math.min(5,Math.round((x-x0)/(x1-x0)*6-.5))),x:x+rand(-1.5,1.5),y:base-rand(0,1.5),r:rand(1.8,2.5),rot:rand(0,1.2),ph:rand(0,6.28),hue:rand(0,1),o:0})}}
+    z.save();cap();{const bg=z.createLinearGradient(0,cy-17,0,cy+17);bg.addColorStop(0,'rgba(5,2,9,.96)');bg.addColorStop(.65,'rgba(12,4,20,.96)');bg.addColorStop(1,'rgba(30,8,44,.96)');z.fillStyle=bg}z.fill();z.clip();
     const lit=CN.L.reduce((a,b)=>a+b,0)/6;
-    for(let j=0;j<6;j++){const X=x0+(j+.5)/6*(x1-x0),Lj=CN.L[j];if(Lj<.02)continue;const g=z.createRadialGradient(X,base-CN.H[j]-4,0,X,base-CN.H[j]-4,22);g.addColorStop(0,`rgba(255,120,48,${(.22*Lj).toFixed(3)})`);g.addColorStop(1,'rgba(120,10,10,0)');z.fillStyle=g;z.fillRect(X-22,cy-17,44,34)}
-    z.fillStyle=`rgba(${Math.round(40+90*lit)},${Math.round(8+20*lit)},${Math.round(10+8*lit)},.55)`;z.fillRect(2,base,w-4,1);
-    /* still zipped: dark red beads on the line to the right of the pull */
-    {const step=(x1-x0)/Z.N;for(let i=0;i<=Z.N;i++){const x=x0+i*step;if(x<=px+7)continue;z.fillStyle=i%2?'#4a0a10':'#8c1a22';z.beginPath();z.arc(x,cy,1.05,0,6.283);z.fill()}}
-    for(let j=0;j<6;j++){const X=x0+(j+.5)/6*(x1-x0),H=CN.H[j],top=base-H,want=(vol>.02&&px>X+5)?1:0,was=CN.L[j];
+    /* the violet light the lit candles throw on the dark */
+    for(let j=0;j<6;j++){const X=CX(j),Lj=CN.L[j];if(Lj<.02)continue;const pk=P.b[j]||0,R=24+10*pk,g=z.createRadialGradient(X,base-CN.H[j]-5,0,X,base-CN.H[j]-5,R);
+      g.addColorStop(0,`rgba(190,90,255,${((.26+.12*pk)*Lj).toFixed(3)})`);g.addColorStop(.5,`rgba(110,30,180,${(.1*Lj).toFixed(3)})`);g.addColorStop(1,'rgba(60,0,90,0)');z.fillStyle=g;z.fillRect(X-R,cy-17,R*2,34)}
+    /* the altar edge */
+    z.fillStyle=`rgba(${Math.round(60+90*lit)},${Math.round(20+30*lit)},${Math.round(90+110*lit)},.6)`;z.fillRect(2,base,w-4,.9);
+    /* still zipped: dark violet beads on the line to the right of the pull */
+    {const step=(x1-x0)/Z.N;for(let i=0;i<=Z.N;i++){const x=x0+i*step;if(x<=px+7)continue;z.fillStyle=i%2?'#2a0c3e':'#5a1c80';z.beginPath();z.arc(x,cy,1.05,0,6.283);z.fill()}}
+    /* the candles */
+    for(let j=0;j<6;j++){const X=CX(j),H=CN.H[j],top=base-H,want=(vol>.02&&px>X+5)?1:0,was=CN.L[j];
       CN.L[j]+=(want-was)*Math.min(1,dt*(want?3.5:7));const Lj=CN.L[j];
-      if(was>.5&&Lj<=.5)for(let n=0;n<(RM.matches?3:9);n++)CN.smoke.push({x:X,y:top-1,vx:rand(-2,2),vy:rand(-7,-4),t:-n*.07,life:rand(1.6,2.6),ph:rand(0,6.28)});
-      /* the candle: black wax with a faint sheen on one side, a soft rim and a drip */
-      const wx=3.8,g=z.createLinearGradient(X-wx/2,0,X+wx/2,0);g.addColorStop(0,'#4a4552');g.addColorStop(.3,'#1a1820');g.addColorStop(1,'#060607');z.fillStyle=g;z.beginPath();z.roundRect(X-wx/2,top,wx,H,[1.4,1.4,0,0]);z.fill();
-      z.strokeStyle=`rgba(${Math.round(110+120*Lj)},${Math.round(90+20*Lj)},${Math.round(110-40*Lj)},.7)`;z.lineWidth=.6;z.beginPath();z.moveTo(X-wx/2+.3,top+.4);z.lineTo(X+wx/2-.3,top+.4);z.stroke();
-      z.fillStyle='#0a090c';z.beginPath();z.ellipse(X+wx*.32,top+2.4+(j%3),.7,1.7,0,0,6.283);z.fill();
-      /* the wick: dark, and an ember for a moment after it goes out */
-      z.strokeStyle='#120c0c';z.lineWidth=.6;z.beginPath();z.moveTo(X,top);z.lineTo(X+.3,top-1.6);z.stroke();
-      if(Lj<.5&&Lj>.02){z.fillStyle=`rgba(255,80,30,${(Lj*1.6).toFixed(3)})`;z.beginPath();z.arc(X+.3,top-1.6,.5,0,6.283);z.fill()}
-      if(Lj>.05){/* the flame: a tall teardrop, red at the edge, gold inside, a pale heart; it sways and breathes with its own band */
-        const pk=P.b[j]||0,fl=.88+.12*Math.sin(tt*slow*11+j*2.1)+.06*Math.sin(tt*slow*23+j),fh=(5.2+pk*2.4)*fl*Lj,sw=Math.sin(tt*slow*2.3+j*1.3)*.7*Lj,fx=X+.3,fy=top-1.4;
-        const q=z.createRadialGradient(fx,fy-fh*.4,0,fx,fy-fh*.4,fh*1.5);q.addColorStop(0,`rgba(255,170,80,${(.35*Lj).toFixed(3)})`);q.addColorStop(1,'rgba(255,60,20,0)');z.fillStyle=q;z.beginPath();z.arc(fx,fy-fh*.4,fh*1.5,0,6.283);z.fill();
-        const tear=(sc)=>{const hw=1.55*sc*Lj,hh=fh*sc;z.beginPath();z.moveTo(fx+sw*sc,fy-hh);z.quadraticCurveTo(fx+hw*1.2,fy-hh*.35,fx+hw*.8,fy-hh*.05);z.quadraticCurveTo(fx,fy+hh*.12,fx-hw*.8,fy-hh*.05);z.quadraticCurveTo(fx-hw*1.2,fy-hh*.35,fx+sw*sc,fy-hh);z.closePath()};
-        let fg=z.createLinearGradient(0,fy-fh,0,fy);fg.addColorStop(0,`rgba(200,30,20,${(.85*Lj).toFixed(3)})`);fg.addColorStop(.55,`rgba(255,120,40,${(.95*Lj).toFixed(3)})`);fg.addColorStop(1,`rgba(255,190,90,${Lj.toFixed(3)})`);z.fillStyle=fg;tear(1);z.fill();
-        fg=z.createLinearGradient(0,fy-fh*.6,0,fy);fg.addColorStop(0,`rgba(255,220,140,${(.6*Lj).toFixed(3)})`);fg.addColorStop(1,`rgba(255,250,225,${(.9*Lj).toFixed(3)})`);z.fillStyle=fg;tear(.5);z.fill();
-        z.fillStyle=`rgba(70,40,90,${(.5*Lj).toFixed(3)})`;z.beginPath();z.ellipse(fx,fy-.3,.7,.5,0,0,6.283);z.fill()}}
-    /* the smoke of a candle put out: a soft grey curl that rises, widens and fades */
+      if(was>.5&&Lj<=.5)for(let n=0;n<(RM.matches?3:10);n++)CN.smoke.push({x:X,y:top-1,vx:rand(-2,2),vy:rand(-8,-4),t:-n*.07,life:rand(1.6,2.8),ph:rand(0,6.28)});
+      /* black wax with a violet sheen on the side toward the light, a lit rim and long drips */
+      const wx=4.2,g=z.createLinearGradient(X-wx/2,0,X+wx/2,0);g.addColorStop(0,`rgb(${Math.round(50+60*Lj)},${Math.round(36+20*Lj)},${Math.round(64+80*Lj)})`);g.addColorStop(.32,'#16101c');g.addColorStop(1,'#040306');
+      z.fillStyle=g;z.beginPath();z.roundRect(X-wx/2,top,wx,H,[1.5,1.5,0,0]);z.fill();
+      z.strokeStyle=`rgba(${Math.round(120+110*Lj)},${Math.round(80+60*Lj)},${Math.round(150+100*Lj)},.75)`;z.lineWidth=.6;z.beginPath();z.moveTo(X-wx/2+.3,top+.4);z.lineTo(X+wx/2-.3,top+.4);z.stroke();
+      z.fillStyle='#08060b';for(const [dx,dl] of [[.3,2.4+(j%3)],[-.25,1.4+(j%2)*2.2]]){z.beginPath();z.ellipse(X+wx*dx,top+dl*.5+.6,.6,dl*.55,0,0,6.283);z.fill()}
+      /* the wick, and an ember for a moment after it goes out */
+      z.strokeStyle='#100a12';z.lineWidth=.6;z.beginPath();z.moveTo(X,top);z.lineTo(X+.3,top-1.6);z.stroke();
+      if(Lj<.5&&Lj>.02){z.fillStyle=`rgba(210,90,255,${(Lj*1.6).toFixed(3)})`;z.beginPath();z.arc(X+.3,top-1.6,.5,0,6.283);z.fill()}
+      if(Lj>.05){/* the flame: a tall purple teardrop, deep violet at the edge, magenta and lilac inside, a pale lavender heart */
+        const pk=P.b[j]||0,fl=.86+.14*Math.sin(tt*slow*11+j*2.1)+.07*Math.sin(tt*slow*23+j),fh=(6.6+pk*4.2)*fl*Lj,sw=Math.sin(tt*slow*2.3+j*1.3)*.9*Lj,fx=X+.3,fy=top-1.4;
+        let q=z.createRadialGradient(fx,fy-fh*.45,0,fx,fy-fh*.45,fh*1.7);q.addColorStop(0,`rgba(200,110,255,${(.42*Lj).toFixed(3)})`);q.addColorStop(1,'rgba(120,20,200,0)');z.fillStyle=q;z.beginPath();z.arc(fx,fy-fh*.45,fh*1.7,0,6.283);z.fill();
+        const tear=(sc)=>{const hw=1.65*sc*Lj,hh=fh*sc;z.beginPath();z.moveTo(fx+sw*sc,fy-hh);z.quadraticCurveTo(fx+hw*1.25,fy-hh*.35,fx+hw*.8,fy-hh*.05);z.quadraticCurveTo(fx,fy+hh*.12,fx-hw*.8,fy-hh*.05);z.quadraticCurveTo(fx-hw*1.25,fy-hh*.35,fx+sw*sc,fy-hh);z.closePath()};
+        let fg=z.createLinearGradient(0,fy-fh,0,fy);fg.addColorStop(0,`rgba(90,20,170,${(.85*Lj).toFixed(3)})`);fg.addColorStop(.45,`rgba(190,60,240,${(.95*Lj).toFixed(3)})`);fg.addColorStop(1,`rgba(240,120,255,${Lj.toFixed(3)})`);z.fillStyle=fg;tear(1);z.fill();
+        fg=z.createLinearGradient(0,fy-fh*.6,0,fy);fg.addColorStop(0,`rgba(220,170,255,${(.6*Lj).toFixed(3)})`);fg.addColorStop(1,`rgba(248,236,255,${(.92*Lj).toFixed(3)})`);z.fillStyle=fg;tear(.48);z.fill();
+        z.fillStyle=`rgba(40,10,80,${(.6*Lj).toFixed(3)})`;z.beginPath();z.ellipse(fx,fy-.3,.75,.55,0,0,6.283);z.fill();
+        /* loud: violet sparks thrown up from the flame */
+        if(!document.hidden&&Math.random()<dt*(1+22*pk*pk)*Lj)CN.sp.push({x:fx+sw,y:fy-fh*.8,vx:rand(-4,4),vy:rand(-16,-8),t:0,life:rand(.5,1.1)})}}
+    /* the flowers: violet blooms in the altar's bed; each opens with the candle it grows by, sways, and swells a little with the sound */
+    for(const f of CN.fl){const Lj=CN.L[f.j];f.o+=((.15+.85*Lj)-f.o)*Math.min(1,dt*(Lj>f.o?1.8:1.2));const o=f.o,pk=P.b[f.j]||0,r=f.r*(.55+.45*o)*(1+.08*pk*o),sw=Math.sin(tt*slow*.9+f.ph)*.6;
+      z.save();z.translate(f.x+sw*.4,f.y);
+      z.strokeStyle='rgba(30,60,36,.9)';z.lineWidth=.5;z.beginPath();z.moveTo(0,base-f.y+.5);z.quadraticCurveTo(sw*.6,(base-f.y)*.4,0,0);z.stroke();
+      z.fillStyle='rgba(26,54,32,.85)';z.beginPath();z.ellipse(-1.3,(base-f.y)*.6,1.4,.55,-.5,0,6.283);z.fill();
+      z.rotate(f.rot+sw*.08);
+      if(o<.3){const k=o/.3;z.fillStyle=`rgb(${Math.round(70+40*k)},${Math.round(20+16*k)},${Math.round(110+40*k)})`;z.beginPath();z.ellipse(0,-.4,r*.35,r*.6,0,0,6.283);z.fill()}
+      else{const c1=f.hue<.5?[150,60,230]:[120,40,200],c2=f.hue<.5?[60,10,110]:[46,8,92],lit2=.6+.4*Lj;
+        for(let p=0;p<5;p++){const a=p/5*6.283-1.571;z.save();z.rotate(a);const pg=z.createLinearGradient(0,0,0,-r);pg.addColorStop(0,`rgb(${c2.join(',')})`);
+          pg.addColorStop(1,`rgb(${c1.map(v=>Math.round(v*lit2)).join(',')})`);z.fillStyle=pg;z.beginPath();z.moveTo(0,0);z.bezierCurveTo(r*.55,-r*.3,r*.48,-r*1.02,0,-r);
+          z.bezierCurveTo(-r*.48,-r*1.02,-r*.55,-r*.3,0,0);z.fill();z.strokeStyle=`rgba(30,0,60,${(.5*o).toFixed(2)})`;z.lineWidth=.25;z.beginPath();z.moveTo(0,-r*.15);z.lineTo(0,-r*.75);z.stroke();z.restore()}
+        z.fillStyle=`rgba(235,200,255,${(.75*o).toFixed(2)})`;z.beginPath();z.arc(0,0,r*.2,0,6.283);z.fill();z.fillStyle=`rgba(255,220,120,${(.5*o).toFixed(2)})`;z.beginPath();z.arc(0,0,r*.09,0,6.283);z.fill()}
+      z.restore()}
+    /* the sparks */
+    z.globalCompositeOperation='lighter';
+    for(let i=CN.sp.length-1;i>=0;i--){const m=CN.sp[i];m.t+=dt;if(m.t>m.life){CN.sp.splice(i,1);continue}m.x+=(m.vx+Math.sin(m.t*9)*2)*dt;m.y+=m.vy*dt;m.vy+=6*dt;const k=m.t/m.life;
+      z.fillStyle=`rgba(${Math.round(220-60*k)},${Math.round(140-90*k)},255,${(.9*(1-k)).toFixed(3)})`;z.beginPath();z.arc(m.x,m.y,.55,0,6.283);z.fill()}
+    z.globalCompositeOperation='source-over';if(CN.sp.length>90)CN.sp.splice(0,CN.sp.length-90);
+    /* the smoke of a candle put out: a soft violet-grey curl that rises, widens and fades */
     for(let i=CN.smoke.length-1;i>=0;i--){const m=CN.smoke[i];m.t+=dt;if(m.t<0)continue;if(m.t>=m.life){CN.smoke.splice(i,1);continue}const k=m.t/m.life;m.x+=(m.vx+Math.sin(m.t*3+m.ph)*3)*dt;m.y+=m.vy*dt;
-      z.fillStyle=`rgba(175,165,180,${(.55*(1-k)*Math.min(1,m.t*6)).toFixed(3)})`;z.beginPath();z.arc(m.x,m.y,.8+k*3.2,0,6.283);z.fill()}
+      z.fillStyle=`rgba(170,150,195,${(.55*(1-k)*Math.min(1,m.t*6)).toFixed(3)})`;z.beginPath();z.arc(m.x,m.y,.8+k*3.4,0,6.283);z.fill()}
     if(CN.smoke.length>80)CN.smoke.splice(0,CN.smoke.length-80);
-    z.restore();cap();z.strokeStyle=`rgba(${Math.round(90+60*lit)},18,24,.85)`;z.lineWidth=1;z.stroke();
-    /* the pull: an obsidian orb with a thin red rim and a red triangle, point down; it warms as the candles light */
-    z.save();z.translate(Z.x,cy);const pr=8.5;z.shadowColor=`rgba(200,20,30,${(.4+.5*lit).toFixed(2)})`;z.shadowBlur=5+6*lit;
-    let q=z.createRadialGradient(-pr*.32,-pr*.36,pr*.05,0,0,pr);q.addColorStop(0,'#3a3640');q.addColorStop(.5,'#0d0c10');q.addColorStop(1,'#000');z.fillStyle=q;z.beginPath();z.arc(0,0,pr,0,6.283);z.fill();z.shadowBlur=0;
-    z.strokeStyle='rgba(170,20,30,.9)';z.lineWidth=.9;z.stroke();
-    z.strokeStyle=`rgba(${Math.round(170+80*lit)},${Math.round(20+40*lit)},30,.95)`;z.lineWidth=.9;z.lineJoin='round';z.beginPath();z.moveTo(-pr*.55,-pr*.32);z.lineTo(pr*.55,-pr*.32);z.lineTo(0,pr*.6);z.closePath();z.stroke();
-    z.fillStyle=`rgba(255,${Math.round(60+120*lit)},60,${(.5+.5*lit).toFixed(2)})`;z.beginPath();z.arc(0,-pr*.05,pr*.11,0,6.283);z.fill();
+    z.restore();cap();z.strokeStyle=`rgba(${Math.round(90+80*lit)},${Math.round(30+30*lit)},${Math.round(130+90*lit)},.85)`;z.lineWidth=1;z.stroke();
+    /* the pull: an obsidian orb with a thin violet rim and a violet triangle, point down; it glows as the candles light */
+    z.save();z.translate(Z.x,cy);const pr=8.5;z.shadowColor=`rgba(170,60,255,${(.4+.5*lit).toFixed(2)})`;z.shadowBlur=5+7*lit;
+    let q=z.createRadialGradient(-pr*.32,-pr*.36,pr*.05,0,0,pr);q.addColorStop(0,'#3a3446');q.addColorStop(.5,'#0d0a12');q.addColorStop(1,'#000');z.fillStyle=q;z.beginPath();z.arc(0,0,pr,0,6.283);z.fill();z.shadowBlur=0;
+    z.strokeStyle='rgba(150,60,220,.9)';z.lineWidth=.9;z.stroke();
+    z.strokeStyle=`rgba(${Math.round(150+80*lit)},${Math.round(60+60*lit)},255,.95)`;z.lineWidth=.9;z.lineJoin='round';z.beginPath();z.moveTo(-pr*.55,-pr*.32);z.lineTo(pr*.55,-pr*.32);z.lineTo(0,pr*.6);z.closePath();z.stroke();
+    z.fillStyle=`rgba(${Math.round(200+55*lit)},${Math.round(120+80*lit)},255,${(.5+.5*lit).toFixed(2)})`;z.beginPath();z.arc(0,-pr*.05,pr*.11,0,6.283);z.fill();
     z.save();z.translate(-pr*.36,-pr*.42);z.rotate(-.6);z.fillStyle='rgba(255,255,255,.35)';z.beginPath();z.ellipse(0,0,pr*.26,pr*.11,0,0,6.283);z.fill();z.restore();z.restore()}
   /* BLOOD'S ZIPPER:
      the pull is the moon, crossing a night sky full of twinkling stars. Turned up, it warms from silver to blood red, the sky and the stars near it
