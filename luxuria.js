@@ -3512,3 +3512,158 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     warmed=true;const n=T.names.length;let i=0;
     const one=()=>{if(T.on)return;try{T.pick(i);T.draw(performance.now())}catch(_){}i++;if(i<n)setTimeout(one,120);else{try{T.pick(0)}catch(_){}}};one()};
   setTimeout(warm,5000)}}
+
+/* ================= THE READOUT GOES ROUND =================
+   When nothing new has been said for a few seconds, the readout on the top line rolls through what is on: the visualizer, the song,
+   the stone, and the Monad's planet while sound is playing. Anything said by a control takes the line at once and holds it a while. */
+{let last=performance.now(),k=0;
+  const css=document.createElement('style');css.textContent=`#lcd .rdRoll{display:inline-block;animation:rdRoll .55s cubic-bezier(.2,.7,.2,1)}@keyframes rdRoll{from{transform:translateY(110%);opacity:0}to{transform:none;opacity:1}}
+    @media (prefers-reduced-motion:reduce){#lcd .rdRoll{animation:none}}`;document.head.appendChild(css);
+  const s0=say;say=function(m){last=performance.now();return s0.apply(this,arguments)};
+  const filmName=f=>String(f||'').replace(/^(film|gate)-(\d+-)?/,'').replace(/-/g,' ');
+  const items=()=>{const out=[];
+    try{out.push('vision '+(film+1)+' / '+FILMS.length+' · '+filmName(FILMS[film]))}catch(_){}
+    try{out.push(window.SONG&&SONG.on?'the song · '+SONG.nameFor():'music off')}catch(_){}
+    try{const e=ENV&&ENVS.find(x=>x.id===ENV);out.push(e?'the stone · '+e.n:'no stone')}catch(_){}
+    try{const t=(document.getElementById('monadT')||{}).textContent||'',p=t.split('·')[0].trim();if(p&&A.ctx&&A.ctx.state==='running')out.push('the planet · '+p)}catch(_){}
+    return out};
+  setInterval(()=>{const el=document.getElementById('lcd');if(!el||!A.ctx||document.hidden)return;if(performance.now()-last<6000)return;
+    const it=items();if(!it.length)return;k=k%it.length;const sp=document.createElement('span');sp.className='rdRoll';sp.textContent=it[k++];el.replaceChildren(sp)},3500)}
+
+/* ================= THE VIGIL ON PHONES =================
+   Phones. The Fornax card says the vigil is the better way in on a phone: a line under the two buttons, and when no choice has been
+   kept yet, the vigil button is the lit one. */
+{if(MOBILE){const card=document.getElementById('fxCard');if(card){
+  const go=card.querySelector('.fxGo');if(go&&!card.querySelector('.fxPhone')){const p=document.createElement('p');p.className='fxPhone';p.textContent='On a phone, the vigil is best.';go.after(p)}
+  const css=document.createElement('style');css.textContent=`#fxCard .fxPhone{margin:8px 0 0;text-align:center;font:13px/1.4 Texturina,serif;opacity:.75}`;document.head.appendChild(css);
+  const lite=()=>{if(card.hidden)return;let kept=null;try{kept=localStorage.getItem('bd-mode')}catch(_){}if(kept)return;
+    card.querySelectorAll('.fxSkip').forEach(b=>b.classList.toggle('on',b.dataset.m==='vigil'))};
+  new MutationObserver(lite).observe(card,{attributes:true,attributeFilter:['hidden']});lite()}}}
+
+/* ================= THE TWO WINDOWS =================
+   Computers, outside Vigil, while the vision dials sit in their box. A small box under Theta holds two windows: the films and the
+   transmute machines. Each shows its number large with the name under it; a press on its upper half goes up one, on its lower half down
+   one; the wheel and the arrow keys do the same. The film window shows the film itself behind the number, the transmute window a live
+   trace of the sound. The film stepper and the transmute dial in the vision box are taken out, since these do their work. */
+{if(!MOBILE){
+  const css=document.createElement('style');css.textContent=`
+  #vxBox{position:fixed;z-index:31;display:none;gap:7px;padding:6px;border-radius:12px;box-sizing:border-box;
+    background:linear-gradient(180deg,rgba(20,14,22,.72),rgba(6,4,8,.78));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.45)}
+  body.vgDock:not(.vigil) #vxBox{display:grid;grid-template-columns:1fr 1fr}
+  body.vgDock:not(.vigil) #visDock .vdB,body.vgDock:not(.vigil) #visDock .vdF,body.vgDock:not(.vigil) #visDock .knob.kTrans{display:none!important}
+  body.idle #vxBox,body.peek #vxBox,body.hidePanels #vxBox{opacity:0;pointer-events:none}
+  #vxBox .vxW{position:relative;height:76px;border-radius:9px;overflow:hidden;cursor:pointer;outline:none;background:#050307;
+    border:1px solid color-mix(in srgb,var(--th,#c80) 35%,transparent);box-shadow:inset 0 0 18px rgba(0,0,0,.9),0 0 10px color-mix(in srgb,var(--th,#c80) 14%,transparent);transition:box-shadow .25s,border-color .25s}
+  #vxBox .vxW:hover,#vxBox .vxW:focus-visible{border-color:color-mix(in srgb,var(--thL,#fc8) 60%,transparent);box-shadow:inset 0 0 18px rgba(0,0,0,.9),0 0 16px color-mix(in srgb,var(--th,#c80) 30%,transparent)}
+  #vxBox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #vxBox .vxL{position:absolute;left:8px;top:5px;font:9px Texturina,serif;letter-spacing:.14em;color:color-mix(in srgb,var(--thL,#fc8) 80%,#fff);opacity:.8;text-transform:lowercase}
+  #vxBox .vxN{position:absolute;left:0;right:14px;top:17px;text-align:center;font:400 22px Michroma,sans-serif;color:#fff;
+    text-shadow:0 0 10px var(--th,#c80),0 0 2px #000,0 1px 2px #000}
+  #vxBox .vxN.roll{animation:vxRoll .32s cubic-bezier(.2,.7,.2,1)}#vxBox .vxN.rollD{animation:vxRollD .32s cubic-bezier(.2,.7,.2,1)}
+  @keyframes vxRoll{from{transform:translateY(40%);opacity:0;filter:blur(2px)}to{transform:none;opacity:1;filter:none}}
+  @keyframes vxRollD{from{transform:translateY(-40%);opacity:0;filter:blur(2px)}to{transform:none;opacity:1;filter:none}}
+  #vxBox .vxT{position:absolute;left:6px;right:16px;bottom:5px;text-align:center;font:11px/1.2 Texturina,serif;color:#f3e9ff;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+  #vxBox .vxA{position:absolute;right:4px;width:10px;height:10px;opacity:.35;transition:opacity .15s}
+  #vxBox .vxA.u{top:18px}#vxBox .vxA.d{bottom:22px}
+  #vxBox .vxA svg{width:10px;height:10px;display:block;fill:var(--thL,#fc8)}
+  #vxBox .vxW.hu .vxA.u,#vxBox .vxW.hd .vxA.d{opacity:1}
+  #vxBox .vxW.flash{animation:vxFl .35s}@keyframes vxFl{0%{filter:brightness(1.9) saturate(1.4)}100%{filter:none}}
+  @media (prefers-reduced-motion:reduce){#vxBox .vxN.roll,#vxBox .vxN.rollD,#vxBox .vxW.flash{animation:none}}`;
+  document.head.appendChild(css);
+  const box=document.createElement('div');box.id='vxBox';box.setAttribute('role','group');box.setAttribute('aria-label','films and transmute machines');
+  const up='<svg viewBox="0 0 10 10"><path d="M5 1L9.5 8H.5z"/></svg>',dn='<svg viewBox="0 0 10 10"><path d="M5 9L.5 2h9z"/></svg>';
+  const mkW=(lab,aria)=>{const w=document.createElement('div');w.className='vxW';w.tabIndex=0;w.setAttribute('role','spinbutton');w.setAttribute('aria-label',aria);
+    w.innerHTML=`<canvas></canvas><span class="vxL">${lab}</span><span class="vxN"></span><span class="vxT"></span><span class="vxA u">${up}</span><span class="vxA d">${dn}</span>`;box.appendChild(w);return w};
+  const wf=mkW('vision','film'),wt=mkW('transmute','transmute machine');
+  (document.querySelector('.hud')||document.body).appendChild(box);
+  const nice=f=>String(f||'').replace(/^(film|gate)-(\d+-)?/,'').replace(/-/g,' ');
+  const TK=()=>document.querySelector('.knob.kTrans'),TN=()=>(window.TRANS&&TRANS.names?TRANS.names.length:16);
+  let tStep=0;{const k=TK();if(k)tStep=Math.round((parseFloat(k.style.getPropertyValue('--v'))||0)*TN())}
+  addEventListener('bd-transmute',e=>{const was=tStep;tStep=+e.detail||0;if(was!==tStep)paint(wt,tStep>was?1:-1)});
+  const fNow=()=>({n:film+1,of:FILMS.length,name:nice(FILMS[film])});
+  const tNow=()=>({n:tStep,of:TN(),name:tStep?(TRANS.names[tStep-1]||''):'off'});
+  const paint=(w,dir)=>{const s=w===wf?fNow():tNow(),N=w.querySelector('.vxN'),T=w.querySelector('.vxT');
+    if(N.textContent!==String(s.n)){N.textContent=s.n;if(dir){N.classList.remove('roll','rollD');void N.offsetWidth;N.classList.add(dir>0?'roll':'rollD');w.classList.remove('flash');void w.offsetWidth;w.classList.add('flash')}}
+    T.textContent=s.name;w.setAttribute('aria-valuenow',s.n);w.setAttribute('aria-valuetext',s.n+' of '+s.of+', '+s.name)};
+  const stepF=d=>{setFilm(film+d);say('vision '+(film+1)+' / '+FILMS.length+' · '+nice(FILMS[film]));paint(wf,d)};
+  const stepT=d=>{const k=TK(),n=TN(),to=Math.max(0,Math.min(n,tStep+d));if(!k||!k._set||to===tStep)return;k._set(to/n);tStep=to;paint(wt,d);
+    say(to?'transmute '+to+' / '+n+' · '+TRANS.names[to-1]:'transmute · off')};
+  const wire=(w,step)=>{
+    w.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();const r=w.getBoundingClientRect();step(e.clientY<r.top+r.height/2?1:-1)});
+    w.addEventListener('pointermove',e=>{const r=w.getBoundingClientRect(),u=e.clientY<r.top+r.height/2;w.classList.toggle('hu',u);w.classList.toggle('hd',!u)});
+    w.addEventListener('pointerleave',()=>w.classList.remove('hu','hd'));
+    w.addEventListener('click',e=>e.stopPropagation());
+    w.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();if(Math.abs(e.deltaY)<4)return;const now=performance.now();if(now-(w._wt||0)<140)return;w._wt=now;step(e.deltaY<0?1:-1)},{passive:false});
+    w.addEventListener('keydown',e=>{const u=e.key==='ArrowUp'||e.key==='ArrowRight',d=e.key==='ArrowDown'||e.key==='ArrowLeft';if(!u&&!d)return;e.preventDefault();e.stopPropagation();step(u?1:-1)})};
+  wire(wf,stepF);wire(wt,stepT);
+  /* place it under Theta, as wide as Theta */
+  const place=()=>{const on=document.body.classList.contains('vgDock')&&!document.body.classList.contains('vigil');if(!on)return;const rd=document.getElementById('rdBox');if(!rd)return;
+    const r=rd.getBoundingClientRect();if(!r.width)return;box.style.left=Math.round(r.left)+'px';box.style.width=Math.round(r.width)+'px';box.style.top=Math.round(r.bottom+8)+'px';
+    paint(wf);paint(wt)};
+  setInterval(place,500);place();
+  /* the live pictures: the film itself in the film window, a trace of the sound in the transmute window */
+  const veil=document.getElementById('veil');let an=null,buf=null,lastD=0;
+  const draw=now=>{requestAnimationFrame(draw);if(document.hidden||getComputedStyle(box).display==='none'||now-lastD<33)return;lastD=now;
+    const cs=getComputedStyle(document.body),th=cs.getPropertyValue('--th').trim()||'#c80',thL=cs.getPropertyValue('--thL').trim()||'#fc8';
+    for(const w of [wf,wt]){const c=w.querySelector('canvas'),W=Math.round(c.clientWidth*2),H=Math.round(c.clientHeight*2);if(!W||!H)continue;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+      const g=c.getContext('2d');g.clearRect(0,0,W,H);
+      if(w===wf){if(veil&&veil.readyState>=2&&veil.videoWidth){const vw=veil.videoWidth,vh=veil.videoHeight,s=Math.max(W/vw,H/vh);g.globalAlpha=.55;g.drawImage(veil,(W-vw*s)/2,(H-vh*s)/2,vw*s,vh*s);g.globalAlpha=1}}
+      else{if(!an&&A.ctx&&A.out){an=A.ctx.createAnalyser();an.fftSize=512;buf=new Float32Array(512);A.out.connect(an)}
+        if(an){an.getFloatTimeDomainData(buf);g.lineWidth=2;g.strokeStyle=th;g.globalAlpha=tStep?.75:.35;g.shadowColor=thL;g.shadowBlur=8;g.beginPath();
+          for(let i=0;i<256;i++){const x=i/255*W,y=H*.5+buf[i*2]*H*1.6;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();g.shadowBlur=0;g.globalAlpha=1}}
+      /* a dark wash for the numbers, scan lines and a glass sheen */
+      const sh=g.createLinearGradient(0,0,0,H);sh.addColorStop(0,'rgba(0,0,0,.25)');sh.addColorStop(.5,'rgba(0,0,0,.45)');sh.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=sh;g.fillRect(0,0,W,H);
+      g.fillStyle='rgba(0,0,0,.22)';for(let y=0;y<H;y+=4)g.fillRect(0,y,W,1.4);
+      const gl=g.createLinearGradient(0,0,0,H*.5);gl.addColorStop(0,'rgba(255,255,255,.09)');gl.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gl;g.fillRect(0,0,W,H*.5)}};
+  requestAnimationFrame(draw)}}
+
+/* ================= THE PEARL =================
+   Computers, outside Vigil. Where the transmute dial sat in the vision box, a pearl of glitter in the stone's glitter: a press clears the
+   board away and leaves the picture (the same as hide panels); a touch anywhere brings the panels back. */
+{if(!MOBILE){
+  const css=document.createElement('style');css.textContent=`
+  .vxPearl{display:none}
+  body.vgDock:not(.vigil) #visDock .vxPearl{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;width:64px;padding-top:4px;margin:0 auto;cursor:pointer;background:none;border:0;outline:none}
+  .vxPearl .pl{position:relative;width:46px;height:46px;border-radius:50%;overflow:hidden;
+    background:#050307;
+    box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 0 3px rgba(0,0,0,.55),0 0 0 4px color-mix(in srgb,var(--thL,#fc8) 45%,transparent),0 6px 14px rgba(0,0,0,.6),0 0 16px color-mix(in srgb,var(--th,#c80) 22%,transparent);
+    transition:transform .2s,box-shadow .25s}
+  .vxPearl .pl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .vxPearl .pl i{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 -5px 9px rgba(0,0,0,.45),inset 0 1px 2px rgba(255,255,255,.25)}
+  .vxPearl:hover .pl,.vxPearl:focus-visible .pl{transform:scale(1.06);box-shadow:0 0 0 1px rgba(255,255,255,.3),0 0 0 3px rgba(0,0,0,.55),0 0 0 4px color-mix(in srgb,var(--thL,#fc8) 80%,transparent),0 6px 14px rgba(0,0,0,.6),0 0 24px color-mix(in srgb,var(--th,#c80) 45%,transparent)}
+  .vxPearl:active .pl{transform:scale(.94)}
+  .vxPearl .plT{font:9px Texturina,serif;letter-spacing:.16em;color:color-mix(in srgb,var(--thL,#fc8) 75%,#fff);opacity:.8;text-transform:lowercase}
+  `;document.head.appendChild(css);
+  const p=document.createElement('button');p.className='vxPearl';p.type='button';p.title='Clear the board and see the picture. A touch brings it back.';p.setAttribute('aria-label','clear the board');
+  p.innerHTML='<span class="pl"><canvas></canvas><i></i></span><span class="plT">clear</span>';
+  p.addEventListener('pointerdown',e=>e.stopPropagation(),true);
+  p.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();document.body.classList.remove('peek');const h=document.getElementById('bHide');if(h)h.click()});
+  const seat=()=>{const d=document.getElementById('visDock'),k=document.querySelector('.knob.kTrans');if(!d||!k)return;if(k.parentNode===d){if(p.previousElementSibling!==k)k.after(p)}};
+  setInterval(seat,500);seat();
+  /* the pearl is a ball of glitter in the chosen stone's glitter: its colour toward white, Black Magic's blood red, cold blue and black,
+     Sand's grains. The flakes sit over the ball and turn slowly with it; each catches the light now and then. */
+  const cv=p.querySelector('canvas'),g=cv.getContext('2d'),D=2,SZ=46;cv.width=cv.height=SZ*D;
+  const hex=h=>{h=(h||'#e8c27a').trim();if(h.length===4)h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]};
+  const FL=Array.from({length:230},()=>{const u=Math.random()*2-1,a=Math.random()*6.283;return{lat:Math.asin(u),lon:a,s:.9+Math.random()*1.5,ph:Math.random()*6.283,rt:.6+Math.random()*2.2,m:Math.random(),rot:Math.random()*3.14}});
+  let an=null,buf=null,lv=0,lastD=0;
+  const draw=now=>{requestAnimationFrame(draw);if(document.hidden||!p.offsetWidth||now-lastD<33)return;lastD=now;const T=now/1000;
+    if(!an&&window.A&&A.ctx&&A.out){an=A.ctx.createAnalyser();an.fftSize=256;buf=new Float32Array(256);A.out.connect(an)}
+    if(an){an.getFloatTimeDomainData(buf);let q=0;for(const x of buf)q+=x*x;lv+=(Math.min(1,Math.sqrt(q/256)*6)-lv)*.2}
+    const E=typeof ENV!=='undefined'?ENV:'',c=hex(window.ENVCOL||'#e8c27a'),hi=c.map(v=>Math.round(v+(255-v)*.55)),R=SZ/2,cx=R,cy=R;
+    const pal=E==='magic'?[[176,8,22],[28,64,214],null]:E==='sand'?[[226,190,130],[204,160,100],[242,214,162],[176,130,80]]:[c,hi,c.map(v=>Math.round(v*.7))];
+    g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,SZ,SZ);g.save();g.beginPath();g.arc(cx,cy,R,0,6.283);g.clip();
+    /* the ball under the flakes: deep in the stone's colour, darker at the rim */
+    const base=E==='magic'?[30,6,16]:c.map(v=>Math.round(v*.28)),bg=g.createRadialGradient(cx-R*.3,cy-R*.35,R*.1,cx,cy,R);
+    bg.addColorStop(0,`rgb(${base.map(v=>Math.min(255,v*2.2|0)).join(',')})`);bg.addColorStop(.7,`rgb(${base.join(',')})`);bg.addColorStop(1,'rgb(4,3,6)');g.fillStyle=bg;g.fillRect(0,0,SZ,SZ);
+    const spin=T*.35;
+    for(const f of FL){const lon=f.lon+spin,x=Math.cos(f.lat)*Math.sin(lon),y=Math.sin(f.lat),z=Math.cos(f.lat)*Math.cos(lon);if(z<0)continue;
+      const px=cx+x*R*.97,py=cy-y*R*.97,lim=Math.pow(z,.6),tw=Math.pow(.5+.5*Math.sin(T*f.rt*2.4+f.ph),6),lit=.25+.75*tw*(.7+.6*lv),k=Math.floor(f.m*pal.length),col=pal[Math.min(pal.length-1,k)];
+      const S=f.s*(.55+.45*z);g.save();g.translate(px,py);g.rotate(f.rot+lon*.5);g.beginPath();g.moveTo(-S,0);g.lineTo(0,-S*.6);g.lineTo(S,0);g.lineTo(0,S*.6);g.closePath();
+      if(!col){g.globalCompositeOperation='source-over';g.fillStyle=`rgba(2,1,4,${(.6+.3*lim).toFixed(3)})`;g.fill()}
+      else{g.globalCompositeOperation='lighter';g.fillStyle=`rgba(${col.join(',')},${(lit*lim).toFixed(3)})`;g.fill()}
+      g.restore()}
+    g.globalCompositeOperation='source-over';
+    /* a soft sheen in the stone's light colour, and the rim falling dark */
+    const sh=g.createRadialGradient(cx-R*.38,cy-R*.42,0,cx-R*.38,cy-R*.42,R*.55);sh.addColorStop(0,`rgba(${hi.join(',')},.35)`);sh.addColorStop(1,`rgba(${hi.join(',')},0)`);g.fillStyle=sh;g.fillRect(0,0,SZ,SZ);
+    const rim=g.createRadialGradient(cx,cy,R*.6,cx,cy,R);rim.addColorStop(0,'rgba(0,0,0,0)');rim.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=rim;g.fillRect(0,0,SZ,SZ);g.restore()};
+  requestAnimationFrame(draw)}}
