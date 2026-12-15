@@ -176,11 +176,8 @@ body.idle .hud{opacity:.07}
   background:linear-gradient(160deg,#fff,#7d87a6 22%,#15161f 48%,#aab3cc 74%,#fff);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 #core{position:relative;padding-top:52px}
-#wyrm{position:absolute;left:50%;top:50%;width:calc(min(47vh,36vw,420px)*2.1);transform:translate(-50%,-50%);pointer-events:none;overflow:visible;
-  filter:drop-shadow(0 10px 18px rgba(0,0,0,.7))}
 #dial{position:relative}
 #states,#proof{z-index:2}
-@media (max-width:1000px){#wyrm{width:min(168vw,840px)}}
 
 /* round 3: sculpted panels, fang keys, eye dials, lens */
 #states,#proof{border:0;border-radius:0;box-shadow:inset 0 -60px 80px -50px var(--a)}
@@ -236,7 +233,7 @@ body.idle .hud{opacity:.07}
 #veil{opacity:0!important}
 #field{mix-blend-mode:normal}
 .grain{opacity:.22}
-.blade,#wyrm,.rim,.jelly::before,.jelly::after,.key::after,#dial ellipse,.top .mark::after{display:none!important}
+.blade,.rim,.jelly::before,.jelly::after,.key::after,#dial ellipse,.top .mark::after{display:none!important}
 .mark{background:linear-gradient(180deg,#f4f4f4,#8f9298);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
 .mark i{background:none!important;-webkit-text-fill-color:var(--amber);color:var(--amber)}
 .top .mark{font-size:30px;filter:none}
@@ -856,15 +853,6 @@ body.peek .knobwrap .ktabs{opacity:.35;transition:opacity .25s ease}
 
   <section id="core" aria-label="Beat dial"><h2 class="sr-only">Beat dial</h2>
     <div id="rhud" hidden><b id="rBig"></b><span id="rHint"></span><span id="rCnt"></span><button class="pill" id="rStop">stop</button></div>
-    <svg id="wyrm" viewBox="-420 -330 840 660" aria-hidden="true">
-      <defs>
-        <radialGradient id="gScale" cx=".34" cy=".28" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="#c4cbde"/><stop offset=".55" stop-color="#3a3e52"/><stop offset=".8" stop-color="#090910"/><stop offset="1" stop-color="#8e97b4"/></radialGradient>
-        <linearGradient id="gHorn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#4a4f66"/><stop offset="1" stop-color="#dfe5f3"/></linearGradient>
-      </defs>
-      <g id="wL"></g><g id="wR" transform="scale(-1,1)"></g>
-      <circle id="pearl" cx="0" cy="-258" r="17" fill="url(#gScale)" stroke="#000"/>
-      <circle id="pearlGlow" cx="0" cy="-258" r="7" fill="var(--b)" style="filter:blur(3px)"/>
-    </svg>
     <svg id="dial" viewBox="-200 -200 400 400" tabindex="0" role="slider" aria-label="Beat rate in hertz" aria-valuemin="0.5" aria-valuemax="40">
       <defs>
         <linearGradient id="gChrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#6a728c"/><stop offset=".52" stop-color="#11121a"/><stop offset="1" stop-color="#dfe5f3"/></linearGradient>
@@ -1353,7 +1341,6 @@ addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||typi
 addEventListener('keyup',e=>{const key=e.key.toLowerCase(),i=KEYMAP.indexOf(key);if(i>=0&&kHeld[i]!=null){noteOff('k'+i,kHeld[i]);kHeld[i]=null}
   for(const [map,pre] of [[UPMAP,'u'],[LOMAP,'l']]){const j=map.indexOf(key),id=pre+j;if(j>=0&&kHeld[id]!=null){noteOff('k'+id,kHeld[id]);kHeld[id]=null}}});
 addEventListener('blur',()=>{for(const i in kHeld)if(kHeld[i]!=null){noteOff('k'+i,kHeld[i]);kHeld[i]=null}});
-function onMidi(e){const [st,n,v]=e.data,c=st&0xf0,i=n-48;if(c===0x90&&v>0)noteOn('m'+n,i,v/127);else if(c===0x80||(c===0x90&&v===0))noteOff('m'+n,i)}
 
 /* ---------- states UI ---------- */
 const stEl=$('#states');
@@ -1611,8 +1598,8 @@ function frame(ms){
 }
 requestAnimationFrame(frame);
 
-/* ---------- twin dragons around the Monad ---------- */
-const NS='http://www.w3.org/2000/svg',SEG=64,wy={};
+/* ---------- svg helpers and the panels' sculpted shapes ---------- */
+const NS='http://www.w3.org/2000/svg';
 /* sculpted panel shapes, in 0..1 box units */
 const SHAPES={cpD:'M0,.5 C0,.26 .03,.17 .09,.17 H.2 C.235,.17 .245,0 .285,0 H.715 C.755,0 .765,.17 .8,.17 H.91 C.97,.17 1,.26 1,.5 V1 H0 Z',cpL:'M.2,0 H.74 C.92,0 1,.05 1,.12 V.27 C1,.33 .9,.34 .9,.4 V.63 C.9,.69 1,.7 1,.76 V.9 C1,.96 .92,1 .8,1 H.28 C.1,1 0,.95 0,.87 V.64 C0,.58 .075,.57 .075,.52 C.075,.47 0,.46 0,.4 V.1 C0,.04 .08,0 .2,0 Z',
   cpR:'M.3,0 H.86 C.95,0 1,.04 1,.1 V.36 C1,.41 .935,.42 .935,.47 C.935,.52 1,.53 1,.58 V.9 C1,.96 .93,1 .84,1 H.2 C.08,1 0,.96 0,.9 V.74 C0,.69 .085,.68 .085,.62 V.3 C.085,.24 0,.22 0,.16 V.1 C0,.03 .12,0 .3,0 Z'};
@@ -1622,36 +1609,6 @@ const SHAPES={cpD:'M0,.5 C0,.26 .03,.17 .09,.17 H.2 C.235,.17 .245,0 .285,0 H.71
   document.body.appendChild(d);
   for(const [id,k] of [['states','cpL'],['proof','cpR'],['jawp','cpD']]){const r=document.createElementNS(NS,'svg');r.setAttribute('class','rim');r.setAttribute('viewBox','0 0 1 1');r.setAttribute('preserveAspectRatio','none');
     r.innerHTML=`<path d="${SHAPES[k]}" fill="none" stroke="url(#gRim)" stroke-width="6" vector-effect="non-scaling-stroke"/>`;$('#'+id).appendChild(r)}})();
-function mkWyrm(g){const segs=[],spk=[];
-  for(let i=SEG-1;i>=0;i--){
-    if(i%2===0&&i>1){const sp=document.createElementNS(NS,'path');sp.setAttribute('d','M-.5,-.55 C-.2,-1.6 -.9,-2.3 -1.7,-2.7 C-.9,-2.2 .2,-1.5 .55,-.6 Z');sp.setAttribute('fill','url(#gHorn)');sp.setAttribute('stroke','#000');sp.setAttribute('vector-effect','non-scaling-stroke');sp.setAttribute('stroke-width','.7');g.appendChild(sp);spk[i]=sp}
-    const c=document.createElementNS(NS,'g');
-    c.innerHTML='<path d="M-1,0 C-.62,-1.22 .7,-1.14 1.3,0 C.7,1.14 -.62,1.22 -1,0Z" fill="url(#gScale)" stroke="#000" stroke-width=".7" vector-effect="non-scaling-stroke"/>'
-      +'<path d="M.15,0 C.5,-.6 .95,-.52 1.2,0 C.95,.52 .5,.6 .15,0Z" fill="var(--a)" opacity=".5"/><path d="M-.75,-.5 C-.3,-.9 .3,-.86 .7,-.5" fill="none" stroke="#fff" stroke-width=".8" opacity=".55" vector-effect="non-scaling-stroke"/>';
-    g.appendChild(c);segs[i]=c}
-  const hd=document.createElementNS(NS,'g');
-  hd.innerHTML='<path d="M-6,-26 C-30,-44 -60,-48 -90,-34 C-62,-36 -42,-28 -26,-14 Z M6,-29 C-8,-54 -34,-66 -60,-64 C-38,-56 -22,-44 -12,-28 Z" fill="url(#gHorn)" stroke="#000"/>'
-    +'<path d="M-30,-2 l-22,-6 l18,12 l-20,2 l22,8 l-14,10 l24,-4 Z" fill="url(#gHorn)" stroke="#000" stroke-width=".7"/>'
-    +'<g class="jaw"><path d="M-28,3 C-10,10 10,9 26,7 L78,11 C62,23 30,27 4,25 C-14,24 -27,15 -28,3 Z" fill="url(#gScale)" stroke="#000"/><path d="M36,8 l4,-7 l4,7 M49,9 l4,-7 l4,7 M62,10 l3.5,-6 l3.5,6" fill="#ece4d6" stroke="#000" stroke-width=".5"/></g>'
-    +'<path d="M-34,-5 C-31,-26 -6,-35 22,-29 C44,-25 66,-17 84,-9 C92,-5 91,1 84,2 L24,4 C6,7 -22,7 -34,-5 Z" fill="url(#gScale)" stroke="#000"/>'
-    +'<path d="M38,3 l4,7 l4,-7 M51,2.6 l4,7 l4,-7 M64,2 l4,6 l4,-6 M76,1.5 l3,5 l3,-5" fill="#ece4d6" stroke="#000" stroke-width=".5"/>'
-    +'<path d="M-20,-22 C0,-30 30,-24 60,-13" fill="none" stroke="#fff" stroke-width="1.2" opacity=".6"/>'
-    +'<path d="M84,-6 C106,-22 122,-6 146,-26 M82,-2 C108,4 120,22 148,14" fill="none" stroke="#dfe5f3" stroke-width="1.5" stroke-linecap="round"/>'
-    +'<ellipse class="eye" cx="36" cy="-15" rx="7.5" ry="4.6" fill="var(--b)" stroke="#000"/><ellipse cx="36" cy="-15" rx="1.5" ry="4.2"/><circle cx="78" cy="-6" r="1.5"/>';
-  g.appendChild(hd);return {segs,spk,hd,jaw:hd.querySelector('.jaw'),eyes:[...hd.querySelectorAll('.eye')]}}
-wy.L=mkWyrm($('#wL'));wy.R=mkWyrm($('#wR'));
-function wyrmTick(t,lv,br){
-  const open=Math.min(1,lv*1.6+pluck*.8);
-  for(const [k,ph] of [['L',0],['R',1.7]]){const w=wy[k];let hx=0,hy=0,ha=0;
-    for(let i=0;i<SEG;i++){const u=i/(SEG-1),thd=-112-160*u,th=thd*Math.PI/180,R=252+12*Math.sin(u*8.5-t*.9+ph)*(.2+u)+76*u*u*u+6*br,
-        x=R*Math.cos(th),y=R*Math.sin(th),rad=(31*Math.pow(1-u,.85)+3)*(1+.06*Math.sin(u*40-t*3))+1.5*lv;
-      w.segs[i].setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(thd-90).toFixed(1)}) scale(${rad.toFixed(2)})`);
-      if(w.spk[i])w.spk[i].setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(thd+90).toFixed(1)}) scale(${(rad*.62*(1+.5*lv)).toFixed(2)})`);
-      if(i===0){hx=x;hy=y;ha=thd+90+5*Math.sin(t*.7+ph)}}
-    w.hd.setAttribute('transform',`translate(${hx.toFixed(1)},${hy.toFixed(1)}) rotate(${ha.toFixed(1)}) translate(20,0) scale(1.2)`);
-    w.jaw.setAttribute('transform',`rotate(${(open*17).toFixed(1)} -26 4)`);w.eyes.forEach(e=>e.setAttribute('opacity',.6+.4*open))}
-  $('#pearlGlow').setAttribute('r',6+9*Math.min(1,lv*1.5+pluck*.6)+4*br);
-}
 /* ---------- possess: the machine plays itself ---------- */
 let possess=null,pDeg=6;
 function possessStep(){if(!possess)return;const n=STATES[S.state].scale.length,home=[0,2,n,n+2,2*n].filter(x=>x<=14);
@@ -1687,9 +1644,9 @@ $('#gate').onclick=()=>{if(A.ctx)return;try{if(navigator.audioSession)navigator.
 window.__bd={S,A,STATES,setState};
 </script>
 <nav id="tabs" aria-label="Sections"><button data-a="rituals" title="Rituals: guided sessions">rituals</button><button data-t="states">states</button><button data-t="stones">stones</button><button data-t="mix">mix</button><button data-a="dice" title="Throw the vision dials and the picture behind them">dice</button><button data-t="more">more</button></nav>
-<script src="bank.js?v=1130t"></script>
-<script src="env.js?v=1130t"></script>
-<script src="table.js?v=1130t"></script>
-<script src="luxuria.js?v=1130t"></script>
+<script src="bank.js?v=1130u"></script>
+<script src="env.js?v=1130u"></script>
+<script src="table.js?v=1130u"></script>
+<script src="luxuria.js?v=1130u"></script>
 </body>
 </html>

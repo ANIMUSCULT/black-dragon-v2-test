@@ -1,4 +1,27 @@
-/* Black Dragon II: Luxuria's breath and tide. Loaded last; shares the globals of the other scripts.
+/* Black Dragon II, the last of the five scripts. Loaded after index.html, bank.js, env.js and table.js and sharing their globals.
+   Each block below wraps or extends what came before it, so their order matters: move a block only if nothing after it leans on it.
+
+   CONTENTS, in file order
+     Obsession's breath and tide (Spiritus, Aestus) .......... this header and the first block
+     Fornax at the door, the furnace on phones ............... the entrance card
+     MIDI, Possess, dials let go, the deck fits the window
+     Vigil ................................................... the second way in
+     body program films, the one mixer, the layout cleanup
+     cymatics, the stone sounds under the Proof, the stones as gems
+     THE STONE JEWEL, the sand in glass, GLITTER IN THE KEYS .. each stone's keys (glitter, mist, sand, poison, lightning)
+     the board takes the stone's colour
+     HEY GOD ................................................. every gem song: SONGS, SONGFOR, the queue, the player
+     the song's gem, see-through states, the Proof restyled, the Monad's colours
+     the stone in the dial, THE TWINS BESIDE THE DIAL ........ the Monad and the song gem
+     the dial's ring and lever, clear or warm, THE KEY DIALS, the phone slimmed
+     THE ZIPPERS ............................................. the volume slider drawn for each stone
+     Black Magic in black, the vision dials and their dock, analog dials, Theta under the Proof
+     THE FURNACE, ALIVE, the transmute dial, taller keys, the keys' gold volume, the bottom row evened
+     the dial's ring steps the stones, sounding now, slower films, the readout goes round
+     the two windows, the pearl, the board rests, the twins see the transmutation
+     a new stone a clean picture, the states rest under the song, the glittering pause, songs only, no loops, the panels take the stone's two colours
+
+   OBSESSION'S BREATH AND TIDE (the stone's id is 'lust'):
 
    SPIRITUS  one breath clock for the whole board, and a breath that is really drawn in and let go.
              The ring on the dial, the swell of the body chord and the breath sound all follow the same clock.
@@ -7,8 +30,8 @@
              holds on a chord that leans and will not settle, breaks once (a low tone and a high one arriving together),
              then lets go into slow breath. Level, brightness, harmony, breath and pulse all move together.
 
-   Both live on the Luxuria stone, are off until pressed, and show in "sounding now".
-   Nothing here goes near the tone channel, and nothing here changes Umbra or the parts Umbra is built from. */
+   Both live on the Obsession stone, are off until pressed, and show in "sounding now".
+   Nothing here goes near the tone channel, and nothing here changes Umbral Ocean (id 'umbra') or the parts it is built from. */
 {
 const IN=.40,TURN=.02,EX=.50;                     /* shares of one breath: in, the turn, out; the rest is stillness */
 const curve=f=>{const a=new Float32Array(48);for(let i=0;i<48;i++)a[i]=f(i/47);return a};
@@ -40,7 +63,7 @@ const BC={P0:10,P:10,cyc:[],subs:new Set(),iv:null,raf:0,body:null,bodyG:null,
    if(run)at(A.brG.gain,0,.4);at(BC.bodyG.gain,run&&S.breath?S.body*.28:0,.4)}}
 
 /* ---------- Spiritus: the breath itself ---------- */
-const SPIRITUS={id:'spiritus',n:'spiritus',cat:'luxuria stone',tag:ST,verb:1,env:'lust',lvl:1,
+const SPIRITUS={id:'spiritus',n:'spiritus',cat:'obsession stone',tag:ST,verb:1,env:'lust',lvl:1,
   info:'Spiritus. One breath, drawn in and let go, at the pace of the ring. In through a narrowing throat, out lower and longer, then stillness. Six a minute.',
   gen:(ctx,out,L)=>{
     const sI=loopN(ctx,NB.pink),sE=loopN(ctx,NB.pink),sC=loopN(ctx,NB.brown);L.src.push(sI,sE,sC);
@@ -119,7 +142,7 @@ function aeStop(done){
   if(R.gaveRing&&S.breath){S.breath=false;$('#bBreath').classList.remove('on');applyAll()}
   aePaint();say(done?'aestus · spent. the breath stays':'aestus · released')}
 
-/* ---------- the two controls on the Luxuria stone ---------- */
+/* ---------- the two controls on the Obsession stone ---------- */
 const st=document.createElement('style');st.textContent=`
   .lxRow+.padg{height:auto!important}
   .lxRow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}
@@ -162,7 +185,7 @@ setInterval(()=>{if(!A.ctx||!BC.on())return;const v=BC.now();document.querySelec
      say(AE.run?'aestus · the next tide will run '+AE.len+' minutes':'aestus · '+AE.len+' minutes')};
    aePaint()};
  const p0=paintPads;paintPads=()=>{p0();aePaint()};
- /* leaving the Luxuria stone lets both go, as the stone's own pads are let go */
+ /* leaving the Obsession stone lets both go, as the stone's own pads are let go */
  const s0=setEnv;setEnv=(id,start)=>{s0(id,start);if(ENV!=='lust'){if(AE.run)aeStop();if(spOn())setLayer('spiritus',null)}};
  const l0=liveList;liveList=function(){const L=l0();if(AE.run)L.push(['aestus',()=>aeStop()]);return L};
  const r0=resetAll;resetAll=function(){if(AE.run)aeStop();BC.P0=BC.P=10;return r0.apply(this,arguments)};
@@ -993,6 +1016,23 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
    RAWIRI(t) gives the colour at t round the cycle (any real number). */
 window.RAWPAL=[[227,36,122],[176,84,226],[143,211,244],[128,228,222],[255,128,186]];
 window.RAWIRI=t=>{const P=window.RAWPAL,n=P.length,u=((t%1)+1)%1*n,i=Math.floor(u),f=u-i,a=P[i],b=P[(i+1)%n],e=f*f*(3-2*f);return[0,1,2].map(k=>Math.round(a[k]+(b[k]-a[k])*e))};
+/* The stones' palettes, for the board: [colour, second hue, deep shade, ruby, [the Monad's five]]. Raw and Temple set theirs where the board
+   takes the stone's colour. */
+window.STONEPAL={
+  dream:['hsl(326 72% 72%)','hsl(268 74% 82%)','hsl(318 48% 22%)','hsl(334 62% 52%)',['hsl(326 80% 72%)','hsl(268 70% 76%)','hsl(24 90% 78%)','hsl(200 80% 80%)','hsl(342 70% 64%)']],
+  nature:['hsl(148 52% 54%)','hsl(82 62% 70%)','hsl(162 56% 15%)','hsl(348 58% 46%)',['hsl(148 56% 50%)','hsl(84 64% 62%)','hsl(108 36% 36%)','hsl(174 54% 48%)','hsl(348 62% 62%)']],
+  blood:['hsl(352 84% 48%)','hsl(354 34% 80%)','hsl(350 86% 12%)','hsl(350 82% 36%)',['hsl(352 86% 46%)','hsl(338 66% 30%)','hsl(4 80% 58%)','hsl(354 30% 76%)','hsl(346 90% 18%)']],
+  breath:['hsl(202 82% 70%)','hsl(212 46% 88%)','hsl(216 52% 18%)','hsl(208 62% 50%)',['hsl(200 84% 70%)','hsl(212 40% 86%)','hsl(258 56% 76%)','hsl(166 54% 74%)','hsl(220 62% 40%)']],
+  magnetism:['hsl(252 92% 70%)','hsl(198 92% 72%)','hsl(256 62% 16%)','hsl(356 78% 52%)',['hsl(252 90% 68%)','hsl(200 92% 64%)','hsl(356 80% 60%)','hsl(236 70% 42%)','hsl(186 86% 66%)']],
+  heat:['hsl(10 94% 54%)','hsl(42 100% 64%)','hsl(6 86% 16%)','hsl(2 84% 40%)',['hsl(10 94% 54%)','hsl(40 100% 60%)','hsl(354 86% 44%)','hsl(26 100% 58%)','hsl(4 80% 22%)']],
+  wet:['hsl(182 80% 46%)','hsl(166 70% 78%)','hsl(206 76% 15%)','hsl(196 70% 36%)',['hsl(182 80% 46%)','hsl(164 66% 72%)','hsl(212 76% 40%)','hsl(190 90% 62%)','hsl(206 30% 80%)']],
+  universe:['hsl(230 100% 68%)','hsl(46 92% 70%)','hsl(240 62% 15%)','hsl(262 72% 52%)',['hsl(230 100% 66%)','hsl(266 80% 66%)','hsl(46 92% 64%)','hsl(190 90% 62%)','hsl(312 74% 62%)']],
+  lust:['hsl(340 100% 60%)','hsl(16 76% 80%)','hsl(330 72% 16%)','hsl(344 84% 42%)',['hsl(340 100% 60%)','hsl(300 50% 40%)','hsl(354 90% 52%)','hsl(16 80% 76%)','hsl(322 90% 66%)']],
+  celestial:['hsl(276 72% 64%)','hsl(262 92% 86%)','hsl(282 62% 14%)','hsl(292 70% 44%)',['hsl(276 74% 60%)','hsl(262 90% 82%)','hsl(304 76% 58%)','hsl(88 72% 58%)','hsl(268 60% 30%)']],
+  dragon:['hsl(26 100% 56%)','hsl(44 100% 68%)','hsl(16 72% 13%)','hsl(10 84% 42%)',['hsl(26 100% 56%)','hsl(44 100% 62%)','hsl(8 84% 46%)','hsl(34 90% 40%)','hsl(140 52% 46%)']],
+  magic:['hsl(272 62% 60%)','hsl(290 62% 76%)','hsl(276 52% 11%)','hsl(354 76% 40%)',['hsl(272 64% 56%)','hsl(354 80% 44%)','hsl(222 76% 52%)','hsl(300 66% 56%)','hsl(270 50% 16%)']],
+  wyrm:['hsl(78 46% 48%)','hsl(46 54% 72%)','hsl(92 42% 13%)','hsl(356 70% 42%)',['hsl(80 48% 46%)','hsl(150 44% 38%)','hsl(46 70% 58%)','hsl(356 72% 48%)','hsl(96 40% 20%)']],
+  sand:['hsl(36 68% 66%)','hsl(42 82% 84%)','hsl(28 52% 18%)','hsl(14 58% 44%)',['hsl(36 70% 64%)','hsl(16 56% 52%)','hsl(46 90% 64%)','hsl(214 42% 52%)','hsl(350 46% 62%)']]};
 /* Temple's colours: an eclipse. Dark red, deep violet, deep blue, an oil-slick blue and black, run round like oil on black glass.
    TEMPLEIRI(t) gives the colour at t round the cycle. */
 window.TEMPLEPAL=[[150,14,30],[84,18,96],[34,48,186],[26,96,176],[10,10,24]];
@@ -1048,7 +1088,7 @@ function jewel(g,cx,cy,R,id,src,T,o={}){
   /* lights: every sound that is on keeps its own cluster of cells lit, as bright as its level */
   const L=(o.lights||[]).map(({i,a})=>{const an=hash(i,7)*6.283,d=o.ring?R*(o.ring[0]+(o.ring[1]-o.ring[0])*hash(i,3)):R*(.5+.4*hash(i,3));return{x:Math.cos(an)*d,y:Math.sin(an)*d,a}});
   /* the glass cells; with o.ring [inner,outer] (in R) they leave the face and sit on a ring round it */
-  const cellsF=(rIn,rOut)=>{const hx=R*.085*cells,tw=ck*1.3,sw=ck*.55*(cut==='gold'?1.6:1),n=Math.ceil(rOut/(R*.085*cells))+1,gw=cut==='gold'?.62:.86;g.lineWidth=Math.max(.5,R*.007);
+  const cellsF=(rIn,rOut)=>{const hx=R*.085*cells,tw=ck*1.3,sw=ck*.55,n=Math.ceil(rOut/(R*.085*cells))+1,gw=.86;g.lineWidth=Math.max(.5,R*.007);
     const hb=(()=>{const p=(T*1)%1;return p<.5?p/.5:2})(),hbR=hb*R*1.1;
     for(let ry=-n;ry<=n;ry++)for(let rx=-n;rx<=n;rx++){let fx=(rx+(ry&1)*.5)*hx*1.74,fy=ry*hx*1.5;
       if(cut==='wet'){fx+=Math.sin(fy/R*9+ck*2)*hx*.12;fy+=Math.cos(fx/R*9+ck*1.7)*hx*.12}
@@ -1470,6 +1510,9 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     const set={'--th':th,'--thL':`hsl(${h} ${S}% ${Math.min(86,L+16)}%)`,'--thD':`hsl(${h} ${Math.min(95,S+5)}% ${Math.max(18,L-24)}%)`,'--thInk':L>66?'#1a1018':'#fff8f4',
       '--amber':th,'--ruby':`hsl(${h} ${S}% ${Math.max(30,L-10)}%)`,'--gold':th,'--b':th};
     [[-34,0],[-14,8],[0,14],[16,4],[36,-4]].forEach(([dh,dl],i)=>set['--m'+(i+1)]=`hsl(${(h+dh+360)%360} ${Math.min(100,S+10)}% ${Math.max(30,Math.min(78,L+dl))}%)`);
+    /* each stone's own palette: its colour, a second hue for rims and highlights, a deep shade, and the Monad's five swirl colours */
+    const PAL=typeof ENV!=='undefined'&&window.STONEPAL&&STONEPAL[ENV];
+    if(PAL){const [th,tl,td,ru,ms]=PAL;Object.assign(set,{'--th':th,'--thL':tl,'--thD':td,'--ruby':ru,'--amber':th,'--gold':th,'--b':th,'--thInk':(+th.match(/(\d+)%\)$/)[1])>66?'#1a1018':'#fff8f4'});ms.forEach((v,i)=>set['--m'+(i+1)]=v)}
     if(typeof ENV!=='undefined'&&ENV==='freeze'){Object.assign(set,{'--th':'hsl(228 70% 50%)','--thL':'hsl(352 76% 48%)','--thD':'hsl(234 70% 12%)','--ruby':'hsl(352 80% 32%)','--amber':'hsl(228 70% 50%)','--gold':'hsl(228 70% 50%)','--b':'hsl(228 70% 50%)','--thInk':'#f4f2ff'});
       ['hsl(352 80% 36%)','hsl(288 62% 28%)','hsl(228 76% 46%)','hsl(206 72% 38%)','hsl(240 50% 9%)'].forEach((v,i)=>set['--m'+(i+1)]=v)}
     if(typeof ENV!=='undefined'&&ENV==='animal'){Object.assign(set,{'--thL':'hsl(199 80% 76%)','--thD':'hsl(338 82% 30%)','--ruby':'hsl(336 78% 42%)'});
@@ -1553,7 +1596,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     poisonrain:{name:'poison rain',dur:179.88,rms:.1639,stems:[['vocals','vocals','001011111111111111'],['bvox','voices','000111000111111110'],['drums','drums','000000001000111001'],['perc','percussion','000000111111111001'],['bass','bass','011111111111111111'],['guitar','guitar','000001100000000000'],['synth','synth','111111111111111111'],['keys','keyboard','011011011110001111'],['strings','strings','001101111111111001'],['brass','brass','000000000000000001'],['winds','woodwinds','001001111100000000'],['fx','fx','001111011111010111']]},
     /* OMG, Temple's song: ten stems summed measure -14.8 LUFS, RMS .1524 */
     omg:{name:'omg',dur:162.4,rms:.1524,stems:[['vocals','vocals','01111111111110000'],['bvox','voices','01111111111110000'],['drums','drums','00001111111111100'],['perc','percussion','00100111111111111'],['bass','bass','11111111111111111'],['guitar','guitar','11111111111100000'],['synth','synth','11111111111111111'],['keys','keyboard','01111111000111111'],['strings','strings','11111111111011100'],['fx','fx','00100100000011100']]}};
-  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',heat:'bleed',wyrm:'wiggle',magnetism:'doom',sand:'breathe',breath:'dust',wet:'godown',nature:'legend',lust:'obsession',dream:'heysnake',animal:'wolves',celestial:'poisonrain',underworld:'heygod',gold:'heygod',freeze:'omg'};
+  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',heat:'bleed',wyrm:'wiggle',magnetism:'doom',sand:'breathe',breath:'dust',wet:'godown',nature:'legend',lust:'obsession',dream:'heysnake',animal:'wolves',celestial:'poisonrain',freeze:'omg'};
   let CUR='heygod',STEMS=SONGS.heygod.stems,TRIM=.072/.2015,NAME='hey god';
   const LVS={};Object.keys(SONGS).forEach(id=>{const o={};try{Object.assign(o,JSON.parse(localStorage.getItem('bd-'+id)||'{}'))}catch(_){}SONGS[id].stems.forEach(([st])=>{if(typeof o[st]!=='number')o[st]=.5});LVS[id]=o});
   SG.lv=LVS.heygod;
@@ -2149,8 +2192,10 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
    CSS only; delete this block to bring it back. */
 {const css=document.createElement('style');css.textContent='#bKmap,.kmapBtn{display:none!important}';document.head.appendChild(css)}
 
-/* ================= THE UNIVERSE ZIPPER =================
-   Computers, on the Universe stone only. A port of THE PEARL's HEY GOD zipper (src/levels/04-hey-god/draw.js, eclZip and eclZipPull): a little
+/* ================= THE ZIPPERS: THE VOLUME SLIDER, DRAWN FOR EACH STONE =================
+   Computers only, outside Vigil. ZIPS (at the end of this block) maps each stone to its drawer; a stone without one keeps the plain slider.
+   Universe's comes first and the shared machinery (Z, P, the track, the analyser) is built with it.
+   Universe, on the Universe stone: A port of THE PEARL's HEY GOD zipper (src/levels/04-hey-god/draw.js, eclZip and eclZipPull): a little
    solar system in a dark window. The pull is a silver moon with one sleepy eye; seven planets sleep in a row on the line, and each one the pull passes
    wakes and orbits it. Opened past half, the moon turns into a small gold sun with the triangle eye and the orbits wind into a galaxy, the planets
    becoming eyeballs drawn down its arms into the sun; zipped right shut, the sun goes black with two blue eyes. The planets swell with seven bands of
@@ -2339,7 +2384,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     z.strokeStyle=`rgba(${mix([255,255,255],[255,120,110]).join(',')},${(.8*(1-dk*.6)).toFixed(2)})`;z.lineWidth=.9;z.beginPath();z.arc(0,0,pr,0,6.283);z.stroke();
     z.globalAlpha=1-dk*.8;z.save();z.translate(-pr*.34,-pr*.4);z.rotate(-.6);z.fillStyle='rgba(255,255,255,.8)';z.beginPath();z.ellipse(0,0,pr*.28,pr*.13,0,0,6.283);z.fill();z.restore();z.globalAlpha=1;
     z.restore()}
-  /* LUXURIA'S ZIPPER:
+  /* OBSESSION'S ZIPPER:
      the track is skin by candlelight, warmer and flushed the louder it is; the pull is four lacquered nails on their fingertips. Where they pass
      they leave four scratches: pale first, then rising pink-red like a real mark, then fading back into the skin over about four seconds. */
   const NL={pts:[],dir:1,last:null,flush:0};
@@ -2663,42 +2708,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       z.shadowColor='rgba(255,190,100,.9)';z.shadowBlur=5+4*vol;const g=z.createRadialGradient(px-1.4,sy-1.4,0,px,sy,4.6);g.addColorStop(0,'#fff1d0');g.addColorStop(.45,'#d8a050');g.addColorStop(1,'#6a4018');
       z.fillStyle=g;z.beginPath();z.arc(px,sy,4.6,0,6.283);z.fill();z.shadowBlur=0;z.strokeStyle='rgba(60,34,10,.8)';z.lineWidth=.5;for(const r of [1.6,3])
       {z.beginPath();z.arc(px,sy,r,0,6.283);z.stroke()}z.restore()}}
-  /* SAND'S ZIPPER: in the middle of the desert a soft pile of
-     sand rises as the volume goes up, its sides sharpening until it stands as a pyramid; stone courses show near the top of the range and a gold
-     capstone crowns it at full. Grains slide off its sides and blow away. The pull is the sun crossing the sky. */
-  const SD={m:0,gr:[]};
-  function sandPyr(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;SD.m+=(vol-SD.m)*Math.min(1,dt*3);const m=SD.m,cx=w*.5,base=cy+12,H=5+20*m,hw=34-5*m;
-    const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
-    z.save();cap();{const g=z.createLinearGradient(0,cy-17,0,base);g.addColorStop(0,'#1a1030');g.addColorStop(.6,'#6a3048');g.addColorStop(1,`rgb(${Math.round(210+30*vol)},${Math.round(120+30*vol)},${Math.round(70)})`);z.fillStyle=g}z.fill();z.clip();
-    /* the sun and its glow */
-    {const sy=cy-8,g=z.createRadialGradient(px,sy,0,px,sy,30);g.addColorStop(0,'rgba(255,200,110,.35)');g.addColorStop(1,'rgba(255,160,80,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
-    /* far dunes and the desert floor */
-    z.fillStyle='#8a5a34';z.beginPath();z.moveTo(0,base);for(let x=0;x<=w;x+=3)z.lineTo(x,base-3-Math.sin(x*.045+1.3)*2.2-Math.sin(x*.11)*.8);z.lineTo(w,cy+17);z.lineTo(0,cy+17);z.fill();
-    {const g=z.createLinearGradient(0,base-2,0,cy+17);g.addColorStop(0,'#c8904e');g.addColorStop(1,'#6a4222');z.fillStyle=g}z.beginPath();z.moveTo(0,base);for(let x=0;x<=w;x+=3)z.lineTo(x,base+Math.sin(x*.07)*.8);z.lineTo(w,cy+17);z.lineTo(0,cy+17);z.fill();
-    /* the pile becoming a pyramid: its outline blends a soft mound into straight sides */
-    const prof=x=>{const u=Math.abs(x-cx)/hw;if(u>=1)return 0;const pile=Math.pow(1-u*u,1.5),pyr=1-u;return H*(pile+(pyr-pile)*Math.pow(m,1.3))};
-    const sh=(left)=>{z.beginPath();z.moveTo(left?cx-hw:cx,base);for(let x=left?cx-hw:cx;left?x<=cx:x<=cx+hw;x+=.8)z.lineTo(x,base-prof(x));z.lineTo(cx,base);z.closePath()};
-    {const g=z.createLinearGradient(0,base-H,0,base);g.addColorStop(0,`rgb(${Math.round(240)},${Math.round(196+20*m)},${Math.round(130+10*m)})`);g.addColorStop(1,'#b07a40');z.fillStyle=g}sh(true);z.fill();
-    {const g=z.createLinearGradient(0,base-H,0,base);g.addColorStop(0,`rgb(${Math.round(176-40*m)},${Math.round(120-40*m)},${Math.round(76-30*m)})`);g.addColorStop(1,'#6a4424');z.fillStyle=g}sh(false);z.fill();
-    /* the soft grain of a pile, fading as it turns to stone */
-    if(m<.8){z.fillStyle=`rgba(90,56,26,${(.25*(1-m/.8)).toFixed(3)})`;for(let i=0;i<70;i++){const h1=Math.sin(i*12.98)*43758.5,h2=Math.sin(i*78.2)*43758.5,x=cx-hw+(h1-Math.floor(h1))*hw*2,y=base-(h2-Math.floor(h2))*prof(x);z.fillRect(x,y,.6,.6)}}
-    /* stone courses, near the top of the range */
-    if(m>.45){const a=clamp((m-.45)/.4,0,1);z.save();sh(true);sh(false);z.clip();z.strokeStyle=`rgba(80,48,20,${(.45*a).toFixed(3)})`;z.lineWidth=.35;
-      for(let k=1;k<9;k++){const y=base-H*k/9;z.beginPath();z.moveTo(cx-hw,y);z.lineTo(cx+hw,y);z.stroke();for(let x=cx-hw+((k%2)?2:0);x<cx+hw;x+=4){z.beginPath();z.moveTo(x,y);z.lineTo(x,y+H/9);z.stroke()}}z.restore()}
-    /* the gold capstone at full */
-    if(m>.85){const a=clamp((m-.85)/.15,0,1),ty=base-H,ch=H*.12,cw=ch*(hw/H);z.globalAlpha=a;z.shadowColor='rgba(255,210,100,.9)';z.shadowBlur=5;z.fillStyle='#ffd866';z.beginPath();z.moveTo(cx,ty);z.lineTo(cx-cw,ty+ch);z.lineTo(cx,ty+ch);z.fill();
-      z.fillStyle='#c8902a';z.beginPath();z.moveTo(cx,ty);z.lineTo(cx+cw,ty+ch);z.lineTo(cx,ty+ch);z.fill();z.shadowBlur=0;z.globalAlpha=1}
-    /* grains slide off its sides and blow away on the wind */
-    if(Math.random()<dt*(10+14*(1-m))){const sd=Math.random()<.5?-1:1,x=cx+sd*rand(.15,.9)*hw;SD.gr.push({x,y:base-prof(x),vx:rand(6,14),vy:rand(-1,2),t:0,life:rand(.8,1.8)})}
-    for(let i=SD.gr.length-1;i>=0;i--){const q=SD.gr[i];q.t+=dt;if(q.t>q.life){SD.gr.splice(i,1);continue}q.x+=q.vx*dt*slow;q.y+=q.vy*dt*slow;q.vy+=dt*4;if(q.y>base+2)q.y=base+2;
-      z.fillStyle=`rgba(236,196,130,${(.8*(1-q.t/q.life)).toFixed(3)})`;z.fillRect(q.x,q.y,.7,.7)}
-    if(SD.gr.length>120)SD.gr.splice(0,SD.gr.length-120);
-    z.restore();cap();z.strokeStyle=`rgba(${Math.round(150+80*vol)},${Math.round(110+50*vol)},70,.8)`;z.lineWidth=1;z.stroke();
-    /* the pull: the sun */
-    {const sy=cy-8;z.save();z.shadowColor='rgba(255,190,90,.9)';z.shadowBlur=7+5*vol;const g=z.createRadialGradient(px-1,sy-1,0,px,sy,4.6);g.addColorStop(0,'#fff6d0');g.addColorStop(.5,'#ffc860');g.addColorStop(1,'#e07a28');
-      z.fillStyle=g;z.beginPath();z.arc(px,sy,4.6,0,6.283);z.fill();z.restore()}}
-  /* WET'S ZIPPER: a night sea. Far swells roll in layers under a low moon; at the pull one swell rises, its back long and
+  /* OCEAN'S ZIPPER: a night sea. Far swells roll in layers under a low moon; at the pull one swell rises, its back long and
      gentle, its face steepening and going glassy green where the light comes through; near the top the lip throws forward
      and curls into a dark barrel, fringed with foam that hangs in claws off the lip, spray flying and whitewater at its foot. */
   const WV={sp:[],fm:[],v:0};
@@ -2784,32 +2794,6 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       for(const cr of [[[-4,-1],[-1.6,0],[.6,-1.6],[3.4,-1]],[[-1.6,0],[-.6,2.4],[2,2.8]],[[.6,-1.6],[1.2,-3.4]]]){
         for(const [wd,c] of [[1.6,[255,70,10,.45]],[.6,[255,180,70,.9]]]){z.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${(c[3]*br*pulse).toFixed(3)})`;z.lineWidth=wd;z.beginPath();cr.forEach(([x,y],i)=>i?z.lineTo(x,y):z.moveTo(x,y));z.stroke()}}
       z.globalCompositeOperation='source-over';z.restore()}}
-  /* BREATH'S ZIPPER: soft mist drifts along a night sky; turned up,
-     it gathers into the curling cloud spirals of Japanese painting, brushed in pale silver with gold edges, more and fuller the louder, each
-     turning slowly with a tail of mist behind it. The pull is a small gold spiral crest. */
-  const BR={v:0};
-  function mistSwirl(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;BR.v+=(vol-BR.v)*Math.min(1,dt*2);const v=BR.v;
-    const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
-    z.save();cap();{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#0c1224');g.addColorStop(1,'#04060e');z.fillStyle=g}z.fill();z.clip();
-    /* the mist: long soft bands drifting, thinning as it gathers into swirls */
-    for(let i=0;i<7;i++){const x=((i*37+tt*(2+i%3)*slow)%(w+60))-30,y=cy-10+(i%4)*6+Math.sin(tt*.3+i)*1.5,rw=26+(i%3)*10,a=(.12+.06*(i%2))*(1-.6*v);
-      z.save();z.translate(x,y);z.scale(1,.22);const g=z.createRadialGradient(0,0,0,0,0,rw);g.addColorStop(0,`rgba(200,214,232,${a.toFixed(3)})`);g.addColorStop(1,'rgba(200,214,232,0)');z.fillStyle=g;z.beginPath();z.arc(0,0,rw,0,6.283);z.fill();z.restore()}
-    /* a brushed stroke: drawn as short pieces, the width swelling then tapering like a brush */
-    const brush=(pts,wmax,col)=>{const n=pts.length;for(let i=1;i<n;i++){const f=i/n,wd=wmax*Math.sin(Math.PI*Math.min(1,f*1.15))+.15;z.strokeStyle=col;z.lineWidth=wd;z.beginPath();z.moveTo(pts[i-1][0],pts[i-1][1]);z.lineTo(pts[i][0],pts[i][1]);z.stroke()}};
-    z.lineCap='round';
-    /* the swirls, left of the pull, appearing in order as it is turned up */
-    for(let i=0;;i++){const x=12+i*19,yy=cy+((i%2)?3.5:-3.5);if(x>px-4||x>w-10)break;const a=clamp(v*1.9-i*.12,0,1)*clamp((px-x)/12,0,1);if(a<.03)continue;
-      const R=3.2+3.6*a,turns=1.1+1.3*a,rot=tt*.5*slow*(i%2?-1:1)+i,pts=[];
-      /* the tail of mist streaming back from the swirl */
-      for(let k=0;k<=14;k++){const f=k/14;pts.push([x-R-f*(10+8*a),yy+R*.95-Math.sin(f*3.1)*1.2*a])}pts.reverse();
-      for(let k=0;k<=40;k++){const f=k/40,th=rot+Math.PI*.5+f*turns*6.283,r=R*(1-f*.92);pts.push([x+Math.cos(th)*r,yy+Math.sin(th)*r])}
-      brush(pts,2.2*a,`rgba(214,180,96,${(.55*a).toFixed(3)})`);brush(pts,1.4*a,`rgba(226,234,246,${(.85*a).toFixed(3)})`)}
-    z.restore();cap();z.strokeStyle=`rgba(${Math.round(120+90*vol)},${Math.round(130+60*vol)},${Math.round(160-20*vol)},.75)`;z.lineWidth=1;z.stroke();
-    /* the pull: a gold spiral crest */
-    {z.save();z.translate(px,cy);z.shadowColor='rgba(230,200,120,.7)';z.shadowBlur=4+4*v;z.fillStyle='#0e1426';z.beginPath();z.arc(0,0,5.2,0,6.283);z.fill();z.shadowBlur=0;
-      z.strokeStyle='#e0c070';z.lineWidth=.9;z.beginPath();z.arc(0,0,5.2,0,6.283);z.stroke();z.lineWidth=.8;z.lineCap='round';z.beginPath();
-      for(let k=0;k<=36;k++){const f=k/36,th=-tt*.8*slow+f*2.2*6.283,r=4.2*(1-f*.9);k?z.lineTo(Math.cos(th)*r,Math.sin(th)*r):z.moveTo(Math.cos(th)*r,Math.sin(th)*r)}z.stroke();z.restore()}}
   /* BREATH'S ZIPPER: a misty wind pushing across a sparkling cosmos. Mist streams in from the left up to the pull and is
      carried by a wind that curls into slow swirls (a few drifting eddies bend it round); turned up, the wind thickens and quickens
      and the eddies spin harder with the sound; dragging the pull sends a gust through it. Behind it the stars twinkle softly in
@@ -2852,41 +2836,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
         for(let k=0;k<=30;k++){const f=k/30,th=-tt*(1.2+v)*slow+a2*Math.PI+f*1.6*6.283,r=5*(1-f*.85);k?z.lineTo(Math.cos(th)*r,Math.sin(th)*r*.8):z.moveTo(Math.cos(th)*r,Math.sin(th)*r*.8)}z.stroke()}
       z.restore()}}
   const capP=(w,cy)=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
-  /* FREEZE'S ZIPPER: a snowfall at night. Fine distant flakes, mid flakes with a few turning crystals, and big soft flakes close by, each depth
-     at its own speed; dragging blows a wind through them; turned up, the snow thickens and the drifts deepen under a soft moon and snowy pines.
-     The pull is a large glowing crystal. */
-  const FZ={fl:[],v:0,gust:0,last:null};
-  const crystal=(r,lw)=>{z.lineWidth=lw;z.lineCap='round';for(let k=0;k<6;k++){z.rotate(Math.PI/3);z.beginPath();z.moveTo(0,0);z.lineTo(0,-r);z.moveTo(0,-r*.55);z.lineTo(-r*.28,-r*.78);z.moveTo(0,-r*.55);z.lineTo(r*.28,-r*.78);z.moveTo(0,-r*.3);z.lineTo(-r*.18,-r*.42);z.moveTo(0,-r*.3);z.lineTo(r*.18,-r*.42);z.stroke()}};
-  function snowDeer(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;FZ.v+=(vol-FZ.v)*Math.min(1,dt*1.5);const v=FZ.v;
-    if(FZ.last==null)FZ.last=px;const mv=px-FZ.last;FZ.last=px;FZ.gust+=(clamp(mv/Math.max(dt,.008)*.12,-14,14)-FZ.gust)*Math.min(1,dt*1.6);
-    z.save();capP(w,cy);{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#0a1636');g.addColorStop(.6,'#13244a');g.addColorStop(1,'#1c3058');z.fillStyle=g}z.fill();z.clip();
-    /* the moon behind the snow, and its halo */
-    {const mx=w*.8,my=cy-8,g=z.createRadialGradient(mx,my,0,mx,my,34);g.addColorStop(0,`rgba(214,228,255,${(.28+.1*v).toFixed(3)})`);g.addColorStop(.12,'rgba(200,218,255,.16)');g.addColorStop(1,'rgba(200,218,255,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34);
-      z.fillStyle='rgba(236,242,255,.85)';z.beginPath();z.arc(mx,my,3.4,0,6.283);z.fill()}
-    /* far pines, snow on their shoulders */
-    for(let i=0;i<14;i++){const h1=Math.sin(i*41.7)*43758.5,x=(h1-Math.floor(h1))*w,hgt=7+(i%4)*2.4,b2=cy+12;z.fillStyle='rgba(12,26,50,.85)';z.beginPath();z.moveTo(x,b2-hgt);z.lineTo(x-3.4,b2);z.lineTo(x+3.4,b2);z.fill();
-      z.fillStyle=`rgba(220,232,250,${(.35+.4*v).toFixed(3)})`;z.beginPath();z.moveTo(x,b2-hgt);z.lineTo(x-1.1,b2-hgt+3);z.lineTo(x+1.1,b2-hgt+3);z.fill()}
-    /* the falling snow: three depths */
-    if(!FZ.fl.length)for(let k=0;k<50;k++)FZ.fl.push({L:k%3?0:1,x:rand(0,w),y:rand(cy-17,cy+12),r:k%3?rand(.3,.55):rand(.65,1.05),vy:k%3?rand(2.6,4.2):rand(5,7.5),ph:rand(0,6.28),rot:0,vr:0});
-    let n=dt*(8+150*Math.pow(v,1.3));while(n>0){if(Math.random()<n){const r0=Math.random(),L=r0<.5?0:r0<.85?1:r0<.95?2:3;
-      FZ.fl.push({L,x:rand(-10,w+10),y:cy-19-rand(0,4),r:[rand(.3,.55),rand(.65,1.05),rand(1.6,2.7),rand(1.4,2.1)][L],vy:[rand(2.6,4.2),rand(5,7.5),rand(9,13),rand(4,6)][L],ph:rand(0,6.28),rot:rand(0,6.28),vr:rand(-.8,.8)})}n-=1}
-    const ground=x=>cy+13.6-2.6*v+Math.sin(x*.07+1)*1.1+Math.sin(x*.19)*.4;
-    for(let i=FZ.fl.length-1;i>=0;i--){const q=FZ.fl[i],par=[.35,.7,1.3,.8][q.L];q.y+=q.vy*dt*slow;q.x+=(FZ.gust*par+Math.sin(tt*.9+q.ph)*(1.4+q.L))*dt*slow;q.rot+=q.vr*dt;
-      if(q.y>(q.L===2?cy+19:ground(q.x)+.5)||q.x<-14||q.x>w+14){FZ.fl.splice(i,1);continue}
-      if(q.L===2){const g=z.createRadialGradient(q.x,q.y,0,q.x,q.y,q.r);g.addColorStop(0,'rgba(240,246,255,.42)');g.addColorStop(1,'rgba(240,246,255,0)');z.fillStyle=g;z.fillRect(q.x-q.r,q.y-q.r,q.r*2,q.r*2)}
-      else if(q.L===3){z.save();z.translate(q.x,q.y);z.rotate(q.rot);z.strokeStyle='rgba(236,244,255,.85)';crystal(q.r,.3);z.restore()}
-      else{z.fillStyle=`rgba(244,248,255,${q.L?.88:.55})`;z.beginPath();z.arc(q.x,q.y,q.r,0,6.283);z.fill()}}
-    if(FZ.fl.length>520)FZ.fl.splice(0,FZ.fl.length-520);
-    /* the drifts, deepening */
-    {const g=z.createLinearGradient(0,cy+6,0,cy+17);g.addColorStop(0,'#f2f6ff');g.addColorStop(1,'#9eb4d4');z.fillStyle=g}z.beginPath();z.moveTo(0,ground(0));for(let x=0;x<=w;x+=2)z.lineTo(x,ground(x));z.lineTo(w,cy+17);z.lineTo(0,cy+17);z.fill();
-    z.strokeStyle='rgba(255,255,255,.5)';z.lineWidth=.4;z.beginPath();for(let x=0;x<=w;x+=2)x?z.lineTo(x,ground(x)):z.moveTo(x,ground(x));z.stroke();
-    z.restore();capP(w,cy);z.strokeStyle='rgba(180,206,240,.85)';z.lineWidth=1;z.stroke();
-    /* the pull: a large crystal */
-    z.save();z.translate(px,cy-3);z.rotate(tt*.25*slow);z.shadowColor='rgba(190,224,255,.95)';z.shadowBlur=6+4*v;z.strokeStyle='#eef6ff';crystal(6.4,.9);z.shadowBlur=0;z.fillStyle='#eef6ff';z.beginPath();z.arc(0,0,1,0,6.283);z.fill();z.restore()}
-
-  /* AVERNUS'S ZIPPER: a caterpillar inches along a branch with the pull; past a third it wraps itself in a
-     jade chrysalis; past six tenths a butterfly with shifting blue wings opens out of it and hovers. The louder, the more small blue butterflies fly. */
+  /* AVERNUS'S ZIPPER, AND DREAM'S: a silver cocoon on a branch with the pull; past six tenths a butterfly with shifting blue wings opens out of it and hovers. The louder, the more small blue butterflies fly. */
   const MB={v:0};
   function butterfly(w,cy,pad,dt,vol){
     const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;MB.v+=(vol-MB.v)*Math.min(1,dt*3);const m=MB.v,by=x=>cy+8+Math.sin(x*.06)*1.6;
@@ -2922,103 +2872,6 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     const bu=clamp((m-.6)/.15,0,1);if(bu>.01){const sc=.55+.55*clamp((m-.6)/.4,0,1);wing(Math.min(px,w-15),cy-4+Math.sin(tt*2*slow)*1.5,sc,tt*5.5,0,bu)}
     z.restore();capP(w,cy);z.strokeStyle=`rgba(${Math.round(110+40*m)},${Math.round(80+100*m)},${Math.round(200+50*m)},.8)`;z.lineWidth=1;z.stroke()}
 
-  /* ANIMAL ATTRACTION'S ZIPPER, painted like an Aztec codex: two jaguars in flat ochre with black ring spots and heavy
-     black outlines, turquoise and red collars, walk toward each other between bands of stepped temples as the volume
-     goes up; near the top they meet in the middle, close their eyes and touch noses, and little codex flowers rise. */
-  const LP={ht:[],v:0};
-  const AZ={ink:'#140a04',och:'#e3a32c',cre:'#f1e2b8',tq:'#2fa59a',red:'#b8321e',dk:'#3a120a'};
-  const azf=(fill,lw)=>{z.fillStyle=fill;z.fill();z.strokeStyle=AZ.ink;z.lineWidth=lw||.8;z.stroke()};
-  const leopard=(kiss,tt,sid,step)=>{/* drawn facing right, the nose tip near (9,-3) */
-    z.lineJoin='round';z.lineCap='round';
-    /* tail: a thick curl, outlined, with rings */
-    const tw=Math.sin(tt*1.4+sid)*1.2;
-    const tail=()=>{z.beginPath();z.moveTo(-23,0);z.bezierCurveTo(-30,-1,-31,-8+tw,-27,-10+tw);z.bezierCurveTo(-24.5,-11+tw,-23.5,-8+tw,-25.5,-7.5+tw)};
-    tail();z.strokeStyle=AZ.ink;z.lineWidth=3.4;z.stroke();tail();z.strokeStyle=AZ.och;z.lineWidth=1.9;z.stroke();
-    z.strokeStyle=AZ.ink;z.lineWidth=.6;for(const [x,y] of [[-27.4,-2.2],[-29.4,-5.6],[-27.6,-9.6+tw]]){z.beginPath();z.arc(x,y,.55,0,6.283);z.stroke()}
-    /* legs: blocky, with claws */
-    const lg=[[-21.5,step],[-17.5,-step],[-6.5,-step],[-2.5,step]];
-    for(const [lx,o] of lg){z.beginPath();z.rect(lx,4.5,3.2,6.4+o*.4);azf(AZ.och,.7);z.beginPath();z.rect(lx-.4,10.4+o*.4,4,1.3);azf(AZ.cre,.6);
-      z.strokeStyle=AZ.ink;z.lineWidth=.4;for(let k=1;k<3;k++){z.beginPath();z.moveTo(lx-.4+k*1.33,10.4+o*.4);z.lineTo(lx-.4+k*1.33,11.7+o*.4);z.stroke()}}
-    /* body: a long flat-backed block, cream belly band */
-    z.beginPath();z.roundRect(-24,-3.6,26,10,[4,2,3,4]);azf(AZ.och,.9);
-    z.save();z.beginPath();z.roundRect(-24,-3.6,26,10,[4,2,3,4]);z.clip();z.fillStyle=AZ.cre;z.fillRect(-24,4.2,26,3);z.strokeStyle=AZ.ink;z.lineWidth=.5;z.beginPath();z.moveTo(-24,4.2);z.lineTo(2,4.2);z.stroke();z.restore();
-    /* ring spots, each with a dot */
-    z.strokeStyle=AZ.ink;z.fillStyle=AZ.ink;z.lineWidth=.55;
-    for(const [x,y] of [[-20.5,-.8],[-16,0],[-11.5,-1],[-7,.2],[-18.2,2.6],[-13.6,2.6],[-9.2,2.8],[-4.8,2.4],[-22.4,2]]){z.beginPath();z.arc(x,y,1.25,0,6.283);z.stroke();z.beginPath();z.arc(x,y,.35,0,6.283);z.fill()}
-    /* collar: turquoise beads on red */
-    z.beginPath();z.rect(-1.4,-4.6,2.8,10);azf(AZ.red,.6);for(let k=0;k<4;k++){z.beginPath();z.arc(0,-3.4+k*2.5,.8,0,6.283);azf(AZ.tq,.4)}
-    /* head: squared, turned a little into the kiss */
-    z.save();z.translate(4,-3.6);z.rotate(kiss*.12);
-    z.beginPath();z.moveTo(-3.4,-4);z.lineTo(1.6,-5.4);z.lineTo(5.4,-3.4);z.lineTo(5.6,-1);z.lineTo(4.2,1.8);z.lineTo(-3.4,3.2);z.closePath();azf(AZ.och,.9);
-    /* ear with a red plug */
-    z.beginPath();z.arc(-1.4,-4.6,1.7,Math.PI,0);z.closePath();azf(AZ.och,.7);z.beginPath();z.arc(-1.4,-4.7,.6,0,6.283);azf(AZ.red,.4);
-    /* muzzle and nose */
-    z.beginPath();z.moveTo(2.4,-.6);z.lineTo(5.6,-1);z.lineTo(4.2,1.8);z.lineTo(1.4,2.2);z.closePath();azf(AZ.cre,.6);
-    z.beginPath();z.arc(5.4,-1.6,.75,0,6.283);azf(AZ.ink,.3);
-    /* mouth: a red line with a white fang, closed in the kiss */
-    if(kiss<.5){z.beginPath();z.moveTo(1.8,1.2);z.lineTo(4.4,.7);z.strokeStyle=AZ.red;z.lineWidth=.8;z.stroke();z.beginPath();z.moveTo(3.2,.8);z.lineTo(3.6,2);z.lineTo(4,.8);z.closePath();azf('#fff8e8',.3)}
-    /* the codex eye: a white almond with a black dot, or a closed line */
-    if(kiss>.5){z.strokeStyle=AZ.ink;z.lineWidth=.7;z.beginPath();z.arc(1.6,-2.6,1.2,.2,Math.PI-.2);z.stroke()}
-    else{z.beginPath();z.ellipse(1.6,-2.4,1.6,1.1,-.1,0,6.283);azf('#fff8e8',.6);z.beginPath();z.arc(2.3,-2.4,.6,0,6.283);z.fillStyle=AZ.ink;z.fill()}
-    /* spots on the head and a black brow stroke */
-    z.strokeStyle=AZ.ink;z.lineWidth=.45;for(const [x,y] of [[-2,-1.6],[-1.8,1],[.4,-3.9]]){z.beginPath();z.arc(x,y,.6,0,6.283);z.stroke()}
-    z.restore()};
-  /* a band of stepped temples, flat red on cream, outlined */
-  const azBand=(w,y,h,up)=>{z.fillStyle=AZ.cre;z.fillRect(0,y,w,h);z.fillStyle=AZ.red;z.strokeStyle=AZ.ink;z.lineWidth=.45;
-    for(let x=-2;x<w+8;x+=9){const b=up?y+h:y,d=up?-1:1,s=h/3;z.beginPath();z.moveTo(x,b);z.lineTo(x,b+d*s);z.lineTo(x+1.5,b+d*s);z.lineTo(x+1.5,b+d*s*2);z.lineTo(x+3,b+d*s*2);z.lineTo(x+3,b+d*h);z.lineTo(x+4,b+d*h);z.lineTo(x+4,b+d*s*2);z.lineTo(x+5.5,b+d*s*2);z.lineTo(x+5.5,b+d*s);z.lineTo(x+7,b+d*s);z.lineTo(x+7,b);z.closePath();z.fill();z.stroke()}
-    z.fillStyle=AZ.tq;for(let x=2.5;x<w;x+=9){z.fillRect(x+5.6,up?y+h-1.3:y+.3,1.8,1)}
-    z.strokeStyle=AZ.ink;z.lineWidth=.7;z.beginPath();z.moveTo(0,up?y:y+h);z.lineTo(w,up?y:y+h);z.stroke()};
-  const azFlower=(x,y,s,a,col)=>{z.save();z.translate(x,y);z.scale(s,s);z.globalAlpha=a;for(let k=0;k<4;k++){z.rotate(Math.PI/2);z.beginPath();z.ellipse(0,-1.5,1,1.4,0,0,6.283);azf(col,.45)}z.beginPath();z.arc(0,0,.8,0,6.283);azf(AZ.och,.4);z.restore()};
-  function leopards(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,slow=RM.matches?.3:1;LP.v+=(vol-LP.v)*Math.min(1,dt*2.5);const v=LP.v,kiss=clamp((v-.9)/.08,0,1),g0=(1-v)*(w*.5-38),hl=w*.5-1.2-g0,hr=w*.5+1.2+g0;
-    z.save();capP(w,cy);{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#5a1c0e');g.addColorStop(1,AZ.dk);z.fillStyle=g}z.fill();z.clip();
-    {const g=z.createRadialGradient(w*.5,cy,0,w*.5,cy,26+40*v);g.addColorStop(0,`rgba(240,170,60,${(.05+.2*v).toFixed(3)})`);g.addColorStop(1,'rgba(240,170,60,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
-    azBand(w,cy-17,4.2,false);azBand(w,cy+12.4,4.6,true);
-    const walking=v<.88,step=walking?Math.sin(tt*5*slow):0,bob=walking?Math.abs(Math.sin(tt*5*slow))*.5:0;
-    z.save();z.translate(hl-9,cy+.4-bob);leopard(kiss,tt,0,step);z.restore();
-    z.save();z.translate(hr+9,cy+.4-bob);z.scale(-1,1);leopard(kiss,tt,2,-step);z.restore();
-    if(kiss>.5&&Math.random()<dt*2)LP.ht.push({x:w*.5+rand(-2,2),y:cy-8,t:0,life:rand(1.4,2.2),s:rand(.7,1.1),c:Math.random()<.5?AZ.red:AZ.tq});
-    for(let i=LP.ht.length-1;i>=0;i--){const q=LP.ht[i];q.t+=dt;if(q.t>q.life){LP.ht.splice(i,1);continue}const f=q.t/q.life;azFlower(q.x+Math.sin(q.t*3)*1.5,q.y-q.t*3,q.s*(1+f*.4),Math.sin(Math.PI*f),q.c)}
-    z.restore();capP(w,cy);z.strokeStyle=`rgba(${Math.round(200+40*v)},${Math.round(150-30*v)},60,.85)`;z.lineWidth=1;z.stroke()}
-
-  /* GOLD'S ZIPPER: a glass vial of liquid gold glitter. Translucent amber fills the vial up to the pull; thousands of
-     gold flakes hang in it and turn slowly, each catching the light as it faces you; dragging stirs them into a swirl
-     that settles again. The vial has a gold cap at the quiet end and light on its glass. */
-  const LG={fl:null,stir:0,last:null};
-  function liquidGold(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x,top=cy-12.5,bot=cy+12.5,x0=13;
-    if(LG.last==null)LG.last=px;const mv=px-LG.last;LG.last=px;LG.stir=Math.min(6,LG.stir*Math.pow(.35,dt)+Math.abs(mv)*.06);
-    if(!LG.fl){LG.fl=[];for(let i=0;i<420;i++)LG.fl.push({u:Math.random(),y:Math.random(),a:rand(0,6.28),va:rand(.6,2.2)*(Math.random()<.5?-1:1),s:rand(.45,1.25),h:rand(0,1),ph:rand(0,6.28)})}
-    z.save();capP(w,cy);z.fillStyle='#07060a';z.fill();z.clip();
-    /* the vial: glass tube, rounded at the far end */
-    const tube=()=>{z.beginPath();z.moveTo(x0,top);z.lineTo(w-14,top);z.arc(w-14,cy,12.5,-Math.PI/2,Math.PI/2);z.lineTo(x0,bot);z.closePath()};
-    tube();{const g=z.createLinearGradient(0,top,0,bot);g.addColorStop(0,'rgba(200,210,230,.14)');g.addColorStop(.5,'rgba(120,130,150,.05)');g.addColorStop(1,'rgba(200,210,230,.12)');z.fillStyle=g}z.fill();
-    /* the liquid up to the pull, its meniscus bowed */
-    const fx=y=>px+Math.sin(y*.5+tt*2.4*slow)*(.5+.25*LG.stir)-2.4*Math.pow((y-cy)/12.5,2);
-    const liq=()=>{z.beginPath();z.moveTo(x0,top);for(let y=top;y<=bot;y+=1)z.lineTo(Math.min(fx(y),w-14+Math.sqrt(Math.max(0,156-(y-cy)*(y-cy)))),y);z.lineTo(x0,bot);z.closePath()};
-    z.save();tube();z.clip();liq();{const g=z.createLinearGradient(0,top,0,bot);g.addColorStop(0,'rgba(255,214,110,.78)');g.addColorStop(.45,'rgba(214,150,36,.82)');g.addColorStop(1,'rgba(110,62,8,.9)');z.fillStyle=g}z.fill();
-    z.save();liq();z.clip();
-    /* the glitter: flakes that turn and catch the light, swirling when stirred */
-    const L=Math.max(1,px-x0),sw=.25+LG.stir;
-    for(const f of LG.fl){f.a+=f.va*dt*slow*(1+LG.stir*.8);f.ph+=dt*slow*(.4+.5*sw);
-      const x=x0+((f.u+Math.sin(f.ph*.7+f.y*6)*.012*sw)%1+1)%1*L,y=top+1+(((f.y+Math.sin(f.ph+f.u*9)*.03*sw)%1+1)%1)*(bot-top-2);
-      const c=Math.abs(Math.cos(f.a)),b=Math.pow(c,6);if(c<.08)continue;
-      z.save();z.translate(x,y);z.rotate(f.a*.5);z.fillStyle=`rgba(${Math.round(190+65*b)},${Math.round(130+110*b*(f.h<.7?1:.85))},${Math.round(30+120*b*(f.h<.3?1:.5))},${(.35+.65*c).toFixed(3)})`;z.fillRect(-f.s*.5,-f.s*c*.5,f.s,Math.max(.25,f.s*c));z.restore();
-      if(b>.9){z.fillStyle=`rgba(255,240,190,${((b-.9)*6).toFixed(3)})`;z.beginPath();z.arc(x,y,f.s*.9,0,6.283);z.fill()}}
-    /* a soft glow from the deep and the light along the surface */
-    {const g=z.createLinearGradient(0,top,0,bot);g.addColorStop(0,'rgba(255,240,180,.18)');g.addColorStop(.3,'rgba(255,240,180,0)');z.fillStyle=g;z.fillRect(x0,top,L+4,bot-top)}
-    z.restore();
-    z.beginPath();for(let y=top;y<=bot;y+=1)y===top?z.moveTo(fx(y),y):z.lineTo(fx(y),y);z.strokeStyle='rgba(255,236,170,.7)';z.lineWidth=.7;z.stroke();
-    z.restore();
-    /* light on the glass */
-    z.save();tube();z.clip();{const g=z.createLinearGradient(0,top,0,top+5);g.addColorStop(0,'rgba(255,255,255,.32)');g.addColorStop(1,'rgba(255,255,255,0)');z.fillStyle=g;z.fillRect(x0,top+1,w,4)}
-    z.strokeStyle='rgba(255,255,255,.1)';z.lineWidth=.8;z.beginPath();z.moveTo(x0+3,bot-2.5);z.lineTo(w-18,bot-2.5);z.stroke();z.restore();
-    tube();z.strokeStyle='rgba(210,220,240,.42)';z.lineWidth=.8;z.stroke();
-    /* the gold cap at the quiet end */
-    {const g=z.createLinearGradient(0,top-2,0,bot+2);g.addColorStop(0,'#fff0b0');g.addColorStop(.35,'#d8a030');g.addColorStop(.7,'#8a5a10');g.addColorStop(1,'#4a3006');z.fillStyle=g;z.beginPath();z.moveTo(3,top+1);z.lineTo(x0+1,top-1.5);z.lineTo(x0+1,bot+1.5);z.lineTo(3,bot-1);z.closePath();z.fill();
-      z.strokeStyle='rgba(60,36,4,.6)';z.lineWidth=.4;for(let k=1;k<4;k++){z.beginPath();z.moveTo(3+k*2.6,top+.8-k*.6);z.lineTo(3+k*2.6,bot-.8+k*.6);z.stroke()}}
-    z.restore();capP(w,cy);z.strokeStyle='rgba(230,180,70,.85)';z.lineWidth=1;z.stroke()}
-
   /* MAGNETISM'S ZIPPER: a blue ringed planet and a red one drift toward each other
      from the ends as the volume goes up, with field lines between them; near the top they meet and strike: a burst of sparks, then sparks and
      little arcs while they touch. */
@@ -3047,127 +2900,6 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     z.globalCompositeOperation='source-over';if(MG.sp.length>200)MG.sp.splice(0,MG.sp.length-200);
     z.restore();capP(w,cy);z.strokeStyle=`rgba(${Math.round(120+100*vol)},${Math.round(140+40*vol)},230,.8)`;z.lineWidth=1;z.stroke()}
 
-  /* DREAM'S ZIPPER: a kitten
-     rides a cloud at the pull through a dusk sky. Turned down he curls up asleep, with Zs drifting up; turned up he sits, half-lidded, a joint in
-     his paw, its tip glowing as he draws, smoke curling off it and puffed out in rings. */
-  const KT={sm:[],zz:[],v:0,dr:0};
-  function kitten(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,slow=RM.matches?.3:1,px=Z.x;KT.v+=(vol-KT.v)*Math.min(1,dt*2);const v=KT.v,aw=clamp((v-.15)/.3,0,1),bob=Math.sin(tt*1.2*slow)*.8,KS=1.55,cx=clamp(px,18,w-22),ky=cy+4+bob;
-    z.save();capP(w,cy);{const g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,'#160c30');g.addColorStop(1,'#3a1a4a');z.fillStyle=g}z.fill();z.clip();
-    for(let i=0;i<28;i++){const h1=Math.sin(i*91.7)*43758.5,h2=Math.sin(i*27.1)*43758.5;z.fillStyle=`rgba(255,230,250,${(.2+.45*Math.abs(Math.sin(tt*.5+i))).toFixed(3)})`;z.fillRect(3+(h1-Math.floor(h1))*(w-6),cy-16+(h2-Math.floor(h2))*22,.8,.8)}
-    for(let i=0;i<4;i++){const x=((i*61+tt*2.4*slow)%(w+40))-20,y=cy+9+(i%2)*3;z.fillStyle='rgba(200,170,230,.14)';for(const [ox,r] of [[-5,3],[0,4],[5,3]]){z.beginPath();z.arc(x+ox,y,r,0,6.283);z.fill()}}
-    /* the cat and his cloud, drawn large: everything below is in his own scale */
-    z.save();z.translate(cx,cy+.6);z.scale(KS,KS);z.translate(-cx,-cy);
-    /* smoke from the joint and his mouth */
-    for(let i=KT.sm.length-1;i>=0;i--){const q=KT.sm[i];q.t+=dt;if(q.t>q.life){KT.sm.splice(i,1);continue}const f=q.t/q.life;q.x+=(q.vx+Math.sin(q.t*2+q.ph)*2)*dt*slow;q.y+=q.vy*dt*slow;
-      z.strokeStyle=z.fillStyle=`rgba(214,206,226,${(.4*(1-f)).toFixed(3)})`;if(q.ring){z.lineWidth=.7;z.beginPath();z.ellipse(q.x,q.y,1.4+f*4,.9+f*2.4,0,0,6.283);z.stroke()}else{z.beginPath();z.arc(q.x,q.y,.7+f*3.6,0,6.283);z.fill()}}
-    if(KT.sm.length>90)KT.sm.splice(0,KT.sm.length-90);
-    /* the cloud he rides */
-    z.fillStyle='rgba(246,236,255,.95)';for(const [ox,oy,r] of [[-8,9,3.4],[-4,7,4.4],[1,6.4,4.8],[6,7.4,4],[9.6,9.2,3],[0,10,4.4]]){z.beginPath();z.arc(cx+ox,cy+oy+bob*.6,r,0,6.283);z.fill()}
-    z.fillStyle='rgba(170,140,210,.5)';z.beginPath();z.ellipse(cx+1,cy+13+bob*.6,10,1.6,0,0,6.283);z.fill();
-    const fur='#f0a860',dk='#c8742a';
-    /* asleep: curled up */
-    if(aw<1){z.globalAlpha=1-aw;const y=cy+3+bob*.6;
-      z.fillStyle=fur;z.beginPath();z.ellipse(cx+1.5,y,6.4,3.4,0,0,6.283);z.fill();z.strokeStyle=dk;z.lineWidth=.6;for(const ox of [-1,1.6,4.2]){z.beginPath();z.moveTo(cx+ox,y-3.2);z.quadraticCurveTo(cx+ox+.6,y-1.6,cx+ox,y-.4);z.stroke()}
-      z.strokeStyle=fur;z.lineWidth=1.6;z.lineCap='round';z.beginPath();z.moveTo(cx+7.4,y+.6);z.quadraticCurveTo(cx+5,y+3.6,cx-3,y+3);z.stroke();
-      z.fillStyle=fur;z.beginPath();z.arc(cx-4,y-.6,3.2,0,6.283);z.fill();for(const ex of [-6.2,-3]){z.beginPath();z.moveTo(ex-1.2,y-2.6);z.lineTo(ex,y-5);z.lineTo(ex+1.3,y-2.6);z.fill()}
-      z.strokeStyle='#3a1a08';z.lineWidth=.45;for(const ex of [-5.4,-2.8]){z.beginPath();z.arc(ex,y-.8,.8,.2,Math.PI-.2);z.stroke()}z.fillStyle='#e88a9a';z.beginPath();z.arc(cx-4.2,y+.6,.4,0,6.283);z.fill();
-      if(Math.random()<dt*.7)KT.zz.push({x:cx-2,y:y-5,t:0});z.globalAlpha=1}
-    for(let i=KT.zz.length-1;i>=0;i--){const q=KT.zz[i];q.t+=dt;if(q.t>2.4){KT.zz.splice(i,1);continue}const f=q.t/2.4;z.fillStyle=`rgba(240,230,255,${(Math.sin(Math.PI*f)*.85*(1-aw)).toFixed(3)})`;z.font=`${(3.6+f*3).toFixed(1)}px "Texturina",serif`;z.fillText('z',q.x+f*4+Math.sin(q.t*3),q.y-f*9)}
-    /* awake: sitting up, half-lidded, smoking */
-    if(aw>0){z.globalAlpha=aw;const y=cy+bob*.6;KT.dr=(KT.dr+dt/4.5)%1;const draw=KT.dr<.18,glow=draw?.6+.4*Math.sin(KT.dr/.18*Math.PI):.35+.1*Math.sin(tt*3);
-      z.strokeStyle=fur;z.lineWidth=1.4;z.lineCap='round';z.beginPath();z.moveTo(cx+3.6,y+5.4);z.quadraticCurveTo(cx+9,y+5,cx+8+Math.sin(tt*1.4)*1.2,y-1);z.stroke();
-      {const g=z.createLinearGradient(0,y-2,0,y+7);g.addColorStop(0,'#f6b46c');g.addColorStop(1,'#d8843a');z.fillStyle=g}z.beginPath();z.ellipse(cx,y+2.6,4.2,4.8,0,0,6.283);z.fill();
-      z.fillStyle='#fae0c0';z.beginPath();z.ellipse(cx-.4,y+3.6,2.2,3,0,0,6.283);z.fill();
-      z.fillStyle=fur;z.beginPath();z.arc(cx+.3,y-4.4,3.9,0,6.283);z.fill();for(const [ex,rt] of [[-2.6,-.2],[2.9,.2]]){z.save();z.translate(cx+ex,y-7);z.rotate(rt);z.beginPath();z.moveTo(-1.5,1);z.lineTo(0,-2.6);z.lineTo(1.5,1);z.fill();z.fillStyle='#f0a0a8';z.beginPath();z.moveTo(-.7,.7);z.lineTo(0,-1.4);z.lineTo(.7,.7);z.fill();z.restore();z.fillStyle=fur}
-      z.strokeStyle=dk;z.lineWidth=.55;for(const ox of [-1,.4,1.8]){z.beginPath();z.moveTo(cx+ox,y-8.1);z.lineTo(cx+ox,y-6.6);z.stroke()}
-      for(const ex of [-1.2,1.9]){z.fillStyle='#6ad07a';z.beginPath();z.ellipse(cx+ex,y-4.6,.95,.5,0,0,Math.PI);z.fill();z.strokeStyle='#3a1a08';z.lineWidth=.45;z.beginPath();z.moveTo(cx+ex-1.1,y-4.7);z.lineTo(cx+ex+1.1,y-4.7);z.stroke()}
-      z.fillStyle='#e88a9a';z.beginPath();z.moveTo(cx-.2,y-3.6);z.lineTo(cx+.9,y-3.6);z.lineTo(cx+.35,y-3);z.fill();
-      /* the joint in his paw, at his mouth */
-      z.fillStyle=fur;z.beginPath();z.ellipse(cx+3.4,y-1.4,1.3,1.1,0,0,6.283);z.fill();
-      z.save();z.translate(cx+1.4,y-2.6);z.rotate(-.22);z.fillStyle='#f4eee0';z.fillRect(0,-.42,6.4,.84);z.fillStyle='#c8b48a';z.fillRect(0,-.42,1,.84);
-      z.shadowColor='rgba(255,120,40,.9)';z.shadowBlur=2+4*glow;z.fillStyle=`rgba(255,${Math.round(90+80*glow)},40,${(.6+.4*glow).toFixed(3)})`;z.fillRect(6.2,-.5,.9,1);z.restore();
-      if(Math.random()<dt*(5+10*v))KT.sm.push({x:cx+8.4,y:y-4.2,vx:rand(-1,2),vy:-rand(3,6),t:0,life:rand(1.4,2.4),ph:rand(0,6)});
-      if(KT.dr>.32&&KT.dr<.34&&!KT.pu){KT.pu=1;for(let k=0;k<5;k++)KT.sm.push({x:cx+2,y:y-3,vx:rand(4,9),vy:-rand(1,3),t:0,life:rand(1.2,2),ph:rand(0,6),ring:k===4})}if(KT.dr>.5)KT.pu=0;
-      z.globalAlpha=1}
-    z.restore();z.restore();capP(w,cy);z.strokeStyle=`rgba(${Math.round(170+40*v)},${Math.round(130+40*v)},230,.8)`;z.lineWidth=1;z.stroke()}
-  /* RAW'S ZIPPER:
-     the track is pale skin in low light, flushing with the sound. The pull is a cheetah's forepaw lying along it, reaching the way it is
-     dragged: tawny fur with solid black spots, a cream edge underneath, four toes and long dark claws that slide further out each time it
-     presses down. Each press leaves its mark on the skin: the pad and four toes and, in front of them, four claw scratches; pale for a
-     moment, then red, redder at the edges, deeper and slower to fade the louder it is. Shut, the paw rests lifted and leaves nothing. */
-  const HP={pr:[],last:null,acc:0,dir:0,at:-9,flush:0,spr:null};
-  const TOE=[[5.6,-4.9,1.75,1.5],[7.3,-1.75,1.85,1.6],[7.3,1.75,1.85,1.6],[5.6,4.9,1.75,1.5]];
-  const SCR=[[7.6,-5.6,12.2,-7],[9.4,-2,14.6,-2.6],[9.4,2,14.6,2.6],[7.6,5.6,12.2,7]];
-  const pShape=(g,grow)=>{const E=(x,y,a,b)=>{g.beginPath();g.ellipse(x,y,a+grow*.5,b+grow*.5,0,0,6.283);g.fill()};
-    E(.4,0,3.4,4.3);E(-1.3,-2.3,2.3,2);E(-1.3,2.3,2.3,2);for(const [x,y,a,b] of TOE)E(x,y,a,b);
-    g.lineCap='round';g.lineWidth=.55+grow*.6;for(const [x0,y0,x1,y1] of SCR){g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo((x0+x1)/2,(y0+y1)/2+(y1>0?.5:-.5),x1,y1);g.stroke()}};
-  const pSprite=(rgb,core)=>{const S=4,W=22,H=20,c=document.createElement('canvas');c.width=W*S;c.height=H*S;const g=c.getContext('2d');
-    const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const tg=t.getContext('2d');
-    const layer=(grow,col,al)=>{tg.setTransform(1,0,0,1,0,0);tg.clearRect(0,0,t.width,t.height);tg.setTransform(S,0,0,S,6*S,10*S);tg.fillStyle=tg.strokeStyle=col;pShape(tg,grow);g.globalAlpha=al;g.drawImage(t,0,0);g.globalAlpha=1};
-    layer(1.6,`rgb(${rgb})`,.3);layer(.7,`rgb(${rgb})`,.55);layer(0,`rgb(${core})`,1);
-    g.setTransform(S,0,0,S,6*S,10*S);g.globalCompositeOperation='destination-out';
-    for(const [x,y,r] of [[-.2,0,3.4],...TOE.map(([x,y,a])=>[x,y,a*.85])]){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(0,0,0,.45)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}
-    g.globalCompositeOperation='source-over';return c};
-  /* the paw from above */
-  const pawBody=g=>{g.beginPath();g.ellipse(1,0,6.1,6.3,0,0,6.283);g.fill();for(const [x,y] of [[6.2,-4.5],[7.8,-1.55],[7.8,1.55],[6.2,4.5]]){g.beginPath();g.ellipse(x,y,2.5,2.1,0,0,6.283);g.fill()}};
-  const SPOT=[[-14.5,-1.6,.9],[-12.6,2.5,.85],[-11,-3,.85],[-9.4,.9,.95],[-7.6,-1.6,.85],[-6.4,3.1,.8],[-4.9,-3.7,.72],[-3.4,.4,.9],[-1.5,-2.6,.72],[.2,2.8,.72],[1.6,-.7,.66],[3.1,-3.6,.56],[3.5,2.2,.58],[-1.2,4.6,.5],[5.9,-4.7,.36],[8,-1.2,.32],[7.9,1.9,.3],[6,4.9,.36],[-16.5,1.3,.8],[-13,-.2,.5],[-8.6,-4,.55],[-10.4,4,.6]];
-  function handprint(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,px=Z.x,y0=cy+1,LIFE=5+4*vol,on=vol>.02;
-    if(!HP.spr)HP.spr={red:pSprite('170,24,40','140,12,28'),pale:pSprite('255,236,232','255,246,244')};
-    HP.flush+=(vol-HP.flush)*Math.min(1,dt*1.5);const F=HP.flush;
-    if(HP.last==null)HP.last=px;const mv=px-HP.last;HP.last=px;if(Math.abs(mv)>.05)HP.dir+=((mv>0?1:-1)-HP.dir)*Math.min(1,dt*8);
-    const dr=HP.dir<-.1?-1:1,hx=dr>0?clamp(px-4,17,w-16):clamp(px+4,16,w-17);
-    const stamp=()=>{HP.at=tt;HP.acc=0;HP.pr.push({x:hx+rand(-.8,.8),r:rand(-.14,.14),s:rand(.92,1),d:dr,t:tt,k:.35+.65*vol});if(HP.pr.length>40)HP.pr.shift()};
-    HP.acc+=Math.abs(mv);
-    if(on&&HP.acc>18&&tt-HP.at>.12)stamp();else if(on&&tt-HP.at>2.8&&Math.abs(mv)<.05)stamp();
-    while(HP.pr.length&&tt-HP.pr[0].t>LIFE+1)HP.pr.shift();
-    const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
-    z.save();cap();
-    {const g=z.createLinearGradient(0,cy-17,0,cy+17),m=(a,b)=>Math.round(a+(b-a)*F);
-      g.addColorStop(0,`rgb(${m(206,214)},${m(176,160)},${m(172,158)})`);g.addColorStop(.5,`rgb(${m(170,184)},${m(136,118)},${m(136,120)})`);g.addColorStop(1,`rgb(${m(86,98)},${m(58,44)},${m(66,54)})`);z.fillStyle=g}z.fill();z.clip();
-    {const sx=w*(.4+.12*Math.sin(tt*.27)),g=z.createRadialGradient(sx,cy-11,0,sx,cy-11,w*.45);g.addColorStop(0,'rgba(255,226,214,.16)');g.addColorStop(1,'rgba(255,226,214,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
-    z.fillStyle='rgba(60,28,36,.11)';for(let i=0;i<130;i++){const h1=Math.sin(i*12.9898)*43758.5453,h2=Math.sin(i*78.233)*43758.5453;z.fillRect(3+(h1-Math.floor(h1))*(w-6),cy-16+(h2-Math.floor(h2))*32,.6,.6)}
-    for(const q of HP.pr){const a=tt-q.t,pale=a<.5?(1-a/.5)*.55*q.k:0,red=clamp((a-.08)/.6,0,1)*Math.pow(clamp(1-(a-.7)/LIFE,0,1),1.4)*.75*q.k;
-      z.save();z.translate(q.x,y0);z.scale(q.d*q.s,q.s);z.rotate(q.r);
-      if(red>.005){z.globalAlpha=red;z.drawImage(HP.spr.red,-6,-10,22,20)}
-      if(pale>.005){z.globalAlpha=pale;z.drawImage(HP.spr.pale,-6,-10,22,20)}
-      z.restore()}
-    z.globalAlpha=1;
-    {const g=z.createRadialGradient(px,cy,0,px,cy,34+26*F);g.addColorStop(0,`rgba(150,20,40,${(.05+.16*F).toFixed(3)})`);g.addColorStop(1,'rgba(150,20,40,0)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
-    {const g=z.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(18,6,12,.35)');g.addColorStop(.18,'rgba(18,6,12,0)');g.addColorStop(.82,'rgba(18,6,12,0)');g.addColorStop(1,'rgba(18,6,12,.35)');z.fillStyle=g;z.fillRect(0,cy-17,w,34)}
-    z.restore();cap();z.strokeStyle=`rgba(${Math.round(110+40*F)},${Math.round(64-24*F)},${Math.round(70-20*F)},.85)`;z.lineWidth=1;z.stroke();
-    /* the paw: down when it presses, lifted between, the claws sliding out as it comes down */
-    const a=tt-HP.at,press=on?(a<.1?a/.1:a<.34?1:Math.max(0,1-(a-.34)/.3)):0,L=1-press,sc=.9*(1+.07*L),cl=1+.45*press;
-    z.save();z.translate(hx,y0);z.scale(dr*sc,sc);
-    /* shadow */
-    z.save();z.translate(1.2+2.6*L,1.8+2.8*L);z.fillStyle=`rgba(24,8,4,${(.34-.12*L).toFixed(3)})`;z.filter='none';pawBody(z);
-      {const g=z.createLinearGradient(-17,0,-2,0);g.addColorStop(0,'rgba(24,8,4,0)');g.addColorStop(1,`rgba(24,8,4,${(.34-.12*L).toFixed(3)})`);z.fillStyle=g;z.beginPath();z.moveTo(-1,-5.4);z.quadraticCurveTo(-9,-4.8,-17,-4.6);z.lineTo(-17,4.8);z.quadraticCurveTo(-9,5,-1,5.6);z.closePath();z.fill()}
-    z.restore();
-    /* the leg, fading back into the dark */
-    {const g=z.createLinearGradient(0,-5,0,5);g.addColorStop(0,'#f0c878');g.addColorStop(.55,'#d49c4c');g.addColorStop(1,'#93622a');
-      z.save();z.beginPath();z.moveTo(-1,-5.2);z.quadraticCurveTo(-9,-4.6,-17,-4.4);z.lineTo(-17,4.6);z.quadraticCurveTo(-9,4.8,-1,5.4);z.closePath();z.clip();
-      for(let x=-17;x<-1;x+=.5){z.globalAlpha=clamp((x+17)/8,0,1);z.fillStyle=g;z.fillRect(x,-6,.55,12);z.fillStyle='rgba(246,232,206,.55)';z.fillRect(x,3,.55,2.6)}z.globalAlpha=1;z.restore()}
-    /* the paw */
-    {const g=z.createLinearGradient(0,-7,0,7);g.addColorStop(0,'#f2cc80');g.addColorStop(.5,'#d9a352');g.addColorStop(.85,'#a8742f');g.addColorStop(1,'#7c5222');z.fillStyle=g}pawBody(z);
-    z.save();z.beginPath();z.ellipse(1,0,6.1,6.3,0,0,6.283);for(const [x,y] of [[6.2,-4.5],[7.8,-1.55],[7.8,1.55],[6.2,4.5]])z.ellipse(x,y,2.5,2.1,0,0,6.283);z.clip();
-      z.fillStyle='rgba(248,236,212,.6)';z.beginPath();z.ellipse(2.4,6.2,7.5,2.2,0,0,6.283);z.fill();
-      /* fur: short fine hairs laid back from the toes */
-      for(let i=0;i<70;i++){const h1=Math.sin(i*12.9898)*43758.5453,h2=Math.sin(i*78.233)*43758.5453,x=-5+(h1-Math.floor(h1))*14,y=-6.5+(h2-Math.floor(h2))*13;
-        z.strokeStyle=i%3?'rgba(255,236,190,.28)':'rgba(110,70,26,.3)';z.lineWidth=.22;z.beginPath();z.moveTo(x,y);z.lineTo(x-1.1,y+(y>0?.25:-.25));z.stroke()}
-      {const g=z.createRadialGradient(0,-2.6,0,0,-2.6,6);g.addColorStop(0,'rgba(255,246,222,.35)');g.addColorStop(1,'rgba(255,246,222,0)');z.fillStyle=g;z.fillRect(-6,-8,16,10)}
-    z.restore();
-    /* solid black spots, smaller toward the toes, faded where the leg fades */
-    for(const [x,y,r] of SPOT){const al=clamp((x+17)/7,0,1);if(al<.02)continue;z.fillStyle=`rgba(16,9,6,${(.88*al).toFixed(3)})`;z.beginPath();z.ellipse(x,y,r*.86,r*.72,.4,0,6.283);z.fill()}
-    /* the creases between the toes */
-    z.strokeStyle='rgba(70,40,14,.55)';z.lineWidth=.35;z.lineCap='round';for(const y of [-3.05,0,3.05]){z.beginPath();z.moveTo(5.4,y*.9);z.quadraticCurveTo(7.4,y,9.6,y*1.05);z.stroke()}
-    /* the claws: dark horn, hooked, a light line down the curve */
-    TOE.forEach(([x,y,a],k)=>{const bx=x+2.1+(k===0||k===3?-.5:0),by=y*1.02+(y<0?-.1:.1),len=(k===0||k===3?3.6:4.2)*cl,sp=y*.09;
-      const tx=bx+len,ty=by+sp*len+(y<0?-.5:.5);
-      const g=z.createLinearGradient(bx,by,tx,ty);g.addColorStop(0,'#6b5446');g.addColorStop(.5,'#2a1c16');g.addColorStop(1,'#080504');z.fillStyle=g;
-      z.beginPath();z.moveTo(bx,by-.62);z.quadraticCurveTo(bx+len*.55,by-.62+sp*len*.5-(y<0?.5:-.15),tx,ty);z.quadraticCurveTo(bx+len*.5,by+.62+sp*len*.5+(y<0?-.15:.5),bx,by+.62);z.closePath();z.fill();
-      z.strokeStyle='rgba(240,226,206,.45)';z.lineWidth=.2;z.beginPath();z.moveTo(bx+.4,by-.3);z.quadraticCurveTo(bx+len*.5,by-.3+sp*len*.5,tx-.6,ty-.1);z.stroke()});
-    z.restore()}
   /* RAW'S ZIPPER, THE WHITE ALLIGATOR:
      the track is clear water seen through aquarium glass, deep electric blue, with the surface seen from below near the top and
      magenta light above it, slow light rays, caustics moving over everything, drifting specks and rising bubbles. A white alligator
@@ -3275,89 +3007,6 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     {const g=z.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(4,4,24,.45)');g.addColorStop(.12,'rgba(4,4,24,0)');g.addColorStop(.88,'rgba(4,4,24,0)');g.addColorStop(1,'rgba(4,4,24,.45)');z.fillStyle=g;z.fillRect(0,top,w,H)}
     {const g=z.createLinearGradient(0,top,0,top+H);g.addColorStop(0,'rgba(220,210,255,.12)');g.addColorStop(.12,'rgba(220,210,255,0)');z.fillStyle=g;z.fillRect(0,top,w,H)}
     z.restore();cap();z.strokeStyle=`rgba(${Math.round(120+60*vol)},${Math.round(130+40*vol)},255,.85)`;z.lineWidth=1;z.stroke()}
-  /* GOLD'S ZIPPER, THE GREAT WORK:
-     the track is dark hammered lead engraved with the seven metals in their order from lead to gold: Saturn (lead), Jupiter (tin),
-     Mars (iron), Venus (copper), Mercury, the Moon (silver) and the Sun (gold), joined by a fine engraved line. The pull is the
-     philosopher's stone (circle, square, triangle, circle). Each symbol the stone has passed turns: gold forms inside its engraving
-     first, then spreads out from it through the lead along fine cracks, until the metal round it is polished gold. Each lit symbol
-     glows with its own band of the sound. Dragging sheds gold leaf. Shut, all of it is lead again and the stone goes dark. */
-  const AL={g:null,tex:null,m:null,mg:null,on:[0,0,0,0,0,0,0],fl:[],cr:null,W:0};
-  const AGLY=[
-    g=>{g.moveTo(-.55,-1);g.lineTo(-.55,.5);g.moveTo(-.95,-.6);g.lineTo(-.15,-.6);g.moveTo(-.55,-.05);g.bezierCurveTo(-.2,-.45,.55,-.4,.5,.05);g.bezierCurveTo(.45,.45,.1,.6,.3,.9);g.quadraticCurveTo(.45,1.05,.7,.9)},
-    g=>{g.moveTo(-.85,-.55);g.bezierCurveTo(-.75,-1.05,.05,-1,-.1,-.45);g.quadraticCurveTo(-.3,0,-.85,.35);g.lineTo(.85,.35);g.moveTo(.4,-1);g.lineTo(.4,1)},
-    g=>{g.moveTo(.08,-.32);g.arc(-.3,.3,.58,-1,5.283);g.moveTo(.1,-.1);g.lineTo(.85,-.85);g.moveTo(.3,-.85);g.lineTo(.85,-.85);g.lineTo(.85,-.3)},
-    g=>{g.moveTo(.48,-.42);g.arc(0,-.42,.48,0,6.283);g.moveTo(0,.06);g.lineTo(0,1);g.moveTo(-.4,.55);g.lineTo(.4,.55)},
-    g=>{g.moveTo(-.38,-1.05);g.arc(0,-1.05,.38,Math.PI,0,true);g.moveTo(.4,-.3);g.arc(0,-.3,.4,0,6.283);g.moveTo(0,.1);g.lineTo(0,1);g.moveTo(-.36,.6);g.lineTo(.36,.6)},
-    g=>{g.moveTo(.2,-.95);g.bezierCurveTo(-.75,-.75,-.75,.75,.2,.95);g.bezierCurveTo(-.3,.6,-.3,-.6,.2,-.95)},
-    g=>{g.moveTo(.82,0);g.arc(0,0,.82,0,6.283);g.moveTo(.14,0);g.arc(0,0,.14,0,6.283)}];
-  const aTex=(w,gold)=>{const c=document.createElement('canvas'),S=2;c.width=w*S;c.height=34*S;const g=c.getContext('2d');g.scale(S,S);
-    const L=g.createLinearGradient(0,0,0,34);
-    if(gold){L.addColorStop(0,'#fbe08a');L.addColorStop(.28,'#e6b23c');L.addColorStop(.55,'#b97c14');L.addColorStop(.8,'#8a560a');L.addColorStop(1,'#5e3806')}
-    else{L.addColorStop(0,'#5d636e');L.addColorStop(.35,'#3f444d');L.addColorStop(.7,'#2c3037');L.addColorStop(1,'#1b1d22')}
-    g.fillStyle=L;g.fillRect(0,0,w,34);
-    for(let i=0;i<(gold?260:420);i++){const h1=Math.sin(i*12.9898+(gold?3:0))*43758.5453,h2=Math.sin(i*78.233+(gold?7:0))*43758.5453,x=(h1-Math.floor(h1))*w,y=(h2-Math.floor(h2))*34,r=.6+((h1*7)%1+1)%1*2.2;
-      const q=g.createRadialGradient(x,y-r*.3,0,x,y,r);
-      if(gold){q.addColorStop(0,'rgba(255,236,160,.28)');q.addColorStop(1,'rgba(120,70,0,0)')}else{q.addColorStop(0,'rgba(150,158,170,.16)');q.addColorStop(.7,'rgba(10,12,16,.12)');q.addColorStop(1,'rgba(0,0,0,0)')}
-      g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}
-    if(gold){g.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const x=w*(i+.5)/5,q=g.createLinearGradient(x-14,0,x+14,34);q.addColorStop(0,'rgba(255,220,120,0)');q.addColorStop(.5,'rgba(255,220,120,.16)');q.addColorStop(1,'rgba(255,220,120,0)');g.fillStyle=q;g.fillRect(x-20,0,40,34)}}
-    return c};
-  function goldAlchemy(w,cy,pad,dt,vol){
-    const tt=performance.now()/1000,px=Z.x,on=vol>.02,top=cy-17,H=34;
-    if(AL.W!==Math.round(w)){AL.W=Math.round(w);AL.lead=aTex(AL.W,false);AL.gold=aTex(AL.W,true);AL.m=document.createElement('canvas');AL.m.width=AL.W*2;AL.m.height=68;AL.mg=AL.m.getContext('2d');
-      AL.cr=[];for(let j=0;j<7;j++){const arr=[];for(let k=0;k<7;k++){let a=k/7*6.283+Math.sin(j*3.1+k*1.7)*.5,x=0,y=0;const pts=[[0,0]];for(let s=0;s<6;s++){a+=Math.sin(j*9.7+k*4.3+s*2.9)*.6;x+=Math.cos(a)*4;y+=Math.sin(a)*2.6;pts.push([x,y])}arr.push(pts)}AL.cr.push(arr)}}
-    const X=j=>16+j*(w-32)/6,b=k=>(typeof P!=='undefined'&&P.b&&P.b[k])||0;
-    for(let j=0;j<7;j++){const want=on&&px>X(j)-2?1:0;AL.on[j]+=(want-AL.on[j])*Math.min(1,dt*(want?1.1:1.8))}
-    const cap=()=>{z.beginPath();z.roundRect(2,top,w-4,H,17)};
-    z.save();cap();z.clip();z.drawImage(AL.lead,0,top,w,H);
-    /* the gold forms inside each lit symbol and spreads out through the lead along its cracks */
-    {const m=AL.mg;m.setTransform(2,0,0,2,0,0);m.globalCompositeOperation='source-over';m.clearRect(0,0,w,34);
-      for(let j=0;j<7;j++){const o=AL.on[j];if(o<.01)continue;const x=X(j),R=4+o*o*20+b(j)*3,q=m.createRadialGradient(x,17,0,x,17,R);q.addColorStop(0,'rgba(0,0,0,1)');q.addColorStop(.55,`rgba(0,0,0,${(.9*o).toFixed(3)})`);q.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=q;m.fillRect(x-R,17-R,R*2,R*2);
-        m.strokeStyle=`rgba(0,0,0,${Math.min(1,o*1.6).toFixed(3)})`;m.lineCap='round';
-        for(const pts of AL.cr[j]){const n=Math.max(1,Math.floor(o*1.4*pts.length));m.lineWidth=.9+o*.8;m.beginPath();m.moveTo(x+pts[0][0],17+pts[0][1]);for(let s=1;s<Math.min(n,pts.length);s++)m.lineTo(x+pts[s][0]*(1+o*.6),17+pts[s][1]*(1+o*.4));m.stroke()}}
-      m.globalCompositeOperation='source-in';m.drawImage(AL.gold,0,0,w,34);
-      /* a slow sheen crossing the gold */
-      {const sx=((tt*.12)%1.6-.3)*w,q=m.createLinearGradient(sx-26,0,sx+26,0);q.addColorStop(0,'rgba(255,226,140,0)');q.addColorStop(.5,`rgba(255,226,140,${(.22+.25*vol).toFixed(3)})`);q.addColorStop(1,'rgba(255,226,140,0)');m.globalCompositeOperation='source-atop';m.fillStyle=q;m.fillRect(0,0,w,34)}
-      m.setTransform(1,0,0,1,0,0)}
-    z.drawImage(AL.m,0,top,w,H);
-    /* the engraved line joining the metals */
-    z.lineCap='round';
-    z.strokeStyle='rgba(8,9,12,.7)';z.lineWidth=.8;z.beginPath();z.moveTo(8,cy);z.lineTo(w-8,cy);z.stroke();z.strokeStyle='rgba(160,166,178,.22)';z.lineWidth=.5;z.beginPath();z.moveTo(8,cy+.7);z.lineTo(w-8,cy+.7);z.stroke();
-    /* the seven symbols */
-    const U=5.2;
-    for(let j=0;j<7;j++){const x=X(j),o=AL.on[j],pk=b(j);
-      z.save();z.translate(x,cy);z.scale(U,U);
-      {const q=z.createRadialGradient(0,-.3,0,0,0,1.32),m=(a,b2)=>Math.round(a+(b2-a)*o);q.addColorStop(0,`rgba(${m(26,128)},${m(28,74)},${m(34,8)},.9)`);q.addColorStop(1,`rgba(${m(10,62)},${m(11,32)},${m(14,2)},.92)`);z.fillStyle=q;z.beginPath();z.arc(0,0,1.32,0,6.283);z.fill()}
-      z.lineCap='round';z.lineJoin='round';
-      if(o<.99){z.globalAlpha=1-o;z.strokeStyle='rgba(6,7,10,.95)';z.lineWidth=.3;z.beginPath();AGLY[j](z);z.stroke();z.translate(0,.11);z.strokeStyle='rgba(150,156,168,.45)';z.lineWidth=.12;z.beginPath();AGLY[j](z);z.stroke();z.translate(0,-.11)}
-      if(o>.01){z.globalAlpha=o;z.shadowColor=`rgba(255,180,50,${(.7+.3*pk).toFixed(3)})`;z.shadowBlur=(3+6*pk+2*Math.sin(tt*2+j))*o*Math.min(2,devicePixelRatio||1);
-        z.strokeStyle='#c98712';z.lineWidth=.36;z.beginPath();AGLY[j](z);z.stroke();z.shadowBlur=0;
-        z.strokeStyle=`rgb(255,${Math.round(196+34*pk)},${Math.round(84+50*pk)})`;z.lineWidth=.17;z.beginPath();AGLY[j](z);z.stroke()}
-      z.globalAlpha=1;z.strokeStyle=`rgba(${o>.5?'230,170,60':'120,126,138'},${(.45+.3*o).toFixed(3)})`;z.lineWidth=.07;z.beginPath();z.arc(0,0,1.32,0,6.283);z.stroke();
-      z.restore()}
-    /* gold leaf shed by the stone */
-    if(on&&Math.abs(Z.x-(AL.px??Z.x))>.4&&Math.random()<.7)AL.fl.push({x:px+rand(-3,3),y:cy+rand(-6,6),vx:rand(-6,6),vy:rand(-4,6),r:rand(0,6),vr:rand(-4,4),s:rand(.8,1.8),t:0});AL.px=Z.x;
-    for(let i=AL.fl.length-1;i>=0;i--){const f=AL.fl[i];f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=3*dt;f.r+=f.vr*dt;if(f.t>2.2){AL.fl.splice(i,1);continue}
-      z.save();z.translate(f.x,f.y);z.rotate(f.r);z.scale(1,Math.abs(Math.cos(f.r*1.7))*.8+.2);z.globalAlpha=Math.min(1,(2.2-f.t)*1.2);z.fillStyle=Math.cos(f.r*1.7)>0?'#f2c55a':'#b07a1c';z.fillRect(-f.s,-f.s*.7,f.s*2,f.s*1.4);z.restore()}
-    if(AL.fl.length>60)AL.fl.splice(0,AL.fl.length-60);z.globalAlpha=1;
-    /* the ends in shade */
-    {const g=z.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(0,0,0,.4)');g.addColorStop(.08,'rgba(0,0,0,0)');g.addColorStop(.92,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.4)');z.fillStyle=g;z.fillRect(0,top,w,H)}
-    z.restore();
-    /* the philosopher's stone: circle, square, triangle, circle, turning slowly, red-gold when the work is on */
-    {const R=11,lv=on?.4+.6*vol:0,lo=b(1),sx=clamp(px,R+3,w-R-3);
-      z.save();z.translate(sx,cy);
-      {const q=z.createRadialGradient(0,0,0,0,0,R*1.9);q.addColorStop(0,`rgba(255,120,40,${(.35*lv+.2*lo*lv).toFixed(3)})`);q.addColorStop(1,'rgba(255,120,40,0)');z.fillStyle=q;z.beginPath();z.arc(0,0,R*1.9,0,6.283);z.fill()}
-      {const q=z.createRadialGradient(-R*.3,-R*.35,0,0,0,R);q.addColorStop(0,on?'#ffd27a':'#6a6e78');q.addColorStop(.5,on?'#b3261e':'#363a42');q.addColorStop(1,on?'#3a0606':'#14161a');z.fillStyle=q;z.beginPath();z.arc(0,0,R,0,6.283);z.fill()}
-      z.rotate(tt*.25*(on?1:.2));z.lineJoin='round';
-      z.shadowColor='rgba(255,190,70,.9)';z.shadowBlur=on?(3+5*lv)*Math.min(2,devicePixelRatio||1):0;
-      z.strokeStyle=on?'#ffd36a':'#8a8f99';z.lineWidth=.9;
-      const r1=R*.86,s=r1/Math.SQRT2,r3=s*.62;
-      z.beginPath();z.arc(0,0,r1,0,6.283);z.stroke();
-      z.beginPath();z.rect(-s,-s,s*2,s*2);z.stroke();
-      z.beginPath();z.moveTo(0,-s);z.lineTo(s,s);z.lineTo(-s,s);z.closePath();z.stroke();
-      z.beginPath();z.arc(0,s-r3*1.05,r3*.92,0,6.283);z.stroke();
-      z.shadowBlur=0;z.restore();
-      z.strokeStyle=on?'rgba(255,200,90,.9)':'rgba(120,126,138,.8)';z.lineWidth=.8;z.beginPath();z.arc(sx,cy,R,0,6.283);z.stroke()}
-    cap();z.strokeStyle=`rgba(${Math.round(110+120*vol)},${Math.round(110+60*vol)},${Math.round(120-60*vol)},.85)`;z.lineWidth=1;z.stroke()}
   /* TEMPLE'S ZIPPER: a deep blue sky with clouds drifting round; the pull is the sun. Turned up, the moon slides across it,
      the sky darkens, and near the top it is a full eclipse: a black disc in a corona of deep blue and dark red whose streamers stir with
      the sound, a thin red rim on its lower edge. Shut, the sun sinks dim and low. */
@@ -3398,7 +3047,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
         z.strokeStyle=`rgba(150,170,255,${(.7*tot).toFixed(3)})`;z.lineWidth=.7;z.beginPath();z.arc(0,0,pr*1.03,1.6,6.33);z.stroke()}}
     z.restore()}
   const ZIPS={universe:draw,magic:candles,blood:bloodMoon,lust:nails,wyrm:dragon,celestial:vapor,dragon:goldDragon,nature:roses,sand:sandCym,wet:wave,heat:ember,breath:cosmicWind,
-    freeze:eclipseSun,underworld:butterfly,animal:gatorSwim,gold:goldAlchemy,magnetism:planets,dream:butterfly};
+    freeze:eclipseSun,animal:gatorSwim,magnetism:planets,dream:butterfly};
   let tl=performance.now();
   const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-tl)/1000);tl=n;
     const zf=typeof ENV!=='undefined'&&ZIPS[ENV],on=!!zf&&matchMedia('(min-width:1001px)').matches&&!document.body.classList.contains('vigil');
@@ -3859,10 +3508,12 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   const put=()=>{const kb=$i('keysBar'),v=$i('bVoice');if(!kb||!v){setTimeout(put,500);return}
     if(kb.firstElementChild!==sil)kb.prepend(sil);if(kb.lastElementChild!==rec)kb.append(rec)};
   put();setInterval(put,1500);
-  /* the two stones stand over the two ends of the keyboard, the same distance from each edge, whatever the bar holds */
+  /* the two stones stand close beside the bar's own buttons, 16 px out from the first and the last, never past the keyboard's ends */
   const ends=()=>{if(!document.body.classList.contains('rowEven'))return;const kb=$i('keysBar'),ks=$i('keys');if(!kb||!ks||!kb.offsetParent)return;
     const z=parseFloat(getComputedStyle(document.querySelector('.deck')).zoom)||1,b=kb.getBoundingClientRect(),k=ks.getBoundingClientRect();
-    sil.style.setProperty('--ox',((k.left-b.left)/z).toFixed(1)+'px');rec.style.setProperty('--ox',((k.right-b.left)/z-50).toFixed(1)+'px')};
+    const own=[...kb.children].filter(e=>!e.classList.contains('kOrb')&&e.offsetParent).map(e=>e.getBoundingClientRect()).filter(r=>r.width>0);
+    const gl=own.length?Math.min(...own.map(r=>r.left)):k.left+66,gr=own.length?Math.max(...own.map(r=>r.right)):k.right-66,G=16*z;
+    sil.style.setProperty('--ox',((Math.max(k.left,gl-G-50*z)-b.left)/z).toFixed(1)+'px');rec.style.setProperty('--ox',((Math.min(k.right-50*z,gr+G)-b.left)/z).toFixed(1)+'px')};
   setInterval(ends,500);addEventListener('resize',()=>setTimeout(ends,120));
   /* drawn like the beat dial's lever stone: the film on screen in a round window, square-cropped, on the Monad's slow sway,
      a light rim, a thin ring in the stone's light colour, a soft glow in its colour and a glint; the mark sits small in the window */
@@ -4235,17 +3886,32 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
    The recorded loops stay. */
 {const st=document.createElement('style');st.textContent='#loops .grooves{display:none!important}';document.head.appendChild(st)}
 
-/* ================= TWO STONES PUT AWAY =================
-   Avernus and Gold are taken out of the stone row (moved into a hidden holder, so the stones page, the dial ring's steps and MIDI
-   program change, which all read the row, skip them too). Their sounds, songs and zippers stay in the code; delete this block to
-   bring them back. */
-{const GONEST=['underworld','gold'];let hold=null;
-  const put=()=>{const row=document.getElementById('stones');if(!row)return;if(!hold){hold=document.createElement('div');hold.id='stonesAway';hold.hidden=true;document.body.appendChild(hold)}
-    GONEST.forEach(id=>{const b=row.querySelector(`.stone[data-id="${id}"]`);if(b){if(b.classList.contains('on')&&typeof setEnv==='function')try{setEnv(null)}catch(_){}hold.appendChild(b)}})};
-  put();setTimeout(put,600);setTimeout(put,2500)}
+/* ================= NO LOOPS =================
+   The recorded loops are not offered on any device: the Loops button and drawer are hidden, and a loop left playing is stopped.
+   LOOPS.cur also names the song while one plays, so only a loop that is not the song is stopped. The loop player stays in the code. */
+{const st=document.createElement('style');st.textContent='#bLoops,#loops{display:none!important}';document.head.appendChild(st);
+  const off=()=>{try{const L=window.LOOPS,S=window.SONG;if(L&&L.cur&&L.stop&&!(S&&S.on))L.stop()}catch(_){}};setTimeout(off,1500);setInterval(off,4000)}
 
-/* ================= THE PHONE PLAYS ONLY THE SONGS =================
-   Phones: the recorded loops are not offered. The Loops drawer and its button are hidden and a loop left playing
-   is stopped. Computers keep them. */
-{if(MOBILE){const st=document.createElement('style');st.textContent='#bLoops,#loops{display:none!important}';document.head.appendChild(st);
-  const off=()=>{try{if(window.LOOPS&&LOOPS.cur&&LOOPS.stop)LOOPS.stop()}catch(_){}};setTimeout(off,1500);setInterval(off,4000)}}
+/* ================= THE PANELS TAKE THE STONE'S TWO COLOURS =================
+   Computers, the instrument. The states, the Proof and the two windows get a fine rim that runs from the stone's second hue at the top
+   left, through clear glass, to its colour at the bottom right: a layer laid inside each panel (pointer-events none), so nothing in
+   the panels moves. */
+{if(!MOBILE){
+  const css=document.createElement('style');css.textContent=`
+  .thRim{display:none}
+  body.thOn:not(.vigil) .thRim{display:block;position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
+    background:linear-gradient(135deg,var(--thL) 0%,color-mix(in srgb,var(--thL) 30%,transparent) 22%,transparent 45%,transparent 62%,color-mix(in srgb,var(--th) 40%,transparent) 82%,var(--th) 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.6}
+  @media (max-width:1000px){.thRim{display:none!important}}`;
+  document.head.appendChild(css);
+  const put=()=>{for(const id of ['states','proof','vxBox']){const e=document.getElementById(id);if(e&&!e.querySelector(':scope>.thRim')){const r=document.createElement('i');r.className='thRim';r.setAttribute('aria-hidden','true');e.appendChild(r)}}};
+  put();setInterval(put,1000)}}
+
+/* ================= THE KEY DIALS IN TWO ROWS =================
+   Computers, the instrument. The keys' dials (volume, attack, length, tone, notes, the octave over two places, oscillation,
+   space, echo) sit five to a row, so they take two rows like the ambience dials and the bottom row keeps its height: the keys
+   bar stays right above the keys on every tab. */
+{if(!MOBILE){const css=document.createElement('style');css.textContent=`
+  @media (min-width:1001px){
+    body:not(.vigil) #knobs[data-b=k]{grid-template-columns:repeat(5,1fr)!important}
+    body:not(.vigil) #knobs[data-b=k]>#keyCtl{grid-column:auto/span 2!important}}`;document.head.appendChild(css)}}

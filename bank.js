@@ -164,8 +164,8 @@ const BANK=[
 const BK=Object.fromEntries(BANK.map(b=>[b.id,b]));
 const act={};
 /* from measuring every world sound: these peaked far above the rest, or sat mostly in the piercing range */
-const CALM={'e:underworld:8':.4,'e:gold:13':.4,thunder:.7,'e:blood:9':.7,'e:blood:14':.7,'e:blood:15':.7,womb:.75,'e:heat:10':.6,'e:animal:9':.6,'e:wet:8':.75,'e:underworld:2':.75,'e:nature:13':.65,'e:nature:6':.75,'e:heat:12':.75,'e:wet:2':.75,'e:wet:5':.8,'e:wet:1':.7,'e:freeze:15':.7,'e:freeze:12':.8};
-const EASE=new Set(['e:nature:0','e:nature:1','e:nature:2','e:nature:3','e:nature:5','e:nature:6','e:nature:8','e:dream:5','e:heat:10','e:heat:12','e:heat:7','e:wet:1','e:wet:2','e:wet:5','e:wet:12','e:animal:9','e:animal:13','e:celestial:5','e:celestial:14','e:magnetism:10','e:lust:2','e:gold:14','cicadas']);
+const CALM={thunder:.7,'e:blood:9':.7,'e:blood:14':.7,'e:blood:15':.7,womb:.75,'e:heat:10':.6,'e:animal:9':.6,'e:wet:8':.75,'e:nature:13':.65,'e:nature:6':.75,'e:heat:12':.75,'e:wet:2':.75,'e:wet:5':.8,'e:wet:1':.7,'e:freeze:15':.7,'e:freeze:12':.8};
+const EASE=new Set(['e:nature:0','e:nature:1','e:nature:2','e:nature:3','e:nature:5','e:nature:6','e:nature:8','e:dream:5','e:heat:10','e:heat:12','e:heat:7','e:wet:1','e:wet:2','e:wet:5','e:wet:12','e:animal:9','e:animal:13','e:celestial:5','e:celestial:14','e:magnetism:10','e:lust:2','cicadas']);
 /* the stone loudness trims (env.js) leave Umbra exactly as it is */
 const lyrLvl=id=>(BK[id].lvl||1)*(CALM[id]||1)*(id!=='umbra'&&BK[id].env&&typeof STONETRIM!=='undefined'&&STONETRIM[BK[id].env]||1);
 

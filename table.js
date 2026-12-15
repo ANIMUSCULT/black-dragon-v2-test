@@ -1495,7 +1495,7 @@ VOX.push({n:'dune sitar',fam:'ascension realms',sitar:1,r:1.2,trim:1});VOICES.pu
    the chord the Dream is on at that moment (a chord spell in the Dragon stone), walking up through its inversions along
    the keyboard, so a key can never land outside it. With no Dream playing, each group of keys takes the next chord of
    the Float spell in the state's own scale. Ported from Ascension's Performer.h (chordDegs, chordOn). */
-EASE.add('e:dragon:9');EASE.add('e:dragon:10');EASE.add('e:dragon:15');['e:lust:6','e:freeze:3','e:magic:2','e:freeze:1','e:gold:7'].forEach(id=>EASE.add(id));/* the brightest of Ascension's realms */
+EASE.add('e:dragon:9');EASE.add('e:dragon:10');EASE.add('e:dragon:15');['e:lust:6','e:freeze:3','e:magic:2','e:freeze:1'].forEach(id=>EASE.add(id));/* the brightest of Ascension's realms */
 {let CM=0,paintM=()=>{};const CO={bass:false,spread:0,strum:0};const MODES=['one note','chords','magic'],FLOAT=[[0,2,4,6],[1,3,5,7],[-2,2,4,7],[3,5,7,9],[0,4,6,9]],timers={};
   const voxSync=()=>{const v=$('#vox');if(v&&v._sync)v._sync()};
   const bar=$('#keysBar');if(bar){const b=document.createElement('button');b.className='pill kmode';b.id='bChordM';b.title='One note, chords or magic: magic keeps every key in one sweet chord, so whatever you press fits';
@@ -1600,7 +1600,7 @@ class M extends AudioWorkletProcessor{constructor(){super();this.SR=sampleRate;t
   return true}}
 registerProcessor('bd-monad',M);`;
 {/* V2's stones mapped to Ascension's realms (0 Dream .. 13 Sand, Dragon = 12) */
-  const RLM={dream:0,nature:1,wet:2,breath:3,celestial:4,universe:4,magnetism:5,blood:6,animal:6,underworld:7,gold:8,freeze:9,lust:10,heat:12,dragon:12,magic:11,sand:13,wyrm:7};
+  const RLM={dream:0,nature:1,wet:2,breath:3,celestial:4,universe:4,magnetism:5,blood:6,animal:6,freeze:9,lust:10,heat:12,dragon:12,magic:11,sand:13,wyrm:7};
   let node=null,boot=null;const realm=()=>RLM[typeof ENV==='string'?ENV:(ENV&&ENV.id)]??0;
   const make=()=>boot||(boot=A.ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([MONW],{type:'application/javascript'}))).then(()=>{node=new AudioWorkletNode(A.ctx,'bd-monad',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});const g=gn(A.ctx,MONAD_TRIM);trimG=g;node.connect(g);g.connect(MB('monBus'));g.connect(A.verb);return node}));
   const MONAD_TRIM=.6,MONAD_HEAVY=.85;/* the full Monad sits at about 0.075 RMS, loud enough to be felt, under the ceiling */
@@ -1649,18 +1649,16 @@ registerProcessor('bd-monad',M);`;
    ['silk','The silk',78,{kick:[0,7,10],sub:[[0,0],[7,2],[10,4]],chant:[4,12],vow:'oo',shk:[2,6,10,14],pad:1,prog:[0,5,3,6]}],
    ['procession','The procession',70,{tom:[[0,.8],[8,.6]],sub:[[0,0]],chant:[0,8],vow:'ah',cd:1.6,coct:4,arp:[0,4,7,9],arpR:4,pad:2,prog:[0,3,4,0]}],
    ['hunt','The hunt',112,{kick:[0,8],tom:[[0,1],[3,.6],[6,.8],[10,.7],[12,.9]],tek:[[2,.6],[8,.8],[14,.6]],sub:[[0,0],[6,0],[12,3]],shk:[2,6,10,14],prog:[0,0,3,4]}],
-   ['descent','The descent',70,{kick:[0],tom:[[8,.8]],wob:1,wobM:.5,chant:[12],vow:'oo',cd:1,prog:[0,1,0,4]}],
-   ['gilding','The gilding',112,{kick:[0,4,8,12],sub:[[2,0],[6,0],[10,4],[14,0]],stab:[6,14],shk:[2,6,10,14],pad:2,prog:[0,1,4,3]}],
    ['frost','The frost',72,{kick:[0],sub:[[0,0],[8,4]],arp:[0,7,4,9],arpR:4,shk:[12],pad:2,prog:[0,4,3,5]}],
    ['crawl','The crawl',70,{kick:[0,9],tom:[[6,.7],[14,.5]],sub:[[0,0],[9,1],[12,0]],shk:[4,12],pad:1,prog:[0,1,0,5]}],
    ['caravan','The caravan',96,{tom:[[0,1],[8,.9]],tek:[[2,.8],[6,.7],[12,.8],[14,.4]],sub:[[0,0],[8,4]],arp:[0,1,4,3],arpR:2,shk:[4,10],prog:[0,0,3,0]}]];
   /* which stone plays which (the realm stones keep their own in REALMS) */
   window.STONEGR={dream:{groove:'sleep',gn:'the sleepwalk'},nature:{groove:'grove',gn:'the grove'},breath:{groove:'bellows',gn:'the bellows'},
     magnetism:{groove:'pull',gn:'the pull'},heat:{groove:'embers',gn:'the embers'},wet:{groove:'undertow',gn:'the undertow'},universe:{groove:'orbit',gn:'the orbit'},
-    lust:{groove:'silk',gn:'the silk'},celestial:{groove:'procession',gn:'the procession'},animal:{groove:'hunt',gn:'the hunt'},underworld:{groove:'descent',gn:'the descent'},
-    gold:{groove:'gilding',gn:'the gilding'},freeze:{groove:'frost',gn:'the frost'},wyrm:{groove:'crawl',gn:'the crawl'},sand:{groove:'caravan',gn:'the caravan'}};
+    lust:{groove:'silk',gn:'the silk'},celestial:{groove:'procession',gn:'the procession'},animal:{groove:'hunt',gn:'the hunt'},
+    freeze:{groove:'frost',gn:'the frost'},wyrm:{groove:'crawl',gn:'the crawl'},sand:{groove:'caravan',gn:'the caravan'}};
   const GENRE={witch:'witch house',phonk:'phonk',step:'early dubstep',sleep:'dream pop',grove:'downtempo, hand drums',bellows:'ambient dub',pull:'glitch',embers:'slow trap',
-    undertow:'liquid dub',orbit:'space downtempo',silk:'slow dark r&b',procession:'choral',hunt:'tribal',descent:'doom dub',gilding:'slow deep house',frost:'glacial dub',crawl:'sludge dub',caravan:'maqsum'};
+    undertow:'liquid dub',orbit:'space downtempo',silk:'slow dark r&b',procession:'choral',hunt:'tribal',frost:'glacial dub',crawl:'sludge dub',caravan:'maqsum'};
   const STONEIDS=new Set(Object.values(window.STONEGR).map(x=>x.groove));
   const G={cur:null,bus:null,echo:null,lp:null,level:.5,follow:true,step:0,next:0,bar:0,iv:null};
   const ctxOK=()=>!!A.ctx;
@@ -1750,7 +1748,7 @@ registerProcessor('bd-monad',M);`;
   /* per-groove trim, measured with a state playing (2026-11-27): each sits near 0.055 at the middle of the slider */
   const GLV={witch:1.3,step:1.45,phonk:1.1,
     /* the stone grooves, measured alone at the groove's own output (2026-12-04) to sit with the realm grooves near 0.056 */
-    sleep:1.17,grove:1.41,bellows:1.48,embers:1.24,undertow:1.11,orbit:1.33,procession:1.47,hunt:1.03,descent:1.45,gilding:.81,frost:1.26,crawl:1.15,caravan:1.4};
+    sleep:1.17,grove:1.41,bellows:1.48,embers:1.24,undertow:1.11,orbit:1.33,procession:1.47,hunt:1.03,frost:1.26,crawl:1.15,caravan:1.4};
   const setLevel=()=>{if(G.bus&&A.ctx)G.bus.gain.setTargetAtTime(G.cur?G.level*GTRIM*(GLV[G.cur[0]]||1):0,A.ctx.currentTime,.4)};
   const GTRIM=.5;/* set by measurement (2026-11-27, after the voices moved up where speakers can play them): a groove at the middle of its slider sits near 0.05 */
   const play=id=>{if(!ctxOK())return say('enter first, then choose a groove');if(window.MUSICON)MUSICON();build();const g=GR.find(x=>x[0]===id);if(!g)return;G.cur=g;G.step=0;G.next=A.ctx.currentTime+.1;
@@ -1962,6 +1960,11 @@ setTimeout(()=>{const g=document.getElementById('bgSound'),kb=document.getElemen
     const rd=room.querySelector('.sbDials');[['space','space'],['echo','echo']].forEach(([k,l])=>{const kn=knob(l,()=>S[k],v=>{S[k]=v;applyAll();if(typeof paintKnobs==='function')paintKnobs()});ks.push(kn);rd.appendChild(kn)});
     const lv=document.createElement('section');lv.className='sbSec';lv.innerHTML='<h4>Levels</h4><div class="sbDials"></div>';
     const ld=lv.querySelector('.sbDials');MXB.forEach(([k])=>{const kn=knob(k,()=>MIX[k],v=>{MIX[k]=v;applyMix();const m=document.querySelector(`#mixer input[data-k=${k}]`);if(m)m.value=v},v=>Math.round(v*200));ks.push(kn);ld.appendChild(kn)});
+    /* the music, the Dream spell and Possess, each with its own level (.5 = as made for the spell and Possess; the song starts at .85) */
+    [['music',()=>window.SONG&&SONG.SG?SONG.SG.level:.85,v=>{if(window.SONG&&SONG.SG)SONG.vol(v-SONG.SG.level)},v=>Math.round(v*100)],
+     ['dream',()=>window.DREAMSP?DREAMSP.level:.5,v=>{if(window.DREAMSP)DREAMSP.setLevel(v)},v=>Math.round(v*200)],
+     ['possess',()=>window.POSSESS&&POSSESS.setLevel?POSSESS.level:.5,v=>{if(window.POSSESS&&POSSESS.setLevel)POSSESS.setLevel(v)},v=>Math.round(v*200)]
+    ].forEach(([l,get,set,fmt])=>{const kn=knob(l,get,set,fmt);ks.push(kn);ld.appendChild(kn)});
     /* every sound: the whole library, with the mix of what is playing (each with its level) at its head, lives on this page */
     const lib=document.createElement('section');lib.className='sbSec sbLib';lib.innerHTML='<h4>Every sound</h4>';const bank=document.getElementById('bank');
     if(bank){const i=DR.indexOf('bank');if(i>=0)DR.splice(i,1);bank.classList.remove('drawer','jelly');bank.hidden=false;const x=bank.querySelector('.dclose');if(x)x.remove();lib.appendChild(bank);
@@ -1996,7 +1999,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
    sigh, Magic fairy glass, Dragon dragon throat, Sand duduk (V2 has no 'sand keys'). V2's own stones take their realm's voice.
    Only a press on a stone does it, so start-up, reset and presets keep their own keys. */
 {const RKV={dream:'opal keys',nature:'moss reed',wet:'undine',breath:'cloud flute',universe:'star pad',celestial:'seraph',magnetism:'lodestone',
-    blood:'blood strings',animal:'heart strings',underworld:'ash organ',wyrm:'ash organ',gold:'sun brass',freeze:'frost bells',lust:'velvet sigh',
+    blood:'blood strings',animal:'heart strings',wyrm:'ash organ',freeze:'frost bells',lust:'velvet sigh',
     magic:'black mass',dragon:'dragon throat',heat:'ember throat',sand:'dune sitar'};
   window.REALMKEYS={voice:id=>RKV[id]};
   $('#stones').addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;setTimeout(()=>{const id=b.dataset.id,v=RKV[id];
@@ -2093,7 +2096,7 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
    Only a press on a stone changes the picture, so start-up and reset keep theirs. */
 {const STONEFILM={dream:'film-13-slowmoving-art-piece',nature:'film-31-behind-glowing-plants',wet:'film-26-underwater-gothic-cemetery',
     breath:'film-35-static-horror-clouds',universe:'film-39-beautiful-view-city',magnetism:'film-28-eye-cat-cat',blood:'gate-04-red-sky',
-    underworld:'film-22-king-stays-shrouded',gold:'film-08-liminal',freeze:'film-29-psychedelic-horror-eclips',lust:'film-42-extreme-close-up',
+    freeze:'film-29-psychedelic-horror-eclips',lust:'film-42-extreme-close-up',
     magic:'film-15-darkwave-montage-using',dragon:'film-25-dragon-entering-water',sand:'film-19-macro-fisheye-lens',celestial:'film-53-alligator-walk',
     animal:'film-52-alligator-embrace',heat:'gate-01-red-tide',wyrm:'film-23-shadow-king-waits'};
   window.STONEFILM=STONEFILM;
@@ -2393,7 +2396,7 @@ VOICES.push('seraph');
    Never at start-up, reset or presets; with realms on, a realm's own scale wins. Both can still be changed by hand after. */
 {const SST={dream:['just major','hall'],/* was overtones: its 11th and 13th harmonics made chords and Dream's own pads sound wrong */nature:['just major','hall'],blood:['phrygian','chamber'],breath:['tetractys','chamber'],magnetism:['siamese 7','hall'],
     heat:['minor pentatonic','hall'],wet:['hirajoshi','cave'],universe:['timaeus','hall'],lust:['miyako-bushi','chamber'],celestial:['pythagorean','cathedral'],
-    animal:['dorian','chamber'],underworld:['locrian','cave'],dragon:['pythagorean','cave'],gold:['lydian','cathedral'],freeze:['phi spiral','hall'],
+    animal:['dorian','chamber'],dragon:['pythagorean','cave'],freeze:['phi spiral','hall'],
     magic:['phrygian','cathedral'],wyrm:['phrygian','cave'],sand:['double harmonic','hall']};
   window.STONESET=SST;
   /* reset and silence go back to the hall, as the board starts */
