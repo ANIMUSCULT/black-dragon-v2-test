@@ -205,7 +205,7 @@
     const sh=$(sel);if(sh)sh.addEventListener('click',e=>{if(document.body.classList.contains(cls)){e.stopPropagation();e.preventDefault();set(k,false);say(name+' back')}},true)});
   $('#bReset')&&$('#bReset').addEventListener('click',()=>side.forEach(([k])=>set(k,false)));
   addEventListener('resize',place);if(window.ResizeObserver){const ro=new ResizeObserver(place);side.forEach(([,sel])=>{const sh=$(sel);if(sh)ro.observe(sh)})}
-  setInterval(place,1500);setTimeout(place,300)}
+  EVERY('the four groups · place',1500,place);setTimeout(place,300)}
 /* the Monad's glass reacts: the inverted hue turns faster with loudness, saturation and brightness rise with the sound,
    and a small throb rides the beat. Thirty updates a second on one element; paused while the page is hidden. */
 {const m=$('#monad'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let h=0,last=0,sm=0;if(m){const sw=document.createElement('div');sw.className='monSwirl';m.prepend(sw)}

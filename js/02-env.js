@@ -848,7 +848,7 @@ function lvPopSync(L){if(!lvPop||lvPop.hidden||!lvName)return;const E=L.find(x=>
   #lvPop p{margin:0;opacity:.7}
   #lvPop .lvOff{margin-top:8px;width:100%;padding:5px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:inherit;font:12px var(--body);cursor:pointer}
   @media (max-width:1000px){#lvPop input{min-height:28px}}`;document.head.appendChild(st)}
-setInterval(paintLive,400);paintLive();
+EVERY('sounding now · paintLive',400,paintLive);paintLive();
 $$('.ktabs .pill').forEach(b=>b.onclick=()=>{$('#knobs').dataset.b=b.dataset.b;$$('.ktabs .pill').forEach(x=>x.classList.toggle('on',x===b));say(b.textContent)});
 
 /* ---------- phone tabs and close buttons on the menus ---------- */

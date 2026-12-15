@@ -2,7 +2,7 @@
    website on its own, so browsers on desktop and phone behave exactly as before.
    Source: bd-v2-app/site/sw.js. Copied to bd-v2/sw.js and bd-v2-deploy/sw.js by bd-v2-app/site/sync.sh.
 
-   films and sounds (media/…, the black-dragon-v2-media repo and the black-dragon-v2-songs repo): kept after their first play, then served from
+   films and sounds (media/…, and the black-dragon-v2-media, -songs and -films repos): kept after their first play, then served from
      the phone. Films are asked for in byte ranges, so a kept film answers ranges itself; a film not yet kept plays
      from the network while one full copy downloads quietly behind it.
    everything else on the site (page, scripts, fonts): network first, so updates arrive as soon as they are
@@ -22,7 +22,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 
 const isMedia = u => MEDIA_FILE.test(u.pathname) &&
   (u.pathname.startsWith(SCOPE + 'media/') || u.pathname.startsWith('/black-dragon-v2-media/') ||
-   u.pathname.startsWith('/black-dragon-v2-songs/'));/* the songs repo (HEY god's stems, 2026-12-13) */
+   u.pathname.startsWith('/black-dragon-v2-songs/') || u.pathname.startsWith('/black-dragon-v2-films/'));/* the songs and films repos */
 const isShell = u => (u.origin === location.origin && u.pathname.startsWith(SCOPE)) ||
   u.host === 'fonts.googleapis.com' || u.host === 'fonts.gstatic.com';
 

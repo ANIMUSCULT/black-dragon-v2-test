@@ -6,10 +6,13 @@ Order matters. Most later blocks wrap or extend something an earlier one made (f
 
 Each block starts with a header comment in capitals, `/* ================= NAME ================= */`. Search for the name to find a block.
 
+Parts of the screen that keep themselves in place or in step (a panel placed under another, a button lit while something plays) join one shared clock with `EVERY(name, ms, fn)` from `00-clock.js` instead of starting their own timer; `EVERY.list()` in the console names every job. Timers that keep sound in time keep their own.
+
 When any file changes, raise the `?v=` stamp on every script tag at the foot of `index.html` (the same value on all of them), so browsers fetch the new files.
 
 | file | what it holds |
 |---|---|
+| `00-clock.js` | one clock for the parts of the screen that look after themselves (`EVERY`) |
 | `01-bank.js` | the sound bank: every tone, layer and sound the board can play, its levels, the every-sound list and the codex |
 | `02-env.js` | the stones: their sounds, levels, scales, the stone panel, sounding now and the mobile tabs |
 | `03-rituals.js` | healing table, body programs and trance inductions, rites, the forge, the Monad that revs |
@@ -30,6 +33,8 @@ When any file changes, raise the `?v=` stamp on every script tag at the foot of 
 | `18-rest-pause-and-door.js` | the two windows, the pearl, the board rests, the twins see the transmutation, the glittering pause, songs only, no loops, the panel rims, the front door |
 
 ## The blocks in each file
+
+**00-clock.js**: THE BOARD'S CLOCK.
 
 **01-bank.js**: one table of data.
 

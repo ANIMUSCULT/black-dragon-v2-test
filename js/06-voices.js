@@ -67,13 +67,13 @@
   const baseReset3=resetAll;resetAll=function(){stopAll();return baseReset3.apply(this,arguments)}}
 
 /* descent is the same glide as Journey; its button shows only while a glide is running, as the countdown and the way to stop it */
-{const bd=$('#bDescent');if(bd){const sync=()=>{bd.hidden=!desc};sync();setInterval(sync,500)}}
+{const bd=$('#bDescent');if(bd){const sync=()=>{bd.hidden=!desc};sync();EVERY('the vowel space · sync',500,sync)}}
 
 /* the room the space knob opens onto: stone hall, chamber, cave, or the measured nave of York Minster */
 {const kt=$('.ktabs');if(kt){const ORD=['hall','chamber','cave','cathedral'],b=document.createElement('button');b.className='pill mini';b.id='bRoom';
   const label=()=>{b.textContent='room · '+((A.ROOMS&&A.ROOMS[S.room||'hall'])||{n:'stone hall'}).n};label();b.title='Choose the room the space dial opens onto';kt.append(b);
   b.onclick=()=>{const nx=ORD[(ORD.indexOf(S.room||'hall')+1)%ORD.length];S.room=nx;label();if(A.setRoom)A.setRoom(nx);say('room · '+((A.ROOMS&&A.ROOMS[nx])||{}).n+(S.space<.05?' · turn up space to hear it':''))};
-  setInterval(()=>{if(A.room&&A.room.id!==(S.room||'hall')&&A.setRoom)A.setRoom(S.room||'hall');label()},2000)}}
+  EVERY('the vowel space',2000,()=>{if(A.room&&A.room.id!==(S.room||'hall')&&A.setRoom)A.setRoom(S.room||'hall');label()})}}
 
 /* ================= THE ASCENSION ENGINE: the same sound engine as Black Dragon: Ascension =================
    ascension.dsp.js is Ascension's own audio processor, copied in unchanged (the plugin's C++ core is a sample-for-sample

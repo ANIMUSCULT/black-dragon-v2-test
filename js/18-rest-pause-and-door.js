@@ -61,7 +61,7 @@
   const place=()=>{const on=document.body.classList.contains('vgDock')&&!document.body.classList.contains('vigil');if(!on)return;const rd=document.getElementById('rdBox');if(!rd)return;
     const r=rd.getBoundingClientRect();if(!r.width)return;box.style.left=Math.round(r.left)+'px';box.style.width=Math.round(r.width)+'px';box.style.top=Math.round(r.bottom+8)+'px';
     paint(wf);paint(wt)};
-  setInterval(place,500);place();
+  EVERY('the two windows · place',500,place);place();
   /* the live pictures: the film itself in the film window, a trace of the sound in the transmute window */
   const veil=document.getElementById('veil');let an=null,buf=null,lastD=0;
   const draw=now=>{requestAnimationFrame(draw);if(document.hidden||getComputedStyle(box).display==='none'||now-lastD<33)return;lastD=now;
@@ -100,7 +100,7 @@
   p.addEventListener('pointerdown',e=>e.stopPropagation(),true);
   p.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();document.body.classList.remove('peek');const h=document.getElementById('bHide');if(h)h.click()});
   const seat=()=>{const d=document.getElementById('visDock'),k=document.querySelector('.knob.kTrans');if(!d||!k)return;if(k.parentNode===d){if(p.previousElementSibling!==k)k.after(p)}};
-  setInterval(seat,500);seat();
+  EVERY('the pearl · seat',500,seat);seat();
   /* the pearl is a ball of glitter in the chosen stone's glitter: its colour toward white, Black Magic's blood red, cold blue and black,
      Sand's grains. The flakes sit over the ball and turn slowly with it; each catches the light now and then. */
   const cv=p.querySelector('canvas'),g=cv.getContext('2d'),D=2,SZ=46;cv.width=cv.height=SZ*D;
@@ -175,7 +175,7 @@
   const sync=()=>{if(typeof S==='undefined')return;const sounding=S.tone>0||S.body>0,lit=sts().some(b=>b.classList.contains('on'));
     if(!sounding&&lit)sts().forEach(b=>b.classList.remove('on'));
     else if(sounding&&!lit&&S.state!=null){const b=sts()[S.state];if(b)b.classList.add('on')}};
-  setInterval(sync,300);
+  EVERY('the states rest under the song · sync',300,sync);
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.st');if(!b)return;
     const wasLit=b.classList.contains('on');
     setTimeout(()=>{if(wasLit||!window.SONG||!SONG.on||!b.classList.contains('on'))return;
@@ -217,7 +217,7 @@
     if(W!==Math.round(r.width*d)||H!==Math.round(r.height*d)){W=cv.width=Math.round(r.width*d);H=cv.height=Math.round(r.height*d)}
     const cs=getComputedStyle(document.documentElement),th=cs.getPropertyValue('--th').trim(),tl=cs.getPropertyValue('--thL').trim(),k=th+tl+(window.ENV||'');
     if(k!==ck){ck=k;cols=window.ENV==='animal'&&window.RAWPAL?RAWPAL:window.ENV==='freeze'&&window.TEMPLEPAL?TEMPLEPAL.slice(0,4):[rgb(th),rgb(tl),rgb(th).map((v,i)=>Math.round(v*.6+rgb(tl)[i]*.4))]}};
-  setInterval(place,500);setTimeout(place,1500);addEventListener('resize',place);
+  EVERY('the glittering pause · place',500,place);setTimeout(place,1500);addEventListener('resize',place);
   const draw=now=>{requestAnimationFrame(draw);if(!body.classList.contains('gPause')||document.hidden||!W)return;
     const dt=Math.min(.1,(now-last)/1000);last=now;const b=$i('bSilence'),paused=b&&b.classList.contains('on');run+=dt*(paused?.08:1);
     const lv=window.HEAR?Math.min(1,(HEAR.lvl||0)*1.5):0;
@@ -240,7 +240,7 @@
    The recorded loops are not offered on any device: the Loops button and drawer are hidden, and a loop left playing is stopped.
    LOOPS.cur also names the song while one plays, so only a loop that is not the song is stopped. The loop player stays in the code. */
 {const st=document.createElement('style');st.textContent='#bLoops,#loops{display:none!important}';document.head.appendChild(st);
-  const off=()=>{try{const L=window.LOOPS,S=window.SONG;if(L&&L.cur&&L.stop&&!(S&&S.on))L.stop()}catch(_){}};setTimeout(off,1500);setInterval(off,4000)}
+  const off=()=>{try{const L=window.LOOPS,S=window.SONG;if(L&&L.cur&&L.stop&&!(S&&S.on))L.stop()}catch(_){}};setTimeout(off,1500);EVERY('no loops · off',4000,off)}
 
 /* ================= THE PANELS TAKE THE STONE'S TWO COLOURS =================
    Computers, the instrument. The states, the Proof and the two windows get a fine rim that runs from the stone's second hue at the top
@@ -255,7 +255,7 @@
   @media (max-width:1000px){.thRim{display:none!important}}`;
   document.head.appendChild(css);
   const put=()=>{for(const id of ['states','proof','vxBox']){const e=document.getElementById(id);if(e&&!e.querySelector(':scope>.thRim')){const r=document.createElement('i');r.className='thRim';r.setAttribute('aria-hidden','true');e.appendChild(r)}}};
-  put();setInterval(put,1000)}}
+  put();EVERY('the panels take the stone’s two colours · put',1000,put)}}
 
 /* ================= THE KEY DIALS IN TWO ROWS =================
    Computers, the instrument. The keys' dials (volume, attack, length, tone, notes, the octave over two places, oscillation,

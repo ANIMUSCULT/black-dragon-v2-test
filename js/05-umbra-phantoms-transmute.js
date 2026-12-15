@@ -431,4 +431,4 @@ void main(){vec2 fc0=gl_FragCoord.xy,uv0=fc0/uRes;float mn=min(uRes.x,uRes.y);ve
   paintDial=function(){const r=paintDial0.apply(this,arguments);tempo();return r};tempo();
   /* the sliders' glass tubes fill up to the bead */
   const fillR=()=>document.querySelectorAll('input[type=range]').forEach(e=>{const a=+e.min||0,b=+e.max||1,p=((+e.value-a)/((b-a)||1)*100).toFixed(1)+'%';if(e.style.getPropertyValue('--p')!==p)e.style.setProperty('--p',p)});
-  addEventListener('input',e=>{if(e.target.type==='range')fillR()},true);setInterval(fillR,600);fillR()}
+  addEventListener('input',e=>{if(e.target.type==='range')fillR()},true);EVERY('the dial’s engine-turning · fillR',600,fillR);fillR()}

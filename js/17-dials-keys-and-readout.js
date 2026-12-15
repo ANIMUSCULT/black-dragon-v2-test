@@ -11,7 +11,7 @@
   body.bmDark .knob i{background-image:radial-gradient(circle,transparent 0 60%,rgba(0,0,0,.55) 61% 64%,transparent 65%),conic-gradient(from 30deg,#070709,#2a2930,#050506,#1c1b21,#070709)!important;box-shadow:0 7px 12px rgba(0,0,0,.85),0 0 0 1px #000,inset 0 1px 0 rgba(255,255,255,.12)!important}
   body.bmDark.twinOn #core>.monad,body.bmDark.twinOn #core>.songGem{box-shadow:0 0 0 1px #000,0 0 0 4px #050407,0 0 0 5px rgba(110,100,130,.32),0 10px 30px rgba(0,0,0,.85)!important}
   @media (min-width:1001px){body.bmDark .hud>.top,body.bmDark #row2,body.bmDark #shellL,body.bmDark #shellR,body.bmDark .hud>.deck,body.bmDark #rdBox{filter:brightness(.7) saturate(.85)}}`;document.head.appendChild(css);
-  let was=null;setInterval(()=>{const on=typeof ENV!=='undefined'&&ENV==='magic';if(on!==was){was=on;document.body.classList.toggle('bmDark',on)}},400)}
+  let was=null;EVERY('black magic in black',400,()=>{const on=typeof ENV!=='undefined'&&ENV==='magic';if(on!==was){was=on;document.body.classList.toggle('bmDark',on)}})}
 
 /* ================= THE VISION DIALS GET ROOM =================
    Thirteen dials share two rows of seven in a 374 px panel, so full-size faces (46 px, a 60 px ring) touched. On computers the vision tab's dials
@@ -79,7 +79,7 @@
         `<text text-anchor="middle"><textPath href="#${id}" startOffset="50%"></textPath></text>`;
       sv.innerHTML=h;k.appendChild(sv)}
     const tp=sv.querySelector('textPath'),w=sp.textContent.trim();if(tp.textContent!==w)tp.textContent=w};
-  const run=()=>{if(MOBILE)return;document.querySelectorAll('#knobs .knob,#visDock .knob').forEach(deco)};run();setInterval(run,1000);
+  const run=()=>{if(MOBILE)return;document.querySelectorAll('#knobs .knob,#visDock .knob').forEach(deco)};run();EVERY('analog dials · run',1000,run);
   /* the dial in hand is marked */
   let held=null,tm=0;const let_go=()=>{if(!held)return;const k=held;held=null;clearTimeout(tm);tm=setTimeout(()=>k.classList.remove('kHeld'),120)};
   document.addEventListener('pointerdown',e=>{if(MOBILE||e.pointerType==='touch')return;const k=e.target.closest&&e.target.closest('#knobs .knob,#visDock .knob');if(!k||k.classList.contains('kHide'))return;
@@ -98,7 +98,7 @@
     if(MOBILE||innerWidth<=1000||document.body.classList.contains('vigil')||!pr.offsetParent||!rd.offsetParent){if(rd.style.marginBottom)rd.style.removeProperty('margin-bottom');return}
     const d=rd.getBoundingClientRect().top-(pr.getBoundingClientRect().bottom+8);if(Math.abs(d)<1.5)return;
     rd.style.setProperty('margin-bottom',Math.max(0,parseFloat(getComputedStyle(rd).marginBottom)+d)+'px','important')};
-  setInterval(fit,500);addEventListener('resize',()=>setTimeout(fit,50))}
+  EVERY('theta under the proof · fit',500,fit);addEventListener('resize',()=>setTimeout(fit,50))}
 
 /* ================= THE VISION DIALS UNDER THETA =================
    Computers, outside Vigil. The vision dials leave the dial panel (its 'vision dials' tab goes) and sit in the right column
@@ -141,7 +141,7 @@
   const fStep=d=>e=>{e.stopPropagation();setFilm(film+d);say('film · '+(film+1)+' of '+FILMS.length);fPaint()};
   /* the Vision menu button waits out of sight while the head steps films (older code forces it visible, so it is parked, not hidden) */
   const park=document.createElement('div');park.hidden=true;park.style.display='none';dock.appendChild(park);
-    fBack.onclick=fStep(-1);fNext.onclick=fStep(1);head.append(fBack,fNext);fPaint();setInterval(fPaint,700);
+    fBack.onclick=fStep(-1);fNext.onclick=fStep(1);head.append(fBack,fNext);fPaint();EVERY('the vision dials under theta · fPaint',700,fPaint);
   const vbtn=()=>{const b=document.getElementById('bgVision');if(!b)return;const want=dock.classList.contains('on');
     if(want&&b.parentNode!==park)park.appendChild(b);
     const r=document.querySelector('.grpRow');
@@ -163,7 +163,7 @@
     const R=sr.getBoundingClientRect(),top=window.VDTOP&&VDTOP()!=null?VDTOP():rd&&rd.offsetParent?rd.getBoundingClientRect().bottom+5:R.top;
     dock.style.width=R.width+'px';const D=dock.getBoundingClientRect(),dl=R.left-D.left,dt=top-D.top;
     if(Math.abs(dl)>1)dock.style.left=(parseFloat(dock.style.left)||0)+dl+'px';if(Math.abs(dt)>1)dock.style.top=(parseFloat(dock.style.top)||0)+dt+'px'};
-  setInterval(place,500);addEventListener('resize',()=>setTimeout(place,60))}
+  EVERY('the vision dials under theta · place',500,place);addEventListener('resize',()=>setTimeout(place,60))}
 
 /* ================= THE FURNACE, ALIVE =================
    Computers only. The Fornax card's fire is a living flame (rising tongues of light, a white-gold core, sparks that drift up and
@@ -296,7 +296,7 @@
       for(let t=0;t<=n;t++){const a=(135+t*270/n)*Math.PI/180,r=55.5;h+=`<circle class="nt${t?'':' off'}" cx="${(C+Math.cos(a)*r).toFixed(2)}" cy="${(C+Math.sin(a)*r).toFixed(2)}" r="${t?2.4:2.9}"/>`}
       g.innerHTML=h;sv.appendChild(g)}return{k,g,n}};
   const light=st=>{const o=notch();if(!o)return;[...o.g.children].forEach((c,i)=>c.classList.toggle('on',i===st))};
-  setInterval(()=>{const o=notch();if(o&&!o.g.querySelector('.on')){const v=parseFloat(getComputedStyle(o.k).getPropertyValue('--v'))||0;light(Math.round(v*o.n))}},1000);
+  EVERY('the transmute dial clicks',1000,()=>{const o=notch();if(o&&!o.g.querySelector('.on')){const v=parseFloat(getComputedStyle(o.k).getPropertyValue('--v'))||0;light(Math.round(v*o.n))}});
   addEventListener('bd-transmute',e=>{const st=e.detail,o=notch();if(!o)return;light(st);
     o.k.classList.remove('kKnock');void o.k.offsetWidth;o.k.classList.add('kKnock');clearTimeout(knT);knT=setTimeout(()=>o.k.classList.remove('kKnock'),460);
     const r=o.k.getBoundingClientRect();tag.style.left=(r.left+r.width/2)+'px';tag.style.top=(r.top-6)+'px';
@@ -312,7 +312,7 @@
   const GONE=['rotate','split','grain','lens'];
   const tag=()=>{document.querySelectorAll('.knob[data-b=v]').forEach(k=>{const sp=k.querySelector(':scope>span'),w=(k.getAttribute('aria-label')||(sp&&sp.textContent)||'').trim();if(GONE.includes(w))k.classList.add('kGone')})};
   const zero=()=>{if(typeof S==='undefined')return;if(S.grain)S.grain=0;if(S.lens)S.lens=0;if(S.split)S.split=0};
-  tag();zero();setInterval(()=>{tag();zero()},1000)}
+  tag();zero();EVERY('four vision dials taken out',1000,()=>{tag();zero()})}
 
 /* ================= TALLER KEYS =================
    Computers outside Vigil. The keys are taller (124 px, sounding now moves up to make room) and built like real keys:
@@ -391,7 +391,7 @@
    knurled grip, a dark engraved pointer and gold lettering, so it stands apart from the steel dials around it. */
 {const lv=()=>document.querySelector('#knobs .knob[aria-label="keys level"]');
   const name=()=>{const k=lv();if(!k){setTimeout(name,500);return}k.classList.add('kGold');k.title='Volume of the keys';const s=k.querySelector(':scope>span');if(s&&s.textContent!=='volume')s.textContent='volume'};
-  name();setInterval(name,1500);
+  name();EVERY('the keys’ gold volume · name',1500,name);
   const css=document.createElement('style');css.textContent=`
   body:not(.vigil) #knobs .knob.kGold i{background:radial-gradient(circle,transparent 0 63%,rgba(60,32,0,.75) 64% 66%,rgba(255,240,190,.35) 67%,transparent 68%),
       repeating-radial-gradient(circle,rgba(255,246,210,.09) 0 .6px,rgba(70,40,0,.1) .9px 1.6px),
@@ -435,7 +435,7 @@
     const colL=r.left-ml,colR=r.right+mr,want=dk.getBoundingClientRect().left-GAP,L=Math.max(0,kw.getBoundingClientRect().right+GAP-colL),R=Math.max(0,colR-want);
     const z=parseFloat(getComputedStyle(document.querySelector('.deck')).zoom)||1;
     b.style.setProperty('--rowR',(R/z).toFixed(1)+'px');b.style.setProperty('--rowL',(L/z).toFixed(1)+'px')};
-  setInterval(even,500);addEventListener('resize',()=>setTimeout(even,80));
+  EVERY('the bottom row evened · even',500,even);addEventListener('resize',()=>setTimeout(even,80));
   /* the two orbs */
   const orb=(cls,label,title,act)=>{const b=document.createElement('button');b.className='kOrb '+cls;b.type='button';b.setAttribute('aria-label',label);b.title=title;
     const c=document.createElement('canvas');c.width=c.height=100;b.appendChild(c);b.addEventListener('click',e=>{e.stopPropagation();act()});b._c=c;return b};
@@ -444,14 +444,14 @@
   const kick={sil:0,rec:0};
   const put=()=>{const kb=$i('keysBar'),v=$i('bVoice');if(!kb||!v){setTimeout(put,500);return}
     if(kb.firstElementChild!==sil)kb.prepend(sil);if(kb.lastElementChild!==rec)kb.append(rec)};
-  put();setInterval(put,1500);
+  put();EVERY('the bottom row evened · put',1500,put);
   /* the two stones stand close beside the bar's own buttons, 16 px out from the first and the last, never past the keyboard's ends */
   const ends=()=>{if(!document.body.classList.contains('rowEven'))return;const kb=$i('keysBar'),ks=$i('keys');if(!kb||!ks||!kb.offsetParent)return;
     const z=parseFloat(getComputedStyle(document.querySelector('.deck')).zoom)||1,b=kb.getBoundingClientRect(),k=ks.getBoundingClientRect();
     const own=[...kb.children].filter(e=>!e.classList.contains('kOrb')&&e.offsetParent).map(e=>e.getBoundingClientRect()).filter(r=>r.width>0);
     const gl=own.length?Math.min(...own.map(r=>r.left)):k.left+66,gr=own.length?Math.max(...own.map(r=>r.right)):k.right-66,G=16*z;
     sil.style.setProperty('--ox',((Math.max(k.left,gl-G-50*z)-b.left)/z).toFixed(1)+'px');rec.style.setProperty('--ox',((Math.min(k.right-50*z,gr+G)-b.left)/z).toFixed(1)+'px')};
-  setInterval(ends,500);addEventListener('resize',()=>setTimeout(ends,120));
+  EVERY('the bottom row evened · ends',500,ends);addEventListener('resize',()=>setTimeout(ends,120));
   /* drawn like the beat dial's lever stone: the film on screen in a round window, square-cropped, on the Monad's slow sway,
      a light rim, a thin ring in the stone's light colour, a soft glow in its colour and a glint; the mark sits small in the window */
   const cssv=(n,f)=>{const v=getComputedStyle(document.body).getPropertyValue(n).trim()||getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||f};
@@ -502,7 +502,7 @@
   @media (max-width:1000px){#dlStep{display:none}}`;document.head.appendChild(css);
   const place=()=>{const G=on()&&geo();if(!G){mk.style.display='none';return}mk.style.display='';const k=G.R/172,r=187*k,[a,b]=mk.children;
     a.style.left=(G.cx-r)+'px';a.style.top=G.cy+'px';b.style.left=(G.cx+r)+'px';b.style.top=G.cy+'px'};
-  setInterval(place,500);addEventListener('resize',()=>setTimeout(place,60));place()}}
+  EVERY('the dial’s ring steps the stones · place',500,place);addEventListener('resize',()=>setTimeout(place,60));place()}}
 
 /* ================= SOUNDING NOW, BETTER BUTTONS =================
    Each sound in 'sounding now' is a small glass plate: a lamp lit in the stone's colour, the name, a thin gauge under the name
@@ -538,15 +538,15 @@
       let g=nb.querySelector('.lvG');if(E&&E[2]){if(!g){g=document.createElement('span');g.className='lvG';g.setAttribute('aria-hidden','true');g.appendChild(document.createElement('i'));nb.appendChild(g)}
         let v=.5;try{v=+E[2][0]()}catch(_){}g.style.setProperty('--lvv',(Math.max(0,Math.min(1,v))*100).toFixed(1)+'%')}
       else if(g)g.remove()})};
-  setInterval(dress,250);dress()}
+  EVERY('sounding now, better buttons · dress',250,dress);dress()}
 
 
 /* ================= SLOWER FILMS =================
    A film listed here plays at its own slower speed wherever it shows (the screen, and every centre that draws from it).
    Sand's film (the macro fisheye) and Black Magic's (the darkwave montage) play at half speed. */
 {const SLOW={'film-19-macro-fisheye-lens':.5,'film-15-darkwave-montage-using':.5,'film-52-alligator-embrace':.5};
-  setInterval(()=>{const v=document.getElementById('veil');if(!v||typeof FILMS==='undefined'||typeof film==='undefined')return;const want=SLOW[FILMS[film]]||1;
-    if(v.defaultPlaybackRate!==want)v.defaultPlaybackRate=want;if(Math.abs(v.playbackRate-want)>.001)v.playbackRate=want},250)}
+  EVERY('slower films',250,()=>{const v=document.getElementById('veil');if(!v||typeof FILMS==='undefined'||typeof film==='undefined')return;const want=SLOW[FILMS[film]]||1;
+    if(v.defaultPlaybackRate!==want)v.defaultPlaybackRate=want;if(Math.abs(v.playbackRate-want)>.001)v.playbackRate=want})}
 
 
 /* ================= SOLID VISION DIALS =================
@@ -575,5 +575,5 @@
     try{const e=ENV&&ENVS.find(x=>x.id===ENV);out.push(e?'the stone · '+e.n:'no stone')}catch(_){}
     try{const t=(document.getElementById('monadT')||{}).textContent||'',p=t.split('·')[0].trim();if(p&&A.ctx&&A.ctx.state==='running')out.push('the planet · '+p)}catch(_){}
     return out};
-  setInterval(()=>{const el=document.getElementById('lcd');if(!el||!A.ctx||document.hidden)return;if(performance.now()-last<6000)return;
-    const it=items();if(!it.length)return;k=k%it.length;const sp=document.createElement('span');sp.className='rdRoll';sp.textContent=it[k++];el.replaceChildren(sp)},3500)}
+  EVERY('the readout goes round',3500,()=>{const el=document.getElementById('lcd');if(!el||!A.ctx||document.hidden)return;if(performance.now()-last<6000)return;
+    const it=items();if(!it.length)return;k=k%it.length;const sp=document.createElement('span');sp.className='rdRoll';sp.textContent=it[k++];el.replaceChildren(sp)})}

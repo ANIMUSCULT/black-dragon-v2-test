@@ -197,7 +197,7 @@
       m.addEventListener('input',e=>{const id=e.target.dataset.st;if(!id)return;if(id==='master'){SG.level=+e.target.value;setLevel();say('the song · '+Math.round(SG.level*100));if(typeof paintLive==='function')paintLive();return}SG.lv[id]=+e.target.value;setStem(id);save();say(`${STEMS.find(x=>x[0]===id)[1]} · ${Math.round(SG.lv[id]*100)}`)});
       m.addEventListener('dblclick',e=>{const i=e.target.closest('input');if(!i||i.dataset.st==='master')return;i.value=.5;SG.lv[i.dataset.st]=.5;setStem(i.dataset.st);save()});}
     const g=p.querySelector('.rlmG');if(g){if(g.nextSibling!==m)g.after(m)}else if(m.parentNode!==p)p.prepend(m)};
-  watch();setInterval(()=>{paintMix();document.querySelectorAll('#pads .rlmG').forEach(fixBtn)},700);
+  watch();EVERY('hey god',700,()=>{paintMix();document.querySelectorAll('#pads .rlmG').forEach(fixBtn)});
   /* the song's master level, nudged from the gem: up or down by d, kept in step with the mixer and the stems panel */
   const vol=d=>{SG.level=Math.max(0,Math.min(1,Math.round((SG.level+d)*100)/100));setLevel();const mi=document.querySelector('#pads .songMix input[data-st=master]');if(mi)mi.value=SG.level;say('the song · volume '+Math.round(SG.level*100));if(typeof paintLive==='function')try{paintLive()}catch(_){}return SG.level};
   window.SONG={play,stop,press,toggle,vol,next:()=>step(1),prev:()=>step(-1),SG,SONGS,SONGFOR,QUEUE,get queue(){return !!SG.queue},get STEMS(){return STEMS},get on(){return SG.on},get cur(){return CUR},get name(){return NAME},
@@ -270,7 +270,7 @@
     else if(el.parentNode)el.remove();label()};
   let last=0,gF=0;const loop=()=>{requestAnimationFrame(loop);const T=performance.now()/1000;if(document.hidden||!el.isConnected)return;
     const due=on()||(el.parentNode&&el.parentNode.id==='core');if((due&&!(MOBILE&&(gF++&1)))||T-last>1){last=T;draw(T)}};/* phones: thirty a second */
-  setInterval(place,600);setTimeout(()=>{place();loop()},1200)}
+  EVERY('the song’s gem beside the dragon stone · place',600,place);setTimeout(()=>{place();loop()},1200)}
 
 /* ================= SEE-THROUGH STATES =================
    Computers only: the state buttons keep a third of their glass and the panel behind them lets the picture through; the lit state stays
@@ -364,7 +364,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     const t=id=>{const e=$i(id);return e?e.textContent:''};
     q('.rdN').textContent=t('bandN');q('.rdHz b').textContent=t('bHz');q('.rdD').textContent=t('bandD');q('.rdM').textContent=t('monadT');
     const jn=$i('jwName');q('.rdS').textContent=jn&&jn.textContent?'stone · '+jn.textContent:''};
-  setInterval(tick,250);setTimeout(tick,1300);addEventListener('resize',tick)}}
+  EVERY('the stone in the dial · tick',250,tick);setTimeout(tick,1300);addEventListener('resize',tick)}}
 
 /* ================= THE TWINS BESIDE THE DIAL =================
    Computers outside Vigil, while the stone sits in the dial: the Monad floats below the dial on the left, the song's gem below it on
@@ -457,7 +457,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       const pl=($i('monP')||{}).textContent||'',nm=($i('monN')||{}).textContent||'',k=pl+'|'+nm;if(cm.dataset.k!==k){cm.dataset.k=k;cm.innerHTML='';cm.append(pl+' · ');const b=document.createElement('b');b.textContent=nm;cm.append(b,' · monad')}}
     else if(m.parentNode===core&&home){home.insertBefore(m,next&&next.parentNode===home?next:null)}};
   window.GEMHOME=()=>on()?$i('core'):null;
-  setInterval(tick,300);setTimeout(tick,1300);
+  EVERY('the twins beside the dial · tick',300,tick);setTimeout(tick,1300);
   const loop=()=>{requestAnimationFrame(loop);if(document.hidden||!on())return;const T=performance.now()/1000,C=window.TWINC;if(!C)return;
     const m=$i('monad'),gem=document.querySelector('#core>.songGem');
     if(m&&m.parentNode===$i('core')){const k=mk(m);paint(k,m.offsetWidth,C[0],C[2],T,0,true)}
@@ -537,7 +537,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     paintLever();
     const s=songOn();if(s!==wasSong){wasSong=s;try{paintDial()}catch(e){}}
     const gt=$i('gate');if(!door&&gt&&gt.classList.contains('gone')&&typeof A!=='undefined'&&A.ctx&&A.ctx.state==='running'&&window.SONG){if(!inAt)inAt=performance.now();else if(performance.now()-inAt>1800&&on()){door=true;if(!SONG.on)SONG.play(0)}}};
-  setInterval(tick,250);setTimeout(tick,1300)}}
+  EVERY('the dial’s ring, its lever and the song at the door · tick',250,tick);setTimeout(tick,1300)}}
 
 /* ================= HEY GOD, CLEAR OR WARM =================
    The song is a finished master, and in the board's chain it also passes the +2 dB low shelf, the glue compressor and the tape warmth,
@@ -566,5 +566,5 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   const paint=()=>{b.textContent='sound · '+mode;b.title=mode==='clear'?'HEY god plays straight to the limiter. Press for the board\'s warm chain.':'HEY god plays through the board\'s warm chain. Press for clear.'};
   b.onclick=e=>{e.stopPropagation();mode=mode==='clear'?'warm':'clear';try{localStorage.setItem(KEY,mode)}catch(_){}paint();apply();if(typeof say==='function')say((window.SONG?SONG.name:'the song')+' · '+mode)};
   paint();
-  setInterval(()=>{const core=$i('core');if(core&&b.parentNode!==core)core.appendChild(b);const r=wire();if(r&&!r._set){r._set=1;apply()}},400);
+  EVERY('hey god, clear or warm',400,()=>{const core=$i('core');if(core&&b.parentNode!==core)core.appendChild(b);const r=wire();if(r&&!r._set){r._set=1;apply()}});
   window.SONGAB={get mode(){return mode},set:m=>{mode=m;paint();apply()},R:()=>R}}}

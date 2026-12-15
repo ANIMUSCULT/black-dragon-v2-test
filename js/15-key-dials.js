@@ -31,7 +31,7 @@
       N.lfo.frequency.value=rate();N.dep.gain.value=0;N.lfo.connect(N.dep);N.dep.connect(A.vSway.gain);N.dep.connect(N.ta.gain);N.lfo.start();apply()}
     if(A.ascOut&&N.asc!==A.ascOut){try{A.ascOut.disconnect(A.master)}catch(_){}A.ascOut.connect(N.la1);N.asc=A.ascOut;ascP()}
     N.lfo.frequency.setTargetAtTime(rate(),c.currentTime,.3)};
-  setInterval(wire,500);
+  EVERY('the key dials · wire',500,wire);
   /* the Ascension engine sets its own space on every note: put the keys' share back after it */
   {const on=noteOn;noteOn=function(){const r=on.apply(this,arguments);if(KD.space<.5||KD.echo<.5)setTimeout(ascP,0);return r}}
   const MODES=['one note','chords','magic'];
@@ -59,7 +59,7 @@
     lv.dataset.b='k';knobEls.att.dataset.b='k';knobEls.rel.dataset.b='k';
     {const s=knobEls.rel.querySelector('span');if(s)s.textContent='length'}
     const ref=$i('keyCtl');[lv,knobEls.att,knobEls.rel,td,nd,od,sd,ed].forEach(e=>ref&&ref.parentNode===kn?kn.insertBefore(e,ref):kn.appendChild(e));
-    setInterval(()=>{dials.forEach(d=>d._paint());const s=nd.querySelector('span');if(s&&s.textContent!==MODES[CHORDS.mode])s.textContent=MODES[CHORDS.mode]},500)};
+    EVERY('the key dials',500,()=>{dials.forEach(d=>d._paint());const s=nd.querySelector('span');if(s&&s.textContent!==MODES[CHORDS.mode])s.textContent=MODES[CHORDS.mode]})};
   build();
   const css=document.createElement('style');css.textContent=`
   #knobs[data-b=s] .knob[data-b=k],#knobs[data-b=v] .knob[data-b=k],#knobs[data-b=k] .knob[data-b=s],#knobs[data-b=k] .knob[data-b=v]{display:none}
@@ -90,7 +90,7 @@
   @keyframes slimHint{0%,100%{opacity:1}50%{opacity:.55}}
   body.slim #kSig{mix-blend-mode:normal!important}
   body.slim #bPossess,body.slim #vgMix .vgSw button[title^="A deep soundscape"]{display:none!important}`;document.head.appendChild(css);
-  const off=()=>{if(window.POSSESS&&POSSESS.on){const b=document.getElementById('bPossess');if(b)b.click()}};setTimeout(off,1500);setInterval(off,4000)}}
+  const off=()=>{if(window.POSSESS&&POSSESS.on){const b=document.getElementById('bPossess');if(b)b.click()}};setTimeout(off,1500);EVERY('the phone, slimmed · off',4000,off)}}
 
 /* ================= THE DREAM BUTTON HIDDEN =================
    The small 'dream' button (keys bar on computers, the dial rows on phones) is hidden, not removed; delete this block to bring it back.

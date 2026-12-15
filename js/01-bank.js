@@ -342,8 +342,8 @@ function buildBank(){
   el.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){S[k]=+e.target.value;applyAll();if(typeof paintKnobs==='function')paintKnobs();return}const id=e.target.dataset.id;if(id){S.layers[id]=+e.target.value;if(act[id])act[id].g.gain.setTargetAtTime(S.layers[id]*lyrLvl(id),A.ctx.currentTime,.05)}});
   el.addEventListener('pointerover',e=>{const b=e.target.closest('.lb');if(b)showInfo(b.dataset.id)});paintBank();
   /* the list follows the state's parts as they come and go (a state, silence, a dial), without redrawing under a dragging finger */
-  setInterval(()=>{const sig=stOn().map(([k])=>k).join()+'|'+Object.keys(S.layers).filter(id=>BK[id]).join()+'|'+S.beat;if(sig!==paintBank.sig&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#mix')))paintBank();
-    else $$('#mix input[data-k]').forEach(x=>{if(document.activeElement!==x)x.value=S[x.dataset.k]})},600)
+  EVERY('the every-sound mix',600,()=>{const sig=stOn().map(([k])=>k).join()+'|'+Object.keys(S.layers).filter(id=>BK[id]).join()+'|'+S.beat;if(sig!==paintBank.sig&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#mix')))paintBank();
+    else $$('#mix input[data-k]').forEach(x=>{if(document.activeElement!==x)x.value=S[x.dataset.k]})})
 }
 function buildPresets(){
   $('#presets').innerHTML=`<p class="vh">${PRESETS.length} presets. Each sets a state, a voice and a mix. Change anything after.</p>`+group(PRESETS.map((p,i)=>({p,i})),x=>x.p[1],x=>`<button class="vb pb" data-i="${x.i}">${x.p[0]}</button>`);

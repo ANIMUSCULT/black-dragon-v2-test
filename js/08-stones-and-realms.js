@@ -164,7 +164,7 @@
     const kt=mk('transmute',()=>step>=0&&N()?step/N():tv,tSet,tTxt),kr=mk('rotate',()=>S.rot,v=>{S.rot=v;say('rotate · '+Math.round(v*100))},()=>String(Math.round(S.rot*100)));
     /* film (first of the vision dials): turned, it steps through every film in the rotation; it follows when the film changes elsewhere */
     const fN=()=>FILMS.length,kf=mk('film',()=>fN()>1?film/(fN()-1):0,v=>{const k=Math.round(v*(fN()-1));if(k!==film){setFilm(k);say('film · '+(k+1)+' of '+fN())}},()=>(film+1)+' of '+fN());
-    kf.classList.add('kFilm');kt.classList.add('kTrans');setInterval(()=>kf._paint(),700);
+    kf.classList.add('kFilm');kt.classList.add('kTrans');EVERY('two new vision dials, possess by the dials',700,()=>kf._paint());
     kf.addEventListener('keydown',e=>{const u=e.key==='ArrowUp'||e.key==='ArrowRight',dn=e.key==='ArrowDown'||e.key==='ArrowLeft';if(u||dn){e.preventDefault();e.stopImmediatePropagation();setFilm(film+(u?1:-1));kf._paint()}},true);/* the arrows step one film */
     first.before(kf,kt,kr);
     /* hide panels, in the spare place at the end of the vision dials: leaves you with the picture */
@@ -331,7 +331,7 @@ VOICES.push('seraph');
     if(!b){b=document.createElement('button');b.className='vb rlmG';if(ENV==='universe'){b.style.cssText='width:100%;margin:8px 0 2px';p.append(b)}else{b.style.cssText='width:100%;margin:2px 0 8px';p.prepend(b)}
       b.onclick=e=>{e.stopPropagation();const R2=gFor(ENV);if(!R2||!window.GROOVE)return;if(GROOVE.G.cur&&GROOVE.G.cur[0]===R2.groove){GROOVE.stop();say('groove off')}else GROOVE.play(R2.groove);gBtn()}}
     const lit=!!(window.GROOVE&&GROOVE.G.cur&&GROOVE.G.cur[0]===R.groove),tx=(lit?'stop':'play')+' · '+R.gn;if(b.textContent!==tx)b.textContent=tx;b.classList.toggle('on',lit)};
-  setInterval(gBtn,700);
+  EVERY('realms, part one · gBtn',700,gBtn);
   new MutationObserver(()=>gBtn()).observe(document.getElementById('pads'),{childList:true});gBtn();
   /* switches in the soundbar */
   const sw=(label,get,set)=>{const b=document.createElement('button');b.className='pill';const p=()=>{b.textContent=label+': '+(get()?'on':'off');b.classList.toggle('on',get())};b.onclick=e=>{e.stopPropagation();set(!get());p()};p();return b};
@@ -391,7 +391,7 @@ VOICES.push('seraph');
   const w=setInterval(()=>{const kn=document.getElementById('knobs'),src=document.getElementById('bDreamSp');if(!kn||!src||!window.DREAMSP)return;clearInterval(w);
     const b=document.createElement('button');b.className='pill dreamBtn';b.textContent='dream';b.title="The Dream spells: chords that play themselves, from Black Dragon: Ascension";kn.appendChild(b);
     b.onclick=e=>{e.stopPropagation();src.onclick(e)};
-    setInterval(()=>b.classList.toggle('on',DREAMSP.cur>=0),600)},300)}
+    EVERY('a small dream button by the dials',600,()=>b.classList.toggle('on',DREAMSP.cur>=0))},300)}
 /* the Dreamachine's history is written in only when its room opens, so the page's own text begins with the instrument */
 {const H='In 1958 Brion Gysin closed his eyes on a bus to Marseille as the sun flickered through a row of trees, and saw blazing colours and patterns. With Ian Sommerville he built the Dreamachine: a slotted cylinder turning around a lamp, watched with the eyes shut. In 2021 Reeder\'s Ganzflicker brought it to the screen, and many who watch at about ten flickers a second see shapes, faces and scenes of their own. Close your eyes, face the screen, and let it come.';
   const d=document.getElementById('dream'),h=document.getElementById('dmHist');

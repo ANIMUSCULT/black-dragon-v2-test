@@ -38,7 +38,7 @@
   }`;document.head.appendChild(css);
   const pace=()=>document.querySelectorAll('#stones .stone').forEach((s,i)=>{if(s.dataset.gem)return;s.dataset.gem=1;
     s.style.setProperty('--gd',(4.2+((i*37)%29)/10).toFixed(2)+'s');s.style.setProperty('--gdl',(-((i*53)%61)/10).toFixed(2)+'s')});
-  pace();setInterval(pace,2000);
+  pace();EVERY('the stones as gems · pace',2000,pace);
   let noise=null;
   const bloom=()=>{if(!A||!A.ctx||A.ctx.state!=='running'||!A.master)return;const c=A.ctx,t=c.currentTime;
     let r=+S.fc||136;while(r>220)r/=2;while(r<90)r*=2;
@@ -301,7 +301,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   document.body.appendChild(page);
   const place=()=>{const hud=(window.JWHOME&&JWHOME())||document.querySelector('.hud');if(hud&&box.parentNode!==hud)hud.appendChild(box)};
   const jc=box.querySelector('canvas'),jg=jc.getContext('2d'),bc=$i('jwBig'),bg=bc.getContext('2d'),gc=$i('jwGems'),gg=gc.getContext('2d');jg._n='h';bg._n='b';
-  const veil=$i('veil'),hv=document.createElement('video');hv.muted=true;hv.loop=true;hv.playsInline=true;
+  const veil=$i('veil'),hv=document.createElement('video');hv.crossOrigin='anonymous';hv.muted=true;hv.loop=true;hv.playsInline=true;
   const stills={},still=id=>{if(!id||!window.STONEFILM||!STONEFILM[id])return null;if(!stills[id]){const im=new Image();im.src='media/jewel/'+STONEFILM[id]+'.jpg';stills[id]=im}return stills[id]};
   const ids=()=>[...document.querySelectorAll('#stones .stone')].map(b=>b.dataset.id);
   const cur=()=>typeof ENV==='string'?ENV:null;
@@ -334,7 +334,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   const gemAt=e=>{const r=gc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return gemPos.find(p=>Math.hypot(x-p.x,y-p.y)<p.r*1.25)};
   gc.onclick=e=>{const p=gemAt(e);if(!p)return;popG[p.id]=performance.now()/1000;if(p.id!==cur()){const b=document.querySelector(`#stones .stone[data-id="${p.id}"]`);if(b)b.click()}};
   /* the small jewels play their own film while the mouse rests on them */
-  gc.onmousemove=e=>{const p=gemAt(e),id=p&&p.id!==cur()?p.id:null;if(id!==hover){hover=id;if(id&&STONEFILM[id]){hv.src='media/'+STONEFILM[id]+'.mp4';hv.play().catch(()=>{})}else hv.pause()}};
+  gc.onmousemove=e=>{const p=gemAt(e),id=p&&p.id!==cur()?p.id:null;if(id!==hover){hover=id;if(id&&STONEFILM[id]){hv.src=FILMBASE+STONEFILM[id]+'.mp4';hv.play().catch(()=>{})}else hv.pause()}};
   gc.onmouseleave=()=>{hover=null;hv.pause()};
   addEventListener('resize',()=>{if(open)sizePage()});
   window.JEWEL={on:()=>body.classList.contains('jwOn'),open:openPage,close:closePage};
@@ -632,4 +632,4 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     if(typeof ENV!=='undefined'&&ENV==='animal'){Object.assign(set,{'--thL':'hsl(199 80% 76%)','--thD':'hsl(338 82% 30%)','--ruby':'hsl(336 78% 42%)'});
       ['hsl(332 82% 58%)','hsl(278 70% 66%)','hsl(199 80% 76%)','hsl(174 62% 70%)','hsl(330 100% 74%)'].forEach((v,i)=>set['--m'+(i+1)]=v)}
     for(const k in set)R.style.setProperty(k,set[k]);document.body.classList.add('thOn')};
-  setInterval(paint,300);setTimeout(paint,800)}
+  EVERY('the board takes the stone’s colour · paint',300,paint);setTimeout(paint,800)}

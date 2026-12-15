@@ -14,7 +14,7 @@
   const sl=document.getElementById('shellL');if(sl)sl.appendChild(pr);
   const paintPr=()=>{if(!on)return;const t=id=>(document.getElementById(id)||{}).textContent||'–',lk=document.getElementById('psL');
     pr.innerHTML=`<span>${t('lL')} <b>${t('mL')}</b></span><span>${t('lR')} <b>${t('mR')}</b></span><span>${t('lD')} <b>${t('mD')}</b> Hz</span><em>${lk&&lk.classList.contains('ok')?'measured · locked':'measured live'}</em>`};
-  setInterval(paintPr,500);
+  EVERY('vigil · paintPr',500,paintPr);
   /* the mix: five sliders, each one already in the instrument (the mixer's tones and world, the groove level, the Dream level, the space dial) */
   const MXV=[['tone','The beat tones and the healing tones',()=>MIX.tones,v=>{MIX.tones=v;applyMix();const m=document.querySelector('#mixer input[data-k=tones]');if(m)m.value=v}],
     ['environment','Every stone sound together',()=>MIX.world,v=>{MIX.world=v;applyMix();const m=document.querySelector('#mixer input[data-k=world]');if(m)m.value=v}],
@@ -33,7 +33,7 @@
   mx.addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;const m=MXV[+i];m[3](+e.target.value);say(m[0]+' · '+Math.round(+e.target.value*200))});
   const paintMx=()=>{if(!on)return;mx.querySelectorAll('button[data-i]').forEach(b=>b.classList.toggle('on',!!SW[+b.dataset.i][2]()));
     mx.querySelectorAll('input[data-i]').forEach(x=>{if(document.activeElement!==x)x.value=MXV[+x.dataset.i][2]()})};
-  setInterval(paintMx,800);
+  EVERY('vigil · paintMx',800,paintMx);
   /* the pills in the top row: the way between the two, and the next visualizer (its own button sits with the hidden dials) */
   const sw=document.createElement('button');sw.className='pill';sw.id='bMode';
   const vz=document.createElement('button');vz.className='pill';vz.id='bVgFilm';vz.textContent='visualizer';vz.title='Next visualizer';vz.onclick=e=>{e.stopPropagation();const f=document.getElementById('bFilm');if(f)f.click()};
@@ -187,11 +187,11 @@
       let y0=null,v0=0;lv.addEventListener('pointerdown',e=>{lv.setPointerCapture(e.pointerId);y0=e.clientY;v0=MIX.keys});lv.addEventListener('pointermove',e=>{if(y0!=null&&e.buttons)lset(v0+(y0-e.clientY)/160)});
       ['pointerup','pointercancel','lostpointercapture'].forEach(t=>lv.addEventListener(t,()=>{y0=null}));
       lv.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight')lset(MIX.keys+.04);if(e.key==='ArrowDown'||e.key==='ArrowLeft')lset(MIX.keys-.04)});
-      lv.style.setProperty('--v',MIX.keys);setInterval(()=>{if(y0==null)lv.style.setProperty('--v',MIX.keys)},700);
+      lv.style.setProperty('--v',MIX.keys);EVERY('the layout cleanup',700,()=>{if(y0==null)lv.style.setProperty('--v',MIX.keys)});
       /* the dials go back among the sound dials, before root: keys level, attack, release */
       {const kn=$i('knobs');if(kn&&knobEls.car&&knobEls.car.parentNode===kn){kn.insertBefore(lv,knobEls.car);kn.insertBefore(knobEls.att,knobEls.car);kn.insertBefore(knobEls.rel,knobEls.car)}else c.append(lv,knobEls.att,knobEls.rel)}
       const oc=document.createElement('span');oc.className='kcOct';oc.innerHTML='<span class="kcL">octave</span><button class="pill" aria-label="Octave down">−</button><b></b><button class="pill" aria-label="Octave up">+</button>';
-      const op=()=>{oc.querySelector('b').textContent=(kOct>0?'+':'')+kOct};op();setInterval(op,500);
+      const op=()=>{oc.querySelector('b').textContent=(kOct>0?'+':'')+kOct};op();EVERY('the layout cleanup · op',500,op);
       oc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();kOct=clamp(kOct+(b.getAttribute('aria-label')==='Octave up'?1:-1),-2,2);op();say('keys · octave '+(kOct>0?'+':'')+kOct)});
       c.appendChild(oc);/* the octave sits under 'key map' in the sound dials */{const kn=$i('knobs');if(kn)kn.appendChild(c);else kb.after(c)}done.keys=true}
     /* 4. Possess to the Rituals; dice and your video to the Vision menu */
@@ -204,7 +204,7 @@
         const room=[...g.querySelectorAll('.sbSec')].find(s=>{const h=s.querySelector('h4');return h&&h.textContent==='Room'});if(room)room.remove();done.sb=true}}
     return done.row&&done.dials&&done.keys&&done.menus&&done.sb};
   /* a light check every second: late code can move a button back after the sound starts */
-  setInterval(try1,1000);try1()}
+  EVERY('the layout cleanup · try1',1000,try1);try1()}
 
 /* ================= THE KEYS CLEAR THE TAB BAR (phone, 2026-12-12) =================
    On an iPhone 13 in Safari (390x664 once its bars show) the home screen ran about 150 px past the tab bar, so the keys sat
@@ -295,4 +295,4 @@
     else{p.style.maxHeight='';p.style.marginTop='';p.style.alignSelf=''}
     if(window.DECKFIT)DECKFIT()};
   /* table.js puts the panel back in the bottom row half a second in and on every resize; this runs after it */
-  addEventListener('resize',()=>setTimeout(go,0));setInterval(go,500);setTimeout(go,700);document.addEventListener('click',()=>setTimeout(go,60),true)}
+  addEventListener('resize',()=>setTimeout(go,0));EVERY('the stone sounds under the proof; the dial row tidied · go',500,go);setTimeout(go,700);document.addEventListener('click',()=>setTimeout(go,60),true)}
