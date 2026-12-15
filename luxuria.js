@@ -3588,7 +3588,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
 /* ================= SLOWER FILMS =================
    A film listed here plays at its own slower speed wherever it shows (the screen, and every centre that draws from it).
    Sand's film (the macro fisheye) and Black Magic's (the darkwave montage) play at half speed. */
-{const SLOW={'film-19-macro-fisheye-lens':.5,'film-15-darkwave-montage-using':.5};
+{const SLOW={'film-19-macro-fisheye-lens':.5,'film-15-darkwave-montage-using':.5,'film-52-alligator-embrace':.5};
   setInterval(()=>{const v=document.getElementById('veil');if(!v||typeof FILMS==='undefined'||typeof film==='undefined')return;const want=SLOW[FILMS[film]]||1;
     if(v.defaultPlaybackRate!==want)v.defaultPlaybackRate=want;if(Math.abs(v.playbackRate-want)>.001)v.playbackRate=want},250)}
 
