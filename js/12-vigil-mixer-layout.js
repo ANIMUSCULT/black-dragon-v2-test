@@ -47,7 +47,7 @@
   const arm=()=>{clearTimeout(idleT);if(on)idleT=setTimeout(()=>{if(on&&!busy())B.classList.add('vgIdle');else arm()},IDLE)};
   const wake=()=>{if(B.classList.contains('vgIdle'))B.classList.remove('vgIdle');arm()};
   ['pointermove','keydown','wheel'].forEach(t=>addEventListener(t,wake,{passive:true,capture:true}));
-  addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('#cDice'))return;if(B.classList.contains('vgIdle')&&e.pointerType!=='mouse')swallow=true;wake()},true);
+  addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('.cStone'))return;if(B.classList.contains('vgIdle')&&e.pointerType!=='mouse')swallow=true;wake()},true);
   addEventListener('click',e=>{if(swallow){swallow=false;e.stopPropagation();e.preventDefault()}},true);
   const set=v=>{on=!!v;B.classList.toggle('vigil',on);if(!on)B.classList.remove('vgIdle');try{localStorage.setItem(KEY,on?'vigil':'instrument')}catch(_){}
     paintSw();paintPr();paintMx();arm();if(window.DECKFIT)setTimeout(DECKFIT,50);

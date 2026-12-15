@@ -141,7 +141,7 @@
   const arm=()=>{clearTimeout(t);t=setTimeout(fire,IDLE)};
   const music=e=>e.type==='keydown'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(KEYMAP+UPMAP+LOMAP+'-=90').includes(String(e.key).toLowerCase());
   ['pointermove','wheel','keydown'].forEach(ev=>addEventListener(ev,e=>{if(B.classList.contains('idle')||music(e))return;arm()},{capture:true,passive:true}));
-  addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('#cDice'))return;if(B.classList.contains('idle')&&!B.classList.contains('vigil')){e.preventDefault();e.stopImmediatePropagation();eat=true;wakeUI();arm();return}arm()},true);
+  addEventListener('pointerdown',e=>{if(window.PEEKHOLD&&PEEKHOLD(e))return;if(B.classList.contains('idle')&&!B.classList.contains('vigil')){e.preventDefault();e.stopImmediatePropagation();eat=true;wakeUI();arm();return}arm()},true);
   addEventListener('click',e=>{if(eat){eat=false;e.preventDefault();e.stopImmediatePropagation()}},true);
   arm()}}
 
@@ -391,45 +391,65 @@
 }
 
 
-/* ================= THE CORNER DICE =================
-   Computers. A small stone in the bottom right corner of the screen, drawn like the record stone (the film in a round window,
-   a light rim, a ring in the stone's light colour) with a five-pip die as its mark. A press throws the picture as the vision
-   dice does: a new film, the vision dials and a transmute machine. It stays on screen when the panels are hidden or resting,
-   and a press there changes the picture without bringing the panels back. */
+/* ================= THE CORNER STONES =================
+   Computers. Two small stones in the bottom right corner of the screen, drawn like the record stone but with no mark, no glow and no
+   coloured ring: a round window with a light rim. The dice's window shows the screen as it is (the visualizer
+   as drawn, or the transmuted picture while a machine is on); the dials stone's window shows the film itself. They stay on screen when
+   the panels are hidden or resting, a press on them does not bring the panels back, and after 30 seconds without the mouse moving they
+   fade away until it moves again.
+   The dice throws the picture as the vision dice does: a new film, the vision dials and a transmute machine.
+   With the board hidden the picture shows the visualizer's glass sphere. The dials stone steps through three looks: a press lays the
+   beat dial, the Monad and the song gem over the picture as an altar (body.dialPeek), and they work as usual; a press anywhere outside
+   them brings the whole board back. The next press takes them and the sphere away, leaving the bare picture (body.bare). The next
+   brings the sphere back. Hidden on the entrance page and in Vigil. */
 {if(!MOBILE){
-  const $i=id=>document.getElementById(id);
+  const $i=id=>document.getElementById(id),B=document.body;
   const css=document.createElement('style');css.textContent=`
-  #cDice{position:fixed;right:4px;bottom:4px;width:38px;height:38px;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;z-index:60;opacity:.82;transition:opacity .3s,transform .2s}
-  #gate:not(.gone)~#cDice{display:none}
-  #cDice:hover{opacity:1;transform:scale(1.08)}
-  #cDice:active{transform:scale(.94)}
-  #cDice canvas{width:38px;height:38px;display:block}
-  #cDice:focus-visible{outline:1px solid rgba(255,230,200,.5);outline-offset:3px}
-  @media (max-width:1000px){#cDice{display:none}}`;document.head.appendChild(css);
-  const b=document.createElement('button');b.id='cDice';b.type='button';b.setAttribute('aria-label','dice: a random picture');b.title='Dice: a new film, new vision dials and a transmute machine, without leaving the picture';
-  const c=document.createElement('canvas');c.width=c.height=76;b.appendChild(c);document.body.appendChild(b);
-  let kick=0,spin=0;
+  .cStone{position:fixed;bottom:4px;width:38px;height:38px;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;z-index:60;opacity:.82;transition:opacity .3s,transform .2s}
+  #cDice{right:4px}#cDial{right:46px}
+  #gate:not(.gone)~.cStone,body.vigil .cStone{display:none}
+  body.cFade .cStone{opacity:0;transition:opacity 2s}
+  .cStone:hover{opacity:1;transform:scale(1.08)}
+  .cStone:active{transform:scale(.94)}
+  .cStone canvas{width:38px;height:38px;display:block}
+  .cStone:focus-visible{outline:1px solid rgba(255,230,200,.5);outline-offset:3px}
+  body.idle.dialPeek .hud{opacity:1!important;transition:opacity .4s!important}
+  body.idle.dialPeek .hud>:not(#core){opacity:0!important;pointer-events:none!important;transition:none!important}
+  body.idle.bare .hud{opacity:0!important;transition:none!important}
+  @media (max-width:1000px){.cStone{display:none}}`;document.head.appendChild(css);
+  const peekOn=()=>B.classList.contains('dialPeek')&&B.classList.contains('idle');
+  /* a press on a corner stone, or on the three dials while they show alone, never wakes the board */
+  window.PEEKHOLD=e=>{const t=e.target;if(!t||!t.closest)return false;if(t.closest('.cStone'))return true;return peekOn()&&!!t.closest('#core')};
+  /* the sphere rests while the altar or the bare picture shows; both end when the board comes back */
+  window.NOORB=()=>B.classList.contains('idle')&&(B.classList.contains('dialPeek')||B.classList.contains('bare'));
+  new MutationObserver(()=>{if(!B.classList.contains('idle')&&(B.classList.contains('dialPeek')||B.classList.contains('bare')))B.classList.remove('dialPeek','bare')}).observe(B,{attributes:true,attributeFilter:['class']});
+  const stones=[];
+  const stone=(id,label,title,mark,act)=>{const b=document.createElement('button');b.id=id;b.className='cStone';b.type='button';b.setAttribute('aria-label',label);b.title=title;
+    const c=document.createElement('canvas');c.width=c.height=76;b.appendChild(c);document.body.appendChild(b);
+    const st={b,c,src:mark,kick:0};b.addEventListener('pointerdown',e=>e.stopPropagation());
+    b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();st.kick=1;act(st)});stones.push(st);return st};
   const throwT=()=>{const k=document.querySelector('.knob.kTrans'),n=window.TRANS&&TRANS.names?TRANS.names.length:16;if(!k||!k._set)return;
     k._set(Math.random()<1/3?0:(1+Math.floor(Math.random()*n))/n)};
-  const go=()=>{const d=$i('bDice');if(d)d.click();throwT();kick=1;spin+=Math.PI*(1+Math.random())};
-  b.addEventListener('pointerdown',e=>e.stopPropagation());
-  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();go()});
-  const cssv=(n,f)=>getComputedStyle(document.body).getPropertyValue(n).trim()||getComputedStyle(document.documentElement).getPropertyValue(n).trim()||f;
-  let rot=0;
-  const draw=()=>{requestAnimationFrame(draw);if(document.hidden||!b.getClientRects().length)return;const T=performance.now()/1000,vl=$i('veil'),ok=vl&&vl.readyState>=2;
-    const g=c.getContext('2d'),C=38,R=24,th=cssv('--th','#f2455c'),thL=cssv('--thL','#ffd696');kick*=.92;rot+=(spin-rot)*.12;
-    g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,76,76);
-    g.save();g.globalAlpha=.3+kick*.5;g.filter='blur(5px)';g.fillStyle=th;g.beginPath();g.arc(C,C,R+6,0,6.283);g.fill();g.restore();
-    g.save();g.beginPath();g.arc(C,C,R,0,6.283);g.clip();g.fillStyle='#040205';g.fillRect(0,0,76,76);
-    if(ok){const vw=vl.videoWidth||1,vh=vl.videoHeight||1,sq=Math.min(vw,vh),zz=R*2*1.15;g.translate(C,C);g.rotate(Math.sin(T*.17)*.22+1.2);try{g.drawImage(vl,(vw-sq)/2,(vh-sq)/2,sq,sq,-zz/2,-zz/2,zz,zz)}catch(_){}g.setTransform(1,0,0,1,0,0)}
-    const vg=g.createRadialGradient(C,C,0,C,C,R);vg.addColorStop(.45,'rgba(0,0,0,.15)');vg.addColorStop(.8,'rgba(30,10,20,.5)');vg.addColorStop(1,'rgba(4,2,5,.95)');g.fillStyle=vg;g.fillRect(0,0,76,76);g.restore();
-    g.lineWidth=2.2;g.strokeStyle='rgba(255,248,238,.8)';g.beginPath();g.arc(C,C,R,0,6.283);g.stroke();
-    g.lineWidth=1.4;g.globalAlpha=.6;g.strokeStyle=thL;g.beginPath();g.arc(C,C,R+3.6,0,6.283);g.stroke();g.globalAlpha=1;
-    g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.ellipse(C-9.5,C-8.6,2.5,2.2,0,0,6.283);g.fill();
-    /* the mark: a small die, turning when thrown */
-    g.save();g.translate(C,C);g.rotate(rot);const s=8.5*(1+kick*.12);g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=4;
-    g.lineWidth=1.4;g.strokeStyle='rgba(255,246,236,.92)';g.fillStyle='rgba(10,6,12,.45)';g.beginPath();g.roundRect(-s,-s,s*2,s*2,s*.38);g.fill();g.stroke();g.shadowBlur=0;
-    g.fillStyle='rgba(255,246,236,.95)';[[-.5,-.5],[.5,-.5],[0,0],[-.5,.5],[.5,.5]].forEach(([x,y])=>{g.beginPath();g.arc(x*s,y*s,1.35,0,6.283);g.fill()});
-    g.restore()};
+  stone('cDice','dice: a random picture','Dice: a new film, new vision dials and a transmute machine, without leaving the picture','screen',
+    st=>{const d=$i('bDice');if(d)d.click();throwT()});
+  stone('cDial','the dials over the picture','Dials: steps from the sphere to the beat dial, the Monad and the song gem over the picture, then to the bare picture, then back. A press outside the dials brings the whole board back.','film',
+    ()=>{const idle=B.classList.contains('idle');if(idle&&B.classList.contains('dialPeek')){B.classList.remove('dialPeek');B.classList.add('bare');return}
+      if(idle&&B.classList.contains('bare')){B.classList.remove('bare');return}hidePanels=true;B.classList.add('idle','dialPeek')});
+  /* the two fade after 30 seconds without the mouse moving, and come back when it moves */
+  let lastMove=performance.now();['pointermove','pointerdown'].forEach(ev=>addEventListener(ev,()=>{lastMove=performance.now();if(B.classList.contains('cFade'))B.classList.remove('cFade')},{capture:true,passive:true}));
+  EVERY('the corner stones · fade',1000,()=>{if(performance.now()-lastMove>30000&&!B.classList.contains('cFade'))B.classList.add('cFade')});
+  const cssv=(n,f)=>getComputedStyle(B).getPropertyValue(n).trim()||getComputedStyle(document.documentElement).getPropertyValue(n).trim()||f;
+  const fld=$i('field');
+  const draw=()=>{requestAnimationFrame(draw);if(document.hidden||B.classList.contains('cFade'))return;const T=performance.now()/1000,vl=$i('veil'),ok=vl&&vl.readyState>=2;
+    stones.forEach((st,i)=>{if(!st.b.getClientRects().length)return;const g=st.c.getContext('2d'),C=38,R=24;st.kick*=.92;
+      g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,76,76);
+      g.save();g.beginPath();g.arc(C,C,R,0,6.283);g.clip();g.fillStyle='#040205';g.fillRect(0,0,76,76);
+      let S0=null;if(st.src==='film'){if(ok)S0={src:vl,w:vl.videoWidth||1,h:vl.videoHeight||1}}
+      else{const t=ok&&window.TWINSRC?TWINSRC(vl):null;if(t&&t.src!==vl)S0=t;else if(fld&&fld.width>1&&!document.documentElement.classList.contains('nogl'))S0={src:fld,w:fld.width,h:fld.height};else if(ok)S0={src:vl,w:vl.videoWidth||1,h:vl.videoHeight||1}}
+      if(S0){const sq=Math.min(S0.w,S0.h),zz=R*2*1.08;try{g.drawImage(S0.src,(S0.w-sq)/2,(S0.h-sq)/2,sq,sq,C-zz/2,C-zz/2,zz,zz)}catch(_){}}
+      const vg=g.createRadialGradient(C,C,0,C,C,R);vg.addColorStop(.55,'rgba(0,0,0,0)');vg.addColorStop(.85,'rgba(30,10,20,.4)');vg.addColorStop(1,'rgba(4,2,5,.95)');g.fillStyle=vg;g.fillRect(0,0,76,76);g.restore();
+      g.lineWidth=2.2;g.strokeStyle='rgba(255,248,238,.8)';g.beginPath();g.arc(C,C,R,0,6.283);g.stroke();
+      g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.ellipse(C-9.5,C-8.6,2.5,2.2,0,0,6.283);g.fill();
+      })};
   draw();
 }}
