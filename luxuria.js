@@ -1370,7 +1370,7 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
       ['synth','synth','11111111111111111111111111111'],['keys','keyboard','11111111111111111111111111111'],['guitar','guitar','01111111111111111111111111111'],
       ['strings','strings','11111111111111111111111111111'],['brass','brass','01101111111011111111011111101'],['winds','woodwinds','00110111111011111111111111101'],
       ['fx','fx','10111111111111111111111111111']]},
-    /* DOCTOR DOOM (file: Doctor Doom Cinema), Wyrm's song: nine stems summed measure -14.5 LUFS, RMS .1549 */
+    /* DOCTOR DOOM (file: Doctor Doom Cinema), Magnetism's song: nine stems summed measure -14.5 LUFS, RMS .1549 */
     doom:{name:'doctor doom',dur:289.96,rms:.1549,stems:[['vocals','vocals','11111110111111111111111111101'],['bvox','voices','00111110111111111111111111111'],
       ['bass','bass','11111111111111111111111111111'],['synth','synth','11111111111111111111111111111'],['keys','keyboard','11111111111111111111111111111'],
       ['guitar','guitar','11111111011111111111111110001'],['strings','strings','11111111111111111111111111111'],['brass','brass','11111111111111111111111111011'],
@@ -1394,8 +1394,12 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     /* OBSESSION MAGIC, the Obsession stone's song: ten stems summed measure -14.7 LUFS, RMS .1590 */
     obsession:{name:'obsession magic',dur:199.12,rms:.159,stems:[['vocals','vocals','11111111111111111111'],['bvox','voices','01111111111111101110'],['drums','drums','00000000000000000110'],
       ['perc','percussion','00000000000111100001'],['bass','bass','11111111111111111111'],['synth','synth','11111111111111111111'],['keys','keyboard','11111111111110010101'],
-      ['strings','strings','00001011011100011000'],['winds','woodwinds','11000011000000000000'],['fx','fx','11101111010001100111']]}};
-  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',heat:'bleed',wyrm:'doom',sand:'breathe',breath:'dust',wet:'godown',nature:'legend',lust:'obsession'};
+      ['strings','strings','00001011011100011000'],['winds','woodwinds','11000011000000000000'],['fx','fx','11101111010001100111']]},
+    /* WIGGLE SQUISHY, Wyrm's song: eleven stems summed measure -14.5 LUFS, RMS .1462 */
+    wiggle:{name:'wiggle squishy',dur:177.92,rms:.1462,stems:[['vocals','vocals','011011111111110000'],['bvox','voices','011111111111110001'],['drums','drums','000000110000111111'],
+      ['perc','percussion','000110111011011111'],['bass','bass','011111111111111111'],['guitar','guitar','111101111111011000'],['synth','synth','111111111111111111'],
+      ['keys','keyboard','001111111111111111'],['strings','strings','111111111111111100'],['winds','woodwinds','100010110000000000'],['fx','fx','000000000001111111']]}};
+  const SONGFOR={dragon:'heygod',magic:'mirror',universe:'heymoon',blood:'bloodmoon',heat:'bleed',wyrm:'wiggle',magnetism:'doom',sand:'breathe',breath:'dust',wet:'godown',nature:'legend',lust:'obsession'};
   let CUR='heygod',STEMS=SONGS.heygod.stems,TRIM=.072/.2015,NAME='hey god';
   const LVS={};Object.keys(SONGS).forEach(id=>{const o={};try{Object.assign(o,JSON.parse(localStorage.getItem('bd-'+id)||'{}'))}catch(_){}SONGS[id].stems.forEach(([st])=>{if(typeof o[st]!=='number')o[st]=.5});LVS[id]=o});
   SG.lv=LVS.heygod;
@@ -1457,7 +1461,9 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     const R=((window.REALMS&&REALMS.data)||{})[id]||(window.STONEGR||{})[id];
     if(R&&R.groove&&window.GROOVE){if(GROOVE.G.cur&&GROOVE.G.cur[0]===R.groove)return;if(SG.on)stop();setTimeout(()=>{try{GROOVE.play(R.groove);say('the groove · '+(R.gn||R.groove))}catch(_){}},SG.on?0:50);return}
     if(SG.on)try{liveList().forEach(e=>{if(e[1]&&!/^keys|^song/.test(e[0]))try{e[1]()}catch(_){}})}catch(_){}};
-  {const st=document.getElementById('stones');if(st)st.addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;const id=b.dataset.id;setTimeout(()=>{if(ENV===id)forStone(id)},80)})}
+  /* the song or groove changes only once a stone has stayed chosen for a moment, so stepping quickly through the stones does not
+     start loading and fading a song for every stone passed */
+  {const st=document.getElementById('stones');let tm=0;if(st)st.addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;const id=b.dataset.id;clearTimeout(tm);tm=setTimeout(()=>{if(ENV===id)forStone(id)},550)})}
   const paint=()=>{document.querySelectorAll('#pads .rlmG').forEach(fixBtn);paintMix();if(typeof paintLive==='function')paintLive()};
   const play=(from,id)=>{if(!A.ctx)return say('enter first, then play the song');if(SG.on)return;use(id||SONGFOR[ENV]||CUR);
     SG.on=true;SG.queue=true;SG.pre=false;const my=++SG.busy;

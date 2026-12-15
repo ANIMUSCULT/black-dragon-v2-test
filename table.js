@@ -2096,8 +2096,9 @@ setTimeout(()=>{const c=document.getElementById('bCodex'),ses=document.getElemen
     magic:'film-15-darkwave-montage-using',dragon:'film-25-dragon-entering-water',sand:'film-19-macro-fisheye-lens',celestial:'film-53-alligator-walk',
     animal:'film-47-aquarium-alligator',heat:'gate-01-red-tide',wyrm:'film-23-shadow-king-waits'};
   window.STONEFILM=STONEFILM;
-  $('#stones').addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;setTimeout(()=>{const id=b.dataset.id;if(ENV!==id)return;const own=document.getElementById('bOwn');if(own&&own.classList.contains('on'))return;
-    const i=FILMS.indexOf(STONEFILM[id]);if(i>=0&&i!==film)setFilm(i)},0)})}
+  /* the film changes once the stone has stayed chosen a moment, so stepping quickly does not load a film for every stone passed */
+  let ftm=0;$('#stones').addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;clearTimeout(ftm);ftm=setTimeout(()=>{const id=b.dataset.id;if(ENV!==id)return;const own=document.getElementById('bOwn');if(own&&own.classList.contains('on'))return;
+    const i=FILMS.indexOf(STONEFILM[id]);if(i>=0&&i!==film)setFilm(i)},450)})}
 
 /* ================= TAKE IT WITH YOU, AND SAND YOU CAN DRAG =================
    Every tone on the healing table carries a small ↓: thirty seconds of that exact sine as a 24-bit WAV, the frequency in
