@@ -8,10 +8,13 @@ Each block starts with a header comment in capitals, `/* ================= NAME 
 
 Parts of the screen that keep themselves in place or in step (a panel placed under another, a button lit while something plays) join one shared clock with `EVERY(name, ms, fn)` from `00-clock.js` instead of starting their own timer; `EVERY.list()` in the console names every job. Timers that keep sound in time keep their own.
 
+Every drawing loop's `requestAnimationFrame` goes through the Monad (`monad.js`, loaded in the page's head before the main script). It feeds the loops 30 times a second on phones (20 under heavy load) and at most 60 on computers, and `MONAD.rest(true)` stops all pictures while the sound plays on. `?monad=off` turns it off for comparison; `MONAD.report()` in the console names the heaviest loops. Do not skip frames by hand on phones: the Monad sets the pace.
+
 When any file changes, raise the `?v=` stamp on every script tag at the foot of `index.html` (the same value on all of them), so browsers fetch the new files.
 
 | file | what it holds |
 |---|---|
+| `monad.js` | the Monad: one heartbeat for every drawing loop (loaded in the head, before the main script) |
 | `00-clock.js` | one clock for the parts of the screen that look after themselves (`EVERY`) |
 | `01-bank.js` | the sound bank: every tone, layer and sound the board can play, its levels, the every-sound list and the codex |
 | `02-env.js` | the stones: their sounds, levels, scales, the stone panel, sounding now and the mobile tabs |

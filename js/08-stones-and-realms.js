@@ -201,7 +201,7 @@
   let bl=null,br=null,fq=null,sm=null,env=0;const col=()=>getComputedStyle(document.documentElement).getPropertyValue('--b').trim()||'#f2455c';
   const place=()=>{const r0=sp.getBoundingClientRect(),pr=wrap.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),k=(wrap.offsetWidth&&pr.width/wrap.offsetWidth)||1,r={left:pr.left+(r0.left-pr.left)/k,top:pr.top+(r0.top-pr.top)/k,width:r0.width/k,height:r0.height/k};/* the panel may be scaled (Proof at 90%) */[bk,lq,hi].forEach(c=>{c.style.left=(r.left-pr.left)+'px';c.style.top=(r.top-pr.top)+'px';c.style.width=r.width+'px';c.style.height=r.height+'px';
     const w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}});return d};
-  let sgF=0;const loop=()=>{requestAnimationFrame(loop);if(document.hidden||!sp.offsetParent||!A.ctx||(MOBILE&&(sgF++&1)))return;/* phones: thirty a second */const t=sigilTap();if(!t)return;const d=place(),W=lq.width,H=lq.height;
+  let sgF=0;const loop=()=>{requestAnimationFrame(loop);if(document.hidden||!sp.offsetParent||!A.ctx||(MOBILE&&!MONAD.on&&(sgF++&1)))return;/* phones: thirty a second */const t=sigilTap();if(!t)return;const d=place(),W=lq.width,H=lq.height;
     if(!bl){bl=new Float32Array(t.l.fftSize);br=new Float32Array(t.r.fftSize);fq=new Float32Array(t.l.frequencyBinCount);sm=new Float32Array(96)}
     t.l.getFloatTimeDomainData(bl);t.r.getFloatTimeDomainData(br);
     /* a gem song turns the beat tone off, so the tone bus is silent;

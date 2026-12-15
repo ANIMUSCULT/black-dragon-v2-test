@@ -269,7 +269,7 @@
     else if(st){if(el.parentNode!==st)st.appendChild(el);el.style.left='';el.style.top=''}
     else if(el.parentNode)el.remove();label()};
   let last=0,gF=0;const loop=()=>{requestAnimationFrame(loop);const T=performance.now()/1000;if(document.hidden||!el.isConnected)return;
-    const due=on()||(el.parentNode&&el.parentNode.id==='core');if((due&&!(MOBILE&&(gF++&1)))||T-last>1){last=T;draw(T)}};/* phones: thirty a second */
+    const due=on()||(el.parentNode&&el.parentNode.id==='core');if((due&&!(MOBILE&&!MONAD.on&&(gF++&1)))||T-last>1){last=T;draw(T)}};/* phones: thirty a second */
   EVERY('the song’s gem beside the dragon stone · place',600,place);setTimeout(()=>{place();loop()},1200)}
 
 /* ================= SEE-THROUGH STATES =================
