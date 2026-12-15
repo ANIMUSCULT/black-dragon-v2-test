@@ -993,6 +993,10 @@ window.__lux={BC,AE,tideAt,aeStart,aeStop};
    RAWIRI(t) gives the colour at t round the cycle (any real number). */
 window.RAWPAL=[[227,36,122],[176,84,226],[143,211,244],[128,228,222],[255,128,186]];
 window.RAWIRI=t=>{const P=window.RAWPAL,n=P.length,u=((t%1)+1)%1*n,i=Math.floor(u),f=u-i,a=P[i],b=P[(i+1)%n],e=f*f*(3-2*f);return[0,1,2].map(k=>Math.round(a[k]+(b[k]-a[k])*e))};
+/* Temple's colours: an eclipse. Dark red, deep violet, deep blue, an oil-slick blue and black, run round like oil on black glass.
+   TEMPLEIRI(t) gives the colour at t round the cycle. */
+window.TEMPLEPAL=[[150,14,30],[84,18,96],[34,48,186],[26,96,176],[10,10,24]];
+window.TEMPLEIRI=t=>{const P=window.TEMPLEPAL,n=P.length,u=((t%1)+1)%1*n,i=Math.floor(u),f=u-i,a=P[i],b=P[(i+1)%n],e=f*f*(3-2*f);return[0,1,2].map(k=>Math.round(a[k]+(b[k]-a[k])*e))};
 /* the same jewel in any colour, for gems that are not stones (the Fornax planets) */
 window.JEWELDRAW=(g,cx,cy,R,col,src,T,o)=>{ENVC['~'+col]=col;return jewel(g,cx,cy,R,'~'+col,src,T,o)};
 /* the jewel: HEY GOD's sun, in the stone's colour, each stone with its own cut */
@@ -1014,6 +1018,18 @@ function jewel(g,cx,cy,R,id,src,T,o={}){
   else{
   if(ready&&cut!=='universe'){g.globalAlpha=.42;const w=src.videoWidth||src.naturalWidth||1,h=src.videoHeight||src.naturalHeight||1,s=Math.min(w,h);try{g.drawImage(src,(w-s)/2,(h-s)/2,s,s,cx-R,cy-R,R*2,R*2)}catch(e){}g.globalAlpha=1}
   {const s=g.createRadialGradient(cx-R*.25,cy-R*.3,R*.05,cx,cy,R);const k=cut==='universe'?.35:1;s.addColorStop(0,rgba(P.hi,.34*k));s.addColorStop(.5,rgba(P.c,.28*k));s.addColorStop(.85,rgba(P.c,.4*k));s.addColorStop(1,rgba(P.m3,.75));g.fillStyle=s;g.fillRect(cx-R,cy-R,R*2,R*2)}}
+  /* Temple: the face is an eclipse. The film darkened; a black disc with an oil-slick sheen turning on it, a corona of deep blue and
+     dark red streamers that turn slowly and leap with the sound, a thin red rim of the hidden sun on its lower edge */
+  if(cut==='freeze'&&!blk){g.fillStyle='rgba(2,3,12,.55)';g.fillRect(cx-R,cy-R,R*2,R*2);const er=R*.4,tq=T*.05;
+    {const q=g.createRadialGradient(cx,cy,er*.9,cx,cy,R*.98);q.addColorStop(0,`rgba(170,190,255,${(.55+kick*.3).toFixed(3)})`);q.addColorStop(.12,'rgba(60,84,220,.42)');q.addColorStop(.45,'rgba(120,16,40,.26)');q.addColorStop(1,'rgba(10,6,20,0)');g.fillStyle=q;g.beginPath();g.arc(cx,cy,R,0,6.283);g.fill()}
+    for(let k=0;k<22;k++){const an=k/22*6.283+tq+Math.sin(T*.3+k*1.3)*.05,len=er*(1.35+.35*Math.sin(T*(.5+k*.05)+k*2.3)+.6*kick+.25*hash(k,3)),wd=.05+.03*hash(k,7),c=TEMPLEIRI(k/22+T*.02);
+      const q=g.createLinearGradient(cx+Math.cos(an)*er,cy+Math.sin(an)*er,cx+Math.cos(an)*len,cy+Math.sin(an)*len);q.addColorStop(0,`rgba(${c.map(v=>Math.round(v+(255-v)*.35)).join(',')},.6)`);q.addColorStop(1,`rgba(${c.join(',')},0)`);g.fillStyle=q;
+      g.beginPath();g.moveTo(cx+Math.cos(an-wd)*er,cy+Math.sin(an-wd)*er);g.lineTo(cx+Math.cos(an)*len,cy+Math.sin(an)*len);g.lineTo(cx+Math.cos(an+wd)*er,cy+Math.sin(an+wd)*er);g.closePath();g.fill()}
+    g.fillStyle='rgb(3,4,9)';g.beginPath();g.arc(cx,cy,er,0,6.283);g.fill();
+    if(g.createConicGradient){const q=g.createConicGradient(tq*3,cx,cy);for(let k=0;k<=10;k++){const c=TEMPLEIRI(k/10*2);q.addColorStop(k/10,`rgba(${c.join(',')},.22)`)}g.save();g.beginPath();g.arc(cx,cy,er,0,6.283);g.clip();g.fillStyle=q;g.fillRect(cx-er,cy-er,er*2,er*2);
+      const d=g.createRadialGradient(cx,cy,0,cx,cy,er);d.addColorStop(0,'rgba(2,2,6,.9)');d.addColorStop(.7,'rgba(2,2,6,.5)');d.addColorStop(1,'rgba(2,2,6,0)');g.fillStyle=d;g.fillRect(cx-er,cy-er,er*2,er*2);g.restore()}
+    g.lineWidth=Math.max(1,R*.014);g.strokeStyle=`rgba(200,24,44,${(.75+kick*.25).toFixed(3)})`;g.beginPath();g.arc(cx,cy,er*1.01,.1,1.5);g.stroke();
+    g.lineWidth=Math.max(.6,R*.007);g.strokeStyle='rgba(150,170,255,.55)';g.beginPath();g.arc(cx,cy,er*1.02,1.6,6.35);g.stroke()}
   /* Raw: the face is leaded glass panels in baby blue that glitter, a slow band of light crossing them */
   if(cut==='animal'&&!blk){g.fillStyle='rgba(4,6,22,.7)';g.fillRect(cx-R,cy-R,R*2,R*2);
     if(ready){g.globalAlpha=.75;const w=src.videoWidth||src.naturalWidth||1,h=src.videoHeight||src.naturalHeight||1,s=Math.min(w,h);try{g.drawImage(src,(w-s)/2,(h-s)/2,s,s,cx-R,cy-R,R*2,R*2)}catch(e){}g.globalAlpha=1}
@@ -1042,7 +1058,7 @@ function jewel(g,cx,cy,R,id,src,T,o={}){
       if(cut==='heat'){const f=hash(rx+Math.floor(ck*5+hash(rx,ry)*9),ry);lit=f>.83-kick*.1;const r=hash(rx,ry);col=r<.4?[255,70,24]:r<.8?[255,150,40]:[255,226,130];amp=.6+.4*f}
       if(cut==='wet'){const w=.5+.5*Math.sin(fd/R*14-ck*3);lit=lit||w>.94;amp=.5+.5*w}
       if(cut==='nature'){lit=Math.sin(fx/R*5+ck*.7)*Math.sin(fy/R*4-ck*.5)>.62-kick*.1||lit&&hash(rx,ry)<.3}
-      if(cut==='freeze'){col=[140,196,236]}
+      if(cut==='freeze'){col=TEMPLEIRI(Math.atan2(fy,fx)/6.283+fd/R*.35+ck*.04);amp=Math.max(amp,.75)}
       if(cut==='animal'){col=RAWIRI(Math.atan2(fy,fx)/6.283+fd/R*.35+ck*.04)}
       if(cut==='blood'&&hb<1){const d=Math.abs(fd-hbR);if(d<hx*1.4){lit=true;amp=1-d/(hx*1.4)}}
       const gl=Math.max(0,Math.cos(Math.atan2(fy,fx)-sw)-gw)/(1-gw)*(fd/R),gl2=Math.max(0,1-Math.abs(fx*.7+fy*.7-(((ck*.13)%1.6)-.8)*R*1.5)/(R*.13))*.5;
@@ -1059,8 +1075,8 @@ function jewel(g,cx,cy,R,id,src,T,o={}){
       g.strokeStyle=rgba(P.m3,.4);g.stroke();
       g.strokeStyle='rgba(255,255,255,.22)';g.beginPath();g.moveTo(cx+fx+Math.cos(3.665)*hx,cy+fy+Math.sin(3.665)*hx);g.lineTo(cx+fx+Math.cos(4.712)*hx,cy+fy+Math.sin(4.712)*hx);g.lineTo(cx+fx+Math.cos(5.76)*hx,cy+fy+Math.sin(5.76)*hx);g.stroke()}};
   if(!o.ring)cellsF(0,R*1.04);
-  /* Freeze: frost creeping in from the rim */
-  if(cut==='freeze'){g.strokeStyle=`rgba(236,248,255,${.42+kick*.2})`;g.lineWidth=Math.max(.6,R*.006);
+  /* frost creeping in from the rim (kept for a cold stone; Temple has its eclipse) */
+  if(cut==='frost'){g.strokeStyle=`rgba(236,248,255,${.42+kick*.2})`;g.lineWidth=Math.max(.6,R*.006);
     for(let b=0;b<7;b++){let a=hash(b,11)*6.283,x=Math.cos(a)*R,y=Math.sin(a)*R,dir=a+Math.PI,len=R*.16;g.beginPath();g.moveTo(cx+x,cy+y);
       for(let s=0;s<5;s++){dir+=(hash(b,s)-.5)*.9;const nx=x+Math.cos(dir)*len,ny=y+Math.sin(dir)*len;g.lineTo(cx+nx,cy+ny);
         const sd=dir+(hash(s,b)<.5?.8:-.8);g.moveTo(cx+nx,cy+ny);g.lineTo(cx+nx+Math.cos(sd)*len*.5,cy+ny+Math.sin(sd)*len*.5);g.moveTo(cx+nx,cy+ny);x=nx;y=ny;len*=.82}g.stroke()}}
@@ -1258,6 +1274,12 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
   const puff=(y,up)=>({x:Math.random(),y,r:.32+Math.random()*.3,vx:(Math.random()-.5)*.06,vy:up?-(.25+Math.random()*.35):-(Math.random()*.02),t:0,life:up?2.5+Math.random()*2:4+Math.random()*3,blow:0,ph:Math.random()*6.283});
   /* Sand's keys hold sand: grains lying in a low drift on the key's floor, each with its own resting place */
   const PSN=[];
+  /* a bolt: a jagged line from the top of the key down to the floor (or a short far one), with a few forks */
+  const LTN=[],bolt=(big,far)=>{const p=[];let x=.2+Math.random()*.6,y=far?.04+Math.random()*.2:0;const end=far?y+.25+Math.random()*.25:.97,n=far?6:12+Math.floor(Math.random()*5);p.push([x,y]);
+    for(let k=1;k<=n;k++){y+=(end-(far?p[0][1]:0))/n;x=Math.max(.08,Math.min(.92,x+(Math.random()-.5)*(far?.18:.32)));p.push([x,y])}
+    const br=[];for(let k=0;k<(far?0:1+Math.floor(Math.random()*(big?3:2)));k++){const j=2+Math.floor(Math.random()*(p.length-4));let [bx,by]=p[j];const d=Math.random()<.5?-1:1,b=[[bx,by]];
+      for(let m=0;m<3+Math.floor(Math.random()*3);m++){bx=Math.max(.05,Math.min(.95,bx+d*(.05+Math.random()*.12)));by+=.05+Math.random()*.07;b.push([bx,by])}br.push(b)}
+    return {p,br,t:0,life:far?.22:big?.42:.3,a:far?.45:1,s:Math.random()*9,c:Math.random(),far:!!far}};
   const SNOW=[],snf=init=>({x:.05+Math.random()*.9,y:init?Math.random()*.85:-.02-Math.random()*.1,vx:0,vy:.06+Math.random()*.05,z:Math.random(),r:1+Math.random()*1.6,k:Math.random()<.35,rot:Math.random()*6.283,spin:(Math.random()-.5)*1.6,tw:1.5+Math.random()*3,ph:Math.random()*6.283});
   const SAND=[],SCOL=['226,190,130','204,160,100','242,214,162','176,130,80','214,176,112'];
   const sgr=()=>{const x=.06+Math.random()*.88;return {x,rx:x,y:.955,vx:0,vy:0,h:.02+Math.random()*.05,c:Math.floor(Math.random()*5),s:1.1+Math.random()*.9}};
@@ -1280,8 +1302,32 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
       if(!on)stir[i]=0;const st=on?.25:0;
       const x0=k.offsetLeft-ks.offsetLeft+3,y0=k.offsetTop-ks.offsetTop+3,kw=k.offsetWidth-6,kh=k.offsetHeight-6;if(kw<4||kh<4)return;
       g.save();g.beginPath();g.rect(x0,y0,kw,kh);g.clip();
-      if(typeof ENV!=='undefined'&&ENV==='freeze'){const SW=SNOW[i]||(SNOW[i]={f:Array.from({length:70},()=>snf(true)),d:new Float32Array(16).fill(.05),on:false,sw:0,wd:(Math.random()-.5)});
-        /* Temple's keys hold snow: flakes drift down and settle into a drift on the key's floor, glinting as they turn; a press
+      if(typeof ENV!=='undefined'&&ENV==='freeze'){const Lq=LTN[i]||(LTN[i]={b:[],nx:T+1+Math.random()*5,gl:0,on:false,fx:.5,fy:.3});
+        /* Temple's keys hold a storm: a dark key that now and then flickers with far-off lightning; a press strikes a bolt from top to
+           floor that branches and flickers, and while held it strikes again and again, lighting the key in deep blue and dark red */
+        if(on&&!Lq.on){Lq.b.push(bolt(true));Lq.gl=1;Lq.nx=T+.12+Math.random()*.3}
+        if(on&&T>Lq.nx){Lq.b.push(bolt(Math.random()<.6));Lq.gl=Math.max(Lq.gl,.75);Lq.nx=T+.15+Math.random()*.45}
+        if(!on&&T>Lq.nx){Lq.b.push(bolt(false,true));Lq.gl=Math.max(Lq.gl,.22);Lq.nx=T+2.5+Math.random()*6}
+        Lq.on=on;Lq.gl*=Math.exp(-dt*(on?4:6));
+        g.globalCompositeOperation='source-over';
+        {const q=g.createLinearGradient(0,y0,0,y0+kh);q.addColorStop(0,'rgba(8,10,34,.55)');q.addColorStop(1,'rgba(30,6,16,.5)');g.fillStyle=q;g.fillRect(x0,y0,kw,kh)}
+        g.globalCompositeOperation='lighter';
+        const last=Lq.b[Lq.b.length-1];if(last){Lq.fx=last.p[0][0];Lq.fy=.25}
+        if(Lq.gl>.01){const q=g.createRadialGradient(x0+kw*Lq.fx,y0+kh*.3,0,x0+kw*Lq.fx,y0+kh*.45,kh*.8);q.addColorStop(0,`rgba(60,80,230,${(.45*Lq.gl).toFixed(3)})`);q.addColorStop(.5,`rgba(120,12,40,${(.28*Lq.gl).toFixed(3)})`);q.addColorStop(1,'rgba(20,4,20,0)');g.fillStyle=q;g.fillRect(x0,y0,kw,kh)}
+        for(let k=Lq.b.length-1;k>=0;k--){const B=Lq.b[k];B.t+=dt;if(B.t>B.life){Lq.b.splice(k,1);continue}
+          const u=B.t/B.life,fl=(Math.sin(B.t*70+B.s)>-.2?1:.25)*(1-u*u)*B.a,c=TEMPLEIRI(B.c+T*.05);
+          const path=pts=>{g.beginPath();pts.forEach(([x,y],j)=>j?g.lineTo(x0+x*kw,y0+y*kh):g.moveTo(x0+x*kw,y0+y*kh))};
+          g.lineJoin='round';g.lineCap='round';
+          for(const [pts,wd] of [[B.p,1],...B.br.map(b=>[b,.55])]){
+            path(pts);g.strokeStyle=`rgba(${c.join(',')},${(.5*fl).toFixed(3)})`;g.lineWidth=5*wd;g.stroke();
+            g.strokeStyle=`rgba(${c.map(v=>Math.round(v+(255-v)*.35)).join(',')},${(.7*fl).toFixed(3)})`;g.lineWidth=2.2*wd;g.stroke();
+            g.globalCompositeOperation='source-over';g.strokeStyle=`rgba(196,204,255,${(.9*fl).toFixed(3)})`;g.lineWidth=.9*wd;g.stroke();g.globalCompositeOperation='lighter'}
+          /* where it lands it flares dark red on the floor */
+          if(!B.far){const [lx,ly]=B.p[B.p.length-1],q=g.createRadialGradient(x0+lx*kw,y0+ly*kh,0,x0+lx*kw,y0+ly*kh,kw*.45);q.addColorStop(0,`rgba(200,20,44,${(.5*fl).toFixed(3)})`);q.addColorStop(1,'rgba(120,10,30,0)');g.fillStyle=q;g.fillRect(x0,y0,kw,kh)}}
+        if(Lq.b.length>8)Lq.b.splice(0,Lq.b.length-8);
+        g.restore();return}
+      if(typeof ENV!=='undefined'&&ENV==='snow'){const SW=SNOW[i]||(SNOW[i]={f:Array.from({length:70},()=>snf(true)),d:new Float32Array(16).fill(.05),on:false,sw:0,wd:(Math.random()-.5)});
+        /* snow (kept for a cold stone): flakes drift down and settle into a drift on the key's floor, glinting as they turn; a press
            throws the drift up into a swirling flurry that keeps spinning while held; let go, the snow falls and the drift builds again */
         if(on&&!SW.on){SW.sw=1;SW.wd=(Math.random()-.5)*2;for(const q of SW.f){q.vy=-(.35+Math.random()*.9);q.vx=(Math.random()-.5)*.9}for(let k=0;k<16;k++)SW.d[k]*=.45}
         SW.on=on;SW.sw=on?Math.min(1,SW.sw+dt):SW.sw*Math.exp(-dt*1.6);const NB=16;
@@ -1424,6 +1470,8 @@ function drawSparks(g,dt){const sp=g._sp;if(!sp)return;for(let i=sp.length-1;i>=
     const set={'--th':th,'--thL':`hsl(${h} ${S}% ${Math.min(86,L+16)}%)`,'--thD':`hsl(${h} ${Math.min(95,S+5)}% ${Math.max(18,L-24)}%)`,'--thInk':L>66?'#1a1018':'#fff8f4',
       '--amber':th,'--ruby':`hsl(${h} ${S}% ${Math.max(30,L-10)}%)`,'--gold':th,'--b':th};
     [[-34,0],[-14,8],[0,14],[16,4],[36,-4]].forEach(([dh,dl],i)=>set['--m'+(i+1)]=`hsl(${(h+dh+360)%360} ${Math.min(100,S+10)}% ${Math.max(30,Math.min(78,L+dl))}%)`);
+    if(typeof ENV!=='undefined'&&ENV==='freeze'){Object.assign(set,{'--th':'hsl(228 70% 50%)','--thL':'hsl(352 76% 48%)','--thD':'hsl(234 70% 12%)','--ruby':'hsl(352 80% 32%)','--amber':'hsl(228 70% 50%)','--gold':'hsl(228 70% 50%)','--b':'hsl(228 70% 50%)','--thInk':'#f4f2ff'});
+      ['hsl(352 80% 36%)','hsl(288 62% 28%)','hsl(228 76% 46%)','hsl(206 72% 38%)','hsl(240 50% 9%)'].forEach((v,i)=>set['--m'+(i+1)]=v)}
     if(typeof ENV!=='undefined'&&ENV==='animal'){Object.assign(set,{'--thL':'hsl(199 80% 76%)','--thD':'hsl(338 82% 30%)','--ruby':'hsl(336 78% 42%)'});
       ['hsl(332 82% 58%)','hsl(278 70% 66%)','hsl(199 80% 76%)','hsl(174 62% 70%)','hsl(330 100% 74%)'].forEach((v,i)=>set['--m'+(i+1)]=v)}
     for(const k in set)R.style.setProperty(k,set[k]);document.body.classList.add('thOn')};
@@ -1839,7 +1887,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
   let colKey='';const paintCols=()=>{const th=getComputedStyle(document.documentElement).getPropertyValue('--th').trim()||getComputedStyle(body).getPropertyValue('--th').trim();
     /* Black Magic: the Mirror gem takes the Monad's own colours, not the turned ones */
-    const same=typeof ENV!=='undefined'&&ENV==='magic',raw=typeof ENV!=='undefined'&&ENV==='animal',key=th+(same?'|same':'')+(raw?'|raw':'');if(key===colKey)return;colKey=key;const a=rgbOf(th);let [h,sa,l]=toHsl(a);if(sa<.12){sa=.42;h=268}const b=same?a.slice():raw?[120,196,238]:toRgb([h-35,Math.min(1,sa*1.05),Math.min(.62,Math.max(.45,l))]);
+    const same=typeof ENV!=='undefined'&&ENV==='magic',raw=typeof ENV!=='undefined'&&ENV==='animal',tmp=typeof ENV!=='undefined'&&ENV==='freeze',key=th+(same?'|same':'')+(raw?'|raw':'')+(tmp?'|tmp':'');if(key===colKey)return;colKey=key;const a=rgbOf(th);let [h,sa,l]=toHsl(a);if(sa<.12){sa=.42;h=268}const b=same?a.slice():raw?[120,196,238]:tmp?[168,18,38]:toRgb([h-35,Math.min(1,sa*1.05),Math.min(.62,Math.max(.45,l))]);
     window.TWINC=[a,b,mix(a,[255,255,255],.55),mix(b,[255,255,255],.55)];document.documentElement.style.setProperty('--tc2',`rgb(${b})`)};
 
   /* the gem gets a copy of the Monad's engraved ring, reading HEY GOD */
@@ -3310,8 +3358,47 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
       z.shadowBlur=0;z.restore();
       z.strokeStyle=on?'rgba(255,200,90,.9)':'rgba(120,126,138,.8)';z.lineWidth=.8;z.beginPath();z.arc(sx,cy,R,0,6.283);z.stroke()}
     cap();z.strokeStyle=`rgba(${Math.round(110+120*vol)},${Math.round(110+60*vol)},${Math.round(120-60*vol)},.85)`;z.lineWidth=1;z.stroke()}
+  /* TEMPLE'S ZIPPER: a deep blue sky with clouds drifting round; the pull is the sun. Turned up, the moon slides across it,
+     the sky darkens, and near the top it is a full eclipse: a black disc in a corona of deep blue and dark red whose streamers stir with
+     the sound, a thin red rim on its lower edge. Shut, the sun sinks dim and low. */
+  const EC={E:0,dim:0,cl:null,last:null};
+  function eclipseSun(w,cy,pad,dt,vol){
+    const tt=performance.now()/1000,slow=RM.matches?.35:1,px=Z.x,pr=8.6,B=k=>(typeof P!=='undefined'&&P.b)?(P.b[k]||0):0;
+    EC.E+=(clamp((vol-.12)/.78,0,1)-EC.E)*Math.min(1,dt*2.2);EC.dim+=((vol<.02?1:0)-EC.dim)*Math.min(1,dt*3);const E=EC.E,dk=EC.dim,tot=clamp((E-.72)/.28,0,1);
+    if(!EC.cl)EC.cl=Array.from({length:15},(_,i)=>({x:Math.random(),y:-12+Math.random()*24,s:.7+Math.random()*.8,sp:.004+Math.random()*.008,b:Array.from({length:5},()=>[(Math.random()-.5)*16,(Math.random()-.5)*5,4+Math.random()*5])}));
+    const cap=()=>{z.beginPath();z.roundRect(2,cy-17,w-4,34,17)};
+    z.save();cap();
+    /* the sky: bright teal in daylight, deep teal toward black as the moon covers the sun */
+    {const L=(1-E*.72)*(1-dk*.6),g=z.createLinearGradient(0,cy-17,0,cy+17);g.addColorStop(0,`rgb(${Math.round(6+16*L)},${Math.round(8+30*L)},${Math.round(22+120*L)})`);g.addColorStop(1,`rgb(${Math.round(4+8*L+10*E)},${Math.round(4+16*L)},${Math.round(12+70*L)})`);z.fillStyle=g;z.fill()}
+    /* the sun's light on the sky around it */
+    {const a=(1-E)*(1-dk)*.5+tot*.28,r=34+20*(1-E),g=z.createRadialGradient(px,cy,0,px,cy,r);g.addColorStop(0,tot>.5?`rgba(80,100,230,${a.toFixed(3)})`:`rgba(255,226,160,${a.toFixed(3)})`);g.addColorStop(1,'rgba(0,0,0,0)');z.fillStyle=g;z.fillRect(px-r,cy-17,r*2,34)}
+    /* clouds drifting, each a soft clump of puffs that turns slowly; they dim and cool as the light goes */
+    {const L=(1-E*.6)*(1-dk*.5);for(const c of EC.cl){c.x+=c.sp*dt*slow*(1+E*.6);if(c.x>1.12)c.x-=1.24;const cx=-.06*w+c.x*w*1.12,cy2=cy+c.y,ro=tt*slow*.08*(c.sp*120)+c.x*3;
+      for(const [bx,by,br] of c.b){const ca=Math.cos(ro),sa=Math.sin(ro),X=cx+(bx*ca-by*sa*.4)*c.s,Y=cy2+(bx*sa*.12+by*ca)*c.s,R=br*c.s,near=Math.max(0,1-Math.abs(X-px)/50);
+        const g=z.createRadialGradient(X-R*.25,Y-R*.3,0,X,Y,R);g.addColorStop(0,`rgba(${Math.round(110+70*L+90*near*tot)},${Math.round(120+80*L)},${Math.round(170+60*L)},${(.42*L+.1+near*.14).toFixed(3)})`);g.addColorStop(.6,`rgba(${Math.round(60+50*L+70*near*tot)},${Math.round(70+60*L)},${Math.round(130+60*L)},${(.2*L+.05).toFixed(3)})`);g.addColorStop(1,'rgba(40,50,120,0)');z.fillStyle=g;z.beginPath();z.arc(X,Y,R,0,6.283);z.fill()}}}
+    /* still zipped: a faint line ahead of the sun */
+    z.strokeStyle='rgba(170,214,226,.22)';z.lineWidth=.6;z.beginPath();z.moveTo(Math.min(w-pad+4,px+pr+3),cy);z.lineTo(w-pad+4,cy);z.stroke();
+    z.restore();cap();z.strokeStyle=`rgba(${Math.round(70+90*E)},${Math.round(90-60*E)},${Math.round(210-120*E)},.7)`;z.lineWidth=1;z.stroke();
+    z.save();z.translate(px,cy);
+    /* the corona: a white-blue ring of light and streamers that grows as the eclipse closes, stirring with the sound */
+    if(tot>0){const g=z.createRadialGradient(0,0,pr*.95,0,0,pr*2.3);g.addColorStop(0,`rgba(176,196,255,${(.9*tot).toFixed(3)})`);g.addColorStop(.18,`rgba(60,86,222,${(.6*tot).toFixed(3)})`);g.addColorStop(.6,`rgba(130,14,38,${(.3*tot).toFixed(3)})`);g.addColorStop(1,'rgba(20,6,20,0)');z.fillStyle=g;z.beginPath();z.arc(0,0,pr*2.3,0,6.283);z.fill();
+      for(let k=0;k<14;k++){const an=k/14*6.283+Math.sin(tt*slow*.15+k)*.12+tt*slow*.02,len=pr*(1.5+.5*Math.sin(tt*slow*(.4+k*.07)+k*2.1)+1.1*B(k%7)),wd=.09+.04*Math.sin(k*3.7);
+        const q=z.createLinearGradient(Math.cos(an)*pr,Math.sin(an)*pr,Math.cos(an)*len,Math.sin(an)*len);{const c=TEMPLEIRI(k/14+tt*slow*.02);q.addColorStop(0,`rgba(${c.map(v=>Math.round(v+(255-v)*.4)).join(',')},${(.55*tot).toFixed(3)})`);q.addColorStop(1,`rgba(${c.join(',')},0)`)}z.fillStyle=q;
+        z.beginPath();z.moveTo(Math.cos(an-wd)*pr,Math.sin(an-wd)*pr);z.lineTo(Math.cos(an)*len,Math.sin(an)*len);z.lineTo(Math.cos(an+wd)*pr,Math.sin(an+wd)*pr);z.closePath();z.fill()}}
+    /* the sun: gold, glowing, low and dim when shut */
+    {const lit=(1-dk*.7);z.shadowColor=`rgba(255,${Math.round(200-150*E)},${Math.round(110-60*E)},${(.9*(1-E*.7)*lit).toFixed(2)})`;z.shadowBlur=(9+Math.sin(tt*2)*1.5)*(1-E)*lit;
+      const rd=Math.min(1,E*1.15),mx=(a,c)=>a.map((v,k)=>Math.round((v+(c[k]-v)*rd)*lit)),q=z.createRadialGradient(-pr*.2,-pr*.25,pr*.05,0,0,pr);q.addColorStop(0,`rgb(${mx([255,246,214],[255,120,120])})`);q.addColorStop(.55,`rgb(${mx([255,206,110],[214,30,48])})`);q.addColorStop(1,`rgb(${mx([232,130,40],[130,8,26])})`);
+      z.fillStyle=q;z.beginPath();z.arc(0,0,pr,0,6.283);z.fill();z.shadowBlur=0}
+    /* the moon slides in from the upper left, black against the sun */
+    {const off=pr*2.15*(1-E),ox=-off*.86,oy=-off*.5;z.save();z.beginPath();z.arc(0,0,pr+.4,0,6.283);z.clip();z.fillStyle='rgb(4,6,10)';z.beginPath();z.arc(ox,oy,pr*1.01,0,6.283);z.fill();z.restore();
+      if(E>.02&&tot<1){z.fillStyle=`rgba(4,10,16,${(.22*E*(1-tot)).toFixed(3)})`;z.beginPath();z.arc(ox,oy,pr,0,6.283);z.fill()}
+      if(tot>0){z.fillStyle='rgb(3,5,8)';z.beginPath();z.arc(ox,oy,pr*1.01,0,6.283);z.fill();
+        /* the thin orange rim of the sun left on the lower right */
+        z.strokeStyle=`rgba(${Math.round(200+40*B(2))},22,40,${(.9*tot).toFixed(3)})`;z.lineWidth=1.1;z.beginPath();z.arc(0,0,pr*.98,.05,1.45);z.stroke();
+        z.strokeStyle=`rgba(150,170,255,${(.7*tot).toFixed(3)})`;z.lineWidth=.7;z.beginPath();z.arc(0,0,pr*1.03,1.6,6.33);z.stroke()}}
+    z.restore()}
   const ZIPS={universe:draw,magic:candles,blood:bloodMoon,lust:nails,wyrm:dragon,celestial:vapor,dragon:goldDragon,nature:roses,sand:sandCym,wet:wave,heat:ember,breath:cosmicWind,
-    freeze:snowDeer,underworld:butterfly,animal:gatorSwim,gold:goldAlchemy,magnetism:planets,dream:butterfly};
+    freeze:eclipseSun,underworld:butterfly,animal:gatorSwim,gold:goldAlchemy,magnetism:planets,dream:butterfly};
   let tl=performance.now();
   const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-tl)/1000);tl=n;
     const zf=typeof ENV!=='undefined'&&ZIPS[ENV],on=!!zf&&matchMedia('(min-width:1001px)').matches&&!document.body.classList.contains('vigil');
@@ -4023,7 +4110,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     if(!an&&window.A&&A.ctx&&A.out){an=A.ctx.createAnalyser();an.fftSize=256;buf=new Float32Array(256);A.out.connect(an)}
     if(an){an.getFloatTimeDomainData(buf);let q=0;for(const x of buf)q+=x*x;lv+=(Math.min(1,Math.sqrt(q/256)*6)-lv)*.2}
     const E=typeof ENV!=='undefined'?ENV:'',c=hex(window.ENVCOL||'#e8c27a'),hi=c.map(v=>Math.round(v+(255-v)*.55)),R=SZ/2,cx=R,cy=R;
-    const pal=E==='magic'?[[176,8,22],[28,64,214],null]:E==='animal'?[0,.15,.3,.45,.6,.75,.9].map(t=>RAWIRI(t+T*.03)):E==='sand'?[[226,190,130],[204,160,100],[242,214,162],[176,130,80]]:[c,hi,c.map(v=>Math.round(v*.7))];
+    const pal=E==='magic'?[[176,8,22],[28,64,214],null]:E==='animal'?[0,.15,.3,.45,.6,.75,.9].map(t=>RAWIRI(t+T*.03)):E==='freeze'?[0,.15,.3,.45,.6,.75,.9].map(t=>TEMPLEIRI(t+T*.03).map(v=>Math.round(v+(255-v)*.12))):E==='sand'?[[226,190,130],[204,160,100],[242,214,162],[176,130,80]]:[c,hi,c.map(v=>Math.round(v*.7))];
     g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,SZ,SZ);g.save();g.beginPath();g.arc(cx,cy,R,0,6.283);g.clip();
     /* the ball under the flakes: deep in the stone's colour, darker at the rim */
     const base=E==='magic'?[30,6,16]:c.map(v=>Math.round(v*.28)),bg=g.createRadialGradient(cx-R*.3,cy-R*.35,R*.1,cx,cy,R);
@@ -4128,7 +4215,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     cv.style.left=(r.left-t.left)+'px';cv.style.top=(r.top-t.top)+'px';cv.style.width=r.width+'px';cv.style.height=r.height+'px';
     if(W!==Math.round(r.width*d)||H!==Math.round(r.height*d)){W=cv.width=Math.round(r.width*d);H=cv.height=Math.round(r.height*d)}
     const cs=getComputedStyle(document.documentElement),th=cs.getPropertyValue('--th').trim(),tl=cs.getPropertyValue('--thL').trim(),k=th+tl+(window.ENV||'');
-    if(k!==ck){ck=k;cols=window.ENV==='animal'&&window.RAWPAL?RAWPAL:[rgb(th),rgb(tl),rgb(th).map((v,i)=>Math.round(v*.6+rgb(tl)[i]*.4))]}};
+    if(k!==ck){ck=k;cols=window.ENV==='animal'&&window.RAWPAL?RAWPAL:window.ENV==='freeze'&&window.TEMPLEPAL?TEMPLEPAL.slice(0,4):[rgb(th),rgb(tl),rgb(th).map((v,i)=>Math.round(v*.6+rgb(tl)[i]*.4))]}};
   setInterval(place,500);setTimeout(place,1500);addEventListener('resize',place);
   const draw=now=>{requestAnimationFrame(draw);if(!body.classList.contains('gPause')||document.hidden||!W)return;
     const dt=Math.min(.1,(now-last)/1000);last=now;const b=$i('bSilence'),paused=b&&b.classList.contains('on');run+=dt*(paused?.08:1);
