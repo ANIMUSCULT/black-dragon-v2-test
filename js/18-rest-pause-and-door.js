@@ -512,18 +512,23 @@
   const touch=()=>{last=performance.now();if(B.classList.contains('visFade')){clearTimeout(ft);B.classList.remove('visFade')}};
   /* clear screen keeps them, once the board has been laid to rest */
   const hb=document.getElementById('bHide');
-  /* a second clear, from the pearl while they stay, brings the whole board back */
-  if(hb)hb.addEventListener('click',()=>{if(keepOn()&&!B.classList.contains('visFade')){off();wakeUI();return}if(!B.classList.contains('vgDock')||B.classList.contains('vigil'))return;
+  /* while they stay, nothing on them brings the whole board back; a press on the bare picture does */
+  if(hb)hb.addEventListener('click',()=>{if(keepOn())return;if(!B.classList.contains('vgDock')||B.classList.contains('vigil'))return;
     setTimeout(()=>{if(!B.classList.contains('idle'))return;B.classList.remove('dialPeek','bare');B.classList.add('visKeep');touch()},0)});
   /* the dock's placer measures it where it is drawn, so it is told the lift too and leaves the dock's own place alone */
   {const v0=window.VDTOP;if(v0)window.VDTOP=()=>{const t=v0();if(t==null)return t;const d=document.getElementById('visDock'),tr=d?getComputedStyle(d).translate:'';
     const y=tr&&tr!=='none'?parseFloat(tr.split(' ')[1]||0)||0:0;return t+y}}
   /* presses and keys on them change the picture without waking the board */
   /* once they have faded, a press where they stood brings both back (the windows and the dials) without waking the rest */
-  const where=e=>gone&&B.classList.contains('idle')&&!B.classList.contains('dialPeek')&&!B.classList.contains('bare')&&e&&e.clientX!=null&&
-    gone.some(r=>e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top-40&&e.clientY<=r.bottom);
+  /* where they stand now, measured live (they keep their places while hidden) */
+  const live=()=>['vxBox','visDock'].map(id=>{const e=document.getElementById(id);return e&&e.offsetParent!==null?e.getBoundingClientRect():null}).filter(r=>r&&r.width);
+  const where=e=>B.classList.contains('idle')&&!B.classList.contains('dialPeek')&&!B.classList.contains('bare')&&B.classList.contains('vgDock')&&!B.classList.contains('vigil')&&e&&e.clientX!=null&&
+    (gone||[]).concat(live()).some(r=>e.clientX>=r.left-6&&e.clientX<=r.right+6&&e.clientY>=r.top-44&&e.clientY<=r.bottom+6);
+  /* the pearl (clear) pressed while they stay keeps them and leaves the board asleep */
+  addEventListener('click',e=>{const t=e.target;if(!(t&&t.closest&&t.closest('.vxPearl')))return;if(!B.classList.contains('idle')||B.classList.contains('vigil'))return;
+    e.stopImmediatePropagation();e.preventDefault();B.classList.remove('visFade','visCut');B.classList.add('visKeep');touch()},true);
   const p0=window.PEEKHOLD;window.PEEKHOLD=e=>(p0?p0(e):false)||(keepOn()&&!B.classList.contains('visFade')&&inside(e.target))||where(e);
-  addEventListener('pointerdown',e=>{if(e.button!==0||!where(e))return;e.stopPropagation();e.preventDefault();gone=null;B.classList.add('visKeep');touch();
+  addEventListener('pointerdown',e=>{if(e.button!==0||!where(e)||(keepOn()&&!B.classList.contains('visFade')))return;e.stopPropagation();e.preventDefault();gone=null;B.classList.add('visKeep');touch();
     const eat=c=>{c.stopPropagation();c.preventDefault()};addEventListener('click',eat,{capture:true,once:true});setTimeout(()=>removeEventListener('click',eat,true),600)},true);
   ['pointerdown','pointermove','wheel','keydown'].forEach(ev=>addEventListener(ev,e=>{if(!keepOn())return;
     if(ev==='pointerdown'){drag=inside(e.target);if(drag)touch();return}
@@ -538,7 +543,7 @@
     if(!gone&&!B.classList.contains('visKeep')&&B.classList.contains('vgDock')&&!B.classList.contains('vigil')){
       const rs=['vxBox','visDock'].map(id=>{const e=document.getElementById(id);return e&&e.getBoundingClientRect()}).filter(r=>r&&r.width);if(rs.length)gone=rs}}).observe(B,{attributes:true,attributeFilter:['class']});
   /* a turn of the wheel where they stood brings them back too, without waking the rest */
-  addEventListener('wheel',e=>{if(!where(e))return;e.stopPropagation();e.preventDefault();gone=null;B.classList.remove('visCut');B.classList.add('visKeep');touch()},{capture:true,passive:false});
+  addEventListener('wheel',e=>{if(!where(e)||(keepOn()&&!B.classList.contains('visFade')))return;e.stopPropagation();e.preventDefault();gone=null;B.classList.remove('visCut');B.classList.add('visKeep');touch()},{capture:true,passive:false});
 }}
 
 /* ---------- THE ALTAR STEPS THE STONES ----------
