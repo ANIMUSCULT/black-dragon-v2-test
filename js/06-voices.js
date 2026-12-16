@@ -100,7 +100,7 @@ ASC.v2=false;
 ASC.load=()=>ASC.mod||(ASC.mod=(TEST!=='noasc'&&A.ctx&&A.ctx.audioWorklet&&window.AudioWorkletNode)?(()=>{const W=A.ctx.audioWorklet,blob=t=>URL.createObjectURL(new Blob([t],{type:'application/javascript'}));
   return W.addModule(blob(ASC.SHIM)).catch(()=>{}).then(()=>W.addModule(ASC.url)).then(()=>W.addModule(blob(ASC.GATE)).then(()=>{ASC.v2=true}).catch(()=>{}))})():Promise.reject(new Error('no worklet')));
 ASC.make=fx=>ASC.load().then(()=>{const op={numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]};let n;if(ASC.v2){try{n=new AudioWorkletNode(A.ctx,'ascension-v2',op)}catch(_){n=null}}if(!n)n=new AudioWorkletNode(A.ctx,'ascension',op);n.port.postMessage({t:'setMany',v:Object.assign({},ASC.quiet,fx||{})});return n});
-{const KTRIM=1.7;/* set by measurement: one note of each voice at about 0.055, as the other key voices */
+{const KTRIM=1.02;/* set by measurement: one note of each voice at about 0.033, about 4 dB under the songs, as the other key voices */
   const ASCV=[['ascension lead','lead',0,1],['ascension vowel','lead',2.2,1.17],['ascension glass','lead',5,1],['ascension organ','lead',6,.95],['ascension pad','pad',1.3,1.28],['ascension choir','choir',2.2,2.2],['ascension bass','bass',.4,.43]];
   ASCV.forEach(([n,p,sh,tr])=>VOX.push({n,fam:'ascension',asc:p,sh,tr,oct:p==='bass'?-1:0}));
   /* the thirteen realm voices Ascension made, in this instrument's own recipe format (Ascension's SOUND-SYSTEM-FOR-V2, section 4) */
