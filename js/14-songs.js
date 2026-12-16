@@ -65,8 +65,8 @@
     wiggle:{name:'wiggle squishy',dur:177.92,rms:.1462,stems:[['vocals','vocals','011011111111110000'],['bvox','voices','011111111111110001'],['drums','drums','000000110000111111'],
       ['perc','percussion','000110111011011111'],['bass','bass','011111111111111111'],['guitar','guitar','111101111111011000'],['synth','synth','111111111111111111'],
       ['keys','keyboard','001111111111111111'],['strings','strings','111111111111111100'],['winds','woodwinds','100010110000000000'],['fx','fx','000000000001111111']]},
-    /* HEY SNAKE (file: hey snake cinema), Dream's song: ten stems summed measure -14.8 LUFS, RMS .1600 */
-    heysnake:{name:'hey snake',dur:172.36,rms:.16,stems:[['vocals','vocals','110111111111111100'],['bvox','voices','110111111000011000'],['drums','drums','000000011001111111'],
+    /* ENEMY (file: hey snake cinema), Dream's song: ten stems summed measure -14.8 LUFS, RMS .1600 */
+    heysnake:{name:'enemy',dur:172.36,rms:.16,stems:[['vocals','vocals','110111111111111100'],['bvox','voices','110111111000011000'],['drums','drums','000000011001111111'],
       ['perc','percussion','001001111111111111'],['bass','bass','111111111111111110'],['synth','synth','111111111111111111'],['keys','keyboard','000000111001000000'],
       ['strings','strings','010010111111111000'],['winds','woodwinds','000000000011000000'],['fx','fx','111111111111110111']]},
     /* WOLVES, Raw's song: eleven stems summed measure -14.7 LUFS, RMS .1720 */
