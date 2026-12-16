@@ -162,7 +162,7 @@ const PH={};
 {const c=$('#trans'),bar=$('#transBar'),nm=$('#transName'),v=$('#veil');
   const gl=c.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false})||NOGL();
   /* name, what it is, what effect does, what warp does */
-  const M=[['rutt-etra','The Rutt/Etra scan processor, 1972: the picture tube’s beam bent by brightness, so every scan line becomes a ridge of light.','ridge height','line count'],
+  const M0=[['rutt-etra','The Rutt/Etra scan processor, 1972: the picture tube’s beam bent by brightness, so every scan line becomes a ridge of light.','ridge height','line count'],
     ['magnet','Nam June Paik and Shuya Abe, 1970: magnets on the picture tube bend the raster; a colorizer paints each grey a new hue.','pull of the magnet','ripple'],
     ['corridor','Video feedback, as Steina and Woody Vasulka worked it: the camera turned on its own monitor, each frame falling into the last.','depth of the fall','what light gets in'],
     ['droste','The Droste spiral after Escher’s Print Gallery, 1956: the picture curls into itself and repeats inward forever.','tightness of the coil','arms'],
@@ -178,6 +178,8 @@ const PH={};
     ['blood','Liquid blood poured over the picture: thick, dark and glossy, catching the light as it runs down.','how much blood','how fast it runs'],
     ['mercury','Quicksilver: the picture seen in a pool of liquid metal that ripples and shines.','depth of the ripples','size of the ripples'],
     ['thermal','A thermal camera: the scene as heat, from black through red and orange to white-hot.','heat','shimmer']];
+  /* the droste spiral and mercury are put away: their drawings stay in the shader, the list skips it, and each machine keeps its own drawing by REAL */
+  const DROP=['droste','mercury'],REAL=M0.map((m,i)=>i).filter(i=>!DROP.includes(M0[i][0])),M=REAL.map(i=>M0[i]);
   const FEED=[2,5,10,11];
   let on=false,mode=0,P=null,CP=null,U={},tex=null,fb=[],cur=0,T=0,last=0,lvl=0,an=null;
   const b=document.createElement('button');b.className='pill';b.id='bTrans';b.textContent='transmute';b.title='Open the Transmutation deck: the clip through sixteen image machines, steered by the vision dials';($('#bOwn')||$('#bFilm')).after(b);
@@ -274,7 +276,7 @@ void main(){vec2 fc0=gl_FragCoord.xy,uv0=fc0/uRes;float mn=min(uRes.x,uRes.y);ve
     gl.bindTexture(gl.TEXTURE_2D,tex);if(v.readyState>=2){try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v)}catch(_){}}
     const prev=fb[cur],next=fb[1-cur];gl.bindFramebuffer(gl.FRAMEBUFFER,next.f);gl.viewport(0,0,next.w,next.h);gl.useProgram(P);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(U.uV,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,prev.t);gl.uniform1i(U.uP,1);
-    gl.uniform2f(U.uRes,next.w,next.h);gl.uniform2f(U.uVR,v.videoWidth||16,v.videoHeight||9);gl.uniform1f(U.uT,T);gl.uniform1f(U.uL,lvl);gl.uniform1i(U.uM,mode);
+    gl.uniform2f(U.uRes,next.w,next.h);gl.uniform2f(U.uVR,v.videoWidth||16,v.videoHeight||9);gl.uniform1f(U.uT,T);gl.uniform1f(U.uL,lvl);gl.uniform1i(U.uM,REAL[mode]);
     gl.uniform1f(U.uK,S.vision);gl.uniform1f(U.uW,S.warp);gl.uniform1f(U.uTw,S.twist+(window.REVV||0)*.6);gl.uniform1f(U.uMi,S.mirrors);gl.uniform1f(U.uTr,S.trails);gl.uniform1f(U.uPk,Math.min(1,typeof pluck==='number'?pluck:0));
     gl.drawArrays(gl.TRIANGLES,0,3);
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,c.width,c.height);gl.useProgram(CP);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,next.t);gl.uniform1i(U.cP,0);gl.uniform2f(U.cR,c.width,c.height);

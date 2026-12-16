@@ -302,16 +302,18 @@
     tag.innerHTML=st?`<b>${st} / ${o.n}</b>${TRANS.names[st-1]}`:'<b>0</b>off';tag.classList.add('on');clearTimeout(tagT);tagT=setTimeout(()=>tag.classList.remove('on'),1300)})}}
 
 
-/* ================= FOUR VISION DIALS TAKEN OUT =================
-   rotate (the visualizer never read it), split (only showed inside the lens), grain and lens did too little to keep. Their
-   dials are hidden and their settings held at zero, so a saved session or the dice cannot leave them on unseen. The other
-   vision dials in the box under Theta are bigger. */
+/* ================= THREE VISION DIALS TAKEN OUT =================
+   rotate, split and grain have no dial. Split (the colour split) and grain keep their starting values, .3 and .4, as part of the
+   picture; lens stays as a dial: it sets how much the sphere magnifies what lies under it, which swells the mirrors' copies round
+   and inside it. A saved board from the days these were held at zero starts on the old values again. */
 {const css=document.createElement('style');css.textContent=`.knob.kGone{display:none!important}
-  @media (min-width:1001px){body.vgDock:not(.vigil) #visDock.on{--kf:56px;--kr:66px;row-gap:6px}}`;document.head.appendChild(css);
-  const GONE=['rotate','split','grain','lens'];
-  const tag=()=>{document.querySelectorAll('.knob[data-b=v]').forEach(k=>{const sp=k.querySelector(':scope>span'),w=(k.getAttribute('aria-label')||(sp&&sp.textContent)||'').trim();if(GONE.includes(w))k.classList.add('kGone')})};
-  const zero=()=>{if(typeof S==='undefined')return;if(S.grain)S.grain=0;if(S.lens)S.lens=0;if(S.split)S.split=0};
-  tag();zero();EVERY('four vision dials taken out',1000,()=>{tag();zero()})}
+  @media (min-width:1001px){body.vgDock:not(.vigil) #visDock.on{--kf:56px;--kr:66px;row-gap:6px}
+    /* with the lens dial back the box holds nine places, five to a row, so it stays two rows */
+    html body.vgDock:not(.vigil) #visDock.on{grid-template-columns:repeat(5,1fr)!important;--kf:46px;--kr:55px}}`;document.head.appendChild(css);
+  const GONE=['rotate','split','grain'];
+  const tag=()=>{document.querySelectorAll('.knob[data-b=v]').forEach(k=>{const sp=k.querySelector(':scope>span'),w=(k.getAttribute('aria-label')||(sp&&sp.textContent)||'').trim();k.classList.toggle('kGone',GONE.includes(w))})};
+  let once=false;const back=()=>{if(once||typeof S==='undefined')return;once=true;if(!S.split)S.split=.3;if(!S.grain)S.grain=.4;if(!S.lens)S.lens=.5};
+  tag();back();EVERY('three vision dials taken out',1000,tag)}
 
 /* ================= TALLER KEYS =================
    Computers outside Vigil. The keys are taller (124 px, sounding now moves up to make room) and built like real keys:
