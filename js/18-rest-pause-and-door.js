@@ -49,14 +49,16 @@
     T.textContent=s.name;w.setAttribute('aria-valuenow',s.n);w.setAttribute('aria-valuetext',s.n+' of '+s.of+', '+s.name)};
   const stepF=d=>{setFilm(film+d);say('vision '+(film+1)+' / '+FILMS.length+' · '+nice(FILMS[film]));paint(wf,d)};
   /* past the last machine it comes round to 1; down from off it goes to the last */
-  const stepT=d=>{const k=TK(),n=TN();let to=tStep+d;if(to>n)to=1;if(to<0)to=n;if(!k||!k._set||to===tStep)return;k._set(to/n);tStep=to;paint(wt,d);
+  /* the wheel stops at the ends (off and the last machine): it comes round only on a new turn of the wheel, so a scroll
+     that runs on past off does not land on the last machine */
+  const stepT=(d,run)=>{const k=TK(),n=TN();let to=tStep+d;if(run&&(to>n||to<0))return;if(to>n)to=1;if(to<0)to=n;if(!k||!k._set||to===tStep)return;k._set(to/n);tStep=to;paint(wt,d);
     say(to?'transmute '+to+' / '+n+' · '+TRANS.names[to-1]:'transmute · off')};
   const wire=(w,step)=>{
     w.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();const r=w.getBoundingClientRect();step(e.clientY<r.top+r.height/2?1:-1)});
     w.addEventListener('pointermove',e=>{const r=w.getBoundingClientRect(),u=e.clientY<r.top+r.height/2;w.classList.toggle('hu',u);w.classList.toggle('hd',!u)});
     w.addEventListener('pointerleave',()=>w.classList.remove('hu','hd'));
     w.addEventListener('click',e=>e.stopPropagation());
-    w.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();if(Math.abs(e.deltaY)<4)return;const now=performance.now();if(now-(w._wt||0)<140)return;w._wt=now;step(e.deltaY<0?1:-1)},{passive:false});
+    w.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();const now=performance.now(),run=now-(w._we||0)<450;w._we=now;if(Math.abs(e.deltaY)<4)return;if(now-(w._wt||0)<140)return;w._wt=now;step(e.deltaY<0?1:-1,run)},{passive:false});
     w.addEventListener('keydown',e=>{const u=e.key==='ArrowUp'||e.key==='ArrowRight',d=e.key==='ArrowDown'||e.key==='ArrowLeft';if(!u&&!d)return;e.preventDefault();e.stopPropagation();step(u?1:-1)})};
   wire(wf,stepF);wire(wt,stepT);
   addEventListener('bd-film',()=>paint(wf));

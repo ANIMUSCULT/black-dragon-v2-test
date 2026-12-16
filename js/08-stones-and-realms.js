@@ -106,7 +106,7 @@
     breath:'film-35-static-horror-clouds',universe:'film-39-beautiful-view-city',magnetism:'film-28-eye-cat-cat',blood:'film-111-red-jellyfish-orb',
     freeze:'film-60-octopus-screen',lust:'film-88-hand-cam',
     magic:'film-15-darkwave-montage-using',dragon:'film-25-dragon-entering-water',sand:'film-19-macro-fisheye-lens',celestial:'film-53-alligator-walk',
-    animal:'film-52-alligator-embrace',heat:'gate-01-red-tide',wyrm:'film-23-shadow-king-waits'};
+    animal:'film-52-alligator-embrace',heat:'gate-01-red-tide',wyrm:'film-123-swamp-nap'};
   window.STONEFILM=STONEFILM;
   /* the film changes once the stone has stayed chosen a moment, so stepping quickly does not load a film for every stone passed */
   let ftm=0;$('#stones').addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;clearTimeout(ftm);ftm=setTimeout(()=>{const id=b.dataset.id;if(ENV!==id)return;const own=document.getElementById('bOwn');if(own&&own.classList.contains('on'))return;
