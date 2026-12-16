@@ -1,4 +1,4 @@
-/* Black Dragon II · 18-rest-pause-and-door.js: the two windows, the pearl, the board rests, the twins see the transmutation, the glittering pause, songs only, no loops, the panel rims, the front door.
+/* Black Dragon · 18-rest-pause-and-door.js: the two windows, the pearl, the board rests, the twins see the transmutation, the glittering pause, songs only, no loops, the panel rims, the front door.
    A plain script, loaded after 17-dials-keys-and-readout.js; every file shares one global scope (see js/README.md). */
 
 /* ================= THE TWO WINDOWS =================
@@ -41,7 +41,8 @@
   const TK=()=>document.querySelector('.knob.kTrans'),TN=()=>(window.TRANS&&TRANS.names?TRANS.names.length:16);
   let tStep=0;{const k=TK();if(k)tStep=Math.round((parseFloat(k.style.getPropertyValue('--v'))||0)*TN())}
   addEventListener('bd-transmute',e=>{const was=tStep;tStep=+e.detail||0;if(was!==tStep)paint(wt,tStep>was?1:-1)});
-  const fNow=()=>({n:film+1,of:FILMS.length,name:nice(FILMS[film])});
+  /* until the chosen film is on screen its name reads 'loading' */
+  const fNow=()=>({n:film+1,of:FILMS.length,name:(window.FILMON===undefined||FILMON===film)?nice(FILMS[film]):'loading…'});
   const tNow=()=>({n:tStep,of:TN(),name:tStep?(TRANS.names[tStep-1]||''):'off'});
   const paint=(w,dir)=>{const s=w===wf?fNow():tNow(),N=w.querySelector('.vxN'),T=w.querySelector('.vxT');
     if(N.textContent!==String(s.n)){N.textContent=s.n;if(dir){N.classList.remove('roll','rollD');void N.offsetWidth;N.classList.add(dir>0?'roll':'rollD');w.classList.remove('flash');void w.offsetWidth;w.classList.add('flash')}}
@@ -58,6 +59,7 @@
     w.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();if(Math.abs(e.deltaY)<4)return;const now=performance.now();if(now-(w._wt||0)<140)return;w._wt=now;step(e.deltaY<0?1:-1)},{passive:false});
     w.addEventListener('keydown',e=>{const u=e.key==='ArrowUp'||e.key==='ArrowRight',d=e.key==='ArrowDown'||e.key==='ArrowLeft';if(!u&&!d)return;e.preventDefault();e.stopPropagation();step(u?1:-1)})};
   wire(wf,stepF);wire(wt,stepT);
+  addEventListener('bd-film',()=>paint(wf));
   /* place it under Theta, as wide as Theta */
   const place=()=>{const on=document.body.classList.contains('vgDock')&&!document.body.classList.contains('vigil');if(!on)return;const rd=document.getElementById('rdBox');if(!rd)return;
     const r=rd.getBoundingClientRect();if(!r.width)return;box.style.left=Math.round(r.left)+'px';box.style.width=Math.round(r.width)+'px';box.style.top=Math.round(r.bottom+8)+'px';
@@ -173,7 +175,11 @@
   const mark=e=>{const t=e.target;if(t&&t.closest&&t.closest(HAND)){hand=performance.now();if(e.type==='pointerdown')held=true}};
   ['pointerdown','click','keydown','wheel'].forEach(ev=>addEventListener(ev,mark,{capture:true,passive:true}));
   addEventListener('pointerup',()=>{if(held)hand=performance.now();held=false},true);
-  const sf=setFilm;setFilm=function(){const was=film,r=sf.apply(this,arguments);if(film!==was&&(held||performance.now()-hand<400))clean();return r}}
+  /* the picture is put back when the new film reaches the screen, not while the old one is still showing */
+  const sf=setFilm;setFilm=function(){const was=film,r=sf.apply(this,arguments);
+    if(film!==was&&(held||performance.now()-hand<400)){const w=film;if(window.FILMON===w)clean();
+      else{const h=e=>{if(e.detail===w){removeEventListener('bd-film',h);clean()}else if(film!==w)removeEventListener('bd-film',h)};addEventListener('bd-film',h)}}
+    return r}}
 
 /* ================= THE STATES REST UNDER THE SONG =================
    A state is lit only while it sounds (its beat tone or its body chord above zero). A song rests both, so on entry,
@@ -377,8 +383,8 @@
 }
 
 /* ================= THE VISION DICE =================
-   Computers, the instrument, while the vision dials sit in their box under Theta: a dice in the box's head throws the
-   picture at once: a new film, the vision dials (the board's own dice, #bDice) and a transmute machine, off one time in three. */
+   Computers, the instrument, while the vision dials sit in their box under Theta: the dice gem under the box (THE CORNER STONES)
+   throws the picture at once: a new film, the vision dials (the board's own dice, #bDice) and a transmute machine, off one time in three. */
 {
   const css=document.createElement('style');css.textContent=`@media (min-width:1001px){
   body:not(.vigil) #visDock .vdHead button.vdD{height:22px;min-height:0;padding:0 14px 0 10px;display:inline-flex;align-items:center;gap:7px;font:13px/20px Texturina,serif}
@@ -389,13 +395,25 @@
   body.vigil #visDock .vdD{display:none}}`;document.head.appendChild(css);
   const throwT=()=>{const k=document.querySelector('.knob.kTrans'),n=window.TRANS&&TRANS.names?TRANS.names.length:16;if(!k||!k._set)return;
     k._set(Math.random()<1/3?0:(1+Math.floor(Math.random()*n))/n)};
-  const add=()=>{const hd=document.querySelector('#visDock .vdHead');if(!hd){setTimeout(add,500);return}if(hd.querySelector('.vdD'))return;
-    const b=document.createElement('button');b.className='pill vdD';b.title='Throw the picture: a new film, the vision dials and a transmute machine';b.setAttribute('aria-label','vision dice');
-    b.innerHTML='<svg viewBox="0 0 13 13" aria-hidden="true"><rect x=".6" y=".6" width="11.8" height="11.8" rx="2.6"/><circle cx="3.7" cy="3.7" r="1"/><circle cx="9.3" cy="3.7" r="1"/><circle cx="6.5" cy="6.5" r="1"/><circle cx="3.7" cy="9.3" r="1"/><circle cx="9.3" cy="9.3" r="1"/></svg>dice';
-    b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const d=document.getElementById('bDice');if(d)d.click();throwT();
-      b.classList.toggle('thrown')});
-    hd.appendChild(b)};
-  add();
+  /* after a throw each vision dial shows what it was set to, 0 to 100, for four seconds, and the readout names the film and machine */
+  const vc=document.createElement('style');vc.textContent=`.vdVal{position:fixed;z-index:61;pointer-events:none;transform:translate(-50%,-50%);padding:1px 6px;border-radius:7px;
+    background:rgba(8,4,10,.78);border:1px solid rgba(255,207,138,.45);font:400 10px/14px Michroma,sans-serif;color:#ffcf8a;opacity:0;transition:opacity .25s}
+    .vdVal.on{opacity:1}`;document.head.appendChild(vc);
+  let vals=[],vT=0;
+  const showVals=()=>{vals.forEach(t=>t.remove());vals=[];clearTimeout(vT);
+    const dk=document.getElementById('visDock'),seen=dk&&parseFloat(getComputedStyle(dk).opacity)>.5;
+    for(const k of document.querySelectorAll('#visDock .knob')){if(!seen||!k.offsetParent||k.matches('.kTrans,.kHide,.kFilm,.kGone'))continue;const r=k.getBoundingClientRect();if(!r.width)continue;
+      const v=parseFloat(k.style.getPropertyValue('--v')||getComputedStyle(k).getPropertyValue('--v'));if(!isFinite(v))continue;const t=document.createElement('div');t.className='vdVal';t.textContent=Math.round(v*100);
+      const f=k.querySelector('.kFace,.face')||k,fr=f.getBoundingClientRect();t.style.left=(fr.left+fr.width/2)+'px';t.style.top=(fr.top+fr.height/2)+'px';document.body.appendChild(t);vals.push(t)}
+    requestAnimationFrame(()=>vals.forEach(t=>t.classList.add('on')));
+    vT=setTimeout(()=>{vals.forEach(t=>t.classList.remove('on'));const o=vals;vals=[];setTimeout(()=>o.forEach(t=>t.remove()),300)},4000);
+    const T=window.TRANS,i=T&&T.on&&typeof T.cur==='number'?T.cur:-1;
+    if(typeof say==='function')setTimeout(()=>{const nm=String(FILMS[film]).replace(/^(film|gate)-\d+-/,'').replace(/-/g,' ');
+      const tk=document.querySelector('#vxBox .vxW:last-of-type .vxN'),tn=document.querySelector('#vxBox .vxW:last-of-type .vxT');
+      say('dice · vision '+(film+1)+' · '+nm+' · transmute '+(tk?tk.textContent:'')+(tn&&tn.textContent&&tn.textContent!=='off'?' · '+tn.textContent:' · off'))},600)};
+  addEventListener('pointerdown',e=>{if(vals.length&&e.target.closest&&e.target.closest('#visDock .knob')){vals.forEach(t=>t.remove());vals=[]}},true);
+  /* the dice is the gem under the vision dials (THE CORNER STONES); the head keeps no dice pill */
+  window.VISDICE=()=>{const d=document.getElementById('bDice');if(d)d.click();throwT();setTimeout(showVals,120)};
 }
 
 
@@ -411,10 +429,12 @@
   const $i=id=>document.getElementById(id),B=document.body;
   const css=document.createElement('style');css.textContent=`
   .cStone{position:fixed;bottom:4px;width:38px;height:38px;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;z-index:60;opacity:.82;transition:opacity .3s,transform .2s}
-  #cDial{right:4px}
+  #cDial{right:4px}#cDice{right:46px}
   #gate:not(.gone)~.cStone,body.vigil .cStone{display:none}
   /* the stones show only while the board rests or is cleared */
   body:not(.idle) .cStone{opacity:0;pointer-events:none;transition:opacity .3s}
+  /* the dice gem stays on the board as well, under the vision dials */
+  body:not(.idle) .cStone#cDice{opacity:.82;pointer-events:auto}body:not(.idle) .cStone#cDice:hover{opacity:1}
   body.cFade .cStone{opacity:0;transition:opacity 2s}
   .cStone:hover{opacity:1;transform:scale(1.08)}
   .cStone:active{transform:scale(.94)}
@@ -435,6 +455,7 @@
     const c=document.createElement('canvas');c.width=c.height=76;b.appendChild(c);document.body.appendChild(b);
     const st={b,c,src:mark,kick:0};b.addEventListener('pointerdown',e=>e.stopPropagation());
     b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();st.kick=1;act(st)});stones.push(st);return st};
+  stone('cDice','dice: a random picture','Dice: a new film, new vision dials and a transmute machine','screen',()=>{if(window.VISDICE)VISDICE()});
   stone('cDial','the dials over the picture','Dials: steps from the sphere to the beat dial, the Monad and the song gem over the picture, then to the bare picture, then back. A press outside the dials brings the whole board back.','film',
     ()=>{const idle=B.classList.contains('idle');if(idle&&B.classList.contains('dialPeek')){B.classList.remove('dialPeek');B.classList.add('bare');return}
       if(idle&&B.classList.contains('bare')){B.classList.remove('bare');return}hidePanels=true;B.classList.add('idle','dialPeek')});
@@ -443,12 +464,18 @@
   /* the 30 seconds count from the later of the last mouse move and the board going to rest, so the stones stay a while after they appear */
   let wasIdle=false;
   EVERY('the corner stones · fade',1000,()=>{const id=B.classList.contains('idle');if(id&&!wasIdle){lastMove=performance.now();B.classList.remove('cFade')}wasIdle=id;if(id&&performance.now()-lastMove>30000&&!B.classList.contains('cFade'))B.classList.add('cFade')});
+  /* the two stand side by side under the vision dials, the dice on the left; with no dials box they keep the corner */
+  EVERY('the corner stones · place',500,()=>{const dk=$i('visDock'),r=dk&&dk.getBoundingClientRect(),on=r&&r.width>40&&B.classList.contains('vgDock');
+    for(const st of stones){const b=st.b;if(!on){b.style.left=b.style.top='';b.style.right=b.style.bottom='';continue}
+      const cx=r.left+r.width/2+(b.id==='cDice'?-23:23),top=Math.min(innerHeight-40,r.bottom+2);b.style.right='auto';b.style.bottom='auto';b.style.left=Math.round(cx-19)+'px';b.style.top=Math.round(top)+'px'}});
   const cssv=(n,f)=>getComputedStyle(B).getPropertyValue(n).trim()||getComputedStyle(document.documentElement).getPropertyValue(n).trim()||f;
   const draw=()=>{requestAnimationFrame(draw);if(document.hidden||B.classList.contains('cFade'))return;const T=performance.now()/1000,vl=$i('veil'),ok=vl&&vl.readyState>=2;
     stones.forEach((st,i)=>{if(!st.b.getClientRects().length)return;const g=st.c.getContext('2d'),C=38,R=24;st.kick*=.92;
       g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,76,76);
       g.save();g.beginPath();g.arc(C,C,R,0,6.283);g.clip();g.fillStyle='#040205';g.fillRect(0,0,76,76);
-      const S0=ok?{src:vl,w:vl.videoWidth||1,h:vl.videoHeight||1}:null;
+      let S0=ok?{src:vl,w:vl.videoWidth||1,h:vl.videoHeight||1}:null;
+      /* the dice shows the screen as it is: the transmuted copy while a machine is on, else the visualizer's canvas */
+      if(st.src==='screen'){const t=ok&&window.TWINSRC?TWINSRC(vl):null,fld=$i('field');if(t&&t.src!==vl)S0=t;else if(fld&&fld.width>1&&!document.documentElement.classList.contains('nogl'))S0={src:fld,w:fld.width,h:fld.height}}
       if(S0){const sq=Math.min(S0.w,S0.h),zz=R*2*1.08;try{g.drawImage(S0.src,(S0.w-sq)/2,(S0.h-sq)/2,sq,sq,C-zz/2,C-zz/2,zz,zz)}catch(_){}}
       const vg=g.createRadialGradient(C,C,0,C,C,R);vg.addColorStop(.55,'rgba(0,0,0,0)');vg.addColorStop(.85,'rgba(30,10,20,.4)');vg.addColorStop(1,'rgba(4,2,5,.95)');g.fillStyle=vg;g.fillRect(0,0,76,76);g.restore();
       g.lineWidth=1;g.strokeStyle='rgba(255,248,238,.4)';g.beginPath();g.arc(C,C,R,0,6.283);g.stroke();

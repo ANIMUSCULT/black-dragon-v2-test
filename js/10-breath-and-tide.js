@@ -1,4 +1,4 @@
-/* Black Dragon II · 10-breath-and-tide.js: Obsession's breath clock (Spiritus) and tide of heat (Aestus).
+/* Black Dragon · 10-breath-and-tide.js: Obsession's breath clock (Spiritus) and tide of heat (Aestus).
    A plain script, loaded after 09-keymap-timer-help.js; every file shares one global scope (see js/README.md). */
 
 /* OBSESSION'S BREATH AND TIDE (the stone's id is 'lust'):

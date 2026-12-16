@@ -1,4 +1,4 @@
-/* Black Dragon II · 14-songs.js: the gem song player and its gem, see-through states, the Proof restyled, the Monad's colours, the stone in the dial, the twins, the dial's ring and lever.
+/* Black Dragon · 14-songs.js: the gem song player and its gem, see-through states, the Proof restyled, the Monad's colours, the stone in the dial, the twins, the dial's ring and lever.
    A plain script, loaded after 13-stone-jewel.js; every file shares one global scope (see js/README.md). */
 
 /* ================= HEY GOD: DRAGON'S SONG, IN TEN STEMS =================

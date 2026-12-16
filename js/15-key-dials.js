@@ -1,4 +1,4 @@
-/* Black Dragon II · 15-key-dials.js: the key dials, the phone slimmed, hidden buttons, the Proof and Theta size.
+/* Black Dragon · 15-key-dials.js: the key dials, the phone slimmed, hidden buttons, the Proof and Theta size.
    A plain script, loaded after 14-songs.js; every file shares one global scope (see js/README.md). */
 
 /* ================= THE KEY DIALS =================

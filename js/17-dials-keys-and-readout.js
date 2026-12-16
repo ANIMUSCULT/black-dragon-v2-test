@@ -1,4 +1,4 @@
-/* Black Dragon II · 17-dials-keys-and-readout.js: Black Magic in black, the vision dials, analog dials, Theta, the furnace flame, the transmute dial, taller keys, the bottom row, sounding now, slower films, the readout.
+/* Black Dragon · 17-dials-keys-and-readout.js: Black Magic in black, the vision dials, analog dials, Theta, the furnace flame, the transmute dial, taller keys, the bottom row, sounding now, slower films, the readout.
    A plain script, loaded after 16-zippers.js; every file shares one global scope (see js/README.md). */
 
 /* ================= BLACK MAGIC IN BLACK =================
@@ -479,7 +479,7 @@
    press that moves is left alone. Two still red points sit at the ring's east and west, like the song gem's. Arrow keys on the
    focused dial are unchanged. */
 {if(!MOBILE){
-  const $i=id=>document.getElementById(id),on=()=>innerWidth>1000&&!document.body.classList.contains('vigil');
+  const $i=id=>document.getElementById(id),on=()=>innerWidth>1000&&!document.body.classList.contains('vigil')&&!!($i('gate')||{classList:{contains:()=>1}}).classList.contains('gone');
   const geo=()=>{const d=$i('dial');if(!d||!d.getBoundingClientRect().width)return null;const r=d.getBoundingClientRect(),R=r.width/2;return {cx:r.left+R,cy:r.top+R,R}};
   const zone=e=>{if(!on())return 0;const G=geo();if(!G)return 0;const dx=e.clientX-G.cx,dy=e.clientY-G.cy,d=Math.hypot(dx,dy),k=G.R/172;
     if(d<174*k||d>200*k)return 0;if(Math.abs(dy)>Math.abs(dx)*1.1)return 0;return dx<0?-1:1};

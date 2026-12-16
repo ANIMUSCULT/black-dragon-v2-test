@@ -1,4 +1,4 @@
-# Black Dragon II, the scripts
+# Black Dragon, the scripts
 
 No build step and no modules. `index.html` holds the page, the audio engine, the states and the visualizer shader in one inline script; then the files below load in this order as plain `<script>` tags. Every file shares one global scope: a top-level `const`, `let` or `function` in one file is visible to every file after it.
 

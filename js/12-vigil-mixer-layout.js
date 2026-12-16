@@ -1,4 +1,4 @@
-/* Black Dragon II · 12-vigil-mixer-layout.js: the Vigil, body program films, the one mixer, the layout cleanup, the phone keys, cymatics and stone sounds under the Proof.
+/* Black Dragon · 12-vigil-mixer-layout.js: the Vigil, body program films, the one mixer, the layout cleanup, the phone keys, cymatics and stone sounds under the Proof.
    A plain script, loaded after 11-fornax-midi-possess.js; every file shares one global scope (see js/README.md). */
 
 /* ================= VIGIL: SET IT AND LET IT PLAY =================

@@ -1,4 +1,4 @@
-/* Black Dragon II · 03-rituals.js: healing table, body programs and trance inductions, rites, the forge, the Monad that revs.
+/* Black Dragon · 03-rituals.js: healing table, body programs and trance inductions, rites, the forge, the Monad that revs.
    A plain script, loaded after 02-env.js; every file shares one global scope (see js/README.md). */
 
 DR.push('heal','body','trance','rites','forge');

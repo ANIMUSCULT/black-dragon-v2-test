@@ -1,4 +1,4 @@
-/* Black Dragon II · 05-umbra-phantoms-transmute.js: Umbral Ocean, the keys bar, phantoms, the transmutation deck, the Dreamachine, the loop player, the dial engraving.
+/* Black Dragon · 05-umbra-phantoms-transmute.js: Umbral Ocean, the keys bar, phantoms, the transmutation deck, the Dreamachine, the loop player, the dial engraving.
    A plain script, loaded after 04-board.js; every file shares one global scope (see js/README.md). */
 
 /* ================= UMBRA: the hidden heart of the Universe stone =================

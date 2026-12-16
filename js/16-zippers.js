@@ -1,4 +1,4 @@
-/* Black Dragon II · 16-zippers.js: the volume slider, drawn for each stone.
+/* Black Dragon · 16-zippers.js: the volume slider, drawn for each stone.
    A plain script, loaded after 15-key-dials.js; every file shares one global scope (see js/README.md). */
 
 /* ================= THE ZIPPERS: THE VOLUME SLIDER, DRAWN FOR EACH STONE =================

@@ -1,4 +1,4 @@
-/* Black Dragon II · 04-board.js: tunings, reset and volume, the mixer, sessions, dice, the sand plate, the Proof screen, video, silence, the audio readout.
+/* Black Dragon · 04-board.js: tunings, reset and volume, the mixer, sessions, dice, the sand plate, the Proof screen, video, silence, the audio readout.
    A plain script, loaded after 03-rituals.js; every file shares one global scope (see js/README.md). */
 
 /* ================= tunings, as in Black Dragon 01 ================= */
@@ -297,7 +297,7 @@ void main(){vec2 q=gl_PointCoord-.5;float d=length(q),a=smoothstep(.5,.3,d);floa
     vmNow+=(vm-vmNow)*Math.min(1,dt*2.5);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,VT);gl.uniform1i(U.uVid,0);gl.uniform1f(U.uVm,vmNow*.92);gl.uniform1f(U.uTf,T%1000);gl.drawArrays(gl.POINTS,0,N);
     if(keep){keep=false;const o=document.createElement('canvas');o.width=o.height=1080;const x=o.getContext('2d');x.fillStyle='#050406';x.fillRect(0,0,1080,1080);
       x.beginPath();x.arc(540,500,452,0,TAU);x.fillStyle='#0b090d';x.fill();x.drawImage(c,90,50,900,900);
-      x.fillStyle='rgba(255,205,210,.92)';x.textAlign='center';x.font='600 44px "Grenze Gotisch"';x.fillText(reading?reading.name:'Black Dragon II',540,1010);
+      x.fillStyle='rgba(255,205,210,.92)';x.textAlign='center';x.font='600 44px "Grenze Gotisch"';x.fillText(reading?reading.name:'Black Dragon',540,1010);
       x.font='17px "Texturina"';x.fillText(`${SHP[shape]} plate · ${VISN[vis]} · ${TONES[tone]} · ${hz.toFixed(1)} Hz`,540,1048);
       o.toBlob(bl=>{save(bl,'black-dragon-sand-'+(reading?reading.name.toLowerCase()+'-':'')+hz.toFixed(1)+'hz.png');say('figure kept · '+(reading?reading.name:'saved'))},'image/png')}};
   const seat=()=>{c.classList.toggle('big',big);bar.classList.toggle('big',big);const inM=!big&&!MOBILE;c.classList.toggle('inMon',inM);c2.classList.toggle('inMon',inM);c2.classList.toggle('big',big);
@@ -335,7 +335,7 @@ let VREC=null;
     const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6}),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
     rec.onstop=()=>{window.afterFrame=null;try{A.vol.disconnect(dest)}catch(_){}VREC=null;b.classList.remove('on');b.textContent='record video';save(new Blob(chunks,{type:mime}),'black-dragon-'+stamp()+(mime.includes('mp4')?'.mp4':'.webm'));say('video saved')};
     window.afterFrame=()=>{const sw=Math.min(cv.width,cv.height*9/16),sh=sw*16/9,sx=(cv.width-sw)/2,sy=(cv.height-sh)/2;x.drawImage(cv,sx,sy,sw,sh,0,0,720,1280);
-      x.fillStyle='rgba(255,255,255,.92)';x.textAlign='center';x.font='44px "Pirata One"';x.fillText('Black Dragon II',360,1150);x.font='20px "Michroma"';x.fillText(`${STATES[S.state].name.toLowerCase()} · ${S.beat} hz`,360,1196)};
+      x.fillStyle='rgba(255,255,255,.92)';x.textAlign='center';x.font='44px "Pirata One"';x.fillText('Black Dragon',360,1150);x.font='20px "Michroma"';x.fillText(`${STATES[S.state].name.toLowerCase()} · ${S.beat} hz`,360,1196)};
     rec.start(1000);VREC=rec;b.classList.add('on');b.textContent='stop video';say('recording video · up to ten minutes');setTimeout(()=>{if(VREC===rec)rec.stop()},600000)}}
 
 applyMix();document.addEventListener('pointerdown',()=>setTimeout(applyMix,400),{once:true});
@@ -371,10 +371,10 @@ $('#bBlank').onclick=blankAll;
   b.onclick=()=>inp.click();
   inp.onchange=()=>{const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
     if(!v.canPlayType(f.type||'video/mp4')&&f.type){say('this device cannot play that kind of video');return}
-    if(own)URL.revokeObjectURL(own);own=URL.createObjectURL(f);clearTimeout(filmWatch);
+    if(own)URL.revokeObjectURL(own);own=URL.createObjectURL(f);clearTimeout(filmWatch);try{if(filmAbort){filmAbort.abort();filmAbort=null}if(filmNext){URL.revokeObjectURL(filmNext.u);filmNext=null}}catch(_){}
     try{v.pause()}catch(_){}v.muted=true;v.loop=true;v.src=own;v.load();const q=v.play();if(q&&q.catch)q.catch(()=>{});
     $('#bFilm').textContent='visualizer · yours';b.classList.add('on')};
-  const mine=()=>(v.currentSrc||v.src||'').startsWith('blob:');
+  const mine=()=>!!own&&(v.currentSrc||v.src||'')===own;
   v.addEventListener('playing',()=>{if(mine())say('your video · this session only, not saved');else b.classList.remove('on')});
   v.addEventListener('error',()=>{if(mine()){say('that video would not play. try an mp4');b.classList.remove('on')}})}
 

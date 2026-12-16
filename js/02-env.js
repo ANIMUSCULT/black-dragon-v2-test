@@ -1,7 +1,7 @@
-/* Black Dragon II · 02-env.js: the stones: their sounds, levels, scales, the stone panel, sounding now and the mobile tabs.
+/* Black Dragon · 02-env.js: the stones: their sounds, levels, scales, the stone panel, sounding now and the mobile tabs.
    A plain script, loaded after 01-bank.js; every file shares one global scope (see js/README.md). */
 
-/* Black Dragon II: the ten stone environments, the pad grid, the big Monad button, the readout line,
+/* Black Dragon: the ten stone environments, the pad grid, the big Monad button, the readout line,
    and the wider frequency library. Loaded after bank.js and shares its globals. */
 
 /* noise beds sit 3 dB under the synth on every stone; Umbra and its journey play as made */

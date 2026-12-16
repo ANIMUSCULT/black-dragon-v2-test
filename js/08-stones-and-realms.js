@@ -1,4 +1,4 @@
-/* Black Dragon II · 08-stones-and-realms.js: realm keys, press again to silence, cymatics placing, stone films, vision dials, the Proof readout, Black Magic, Seraph, realms, stone scales.
+/* Black Dragon · 08-stones-and-realms.js: realm keys, press again to silence, cymatics placing, stone films, vision dials, the Proof readout, Black Magic, Seraph, realms, stone scales.
    A plain script, loaded after 07-grooves-and-groups.js; every file shares one global scope (see js/README.md). */
 
 /* ================= REALM KEYS: each stone brings its Ascension realm voice to the keys =================

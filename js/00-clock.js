@@ -1,4 +1,4 @@
-/* Black Dragon II · 00-clock.js: one clock for the parts of the screen that look after themselves.
+/* Black Dragon · 00-clock.js: one clock for the parts of the screen that look after themselves.
    A plain script, loaded first; every file shares one global scope (see js/README.md). */
 
 /* ================= THE BOARD'S CLOCK =================

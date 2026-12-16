@@ -1,4 +1,4 @@
-/* Black Dragon II · 13-stone-jewel.js: the stones as gems, the stone jewel, sand in glass, glitter in the keys, the board takes the stone's colour.
+/* Black Dragon · 13-stone-jewel.js: the stones as gems, the stone jewel, sand in glass, glitter in the keys, the board takes the stone's colour.
    A plain script, loaded after 12-vigil-mixer-layout.js; every file shares one global scope (see js/README.md). */
 
 /* ================= THE STONES AS GEMS =================

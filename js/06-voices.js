@@ -1,4 +1,4 @@
-/* Black Dragon II · 06-voices.js: the vowel space, the Ascension engine and its voice, the stone key voices (undine, lodestone, hourglass, dune sitar), chords, the Monad voice.
+/* Black Dragon · 06-voices.js: the vowel space, the Ascension engine and its voice, the stone key voices (undine, lodestone, hourglass, dune sitar), chords, the Monad voice.
    A plain script, loaded after 05-umbra-phantoms-transmute.js; every file shares one global scope (see js/README.md). */
 
 /* ================= THE VOWEL SPACE: the seven vowels of the rites as a place you can sing through =================

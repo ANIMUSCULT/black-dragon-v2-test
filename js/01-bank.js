@@ -1,7 +1,7 @@
-/* Black Dragon II · 01-bank.js: the sound bank: every tone, layer and sound the board can play, its levels, the every-sound list and the codex.
+/* Black Dragon · 01-bank.js: the sound bank: every tone, layer and sound the board can play, its levels, the every-sound list and the codex.
    A plain script, loaded after the inline script in index.html; every file shares one global scope (see js/README.md). */
 
-/* Black Dragon II: the sound bank, presets, codex, volume and silence.
+/* Black Dragon: the sound bank, presets, codex, volume and silence.
    Loaded after the main script and shares its globals (A, S, STATES, VOX, $, $$, clamp, at, peak). */
 
 /* ---------- building blocks ---------- */

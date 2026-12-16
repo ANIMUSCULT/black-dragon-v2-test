@@ -1,4 +1,4 @@
-/* Black Dragon II · 07-grooves-and-groups.js: grooves, the four menus (Vision, Sound, Rituals, Session), the Dream spells, the light warning, layout pieces.
+/* Black Dragon · 07-grooves-and-groups.js: grooves, the four menus (Vision, Sound, Rituals, Session), the Dream spells, the light warning, layout pieces.
    A plain script, loaded after 06-voices.js; every file shares one global scope (see js/README.md). */
 
 /* ================= GROOVES: rhythm played live by the synth, in the styles of the loops =================

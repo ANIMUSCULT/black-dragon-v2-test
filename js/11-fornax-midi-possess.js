@@ -1,4 +1,4 @@
-/* Black Dragon II · 11-fornax-midi-possess.js: Fornax, the second press, easier reading, the furnace on phones, MIDI, Possess, dials let go, the deck fits the window.
+/* Black Dragon · 11-fornax-midi-possess.js: Fornax, the second press, easier reading, the furnace on phones, MIDI, Possess, dials let go, the deck fits the window.
    A plain script, loaded after 10-breath-and-tide.js; every file shares one global scope (see js/README.md). */
 
 /* ================= FORNAX =================
