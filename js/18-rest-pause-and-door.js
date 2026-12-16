@@ -463,7 +463,7 @@
   let lastMove=performance.now();['pointermove','pointerdown'].forEach(ev=>addEventListener(ev,()=>{lastMove=performance.now();if(B.classList.contains('cFade'))B.classList.remove('cFade')},{capture:true,passive:true}));
   /* the 30 seconds count from the later of the last mouse move and the board going to rest, so the stones stay a while after they appear */
   let wasIdle=false;
-  EVERY('the corner stones · fade',1000,()=>{const id=B.classList.contains('idle');if(id&&!wasIdle){lastMove=performance.now();B.classList.remove('cFade')}wasIdle=id;if(id&&performance.now()-lastMove>30000&&!B.classList.contains('cFade'))B.classList.add('cFade')});
+  EVERY('the corner stones · fade',1000,()=>{const id=B.classList.contains('idle');if(id&&!wasIdle){lastMove=performance.now();B.classList.remove('cFade')}wasIdle=id;/* the stones stay up while the picture shows */B.classList.remove('cFade')});
   /* the two stand side by side under the vision dials, the dice on the left; with no dials box they keep the corner */
   EVERY('the corner stones · place',500,()=>{const dk=$i('visDock'),r=dk&&dk.getBoundingClientRect(),on=r&&r.width>40&&B.classList.contains('vgDock');
     for(const st of stones){const b=st.b;if(!on){b.style.left=b.style.top='';b.style.right=b.style.bottom='';continue}
@@ -489,7 +489,7 @@
    dials up over the picture, so the picture can still be changed; every other panel goes. They fade 20 seconds after
    they were last touched, and a press anywhere else brings the whole board back as before. Computers, the instrument,
    while the vision dials are docked. */
-{if(!MOBILE){const B=document.body,HOLD=20000,FADE=1800;let last=0,drag=false,ft=0;
+{if(!MOBILE){const B=document.body,HOLD=20000,FADE=1800;let last=0,drag=false,ft=0,gone=null;
   const css=document.createElement('style');css.textContent=`
   body.idle.visKeep .hud{opacity:1!important;transition:opacity .4s!important}
   body.idle.visKeep .hud>:not(#vxBox):not(#visDock){opacity:0!important;pointer-events:none!important;transition:none!important}
@@ -512,16 +512,21 @@
   {const v0=window.VDTOP;if(v0)window.VDTOP=()=>{const t=v0();if(t==null)return t;const d=document.getElementById('visDock'),tr=d?getComputedStyle(d).translate:'';
     const y=tr&&tr!=='none'?parseFloat(tr.split(' ')[1]||0)||0:0;return t+y}}
   /* presses and keys on them change the picture without waking the board */
-  const p0=window.PEEKHOLD;window.PEEKHOLD=e=>(p0?p0(e):false)||(keepOn()&&!B.classList.contains('visFade')&&inside(e.target));
+  /* once they have faded, a press where they stood brings both back (the windows and the dials) without waking the rest */
+  const where=e=>gone&&B.classList.contains('idle')&&!B.classList.contains('dialPeek')&&!B.classList.contains('bare')&&e&&e.clientX!=null&&
+    gone.some(r=>e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top-40&&e.clientY<=r.bottom);
+  const p0=window.PEEKHOLD;window.PEEKHOLD=e=>(p0?p0(e):false)||(keepOn()&&!B.classList.contains('visFade')&&inside(e.target))||where(e);
+  addEventListener('pointerdown',e=>{if(e.button!==0||!where(e))return;e.stopPropagation();e.preventDefault();gone=null;B.classList.add('visKeep');touch();
+    const eat=c=>{c.stopPropagation();c.preventDefault()};addEventListener('click',eat,{capture:true,once:true});setTimeout(()=>removeEventListener('click',eat,true),600)},true);
   ['pointerdown','pointermove','wheel','keydown'].forEach(ev=>addEventListener(ev,e=>{if(!keepOn())return;
     if(ev==='pointerdown'){drag=inside(e.target);if(drag)touch();return}
     if(inside(e.target)||(drag&&ev==='pointermove'&&e.buttons))touch()},{capture:true,passive:true}));
   addEventListener('pointerup',()=>{drag=false},true);
   EVERY('the vision panels stay · fade',500,()=>{if(!keepOn()||B.classList.contains('visFade'))return;
     if(drag||document.querySelector('.kHeld,.kGrip'))return touch();
-    if(performance.now()-last>HOLD){B.classList.add('visFade');ft=setTimeout(()=>{if(!B.classList.contains('visFade'))return;/* the rest of the board is already gone, so the hud drops to nothing at once rather than fading the hidden panels back through */B.classList.add('visCut');B.classList.remove('visKeep','visFade');requestAnimationFrame(()=>requestAnimationFrame(()=>B.classList.remove('visCut')))},FADE+100)}});
+    if(performance.now()-last>HOLD){B.classList.add('visFade');ft=setTimeout(()=>{if(!B.classList.contains('visFade'))return;/* the rest of the board is already gone, so the hud drops to nothing at once rather than fading the hidden panels back through */gone=['vxBox','visDock'].map(id=>{const e=document.getElementById(id);return e?e.getBoundingClientRect():null}).filter(r=>r&&r.width);B.classList.add('visCut');B.classList.remove('visKeep','visFade');requestAnimationFrame(()=>requestAnimationFrame(()=>B.classList.remove('visCut')))},FADE+100)}});
   /* they go with the board, and give way to the altar or the bare picture */
-  new MutationObserver(()=>{if(!B.classList.contains('idle')||B.classList.contains('dialPeek')||B.classList.contains('bare'))if(B.classList.contains('visKeep'))off()}).observe(B,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(()=>{if(!B.classList.contains('idle')||B.classList.contains('dialPeek')||B.classList.contains('bare')){gone=null;if(B.classList.contains('visKeep'))off()}}).observe(B,{attributes:true,attributeFilter:['class']});
 }}
 
 /* ---------- THE ALTAR STEPS THE STONES ----------
