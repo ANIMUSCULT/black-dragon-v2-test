@@ -133,6 +133,8 @@
   /* choosing a stone plays its song: the song takes over from whatever was playing and the board rests under it. A stone
      without a song leaves the music playing, and its own sounds rest under the song too. Only a stone chosen by hand or on the
      stones page; never at start-up, reset or presets. */
+  /* the song keeps playing and the stone's own sounds rest under it (the altar's stone steps) */
+  const restUnder=()=>{if(SG.on)try{liveList().forEach(e=>{if(e[1]&&!/^keys|^song/.test(e[0]))try{e[1]()}catch(_){}})}catch(_){}};
   const forStone=id=>{if(!A.ctx||A.ctx.state!=='running')return;const mine=SONGFOR[id];
     if(mine){if(SG.on&&CUR===mine)return;if(SG.on){swap(mine);say('the song · '+NAME)}else play(0,mine);return}
     /* a stone with no song plays its groove: the song stops, the groove takes its place */
@@ -141,7 +143,7 @@
     if(SG.on)try{liveList().forEach(e=>{if(e[1]&&!/^keys|^song/.test(e[0]))try{e[1]()}catch(_){}})}catch(_){}};
   /* the song or groove changes only once a stone has stayed chosen for a moment, so stepping quickly through the stones does not
      start loading and fading a song for every stone passed */
-  {const st=document.getElementById('stones');let tm=0;if(st)st.addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;const id=b.dataset.id;clearTimeout(tm);tm=setTimeout(()=>{if(ENV===id)forStone(id)},550)})}
+  {const st=document.getElementById('stones');let tm=0;if(st)st.addEventListener('click',e=>{const b=e.target.closest('.stone');if(!b)return;const id=b.dataset.id;clearTimeout(tm);tm=setTimeout(()=>{if(ENV!==id)return;if(window.SONGKEEP&&SONGKEEP()){restUnder();return}forStone(id)},550)})}
   const paint=()=>{document.querySelectorAll('#pads .rlmG').forEach(fixBtn);paintMix();if(typeof paintLive==='function')paintLive()};
   const play=(from,id)=>{if(!A.ctx)return say('enter first, then play the song');if(SG.on)return;use(id||SONGFOR[ENV]||CUR);
     SG.on=true;SG.queue=true;SG.pre=false;const my=++SG.busy;

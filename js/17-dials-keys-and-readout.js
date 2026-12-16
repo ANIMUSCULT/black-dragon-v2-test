@@ -484,6 +484,7 @@
   const zone=e=>{if(!on())return 0;const G=geo();if(!G)return 0;const dx=e.clientX-G.cx,dy=e.clientY-G.cy,d=Math.hypot(dx,dy),k=G.R/172;
     if(d<174*k||d>200*k)return 0;if(Math.abs(dy)>Math.abs(dx)*1.1)return 0;return dx<0?-1:1};
   const stones=()=>[...document.querySelectorAll('#stones .stone[data-id]')];
+  window.DLZONE=zone;window.DLSTEP=k=>step(k);
   const step=k=>{const L=stones();if(!L.length)return;const cur=typeof ENV!=='undefined'?ENV:null;let i=L.findIndex(s=>s.dataset.id===cur);i=i<0?(k>0?0:L.length-1):(i+k+L.length)%L.length;
     L[i].click()};
   let P=null;
@@ -498,6 +499,7 @@
   const css=document.createElement('style');css.textContent=`#dlStep{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:7}
   #dlStep i{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff7a88,#e0122e 55%,#6a0010);box-shadow:0 0 6px rgba(255,30,60,.7),0 0 0 1px rgba(0,0,0,.5)}
   body.vigil #dlStep,body.idle #dlStep{display:none}
+  body.idle.dialPeek:not(.vigil) #dlStep{display:block}
   @media (max-width:1000px){#dlStep{display:none}}`;document.head.appendChild(css);
   const place=()=>{const G=on()&&geo();if(!G){mk.style.display='none';return}mk.style.display='';const k=G.R/172,r=187*k,[a,b]=mk.children;
     a.style.left=(G.cx-r)+'px';a.style.top=G.cy+'px';b.style.left=(G.cx+r)+'px';b.style.top=G.cy+'px'};

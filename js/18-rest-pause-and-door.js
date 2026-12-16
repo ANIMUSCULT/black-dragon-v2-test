@@ -166,7 +166,14 @@
     const kt=document.querySelector('.knob.kTrans');if(kt&&kt._set)kt._set(0);
     try{paintKnobs();applyAll()}catch(_){}const v=document.getElementById('veil');if(v)v.style.opacity=S.veil};
   document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#stones,#jwPage'))return;const was=ENV;
-    setTimeout(()=>{if(ENV&&ENV!==was)clean()},0)},true)}
+    setTimeout(()=>{if(ENV&&ENV!==was)clean()},0)},true)
+  /* A new film by hand (the vision window, the film dial, the Vision menu's film buttons) comes the same way: the film alone,
+     transmute off and the vision dials at their starting places. The dice is left alone: it throws its own dials and machine. */
+  const HAND='#vxBox .vxW:first-of-type,.kFilm,#bFilm,.visRow [data-v],.vdB,.vdF';let hand=0,held=false;
+  const mark=e=>{const t=e.target;if(t&&t.closest&&t.closest(HAND)){hand=performance.now();if(e.type==='pointerdown')held=true}};
+  ['pointerdown','click','keydown','wheel'].forEach(ev=>addEventListener(ev,mark,{capture:true,passive:true}));
+  addEventListener('pointerup',()=>{if(held)hand=performance.now();held=false},true);
+  const sf=setFilm;setFilm=function(){const was=film,r=sf.apply(this,arguments);if(film!==was&&(held||performance.now()-hand<400))clean();return r}}
 
 /* ================= THE STATES REST UNDER THE SONG =================
    A state is lit only while it sounds (its beat tone or its body chord above zero). A song rests both, so on entry,
@@ -393,12 +400,9 @@
 
 
 /* ================= THE CORNER STONES =================
-   Computers. Two small stones in the bottom right corner of the screen, drawn like the record stone but with no mark, no glow and no
-   coloured ring: a round window with a thin faint rim. The dials stone sits in the corner, the dice beside it. The dice's window shows the screen as it is (the visualizer
-   as drawn, or the transmuted picture while a machine is on); the dials stone's window shows the film itself. They stay on screen when
-   the panels are hidden or resting, a press on them does not bring the panels back, and after 30 seconds without the mouse moving they
-   fade away until it moves again.
-   The dice throws the picture as the vision dice does: a new film, the vision dials and a transmute machine.
+   Computers. A small stone in the bottom right corner of the screen, drawn like the record stone but with no mark, no glow and no
+   coloured ring: a round window with a thin faint rim, showing the film itself. It shows only while the panels are hidden or resting,
+   a press on it does not bring the panels back, and after 30 seconds without the mouse moving it fades away until it moves again.
    With the board hidden the picture shows the visualizer's glass sphere. The dials stone steps through three looks: a press lays the
    beat dial, the Monad and the song gem over the picture as an altar, the sphere still in the dial's glass (body.dialPeek), and they work as usual; a press anywhere outside
    them brings the whole board back. The next press takes them and the sphere away, leaving the bare picture (body.bare). The next
@@ -407,7 +411,7 @@
   const $i=id=>document.getElementById(id),B=document.body;
   const css=document.createElement('style');css.textContent=`
   .cStone{position:fixed;bottom:4px;width:38px;height:38px;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;z-index:60;opacity:.82;transition:opacity .3s,transform .2s}
-  #cDial{right:4px}#cDice{right:46px}
+  #cDial{right:4px}
   #gate:not(.gone)~.cStone,body.vigil .cStone{display:none}
   /* the stones show only while the board rests or is cleared */
   body:not(.idle) .cStone{opacity:0;pointer-events:none;transition:opacity .3s}
@@ -431,10 +435,6 @@
     const c=document.createElement('canvas');c.width=c.height=76;b.appendChild(c);document.body.appendChild(b);
     const st={b,c,src:mark,kick:0};b.addEventListener('pointerdown',e=>e.stopPropagation());
     b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();st.kick=1;act(st)});stones.push(st);return st};
-  const throwT=()=>{const k=document.querySelector('.knob.kTrans'),n=window.TRANS&&TRANS.names?TRANS.names.length:16;if(!k||!k._set)return;
-    k._set(Math.random()<1/3?0:(1+Math.floor(Math.random()*n))/n)};
-  stone('cDice','dice: a random picture','Dice: a new film, new vision dials and a transmute machine, without leaving the picture','screen',
-    st=>{const d=$i('bDice');if(d)d.click();throwT()});
   stone('cDial','the dials over the picture','Dials: steps from the sphere to the beat dial, the Monad and the song gem over the picture, then to the bare picture, then back. A press outside the dials brings the whole board back.','film',
     ()=>{const idle=B.classList.contains('idle');if(idle&&B.classList.contains('dialPeek')){B.classList.remove('dialPeek');B.classList.add('bare');return}
       if(idle&&B.classList.contains('bare')){B.classList.remove('bare');return}hidePanels=true;B.classList.add('idle','dialPeek')});
@@ -444,13 +444,11 @@
   let wasIdle=false;
   EVERY('the corner stones · fade',1000,()=>{const id=B.classList.contains('idle');if(id&&!wasIdle){lastMove=performance.now();B.classList.remove('cFade')}wasIdle=id;if(id&&performance.now()-lastMove>30000&&!B.classList.contains('cFade'))B.classList.add('cFade')});
   const cssv=(n,f)=>getComputedStyle(B).getPropertyValue(n).trim()||getComputedStyle(document.documentElement).getPropertyValue(n).trim()||f;
-  const fld=$i('field');
   const draw=()=>{requestAnimationFrame(draw);if(document.hidden||B.classList.contains('cFade'))return;const T=performance.now()/1000,vl=$i('veil'),ok=vl&&vl.readyState>=2;
     stones.forEach((st,i)=>{if(!st.b.getClientRects().length)return;const g=st.c.getContext('2d'),C=38,R=24;st.kick*=.92;
       g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,76,76);
       g.save();g.beginPath();g.arc(C,C,R,0,6.283);g.clip();g.fillStyle='#040205';g.fillRect(0,0,76,76);
-      let S0=null;if(st.src==='film'){if(ok)S0={src:vl,w:vl.videoWidth||1,h:vl.videoHeight||1}}
-      else{const t=ok&&window.TWINSRC?TWINSRC(vl):null;if(t&&t.src!==vl)S0=t;else if(fld&&fld.width>1&&!document.documentElement.classList.contains('nogl'))S0={src:fld,w:fld.width,h:fld.height};else if(ok)S0={src:vl,w:vl.videoWidth||1,h:vl.videoHeight||1}}
+      const S0=ok?{src:vl,w:vl.videoWidth||1,h:vl.videoHeight||1}:null;
       if(S0){const sq=Math.min(S0.w,S0.h),zz=R*2*1.08;try{g.drawImage(S0.src,(S0.w-sq)/2,(S0.h-sq)/2,sq,sq,C-zz/2,C-zz/2,zz,zz)}catch(_){}}
       const vg=g.createRadialGradient(C,C,0,C,C,R);vg.addColorStop(.55,'rgba(0,0,0,0)');vg.addColorStop(.85,'rgba(30,10,20,.4)');vg.addColorStop(1,'rgba(4,2,5,.95)');g.fillStyle=vg;g.fillRect(0,0,76,76);g.restore();
       g.lineWidth=1;g.strokeStyle='rgba(255,248,238,.4)';g.beginPath();g.arc(C,C,R,0,6.283);g.stroke();
@@ -458,3 +456,56 @@
       })};
   draw();
 }}
+
+/* ---------- THE VISION PANELS STAY ON CLEAR ----------
+   Clearing the screen (the pearl, or hide panels) leaves the vision box (the film and transmute windows) and the vision
+   dials up over the picture, so the picture can still be changed; every other panel goes. They fade 20 seconds after
+   they were last touched, and a press anywhere else brings the whole board back as before. Computers, the instrument,
+   while the vision dials are docked. */
+{if(!MOBILE){const B=document.body,HOLD=20000,FADE=1800;let last=0,drag=false,ft=0;
+  const css=document.createElement('style');css.textContent=`
+  body.idle.visKeep .hud{opacity:1!important;transition:opacity .4s!important}
+  body.idle.visKeep .hud>:not(#vxBox):not(#visDock){opacity:0!important;pointer-events:none!important;transition:none!important}
+  /* lifted about a centimetre while they stay, clear of the corner stone */
+  body.idle.visKeep #vxBox,body.idle.visKeep #visDock{opacity:1;pointer-events:auto;translate:0 -38px;transition:opacity .4s,translate .4s ease}
+  #vxBox,#visDock{transition:opacity .35s,translate .4s ease}
+  body.visCut .hud,body.visCut .hud>*{transition:none!important}
+  body.idle.visKeep.visFade #vxBox,body.idle.visKeep.visFade #visDock{opacity:0!important;transition:opacity ${FADE/1000}s ease!important}`;
+  document.head.appendChild(css);
+  const keepOn=()=>B.classList.contains('visKeep')&&B.classList.contains('idle');
+  const inside=t=>!!(t&&t.closest&&t.closest('#vxBox,#visDock'));
+  const off=()=>{clearTimeout(ft);B.classList.remove('visKeep','visFade')};
+  const touch=()=>{last=performance.now();if(B.classList.contains('visFade')){clearTimeout(ft);B.classList.remove('visFade')}};
+  /* clear screen keeps them, once the board has been laid to rest */
+  const hb=document.getElementById('bHide');
+  /* a second clear, from the pearl while they stay, brings the whole board back */
+  if(hb)hb.addEventListener('click',()=>{if(keepOn()&&!B.classList.contains('visFade')){off();wakeUI();return}if(!B.classList.contains('vgDock')||B.classList.contains('vigil'))return;
+    setTimeout(()=>{if(!B.classList.contains('idle'))return;B.classList.remove('dialPeek','bare');B.classList.add('visKeep');touch()},0)});
+  /* the dock's placer measures it where it is drawn, so it is told the lift too and leaves the dock's own place alone */
+  {const v0=window.VDTOP;if(v0)window.VDTOP=()=>{const t=v0();if(t==null)return t;const d=document.getElementById('visDock'),tr=d?getComputedStyle(d).translate:'';
+    const y=tr&&tr!=='none'?parseFloat(tr.split(' ')[1]||0)||0:0;return t+y}}
+  /* presses and keys on them change the picture without waking the board */
+  const p0=window.PEEKHOLD;window.PEEKHOLD=e=>(p0?p0(e):false)||(keepOn()&&!B.classList.contains('visFade')&&inside(e.target));
+  ['pointerdown','pointermove','wheel','keydown'].forEach(ev=>addEventListener(ev,e=>{if(!keepOn())return;
+    if(ev==='pointerdown'){drag=inside(e.target);if(drag)touch();return}
+    if(inside(e.target)||(drag&&ev==='pointermove'&&e.buttons))touch()},{capture:true,passive:true}));
+  addEventListener('pointerup',()=>{drag=false},true);
+  EVERY('the vision panels stay · fade',500,()=>{if(!keepOn()||B.classList.contains('visFade'))return;
+    if(drag||document.querySelector('.kHeld,.kGrip'))return touch();
+    if(performance.now()-last>HOLD){B.classList.add('visFade');ft=setTimeout(()=>{if(!B.classList.contains('visFade'))return;/* the rest of the board is already gone, so the hud drops to nothing at once rather than fading the hidden panels back through */B.classList.add('visCut');B.classList.remove('visKeep','visFade');requestAnimationFrame(()=>requestAnimationFrame(()=>B.classList.remove('visCut')))},FADE+100)}});
+  /* they go with the board, and give way to the altar or the bare picture */
+  new MutationObserver(()=>{if(!B.classList.contains('idle')||B.classList.contains('dialPeek')||B.classList.contains('bare'))if(B.classList.contains('visKeep'))off()}).observe(B,{attributes:true,attributeFilter:['class']});
+}}
+
+/* ---------- THE ALTAR STEPS THE STONES ----------
+   At the altar (the beat dial, the Monad and the song gem over the picture), a press on the left or right of the dial's ring, or the
+   left and right arrow keys, goes to the previous or next stone: its film, its colours on the altar and its clean picture come with it,
+   and the board stays hidden. The song playing is kept; the song gem changes songs. Computers. */
+{if(!MOBILE){const B=document.body;
+  const altar=()=>B.classList.contains('idle')&&B.classList.contains('dialPeek')&&!B.classList.contains('vigil');
+  window.SONGKEEP=altar;
+  const arrow=e=>e.type==='keydown'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&!(e.target&&e.target.closest&&e.target.closest('input,textarea,select,[role=spinbutton],.songGem,.knob'));
+  const p0=window.PEEKHOLD;window.PEEKHOLD=e=>(p0?p0(e):false)||(altar()&&((e.clientX!=null&&window.DLZONE&&DLZONE(e)!==0)||arrow(e)));
+  addEventListener('keydown',e=>{if(!altar()||!arrow(e)||!window.DLSTEP)return;e.preventDefault();DLSTEP(e.key==='ArrowRight'?1:-1)},true);
+}}
+
