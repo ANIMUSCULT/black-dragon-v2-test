@@ -420,11 +420,10 @@
 
 
 /* ================= THE CORNER STONES =================
-   Computers. A small stone in the bottom right corner of the screen, drawn like the record stone but with no mark, no glow and no
-   coloured ring: a round window with a thin faint rim, showing the film itself. It shows only while the panels are hidden or resting,
-   a press on it does not bring the panels back, and after 30 seconds without the mouse moving it fades away until it moves again.
+   Computers. Two small stones side by side in the bottom right corner of the screen, the dice and the dials, each a round window
+   with a thin faint rim. Both stay there on the board and while it rests; a press on one does not bring the panels back.
    With the board hidden the picture shows the visualizer's glass sphere. The dials stone steps through three looks: a press lays the
-   beat dial, the Monad and the song gem over the picture as an altar, the sphere still in the dial's glass (body.dialPeek), and they work as usual; a press anywhere outside
+   beat dial, the Monad and the song gem over the picture as an altar, the sphere still in the dial's glass (body.dialPeek), with the vision windows and dials beside them; all of them work as usual without waking the board; a press anywhere outside
    them brings the whole board back. The next press takes them and the sphere away, leaving the bare picture (body.bare). The next
    brings the sphere back. Hidden on the entrance page and in Vigil. */
 {if(!MOBILE){
@@ -435,20 +434,21 @@
   #gate:not(.gone)~.cStone,body.vigil .cStone{display:none}
   /* the stones show only while the board rests or is cleared */
   body:not(.idle) .cStone{opacity:0;pointer-events:none;transition:opacity .3s}
-  /* the dice gem stays on the board as well, under the vision dials */
-  body:not(.idle) .cStone#cDice{opacity:.82;pointer-events:auto}body:not(.idle) .cStone#cDice:hover{opacity:1}
+  /* both gems stay in the corner on the board as well */
+  body:not(.idle) .cStone{opacity:.82;pointer-events:auto}body:not(.idle) .cStone:hover{opacity:1}
   body.cFade .cStone{opacity:0;transition:opacity 2s}
   .cStone:hover{opacity:1;transform:scale(1.08)}
   .cStone:active{transform:scale(.94)}
   .cStone canvas{width:38px;height:38px;display:block}
   .cStone:focus-visible{outline:1px solid rgba(255,230,200,.5);outline-offset:3px}
   body.idle.dialPeek .hud{opacity:1!important;transition:opacity .4s!important}
-  body.idle.dialPeek .hud>:not(#core){opacity:0!important;pointer-events:none!important;transition:none!important}
+  body.idle.dialPeek .hud>:not(#core):not(#vxBox):not(#visDock){opacity:0!important;pointer-events:none!important;transition:none!important}
+  body.idle.dialPeek #vxBox,body.idle.dialPeek #visDock{opacity:1!important;pointer-events:auto!important}
   body.idle.bare .hud{opacity:0!important;transition:none!important}
   @media (max-width:1000px){.cStone{display:none}}`;document.head.appendChild(css);
   const peekOn=()=>B.classList.contains('dialPeek')&&B.classList.contains('idle');
   /* a press on a corner stone, or on the three dials while they show alone, never wakes the board */
-  window.PEEKHOLD=e=>{const t=e.target;if(!t||!t.closest)return false;if(t.closest('.cStone'))return true;return peekOn()&&!!t.closest('#core')};
+  window.PEEKHOLD=e=>{const t=e.target;if(!t||!t.closest)return false;if(t.closest('.cStone'))return true;return peekOn()&&!!t.closest('#core,#vxBox,#visDock')};
   /* the sphere rests only while the bare picture shows (the altar keeps it, the beat dial's glass sits in it); both end when the board comes back */
   window.NOORB=()=>B.classList.contains('idle')&&B.classList.contains('bare');
   new MutationObserver(()=>{if(!B.classList.contains('idle')&&(B.classList.contains('dialPeek')||B.classList.contains('bare')))B.classList.remove('dialPeek','bare')}).observe(B,{attributes:true,attributeFilter:['class']});
@@ -466,8 +466,8 @@
   /* the 30 seconds count from the later of the last mouse move and the board going to rest, so the stones stay a while after they appear */
   let wasIdle=false;
   EVERY('the corner stones · fade',1000,()=>{const id=B.classList.contains('idle');if(id&&!wasIdle){lastMove=performance.now();B.classList.remove('cFade')}wasIdle=id;/* the stones stay up while the picture shows */B.classList.remove('cFade')});
-  /* the two stand side by side under the vision dials, the dice on the left; with no dials box they keep the corner */
-  EVERY('the corner stones · place',500,()=>{const dk=$i('visDock'),r=dk&&dk.getBoundingClientRect(),on=r&&r.width>40&&B.classList.contains('vgDock');
+  /* the two keep the bottom right corner, the dice on the left */
+  EVERY('the corner stones · place',500,()=>{const on=false,r=null;
     for(const st of stones){const b=st.b;if(!on){b.style.left=b.style.top='';b.style.right=b.style.bottom='';continue}
       const cx=r.left+r.width/2+(b.id==='cDice'?-23:23),top=Math.min(innerHeight-40,r.bottom+2);b.style.right='auto';b.style.bottom='auto';b.style.left=Math.round(cx-19)+'px';b.style.top=Math.round(top)+'px'}});
   const cssv=(n,f)=>getComputedStyle(B).getPropertyValue(n).trim()||getComputedStyle(document.documentElement).getPropertyValue(n).trim()||f;
