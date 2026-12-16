@@ -440,6 +440,53 @@ EASE.add('e:dragon:9');EASE.add('e:dragon:10');EASE.add('e:dragon:15');['e:lust:
   noteOff=(id,i)=>{if(!isKey(id)||(!CM&&!timers[id]))return off0(id,i);(timers[id]||[]).forEach(clearTimeout);delete timers[id];for(let k=0;k<5;k++){off0(id+'~'+k,i);delete KEYHZ[id+'~'+k]}off0(id,i)};
   window.CHORDS={get mode(){return CM},set mode(v){CM=v;paintM();voxSync()},opts:CO,set(k,v){if(k in CO){CO[k]=v;voxSync()}}}}
 
+/* ================= THE SONG KEYS: A OR B =================
+   A plays the keyboard voices as before. B plays the chosen stone's own song: each key holds one piece cut from the song's
+   synth, keys, strings, brass, winds, guitar or backing vocals, as it was made (not re-pitched), low keys to high keys by
+   the pitch measured in each piece. A piece starts on its own attack, rings while the key is held and fades on release.
+   The pieces sit beside the song's stems, gem-songs/<id>/keys/ (keys.json lists them). With no stone chosen, the song
+   playing is used. Chord modes play the one piece. Kept in localStorage 'bd-keysab'. */
+{const KEY='bd-keysab',BASE='https://animuscult.github.io/black-dragon-v2-songs/',TRIM=1.9;/* measured: a piece near the level of one A note */
+  let on=false,cur=null,bufs=[],loading=null;const live={};
+  try{on=localStorage.getItem(KEY)==='b'}catch(_){}
+  const get=p=>fetch(BASE+p).then(r=>{if(!r.ok)throw new Error(r.status);return r}).catch(()=>fetch('media/audio/'+p));
+  const songId=()=>{const S2=window.SONG;if(!S2)return null;return (ENV&&S2.SONGFOR&&S2.SONGFOR[ENV])||S2.cur||null};
+  /* only one song's pieces are kept, so a phone holds about 30 MB at most */
+  const load=id=>{if(!id||!A.ctx)return Promise.resolve();if(id===cur&&bufs.length)return Promise.resolve();if(loading&&loading.id===id)return loading.p;
+    const p=get('gem-songs/'+id+'/keys/keys.json').then(r=>r.json()).then(list=>Promise.all(list.map((_,k)=>get('gem-songs/'+id+'/keys/k'+String(k).padStart(2,'0')+'.mp3')
+      .then(r=>r.arrayBuffer()).then(b=>A.ctx.decodeAudioData(b)).catch(()=>null)))).then(bs=>{if(loading&&loading.id===id){cur=id;bufs=bs;loading=null}}).catch(()=>{loading=null});
+    loading={id,p};return p};
+  const play=(id,i,vel)=>{const n=bufs.length,b=n?bufs[((i%n)+n)%n]:null;if(!b)return;const ctx=A.ctx,t=ctx.currentTime,src=ctx.createBufferSource(),g=ctx.createGain();
+    src.buffer=b;const a=Math.max(.004,.008*Math.pow(2,(S.att-.5)*4));g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(TRIM*clamp(vel==null?1:vel,0,1),t+a);
+    src.connect(g).connect(A.vBus);src.start(t);live[id]={src,g,i};flash(i,true);src.onended=()=>{if(live[id]&&live[id].src===src){delete live[id];flash(i,false)}try{g.disconnect()}catch(_){}}};
+  const on0=noteOn,off0=noteOff;
+  /* a piece still loading plays only if its key is still down when it arrives */
+  const down=new Set();
+  noteOn=(id,i,vel=1)=>{if(!on||typeof i!=='number')return on0(id,i,vel);if(!A.ctx||live[id]||String(id).includes('~'))return;down.add(id);
+    const sid=songId();if(sid!==cur||!bufs.length)load(sid).then(()=>{if(down.has(id))play(id,i,vel)});else play(id,i,vel)};
+  noteOff=(id,i)=>{down.delete(id);const h=live[id];if(!h)return off0(id,i);delete live[id];const t=A.ctx.currentTime,rel=1.5*Math.pow(2,(S.rel-.5)*4);
+    holdP(h.g.gain,t);h.g.gain.setTargetAtTime(0,t,rel/3);try{h.src.stop(t+rel*2)}catch(_){}flash(h.i,false)};
+  /* the switch: a small capsule, A and B, the lit side glows in the stone's colour */
+  const css=document.createElement('style');css.textContent=`
+  #keysBar #bAB{display:inline-flex;align-items:center;gap:0;padding:2px!important;min-width:0!important;min-height:0!important;height:28px;align-self:center;border-radius:99px;position:relative;cursor:pointer;
+    background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.25));border:1px solid color-mix(in srgb,var(--thL,#f2a) 55%,transparent);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+  #bAB span{position:relative;z-index:1;width:26px;line-height:24px;text-align:center;font-family:Michroma,sans-serif;font-size:10px;letter-spacing:0;color:rgba(255,240,236,.45);transition:color .25s}
+  #bAB::before{content:'';position:absolute;top:2px;bottom:2px;left:2px;width:26px;border-radius:99px;transition:translate .28s cubic-bezier(.3,1.4,.5,1);
+    background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--thL,#f9c) 70%,white),var(--th,#c25) 70%);box-shadow:0 0 10px color-mix(in srgb,var(--th,#c25) 70%,transparent),inset 0 1px 1px rgba(255,255,255,.5)}
+  #bAB.b::before{translate:26px 0}
+  #bAB:not(.b) span:first-child,#bAB.b span:last-child{color:#1c0710;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+  @media (max-width:1000px),(pointer:coarse){#keysBar #bAB{height:44px}#bAB span{width:38px;line-height:40px;font-size:12px}#bAB::before{width:38px}#bAB.b::before{translate:38px 0}}`;
+  document.head.appendChild(css);
+  const bar=$('#keysBar');if(bar){const b=document.createElement('button');b.id='bAB';b.type='button';b.innerHTML='<span>A</span><span>B</span>';
+    const paint=()=>{b.classList.toggle('b',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Keys play the song (B). Press for the synth (A).':'Keys play the synth (A). Press for the song (B).');
+      b.title='A: the synth voices. B: the stone\'s song, a piece of it on each key.'};
+    b.onclick=()=>{on=!on;try{localStorage.setItem(KEY,on?'b':'a')}catch(_){}paint();if(on)load(songId());
+      say(on?'keys · B · the song · '+((window.SONG&&SONG.SONGS&&SONG.SONGS[songId()]||{}).name||''):'keys · A · '+vDisp((VOX[S.voice]||VOX[0]).n))};
+    const cm=$('#bChordM');if(cm)cm.after(b);else bar.append(b);paint()}
+  /* a new stone brings its song's pieces while B is on */
+  document.addEventListener('click',e=>{if(!on||!e.target.closest||!e.target.closest('#stones,#jwPage'))return;setTimeout(()=>load(songId()),600)},true);
+  window.KEYSAB={get on(){return on},get song(){return cur},get count(){return bufs.filter(Boolean).length},load:()=>load(songId())}}
+
 /* ================= THE MONAD'S VOICE, from Black Dragon: Ascension (MonadVoice.h, 2026-11-28) =================
    Held, the Monad climbs for ever; let go, it sinks. Six octave-spaced layers of detuned saws on the root and its fifth
    (no third), under a resonant low-pass that pumps like a slow wah, a steady sub felt in the chest, soft clipping, and a
