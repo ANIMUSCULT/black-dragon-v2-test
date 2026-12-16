@@ -167,19 +167,23 @@
    with the stone as before. Presets and reset are not touched here. */
 {const VK=['vision','trails','veil','speed','twist','mirrors','warp','hue'];
   const clean=()=>{if(typeof S==='undefined'||typeof DEF==='undefined')return;VK.forEach(k=>{if(k in DEF)S[k]=DEF[k]});
+    /* the plain film: no tunnel, twist or water from the picture's shape, and the dice's thrown shape put away */
+    S.rot=0;window.VMODE=null;S.lens=.5;S.split=.3;S.grain=.4;
     const kt=document.querySelector('.knob.kTrans');if(kt&&kt._set)kt._set(0);
     try{paintKnobs();applyAll()}catch(_){}const v=document.getElementById('veil');if(v)v.style.opacity=S.veil};
   document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||!t.closest('#stones,#jwPage'))return;const was=ENV;
     setTimeout(()=>{if(ENV&&ENV!==was)clean()},0)},true)
-  /* A new film by hand (the vision window, the film dial, the Vision menu's film buttons) comes the same way: the film alone,
-     transmute off and the vision dials at their starting places. The dice is left alone: it throws its own dials and machine. */
+  /* A new film comes the same way: the film alone, transmute off and the vision dials at their starting places, with no shape
+     on the picture. The dice is left alone: it throws its own dials and machine. */
   const HAND='#vxBox .vxW:first-of-type,.kFilm,#bFilm,.visRow [data-v],.vdB,.vdF';let hand=0,held=false;
   const mark=e=>{const t=e.target;if(t&&t.closest&&t.closest(HAND)){hand=performance.now();if(e.type==='pointerdown')held=true}};
   ['pointerdown','click','keydown','wheel'].forEach(ev=>addEventListener(ev,mark,{capture:true,passive:true}));
   addEventListener('pointerup',()=>{if(held)hand=performance.now();held=false},true);
+  /* every new film, however it was chosen, comes clean; only the dice keeps what it threw */
+  let dice=0;addEventListener('click',e=>{const t=e.target;if(t&&t.closest&&t.closest('#bDice,#cDice'))dice=performance.now()},true);
   /* the picture is put back when the new film reaches the screen, not while the old one is still showing */
   const sf=setFilm;setFilm=function(){const was=film,r=sf.apply(this,arguments);
-    if(film!==was&&(held||performance.now()-hand<400)){const w=film;if(window.FILMON===w)clean();
+    if(film!==was&&performance.now()-dice>1500){const w=film;if(window.FILMON===w)clean();
       else{const h=e=>{if(e.detail===w){removeEventListener('bd-film',h);clean()}else if(film!==w)removeEventListener('bd-film',h)};addEventListener('bd-film',h)}}
     return r}}
 

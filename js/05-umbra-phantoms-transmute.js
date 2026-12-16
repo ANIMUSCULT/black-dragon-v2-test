@@ -179,7 +179,10 @@ const PH={};
     ['mercury','Quicksilver: the picture seen in a pool of liquid metal that ripples and shines.','depth of the ripples','size of the ripples'],
     ['thermal','A thermal camera: the scene as heat, from black through red and orange to white-hot.','heat','shimmer']];
   /* the droste spiral and mercury are put away: their drawings stay in the shader, the list skips it, and each machine keeps its own drawing by REAL */
-  const DROP=['droste','mercury'],REAL=M0.map((m,i)=>i).filter(i=>!DROP.includes(M0[i][0])),M=REAL.map(i=>M0[i]);
+  const DROP=['droste','mercury'],REAL=M0.map((m,i)=>i).filter(i=>!DROP.includes(M0[i][0]));
+  /* pixel sort sits second, after rutt-etra */
+  {const j=REAL.findIndex(i=>M0[i][0]==='pixel sort');if(j>1)REAL.splice(1,0,REAL.splice(j,1)[0])}
+  const M=REAL.map(i=>M0[i]);
   const FEED=[2,5,10,11];
   let on=false,mode=0,P=null,CP=null,U={},tex=null,fb=[],cur=0,T=0,last=0,lvl=0,an=null;
   const b=document.createElement('button');b.className='pill';b.id='bTrans';b.textContent='transmute';b.title='Open the Transmutation deck: the clip through sixteen image machines, steered by the vision dials';($('#bOwn')||$('#bFilm')).after(b);
