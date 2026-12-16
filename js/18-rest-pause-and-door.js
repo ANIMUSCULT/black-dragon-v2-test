@@ -13,6 +13,9 @@
   body.vgDock:not(.vigil) #vxBox{display:grid;grid-template-columns:1fr 1fr}
   body.vgDock:not(.vigil) #visDock .vdB,body.vgDock:not(.vigil) #visDock .vdF,body.vgDock:not(.vigil) #visDock .vdH,body.vgDock:not(.vigil) #visDock .knob.kTrans{display:none!important}
   body.idle #vxBox,body.hidePanels #vxBox{opacity:0;pointer-events:none}
+  body.vxJoin:not(.vigil) #vxBox{border-radius:12px 12px 0 0;border-bottom-color:rgba(255,255,255,.04)}
+  body.vxJoin:not(.vigil) #vxBox>.thRim{border-radius:12px}
+  body.vxJoin:not(.vigil) #visDock{background:rgba(6,4,8,.78);border:1px solid rgba(255,255,255,.08);border-top:0;border-radius:0 0 12px 12px;box-shadow:0 8px 24px rgba(0,0,0,.45);box-sizing:border-box}
   #vxBox .vxW{position:relative;height:76px;border-radius:9px;overflow:hidden;cursor:pointer;outline:none;background:#050307;
     border:1px solid color-mix(in srgb,var(--th,#c80) 35%,transparent);box-shadow:inset 0 0 18px rgba(0,0,0,.9),0 0 10px color-mix(in srgb,var(--th,#c80) 14%,transparent);transition:box-shadow .25s,border-color .25s}
   #vxBox .vxW:hover,#vxBox .vxW:focus-visible{border-color:color-mix(in srgb,var(--thL,#fc8) 60%,transparent);box-shadow:inset 0 0 18px rgba(0,0,0,.9),0 0 16px color-mix(in srgb,var(--th,#c80) 30%,transparent)}
@@ -62,9 +65,16 @@
     w.addEventListener('keydown',e=>{const u=e.key==='ArrowUp'||e.key==='ArrowRight',d=e.key==='ArrowDown'||e.key==='ArrowLeft';if(!u&&!d)return;e.preventDefault();e.stopPropagation();step(u?1:-1)})};
   wire(wf,stepF);wire(wt,stepT);
   addEventListener('bd-film',()=>paint(wf));
-  /* place it under Theta, as wide as Theta */
-  const place=()=>{const on=document.body.classList.contains('vgDock')&&!document.body.classList.contains('vigil');if(!on)return;const rd=document.getElementById('rdBox');if(!rd)return;
-    const r=rd.getBoundingClientRect();if(!r.width)return;box.style.left=Math.round(r.left)+'px';box.style.width=Math.round(r.width)+'px';box.style.top=Math.round(r.bottom+8)+'px';
+  /* the windows sit on top of the vision dials, as wide as them, so the two read as one panel; the panel rim runs round both.
+     Without the dials it sits under Theta, as wide as Theta. */
+  const place=()=>{const B=document.body,on=B.classList.contains('vgDock')&&!B.classList.contains('vigil');if(!on)return;
+    const dk=document.getElementById('visDock'),d=dk&&dk.classList.contains('on')?dk.getBoundingClientRect():null,rim=box.querySelector(':scope>.thRim');
+    if(d&&d.width){/* the dock's drawn place, less any lift both share while the board rests */
+      const tr=getComputedStyle(dk).translate,ty=tr&&tr!=='none'?parseFloat(tr.split(' ')[1]||0)||0:0;
+      B.classList.add('vxJoin');box.style.left=Math.floor(d.left)+'px';box.style.width=Math.ceil(d.right)-Math.floor(d.left)+'px';box.style.top=Math.round(d.top-ty-box.offsetHeight)+'px';
+      if(rim)rim.style.bottom=-Math.round(d.height)+'px'}
+    else{const rd=document.getElementById('rdBox'),r=rd&&rd.getBoundingClientRect();if(!r||!r.width)return;
+      B.classList.remove('vxJoin');box.style.left=Math.round(r.left)+'px';box.style.width=Math.round(r.width)+'px';box.style.top=Math.round(r.bottom+8)+'px';if(rim)rim.style.bottom=''}
     paint(wf);paint(wt)};
   EVERY('the two windows · place',500,place);place();
   /* the live pictures: the film itself in the film window, a trace of the sound in the transmute window */
