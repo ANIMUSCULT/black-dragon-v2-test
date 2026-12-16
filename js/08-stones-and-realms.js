@@ -104,7 +104,7 @@
    Only a press on a stone changes the picture, so start-up and reset keep theirs. */
 {const STONEFILM={dream:'film-158-shimmer',nature:'film-58-canyon-fireball',wet:'film-26-underwater-gothic-cemetery',
     breath:'film-35-static-horror-clouds',universe:'film-39-beautiful-view-city',magnetism:'film-28-eye-cat-cat',blood:'film-111-red-jellyfish-orb',
-    freeze:'film-29-psychedelic-horror-eclips',lust:'film-42-extreme-close-up',
+    freeze:'film-29-psychedelic-horror-eclips',lust:'film-88-hand-cam',
     magic:'film-15-darkwave-montage-using',dragon:'film-25-dragon-entering-water',sand:'film-19-macro-fisheye-lens',celestial:'film-53-alligator-walk',
     animal:'film-52-alligator-embrace',heat:'gate-01-red-tide',wyrm:'film-23-shadow-king-waits'};
   window.STONEFILM=STONEFILM;
