@@ -30,7 +30,7 @@ When any file changes, raise the `?v=` stamp on every script tag at the foot of 
 | `15-key-dials.js` | the key dials, the phone slimmed, hidden buttons, the Proof and Theta size |
 | `16-zippers.js` | the volume slider, drawn for each stone |
 | `17-dials-keys-and-readout.js` | Black Magic in black, the vision dials, analog dials, Theta, the furnace flame, the transmute dial, taller keys, the bottom row, sounding now, slower films, the readout |
-| `18-rest-pause-and-door.js` | the two windows, the pearl, the board rests, the twins see the transmutation, the glittering pause, songs only, no loops, the panel rims, the front door, the music button on phones |
+| `18-rest-pause-and-door.js` | the two windows, the pearl, the board rests, the twins see the transmutation, the glittering pause, songs only, no loops, the panel rims, the front door, the music button on phones, the vigil coming soon |
 
 ## The blocks in each file
 
@@ -70,4 +70,4 @@ When any file changes, raise the `?v=` stamp on every script tag at the foot of 
 
 **17-dials-keys-and-readout.js**: BLACK MAGIC IN BLACK; THE VISION DIALS GET ROOM; ANALOG DIALS; THETA UNDER THE PROOF; THE VISION DIALS UNDER THETA; THE FURNACE, ALIVE; THE TRANSMUTE DIAL CLICKS; FOUR VISION DIALS TAKEN OUT; TALLER KEYS; THE VISION DIALS TURN TRUE; THE KEYS' GOLD VOLUME; THE BOTTOM ROW EVENED; THE DIAL'S RING STEPS THE STONES; SOUNDING NOW, BETTER BUTTONS; SLOWER FILMS; SOLID VISION DIALS; THE READOUT GOES ROUND.
 
-**18-rest-pause-and-door.js**: THE TWO WINDOWS; THE PEARL; THE BOARD RESTS; THE TWINS SEE THE TRANSMUTATION; A NEW STONE, A CLEAN PICTURE; THE STATES REST UNDER THE SONG; ROOM ABOVE THE KEYS; THE GLITTERING PAUSE; SONGS ONLY; NO LOOPS; THE PANELS TAKE THE STONE'S TWO COLOURS; THE KEY DIALS IN TWO ROWS; THE FRONT DOOR; THE MUSIC BUTTON ON PHONES; THE VISION DICE.
+**18-rest-pause-and-door.js**: THE TWO WINDOWS; THE PEARL; THE BOARD RESTS; THE TWINS SEE THE TRANSMUTATION; A NEW STONE, A CLEAN PICTURE; THE STATES REST UNDER THE SONG; ROOM ABOVE THE KEYS; THE GLITTERING PAUSE; SONGS ONLY; NO LOOPS; THE PANELS TAKE THE STONE'S TWO COLOURS; THE KEY DIALS IN TWO ROWS; THE FRONT DOOR; THE MUSIC BUTTON ON PHONES; THE VISION DICE; THE VIGIL, COMING SOON.

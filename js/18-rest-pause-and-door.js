@@ -541,3 +541,24 @@
   addEventListener('keydown',e=>{if(!altar()||!arrow(e)||!window.DLSTEP)return;e.preventDefault();DLSTEP(e.key==='ArrowRight'?1:-1)},true);
 }}
 
+
+/* ================= THE VIGIL, COMING SOON =================
+   The vigil is not open yet. The front door shows it greyed with 'Coming soon.' and the synth lit; a press on it does nothing.
+   The vigil pill in the top row is hidden, and a visit that kept the vigil starts in the synth. The vigil's code stays;
+   deleting this block opens it again. */
+{const css=document.createElement('style');css.textContent=`
+  #bMode{display:none!important}
+  #door .drB.drSoon{cursor:default;background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.08)}
+  #door .drB.drSoon:hover{transform:none;border-color:rgba(255,255,255,.08)}
+  #door .drB.drSoon b{opacity:.4}
+  #door .drB.drSoon span{opacity:1;font:italic 15px/1.35 var(--body);letter-spacing:.06em;color:color-mix(in srgb,var(--thL,#ffb08a) 70%,#fff)}
+  #door .drPh{display:none}`;document.head.appendChild(css);
+  const door=document.getElementById('door');
+  if(door){const vb=door.querySelector('.drB[data-m=vigil]');
+    if(vb){vb.classList.add('drSoon');vb.setAttribute('aria-disabled','true');vb.tabIndex=-1;vb.title='Coming soon';
+      const sp=vb.querySelector('span');if(sp)sp.textContent='Coming soon.';
+      vb.onclick=e=>{e.stopPropagation();e.preventDefault()}}
+    const lit=()=>door.querySelectorAll('.drB').forEach(b=>b.classList.toggle('on',b.dataset.m!=='vigil'));
+    if(window.DOOR){const sh=DOOR.show;DOOR.show=function(){const r=sh.apply(this,arguments);lit();return r}}
+    new MutationObserver(()=>{if(!door.hidden)lit()}).observe(door,{attributes:true,attributeFilter:['hidden']})}
+  if(window.VIGIL&&VIGIL.on)VIGIL.set(false)}

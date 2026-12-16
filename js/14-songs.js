@@ -396,11 +396,10 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
   body.twinOn #core>.songGem .monOrn text{fill:color-mix(in srgb,var(--tc2) 50%,rgba(255,240,230,.7))}
   body.twinOn #core>.songGem .monOrn .gem{fill:var(--tc2);filter:drop-shadow(0 0 2px var(--tc2))}
   body.twinOn #core>.songGem .monOrn .spin{animation-direction:normal}
-  body.twinOn #core>.songGem .monOrn .gLab text{font-family:'Texturina',serif;font-size:12.5px;font-style:italic;letter-spacing:.14em;fill:color-mix(in srgb,var(--tc2) 40%,rgba(255,244,236,.9));paint-order:stroke;stroke:rgba(0,0,0,.65);stroke-width:2.2px;stroke-linejoin:round}
   body.twinOn #core>.songGem::after{content:'';display:none}
   body.twinOn #core>#monad>span,body.twinOn #core>#monad>b,body.twinOn #core>#monad>i{opacity:0!important}
   .twCap{display:none}
-  body.twinOn .twCap{display:block;position:absolute;transform:translateX(-50%);top:calc(var(--dy,50%) + var(--dw,340px)*.36 + var(--tw,135px)/2 + 21px);z-index:5;pointer-events:none;white-space:nowrap;text-align:center;
+  body.twinOn .twCap{display:block;position:absolute;transform:translateX(-50%);top:calc(var(--dy,50%) + var(--dw,340px)*.36 + var(--tw,135px)/2 + 9px);z-index:5;pointer-events:none;white-space:nowrap;text-align:center;
     font:12px/1.15 'Texturina',serif;letter-spacing:.14em;color:rgba(255,240,228,.82);text-shadow:0 1px 4px #000,0 0 10px rgba(0,0,0,.6)}
   .twCap b{font-family:BDNum,Michroma,sans-serif;font-weight:400;font-size:13px;letter-spacing:.04em;color:color-mix(in srgb,var(--thL,#ffb38a) 60%,#fff)}
   #twCapM{left:calc(var(--dx,50%) - var(--dw,340px)*.68)}
@@ -422,10 +421,7 @@ body.thOn #monad>span,body.thOn #monad>i{color:color-mix(in srgb,var(--thL) 35%,
     r.querySelectorAll('[id]').forEach(e=>e.id=e.id+'G');r.querySelectorAll('textPath').forEach(t=>{t.setAttribute('href','#monArcG');t.textContent=ringTxt()});
     /* four red points only, at the top, right, bottom and left: the places to press (louder, next, quieter, previous) */
     r.querySelectorAll('circle.gem').forEach(c=>c.remove());[[100,11.5],[188.5,100],[100,188.5],[11.5,100]].forEach(([x,y])=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('class','gem');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r','2.6');r.appendChild(c)});
-    /* a small word by each point, outside the rim: what a press there does */
-    const lab=document.createElementNS('http://www.w3.org/2000/svg','g');lab.setAttribute('class','gLab');
-    [['vol +',100,-10,'middle'],['forward',190,168,'start'],['vol −',100,218,'middle'],['backwards',10,168,'end']].forEach(([t,x,y,a])=>{const e=document.createElementNS('http://www.w3.org/2000/svg','text');e.setAttribute('x',x);e.setAttribute('y',y);e.setAttribute('text-anchor',a);e.textContent=t;lab.appendChild(e)});
-    r.appendChild(lab);return r};
+    return r};
   const ringTxt=()=>{const n=(window.SONG&&SONG.nameFor?SONG.nameFor():'hey god').toUpperCase();return (n+'\u2003\u2002GEM SONGS\u2003\u2002').repeat(3)};
 
   /* the glitter: a ring of glass cells, the same on both */
