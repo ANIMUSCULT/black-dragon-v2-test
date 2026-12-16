@@ -570,3 +570,32 @@
     if(window.DOOR){const sh=DOOR.show;DOOR.show=function(){const r=sh.apply(this,arguments);lit();return r}}
     new MutationObserver(()=>{if(!door.hidden)lit()}).observe(door,{attributes:true,attributeFilter:['hidden']})}
   if(window.VIGIL&&VIGIL.on)VIGIL.set(false)}
+
+
+/* ================= THE GEM POINTER =================
+   Computers. The mouse pointer is a small gem like the corner stones: a round window holding the still of the film on screen,
+   a thin rim and a glint. Over anything that can be pressed or turned its rim brightens and it takes a soft pale glow. Text boxes
+   keep the text cursor. The picture is redrawn when the film changes. */
+{if(!MOBILE){
+  const st=document.createElement('style');document.head.appendChild(st);
+  const img=new Image();let key='',col='';
+  const cssv=n=>getComputedStyle(document.body).getPropertyValue(n).trim()||getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const make=(lit,sc)=>{const S=32*sc,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),C=S/2,R=10.5*sc;
+    if(lit){const gl=g.createRadialGradient(C,C,R*.8,C,C,R*1.5);gl.addColorStop(0,'rgba(235,228,240,.5)');gl.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=.4;g.fillStyle=gl;g.beginPath();g.arc(C,C,R*1.5,0,6.283);g.fill();g.globalAlpha=1}
+    g.save();g.beginPath();g.arc(C,C,R,0,6.283);g.clip();g.fillStyle='#050207';g.fillRect(0,0,S,S);
+    if(img.complete&&img.naturalWidth){const w=img.naturalWidth,h=img.naturalHeight,sq=Math.min(w,h),z=R*2.16;g.drawImage(img,(w-sq)/2,(h-sq)/2,sq,sq,C-z/2,C-z/2,z,z)}
+    const vg=g.createRadialGradient(C,C,0,C,C,R);vg.addColorStop(.5,'rgba(0,0,0,0)');vg.addColorStop(.85,'rgba(30,10,20,.45)');vg.addColorStop(1,'rgba(4,2,5,.95)');g.fillStyle=vg;g.fillRect(0,0,S,S);g.restore();
+    g.lineWidth=(lit?1.6:1.1)*sc;g.strokeStyle=lit?'rgba(250,246,252,.95)':'rgba(255,248,238,.55)';g.beginPath();g.arc(C,C,R,0,6.283);g.stroke();
+    g.lineWidth=.8*sc;g.strokeStyle='rgba(0,0,0,.7)';g.beginPath();g.arc(C,C,R+1.1*sc,0,6.283);g.stroke();
+    g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.ellipse(C-R*.4,C-R*.38,1.7*sc,1.4*sc,0,0,6.283);g.fill();
+    return c.toDataURL('image/png')};
+  const paint=()=>{const a1=make(false,1),a2=make(false,2),b1=make(true,1),b2=make(true,2);
+    const cur=(x,y)=>`url(${x}) 16 16, auto`,set=(x,y,f)=>`cursor:${cur(x)}!important;cursor:-webkit-image-set(url(${x}) 1x,url(${y}) 2x) 16 16,${f}!important`;
+    st.textContent=`@media (min-width:1001px) and (pointer:fine){
+      html,html *{${set(a1,a2,'auto')}}
+      html :is(button,a,label,select,summary,[role=button],[role=slider],[role=tab],[tabindex]:not([tabindex="-1"]),.knob,.key,.pad,.stone,input[type=range],input[type=checkbox],input[type=radio]),
+      html :is(button,a,label,[role=button],[role=slider],.knob,.key,.pad,.stone) *{${set(b1,b2,'pointer')}}
+      html :is(input[type=text],input[type=search],input[type=number],input:not([type]),textarea,[contenteditable=true]){cursor:text!important}}`};
+  const look=()=>{const f=window.FILMON!=null?FILMS[FILMON]:(typeof film==='number'?FILMS[film]:''),c=cssv('--th')||cssv('--thL');
+    if(f&&f!==key){key=f;img.onload=paint;img.src='media/jewel/'+f+'.jpg'}else if(c!==col){col=c;paint()}};
+  addEventListener('bd-film',()=>setTimeout(look,60));paint();look();EVERY('the gem pointer',1500,look)}}
