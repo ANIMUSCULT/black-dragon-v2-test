@@ -160,7 +160,9 @@
   /* held under the band panel, at the right column's left edge and width */
   const place=()=>{move();vbtn();widen(dock.classList.contains('on'));if(!dock.classList.contains('on'))return;const rd=document.getElementById('rdBox'),sr=document.getElementById('shellR');if(!sr)return;
     const R=sr.getBoundingClientRect(),top=window.VDTOP&&VDTOP()!=null?VDTOP():rd&&rd.offsetParent?rd.getBoundingClientRect().bottom+5:R.top;
-    dock.style.width=R.width+'px';const D=dock.getBoundingClientRect(),dl=R.left-D.left,dt=top-D.top;
+    /* as wide as the sound dials' block on the left (the row reads dials | keys | dials), right edge under the Proof */
+    const kw=document.querySelector('.knobwrap'),W=Math.max(R.width,kw&&kw.offsetParent?kw.getBoundingClientRect().width:0),LX=R.right-W;
+    dock.style.width=W+'px';const D=dock.getBoundingClientRect(),dl=LX-D.left,dt=top-D.top;
     if(Math.abs(dl)>1)dock.style.left=(parseFloat(dock.style.left)||0)+dl+'px';if(Math.abs(dt)>1)dock.style.top=(parseFloat(dock.style.top)||0)+dt+'px'};
   EVERY('the vision dials under theta · place',500,place);addEventListener('resize',()=>setTimeout(place,60))}
 
@@ -308,8 +310,8 @@
    and inside it. A saved board from the days these were held at zero starts on the old values again. */
 {const css=document.createElement('style');css.textContent=`.knob.kGone{display:none!important}
   @media (min-width:1001px){body.vgDock:not(.vigil) #visDock.on{--kf:56px;--kr:66px;row-gap:6px}
-    /* with the lens dial back the box holds nine places, five to a row, so it stays two rows */
-    html body.vgDock:not(.vigil) #visDock.on{grid-template-columns:repeat(5,1fr)!important;--kf:46px;--kr:55px}}`;document.head.appendChild(css);
+    /* with the lens dial back the box holds nine places, five to a row, so it stays two rows; the box is as wide as the sound dials' block, so the dials keep full size */
+    html body.vgDock:not(.vigil) #visDock.on{grid-template-columns:repeat(5,1fr)!important;--kf:56px;--kr:66px}}`;document.head.appendChild(css);
   const GONE=['rotate','split','grain'];
   const tag=()=>{document.querySelectorAll('.knob[data-b=v]').forEach(k=>{const sp=k.querySelector(':scope>span'),w=(k.getAttribute('aria-label')||(sp&&sp.textContent)||'').trim();k.classList.toggle('kGone',GONE.includes(w))})};
   let once=false;const back=()=>{if(once||typeof S==='undefined')return;once=true;if(!S.split)S.split=.3;if(!S.grain)S.grain=.4;if(!S.lens)S.lens=.5};
