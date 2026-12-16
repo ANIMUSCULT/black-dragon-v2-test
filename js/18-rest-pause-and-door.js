@@ -487,7 +487,8 @@
 /* ---------- THE VISION PANELS STAY ON CLEAR ----------
    Clearing the screen (the pearl, or hide panels) leaves the vision box (the film and transmute windows) and the vision
    dials up over the picture, so the picture can still be changed; every other panel goes. They fade 20 seconds after
-   they were last touched, and a press anywhere else brings the whole board back as before. Computers, the instrument,
+   they were last touched; a press or a turn of the wheel where they stood brings both back (also after the board went to rest
+   on its own), and a press anywhere else brings the whole board back as before. Computers, the instrument,
    while the vision dials are docked. */
 {if(!MOBILE){const B=document.body,HOLD=20000,FADE=1800;let last=0,drag=false,ft=0,gone=null;
   const css=document.createElement('style');css.textContent=`
@@ -526,7 +527,12 @@
     if(drag||document.querySelector('.kHeld,.kGrip'))return touch();
     if(performance.now()-last>HOLD){B.classList.add('visFade');ft=setTimeout(()=>{if(!B.classList.contains('visFade'))return;/* the rest of the board is already gone, so the hud drops to nothing at once rather than fading the hidden panels back through */gone=['vxBox','visDock'].map(id=>{const e=document.getElementById(id);return e?e.getBoundingClientRect():null}).filter(r=>r&&r.width);B.classList.add('visCut');B.classList.remove('visKeep','visFade');requestAnimationFrame(()=>requestAnimationFrame(()=>B.classList.remove('visCut')))},FADE+100)}});
   /* they go with the board, and give way to the altar or the bare picture */
-  new MutationObserver(()=>{if(!B.classList.contains('idle')||B.classList.contains('dialPeek')||B.classList.contains('bare')){gone=null;if(B.classList.contains('visKeep'))off()}}).observe(B,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(()=>{if(!B.classList.contains('idle')||B.classList.contains('dialPeek')||B.classList.contains('bare')){gone=null;if(B.classList.contains('visKeep'))off();return}
+    /* the board went to rest on its own: the vision panels went with it, and their places are kept the same way */
+    if(!gone&&!B.classList.contains('visKeep')&&B.classList.contains('vgDock')&&!B.classList.contains('vigil')){
+      const rs=['vxBox','visDock'].map(id=>{const e=document.getElementById(id);return e&&e.getBoundingClientRect()}).filter(r=>r&&r.width);if(rs.length)gone=rs}}).observe(B,{attributes:true,attributeFilter:['class']});
+  /* a turn of the wheel where they stood brings them back too, without waking the rest */
+  addEventListener('wheel',e=>{if(!where(e))return;e.stopPropagation();e.preventDefault();gone=null;B.classList.remove('visCut');B.classList.add('visKeep');touch()},{capture:true,passive:false});
 }}
 
 /* ---------- THE ALTAR STEPS THE STONES ----------

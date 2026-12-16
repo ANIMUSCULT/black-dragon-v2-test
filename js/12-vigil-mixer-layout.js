@@ -89,7 +89,7 @@
    still water and flowers for calm, one ring of light to fix the eyes on for focus. No blood, no horror, no writing. */
 {const BFILM={'Pain':'film-08-liminal','Deep sleep':'film-41-slow-dreamy-mist','Calm':'film-31-behind-glowing-plants','Focus':'film-39-beautiful-view-city',
     'Vibro, 40 Hz':'film-13-slowmoving-art-piece','Teeth':'film-35-static-horror-clouds','Pineal':'film-19-macro-fisheye-lens','Headache':'film-31-behind-glowing-plants',
-    'Cramps':'gate-01-red-tide','Body aches':'film-09-orca','Arthritis':'film-27-slowly-moving-through','Vision':'film-42-extreme-close-up'};
+    'Cramps':'gate-01-red-tide','Body aches':'film-09-orca','Arthritis':'film-41-slow-dreamy-mist','Vision':'film-42-extreme-close-up'};
   window.BFILM=BFILM;let saved=null,switching=false;
   const rp=runProg;runProg=function(p){const want=p&&BFILM[p.n],idx=want?FILMS.indexOf(want):-1,already=RUN&&RUN.name===p.n;
     if(saved==null)saved=film;switching=true;let r;try{r=rp.apply(this,arguments)}finally{switching=false}

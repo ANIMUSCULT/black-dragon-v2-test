@@ -102,7 +102,7 @@
    Pressing a stone plays its clip, as each realm brings a video in Ascension (REALM_FILM). New clips are being made
    (blood for the Blood stone and so on): to use one, put it in media/ as name.mp4, add the name to FILMS, and set it here.
    Only a press on a stone changes the picture, so start-up and reset keep theirs. */
-{const STONEFILM={dream:'film-13-slowmoving-art-piece',nature:'film-31-behind-glowing-plants',wet:'film-26-underwater-gothic-cemetery',
+{const STONEFILM={dream:'film-158-shimmer',nature:'film-31-behind-glowing-plants',wet:'film-26-underwater-gothic-cemetery',
     breath:'film-35-static-horror-clouds',universe:'film-39-beautiful-view-city',magnetism:'film-28-eye-cat-cat',blood:'film-111-red-jellyfish-orb',
     freeze:'film-29-psychedelic-horror-eclips',lust:'film-42-extreme-close-up',
     magic:'film-15-darkwave-montage-using',dragon:'film-25-dragon-entering-water',sand:'film-19-macro-fisheye-lens',celestial:'film-53-alligator-walk',
