@@ -231,6 +231,30 @@ RITUALS.push(
   how:['Turn to each corner of the room as the screen tells you.','Intone IAŌ three times, then each name of the invocation on its tone.','Slowly. Let every name ring out.'],
   script:'IAŌ IAŌ IAŌ\n'+PISTIS.map(w=>w.toLowerCase()).join(' · '),realm:2,vis:8,spiral:.25,beat:6,
   steps:[{t:'say',big:'Turn to the\nfour corners.',dur:8,hint:'East, south, west, north.'},{t:'word',w:'IAŌ',n:3,dur:3.4,deg:0,hint:'ee-ah-oh'},...PISTIS.map((w,i)=>({t:'word',w,dur:Math.max(2.4,[...w].filter(c=>VOWEL_F[c]).length*.7),deg:i%7,hint:i?'':'The seven vowels.'})),{t:'say',big:'The light\ncomes down.',dur:9,hint:'Stay in the stillness.'}]});
+/* The six healing sounds: breathe in through the nose, breathe the sound out in a whisper, three times for each organ, in the order of the five elements' generating cycle. */
+const SIX=[
+ {o:'Lungs',s:'SSSS',e:'Metal · autumn · white',m:'Grief out. Courage in.',h:'Teeth together, lips apart. Breathe out slowly through the teeth.',f:[3600,5200],g:.6,deg:0},
+ {o:'Kidneys',s:'CHOOO',e:'Water · winter · deep blue',m:'Fear out. Calm in.',h:'Round the lips as if blowing out a candle.',f:[325,700,2530],deg:2},
+ {o:'Liver',s:'SHHHH',e:'Wood · spring · green',m:'Anger out. Kindness in.',h:'Eyes wide open. A long, soft shh.',f:[2300,3400],deg:3},
+ {o:'Heart',s:'HAAAW',e:'Fire · summer · red',m:'Hate out. Joy in.',h:'Mouth open. A soft haw from the chest.',f:[800,1150,2900],deg:4},
+ {o:'Spleen',s:'WHOOO',e:'Earth · late summer · yellow',m:'Worry out. Openness in.',h:'Lips rounded. The sound comes from the throat.',f:[400,640,2400],deg:1},
+ {o:'Triple warmer',s:'HEEEE',e:'The three burners · chest, belly, below',m:'Heat evened from head to feet.',h:'Lie back if you can. Let the hee run down the whole body.',f:[280,2250,2900],deg:7}];
+function sixBreath(x,dur){const ctx=A.ctx,t=ctx.currentTime,bus=MB('riteBus'),tin=dur*.36,t1=t+tin,te=t+dur*.95;
+  const a=loopN(ctx,NB.pink),af=bq(ctx,'bandpass',450,1),ag=gn(ctx,0);af.frequency.setValueAtTime(450,t);af.frequency.linearRampToValueAtTime(1300,t1);
+  ag.gain.setValueAtTime(0,t);ag.gain.linearRampToValueAtTime(.4,t+tin*.8);ag.gain.linearRampToValueAtTime(0,t1+.2);a.connect(af).connect(ag).connect(bus);a.stop(t1+.3);
+  const b=loopN(ctx,NB.pink),bg=gn(ctx,0),soft=bq(ctx,'lowpass',x.f.length<3?6000:4200,.5);x.f.forEach((ff,k)=>b.connect(bq(ctx,'bandpass',ff,x.f.length<3?2:8)).connect(gn(ctx,(x.f.length<3?[1,.6]:[1,.5,.16])[k]*(x.f.length<3?1:2.4))).connect(soft));
+  const w=.95*(x.g||1);bg.gain.setValueAtTime(0,t1);bg.gain.linearRampToValueAtTime(w,t1+.8);bg.gain.linearRampToValueAtTime(w*.7,te-1.2);bg.gain.linearRampToValueAtTime(0,te);soft.connect(bg).connect(bus);b.stop(te+.1);
+  let f=degFreq(x.deg);while(f>260)f/=2;const tg=gn(ctx,0);tg.gain.setValueAtTime(0,t);tg.gain.linearRampToValueAtTime(.06,t1);tg.gain.setValueAtTime(.06,te-1.6);tg.gain.linearRampToValueAtTime(0,te);tg.connect(bus);
+  [[f,1],[f*2,.3],[f*1.5,.18]].forEach(([hz,v])=>{const o=ctx.createOscillator();o.frequency.value=hz;o.connect(gn(ctx,v)).connect(tg);o.start(t);o.stop(te+.1)});
+  return tin}
+RITUALS.push(
+ {name:'The Six Healing Sounds',src:'Daoist qigong · Tao Hongjing, about AD 500; the Liu Zi Jue',line:'Six breaths, one for each organ, breathed out as a whispered sound.',
+  intent:'Tao Hongjing wrote down six ways of breathing out, each a different sound, to clear heat and sickness from the organs. Later masters gave each sound its organ, element, season and colour, and set them in the order of the generating cycle: metal feeds water, water feeds wood, wood feeds fire, fire feeds earth. The last sound evens the heat of the whole body.',
+  how:['Sit with your back straight, hands on your thighs.','Breathe in slowly through the nose as the screen swells.','Breathe the sound out in a whisper, slow and even, until the lungs are empty. Three times for each organ.','Between organs, picture its colour and smile into it.'],
+  script:SIX.map(x=>`${x.o}: ${x.s.toLowerCase()} · ${x.e.toLowerCase()}`).join('\n'),realm:3,vis:9,spiral:.15,beat:6,
+  steps:[{t:'say',big:'Sit straight.\nHands on your thighs.',dur:8,hint:'Breathe in through the nose, out through the mouth.'},
+   ...SIX.flatMap(x=>[{t:'say',big:x.o+'\n'+x.e,dur:7,hint:x.m},{t:'six',x,n:3,dur:12,hint:x.h}]),
+   {t:'say',big:'Breathe normally.\nSmile into the body.',dur:9,hint:'Sit in the stillness.'}]});
 const MB=n=>{if(!A[n]){A[n]=A.ctx.createGain();A[n].gain.value=MIX[n==='monBus'?'monad':'rites']*2;const sh=A.ctx.createBiquadFilter();sh.type='highshelf';sh.frequency.value=4200;sh.gain.value=-4.5;A[n].connect(sh).connect(A.master)}return A[n]};
 function kujiCut(i){const h=i%2===0,k=Math.floor(i/2),ln=document.createElementNS('http://www.w3.org/2000/svg','line'),sc=n=>(n-50)*2.2;
   if(h){const y=sc(30+k*10);ln.setAttribute('x1',sc(26));ln.setAttribute('x2',sc(74));ln.setAttribute('y1',y);ln.setAttribute('y2',y)}else{const x=sc(32+k*12);ln.setAttribute('x1',x);ln.setAttribute('x2',x);ln.setAttribute('y1',sc(24));ln.setAttribute('y2',sc(76))}
@@ -252,6 +276,7 @@ function riteStep(r,i){
     else if(st.t==='pop'){hudSet('P',hint,cnt);blip(ctx,MB('riteBus'),t,800,2,.06,2,0);pluck=1.4}
     else if(st.t==='phat'){hudSet(st.big||'PHAT',hint,cnt);blip(ctx,MB('riteBus'),t,1000,1.2,.16,2.4,0);ping(ctx,MB('riteBus'),t,110,45,.35,1,0,.004);pluck=1.8}
     else if(st.t==='cut'){if(st.ci===0)$('#kuji').innerHTML='';hudSet(st.w,hint,cnt);kujiCut(st.ci);blip(ctx,MB('riteBus'),t,1500,2.5,.12,1.6,0);const id='R'+i+'_'+k,d=((st.deg||0)%15+15)%15;noteOn(id,d,.9);r.timers.push(setTimeout(()=>noteOff(id,d),st.dur*700));pluck=1.5}
+    else if(st.t==='six'){hudSet('Breathe in',hint,cnt);const tin=sixBreath(st.x,st.dur);r.timers.push(setTimeout(()=>{if(RUN===r){hudSet(st.x.s,hint,cnt);pluck=1}},tin*1000))}
     else if(st.t==='clap'){hudSet(st.big||'Clap twice.',hint,cnt);[0,.32].forEach(d=>blip(ctx,MB('riteBus'),t+d,1050,1.2,.14,2.1,0));pluck=1.3}
     r.timers.push(setTimeout(k<n?one:()=>riteStep(r,i+1),st.dur*1000))};one()}
 function runRite(rt,btn){

@@ -148,9 +148,9 @@
    Computers, the instrument (Vigil has its own). After 20 seconds untouched the panels fade away and leave the picture, as hide panels
    does; the film and the transmute machine play on and the keys can still be played from the keyboard without waking them. Moving the
    mouse does not bring them back: a click does, and that click only wakes, it presses nothing underneath. Not while a drawer, card or
-   the Dreamachine is open. */
+   the Dreamachine is open, or a rite is running (its words are on the board). */
 {if(!MOBILE){const B=document.body,IDLE=29000;let t=0,eat=false;
-  const busy=()=>!!document.querySelector('.drawer:not([hidden]),#fxCard:not([hidden]),#door:not([hidden]),#dream:not([hidden]),.pCard');
+  const busy=()=>!!document.querySelector('.drawer:not([hidden]),#fxCard:not([hidden]),#door:not([hidden]),#dream:not([hidden]),.pCard')||(typeof RUN!=='undefined'&&!!RUN&&RUN.kind==='rite');
   const fire=()=>{if(!A.ctx||B.classList.contains('vigil')||document.hidden||busy()){arm();return}hidePanels=true;B.classList.add('idle')};
   const arm=()=>{clearTimeout(t);t=setTimeout(fire,IDLE)};
   const music=e=>e.type==='keydown'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(KEYMAP+UPMAP+LOMAP+'-=90').includes(String(e.key).toLowerCase());
@@ -618,3 +618,13 @@
   const look=()=>{const f=window.FILMON!=null?FILMS[FILMON]:(typeof film==='number'?FILMS[film]:''),c=cssv('--th')||cssv('--thL');
     if(f&&f!==key){key=f;img.onload=paint;img.src='media/jewel/'+f+'.jpg'}else if(c!==col){col=c;paint()}};
   addEventListener('bd-film',()=>setTimeout(look,60));paint();look();EVERY('the gem pointer',1500,look)}}
+
+
+/* ================= THE RITE'S WORDS OVER THE STONE =================
+   Computers. While a rite runs, its words sit in the beat dial's glass (#rhud). The stone in the dial was drawn over them; now the
+   words come to the front and the stone fades back, as the dial did before the stone moved into it. */
+{if(!MOBILE){const st=document.createElement('style');st.textContent=`
+  body.dialStone #rhud:not([hidden]){z-index:5}
+  body.dialStone #rhud:not([hidden]) :is(#rBig,#rHint,#rCnt){text-shadow:0 0 10px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.9)}
+  body.dialStone #jwBox{transition:opacity .8s}
+  body.dialStone #core:has(#rhud:not([hidden])) #jwBox{opacity:.28}`;document.head.appendChild(st)}}
