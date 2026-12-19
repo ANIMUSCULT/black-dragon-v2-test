@@ -1525,7 +1525,7 @@ const FS=`precision highp float;uniform vec2 r,m,vr,oc;uniform float t,lvl,br,md
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
-vec3 film(vec2 uv){uv=abs(fract(uv*.5)*2.-1.);return texture2D(vd,vec2(uv.x,1.-uv.y)).rgb;}
+vec3 film(vec2 uv){uv=1.-abs(fract(uv*.5)*2.-1.);return texture2D(vd,vec2(uv.x,1.-uv.y)).rgb;}
 vec2 cov(vec2 p){vec2 uv=p*min(r.x,r.y)/r*.5;float sa=r.x/r.y,va=vr.x/vr.y;if(sa>va)uv.y*=va/sa;else uv.x*=sa/va;return uv+.5;}
 void main(){vec2 o=(oc*2.-r)/min(r.x,r.y);vec2 p=(gl_FragCoord.xy*2.-r)/min(r.x,r.y)-o;float T=t,k=vis;p/=1.+.04*br+.03*pk;
   vec2 mv=p-(m-o);p+=normalize(mv+1e-4)*exp(-dot(mv,mv)*7.)*.06*ma;
@@ -1658,24 +1658,24 @@ window.__bd={S,A,STATES,setState};
 </script>
 <nav id="tabs" aria-label="Sections"><button data-a="rituals" title="Rituals: guided sessions">rituals</button><button data-t="states">states</button><button data-t="stones">stones</button><button data-t="mix">mix</button><button data-a="dice" title="Throw the vision dials and the picture behind them">dice</button><button data-t="more">more</button></nav>
 <!-- the instrument, in load order; plain scripts sharing one global scope (js/README.md) -->
-<script src="js/00-clock.js?v=1130zzzu"></script>
-<script src="js/01-bank.js?v=1130zzzu"></script>
-<script src="js/02-env.js?v=1130zzzu"></script>
-<script src="js/03-rituals.js?v=1130zzzu"></script>
-<script src="js/04-board.js?v=1130zzzu"></script>
-<script src="js/05-umbra-phantoms-transmute.js?v=1130zzzu"></script>
-<script src="js/06-voices.js?v=1130zzzu"></script>
-<script src="js/07-grooves-and-groups.js?v=1130zzzu"></script>
-<script src="js/08-stones-and-realms.js?v=1130zzzu"></script>
-<script src="js/09-keymap-timer-help.js?v=1130zzzu"></script>
-<script src="js/10-breath-and-tide.js?v=1130zzzu"></script>
-<script src="js/11-fornax-midi-possess.js?v=1130zzzu"></script>
-<script src="js/12-vigil-mixer-layout.js?v=1130zzzu"></script>
-<script src="js/13-stone-jewel.js?v=1130zzzu"></script>
-<script src="js/14-songs.js?v=1130zzzu"></script>
-<script src="js/15-key-dials.js?v=1130zzzu"></script>
-<script src="js/16-zippers.js?v=1130zzzu"></script>
-<script src="js/17-dials-keys-and-readout.js?v=1130zzzu"></script>
-<script src="js/18-rest-pause-and-door.js?v=1130zzzu"></script>
+<script src="js/00-clock.js?v=1130zzzv"></script>
+<script src="js/01-bank.js?v=1130zzzv"></script>
+<script src="js/02-env.js?v=1130zzzv"></script>
+<script src="js/03-rituals.js?v=1130zzzv"></script>
+<script src="js/04-board.js?v=1130zzzv"></script>
+<script src="js/05-umbra-phantoms-transmute.js?v=1130zzzv"></script>
+<script src="js/06-voices.js?v=1130zzzv"></script>
+<script src="js/07-grooves-and-groups.js?v=1130zzzv"></script>
+<script src="js/08-stones-and-realms.js?v=1130zzzv"></script>
+<script src="js/09-keymap-timer-help.js?v=1130zzzv"></script>
+<script src="js/10-breath-and-tide.js?v=1130zzzv"></script>
+<script src="js/11-fornax-midi-possess.js?v=1130zzzv"></script>
+<script src="js/12-vigil-mixer-layout.js?v=1130zzzv"></script>
+<script src="js/13-stone-jewel.js?v=1130zzzv"></script>
+<script src="js/14-songs.js?v=1130zzzv"></script>
+<script src="js/15-key-dials.js?v=1130zzzv"></script>
+<script src="js/16-zippers.js?v=1130zzzv"></script>
+<script src="js/17-dials-keys-and-readout.js?v=1130zzzv"></script>
+<script src="js/18-rest-pause-and-door.js?v=1130zzzv"></script>
 </body>
 </html>

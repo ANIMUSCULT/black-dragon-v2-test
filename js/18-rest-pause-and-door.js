@@ -444,7 +444,7 @@
   const $i=id=>document.getElementById(id),B=document.body;
   const css=document.createElement('style');css.textContent=`
   .cStone{position:fixed;bottom:4px;width:38px;height:38px;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;z-index:60;opacity:.82;transition:opacity .3s,transform .2s}
-  #cDial{right:4px}#cDice{right:46px}
+  #cDial{right:4px}#cDice{right:46px}#cDice3{right:88px}#cDice2{right:130px}#cDice1{right:172px}
   #gate:not(.gone)~.cStone,body.vigil .cStone{display:none}
   /* the stones show only while the board rests or is cleared */
   body:not(.idle) .cStone{opacity:0;pointer-events:none;transition:opacity .3s}
@@ -469,9 +469,23 @@
   const stones=[];
   const stone=(id,label,title,mark,act)=>{const b=document.createElement('button');b.id=id;b.className='cStone';b.type='button';b.setAttribute('aria-label',label);b.title=title;
     const c=document.createElement('canvas');c.width=c.height=76;b.appendChild(c);document.body.appendChild(b);
-    const st={b,c,src:mark,kick:0};b.addEventListener('pointerdown',e=>e.stopPropagation());
+    const st={b,c,src:mark,kick:0,num:''};b.addEventListener('pointerdown',e=>e.stopPropagation());
     b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();st.kick=1;act(st)});stones.push(st);return st};
   stone('cDice','dice: a random picture','Dice: a new film, new vision dials and a transmute machine','screen',()=>{if(window.VISDICE)VISDICE()});
+  /* the three numbered dice: 1 a new film alone (it comes clean, transmute off), 2 a new transmute machine over the film as it is,
+     3 both: a new film, then a machine over it */
+  const tN=()=>window.TRANS&&TRANS.names?TRANS.names.length:0;
+  let tNow=-1;addEventListener('bd-transmute',e=>{tNow=e.detail-1});
+  const rollT=()=>{const k=document.querySelector('.knob.kTrans'),n=tN();if(!k||!k._set||!n)return;
+    const cur=TRANS.on?tNow:-1;let i;do{i=Math.floor(Math.random()*n)}while(n>1&&i===cur);k._set((i+1)/n)};
+  const newFilm=()=>{const n=FILMS.length;if(n<2)return film;let i;do{i=Math.floor(Math.random()*n)}while(i===film);setFilm(i);return i};
+  const onShow=(w,fn)=>{if(window.FILMON===w){setTimeout(fn,30);return}
+    const h=e=>{if(e.detail===w){removeEventListener('bd-film',h);setTimeout(fn,30)}else if(film!==w)removeEventListener('bd-film',h)};addEventListener('bd-film',h)};
+  const nm=()=>String(FILMS[film]).replace(/^(film|gate)-\d+-/,'').replace(/-/g,' ');
+  const sayF=n=>{if(typeof say==='function')say('dice '+n+' · vision '+(film+1)+' · '+nm())};
+  stone('cDice1','dice 1: a new film','Dice 1: a new film, transmute off','film',()=>{const w=newFilm();onShow(w,()=>sayF(1))}).num='1';
+  stone('cDice2','dice 2: a new transmute machine','Dice 2: a new transmute machine over the film as it is','screen',()=>rollT()).num='2';
+  stone('cDice3','dice 3: a new film and a new transmute machine','Dice 3: a new film and a new transmute machine','screen',()=>{const w=newFilm();onShow(w,rollT)}).num='3';
   stone('cDial','the dials over the picture','Dials: steps from the sphere to the beat dial, the Monad and the song gem over the picture, then to the bare picture, then back. A press outside the dials brings the whole board back.','film',
     ()=>{const idle=B.classList.contains('idle');if(idle&&B.classList.contains('dialPeek')){B.classList.remove('dialPeek');B.classList.add('bare');return}
       if(idle&&B.classList.contains('bare')){B.classList.remove('bare');return}hidePanels=true;B.classList.add('idle','dialPeek')});
@@ -496,6 +510,7 @@
       const vg=g.createRadialGradient(C,C,0,C,C,R);vg.addColorStop(.55,'rgba(0,0,0,0)');vg.addColorStop(.85,'rgba(30,10,20,.4)');vg.addColorStop(1,'rgba(4,2,5,.95)');g.fillStyle=vg;g.fillRect(0,0,76,76);g.restore();
       g.lineWidth=1;g.strokeStyle='rgba(255,248,238,.4)';g.beginPath();g.arc(C,C,R,0,6.283);g.stroke();
       g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.ellipse(C-9.5,C-8.6,2.5,2.2,0,0,6.283);g.fill();
+      if(st.num){g.font='14px Michroma,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle='rgba(4,2,5,.75)';g.strokeText(st.num,C,C+14);g.fillStyle='rgba(255,246,232,.85)';g.fillText(st.num,C,C+14)}
       })};
   draw();
 }}
@@ -628,3 +643,15 @@
   body.dialStone #rhud:not([hidden]) :is(#rBig,#rHint,#rCnt){text-shadow:0 0 10px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.9)}
   body.dialStone #jwBox{transition:opacity .8s}
   body.dialStone #core:has(#rhud:not([hidden])) #jwBox{opacity:.28}`;document.head.appendChild(st)}}
+
+/* ================= THE WHOLE SCREEN =================
+   Computers. When the browser window is made full screen (its own full screen still shows the address bar), the next press
+   on the page asks for the page's own full screen, which shows nothing but Black Dragon. Esc leaves it and the page does not
+   ask again until the window has left full screen and come back. */
+{if(!MOBILE&&document.documentElement.requestFullscreen){
+  const big=()=>Math.abs(outerWidth-screen.width)<3&&Math.abs(outerHeight-screen.height)<3;let no=false;
+  addEventListener('resize',()=>{if(!big()&&!document.fullscreenElement)no=false});
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&big())no=true});
+  addEventListener('pointerdown',()=>{if(no||document.fullscreenElement||!big())return;
+    document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},{capture:true,passive:true});
+}}
